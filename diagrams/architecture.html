@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UrjaLens - System architecture</title>
+<style>
+  :root {
+    --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+    --line: #e1e0d9; --brand: #0b3d2e; --accent: #3dcd58; --data: #2a78d6; --money: #008300;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1600px; height: 800px; background: var(--surface); color: var(--ink);
+         font-family: "Segoe UI", system-ui, sans-serif; padding: 36px 44px; position: relative; }
+  h1 { font-size: 26px; font-weight: 600; color: var(--brand); }
+  .sub { font-size: 14px; color: var(--ink2); margin-top: 4px; }
+  .legend { position: absolute; top: 44px; right: 44px; display: flex; gap: 22px; font-size: 13px; color: var(--ink2); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 28px; height: 0; border-top: 3px solid; display: inline-block; }
+
+  .cols { display: grid; grid-template-columns: 250px 44px 230px 44px 560px 44px 300px; margin-top: 26px; align-items: stretch; }
+  .col { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 14px; }
+  .col h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .col h3 { font-size: 17px; color: var(--brand); margin-bottom: 12px; font-weight: 600; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; margin-bottom: 9px; background: var(--surface); }
+  .box b { display: block; font-size: 13.5px; font-weight: 600; }
+  .box small { display: block; font-size: 12px; color: var(--ink2); line-height: 1.35; margin-top: 2px; }
+  .box.key { border-left: 4px solid var(--accent); }
+  .arrow { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .arrow svg { width: 44px; height: 60px; }
+  .arrow em { font-style: normal; font-size: 10.5px; color: var(--data); text-align: center; line-height: 1.2; margin-top: 2px; }
+
+  .engines { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .engines .box { margin-bottom: 0; }
+  .pipe { display: flex; gap: 8px; margin-bottom: 10px; }
+  .pipe .box { flex: 1; margin-bottom: 0; }
+  .model { margin-top: 10px; }
+
+  .money { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 14px 18px; }
+  .money h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+  .flow { display: flex; align-items: center; gap: 0; }
+  .node { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--surface); font-size: 13px; min-width: 170px; }
+  .node b { display: block; font-size: 13.5px; }
+  .node small { color: var(--ink2); font-size: 11.5px; }
+  .m-arrow { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 90px; }
+  .m-arrow svg { width: 100%; height: 14px; }
+  .m-arrow em { font-style: normal; font-size: 11px; color: var(--money); text-align: center; line-height: 1.25; }
+  .foot { margin-top: 12px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <h1>UrjaLens - system architecture</h1>
+  <div class="sub">Retrofit sensing &rarr; edge &rarr; production-aware analytics &rarr; actions, carbon data and finance. No new machines, no plant shutdown for sensors.</div>
+  <div class="legend">
+    <span><i style="border-color:var(--data)"></i>Data flow</span>
+    <span><i style="border-color:var(--money)"></i>Money flow</span>
+    <span><i style="border-color:var(--accent);border-top-width:8px;width:8px"></i>Core IP</span>
+  </div>
+
+  <div class="cols">
+    <!-- 1. Field -->
+    <div class="col">
+      <h2>1 &middot; Plant floor</h2>
+      <h3>Clamp-on sensing kit</h3>
+      <div class="box"><b>Main-incomer meter</b><small>Class 0.5S, kW / kVA / PF / THD, Modbus RTU (e.g. PowerLogic PM2000-class)</small></div>
+      <div class="box"><b>8 wireless CT sensors</b><small>Furnace panel, 2 compressors, cooling pumps, sand plant, shot blast, dust collector</small></div>
+      <div class="box"><b>Production signal</b><small>Heat start/tap from furnace panel, or 10-second WhatsApp heat log (kg, grade)</small></div>
+      <div class="box"><b>Bills &amp; context</b><small>DISCOM bill PDF, ToD tariff, contract demand, shift roster, rooftop-solar inverter</small></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 44 60"><path d="M2 30 H36" stroke="#2a78d6" stroke-width="3"/><path d="M30 22 L40 30 L30 38" fill="none" stroke="#2a78d6" stroke-width="3"/></svg><em>1-s<br>samples</em></div>
+
+    <!-- 2. Edge -->
+    <div class="col">
+      <h2>2 &middot; Edge</h2>
+      <h3>4G / Wi-Fi gateway</h3>
+      <div class="box"><b>Feature extraction</b><small>1-s raw &rarr; 1-min features: kW, kVA, PF, harmonics, on/off events</small></div>
+      <div class="box"><b>Local safety rules</b><small>Idle-compressor and pump-after-run alerts work even when offline</small></div>
+      <div class="box"><b>Store &amp; forward</b><small>30-day buffer for patchy rural 4G; MQTT over TLS, signed payloads</small></div>
+      <div class="box"><b>Remote updates</b><small>OTA firmware, per-plant rule packs</small></div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 44 60"><path d="M2 30 H36" stroke="#2a78d6" stroke-width="3"/><path d="M30 22 L40 30 L30 38" fill="none" stroke="#2a78d6" stroke-width="3"/></svg><em>MQTT<br>TLS</em></div>
+
+    <!-- 3. Cloud -->
+    <div class="col">
+      <h2>3 &middot; UrjaLens cloud</h2>
+      <h3>Production-aware energy intelligence</h3>
+      <div class="pipe">
+        <div class="box"><b>Ingest</b><small>MQTT broker, validation, gap-fill</small></div>
+        <div class="box"><b>Time-series store</b><small>15-min billing-aligned + 1-min detail</small></div>
+        <div class="box"><b>Plant data model</b><small>Plant &rarr; line &rarr; asset &rarr; heat &rarr; product</small></div>
+      </div>
+      <div class="engines">
+        <div class="box key"><b>Load disaggregation</b><small>Learns each machine's signature; covers un-metered loads from the incomer</small></div>
+        <div class="box key"><b>Waste detectives</b><small>Idle running, compressed-air leak index, furnace holding time, PF drift - each priced in &#8377;</small></div>
+        <div class="box key"><b>ToD heat scheduler</b><small>Constraint optimiser: moulds ready, floor buffer, shifts, contract demand, solar</small></div>
+        <div class="box"><b>Machine health</b><small>Current imbalance, load/unload cycling, rising kWh per heat &rarr; early warnings</small></div>
+        <div class="box key"><b>M&amp;V engine</b><small>IPMVP Option B baseline normalised for tonnes and grade &rarr; verified savings</small></div>
+        <div class="box key"><b>Carbon engine</b><small>GHG Protocol Scope 1+2 per heat &amp; product, CEA grid factor, CBAM embedded-emissions format</small></div>
+      </div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 44 60"><path d="M2 30 H36" stroke="#2a78d6" stroke-width="3"/><path d="M30 22 L40 30 L30 38" fill="none" stroke="#2a78d6" stroke-width="3"/></svg><em>actions<br>&amp; reports</em></div>
+
+    <!-- 4. Users -->
+    <div class="col">
+      <h2>4 &middot; People &amp; systems</h2>
+      <h3>Who acts on it</h3>
+      <div class="box"><b>Shift supervisor - WhatsApp bot</b><small>Tamil / Hindi / Gujarati / Marathi text + voice; "3 actions today"; 1-tap replies</small></div>
+      <div class="box"><b>Owner / plant manager - web</b><small>kWh per tonne, &#8377; saved, heat plan, action inbox, cluster rank</small></div>
+      <div class="box"><b>EU / OEM buyer - Carbon Passport</b><small>CBAM-ready per-product report (PDF + API), audit trail</small></div>
+      <div class="box"><b>Financier - M&amp;V portal</b><small>Verified savings for pay-from-savings loans (SIDBI / NBFC)</small></div>
+      <div class="box"><b>Integrations</b><small>Tally / ERP export, EcoStruxure &amp; Resource Advisor APIs</small></div>
+    </div>
+  </div>
+
+  <div class="money">
+    <h2>Money flow - zero-capex "pay from savings" model</h2>
+    <div class="flow">
+      <div class="node"><b>Financier</b><small>SIDBI line / partner NBFC</small></div>
+      <div class="m-arrow"><em>funds retrofit<br>(APFC, VFD, leak repair)</em><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 7 H92" stroke="#008300" stroke-width="3"/><path d="M88 1 L99 7 L88 13" fill="none" stroke="#008300" stroke-width="2.5"/></svg></div>
+      <div class="node"><b>Installer / Schneider partner</b><small>installs kit + retrofits</small></div>
+      <div class="m-arrow"><em>lower energy bill<br>(verified &#8377; saving)</em><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 7 H92" stroke="#008300" stroke-width="3"/><path d="M88 1 L99 7 L88 13" fill="none" stroke="#008300" stroke-width="2.5"/></svg></div>
+      <div class="node"><b>SME foundry</b><small>keeps 70% of verified saving</small></div>
+      <div class="m-arrow"><em>30% of verified saving<br>for 3 years</em><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 7 H92" stroke="#008300" stroke-width="3"/><path d="M88 1 L99 7 L88 13" fill="none" stroke="#008300" stroke-width="2.5"/></svg></div>
+      <div class="node"><b>UrjaLens</b><small>SaaS + share of savings</small></div>
+      <div class="m-arrow"><em>loan repayment<br>from savings share</em><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 7 H92" stroke="#008300" stroke-width="3"/><path d="M88 1 L99 7 L88 13" fill="none" stroke="#008300" stroke-width="2.5"/></svg></div>
+      <div class="node"><b>Financier</b><small>repaid; risk cut by metered M&amp;V</small></div>
+    </div>
+  </div>
+  <div class="foot">Hardware is off-the-shelf and vendor-neutral; the IP is in the production-aware analytics, scheduler, M&amp;V and carbon engines. No physical hardware build is required for the prototype.</div>
+</body>
+</html>

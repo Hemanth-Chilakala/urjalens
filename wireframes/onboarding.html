@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UrjaLens - Energy X-Ray in 7 days</title>
+<style>
+  :root{--bg:#f4f4f1;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--line:#e3e2dd;--brand:#0b3d2e;--accent:#3dcd58;--good:#0ca30c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1440px;height:900px;overflow:hidden}
+  body{font-family:"Segoe UI","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.4;padding:30px 40px}
+  svg text{font-family:"Segoe UI",system-ui,sans-serif}
+  .head{display:flex;align-items:flex-end;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--brand);font-size:14px;letter-spacing:.3px}
+  h1{font-size:30px;font-weight:700;letter-spacing:-.4px;margin-top:8px}
+  .lede{font-size:15px;color:var(--ink2);margin-top:4px}
+  .pills{display:flex;gap:8px}
+  .pill{font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);color:var(--brand);display:flex;align-items:center;gap:6px}
+
+  .track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:26px;height:44px}
+  .track:before{content:"";position:absolute;left:calc(12.5% - 8px);right:calc(12.5% - 8px);top:21px;height:2px;background:repeating-linear-gradient(90deg,#0b3d2e 0 8px,transparent 8px 14px)}
+  .node{position:relative;display:flex;justify-content:center}
+  .node span{background:var(--brand);color:#fff;font-weight:700;font-size:13px;padding:0 16px;height:44px;border-radius:22px;display:flex;align-items:center;gap:8px;border:4px solid var(--bg)}
+  .node span i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--brand);display:grid;place-items:center;font-size:12px}
+
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;height:590px;display:flex;flex-direction:column;overflow:hidden}
+  .ill{height:222px;background:#f1f3ef;border-bottom:1px solid var(--line);display:grid;place-items:center}
+  .body{padding:16px 18px 0;flex:1;display:flex;flex-direction:column}
+  .day{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.6px;text-transform:uppercase}
+  h2{font-size:19px;font-weight:700;margin-top:3px;letter-spacing:-.2px;line-height:1.25}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:#e8efe9;color:var(--brand);margin-top:8px;align-self:flex-start}
+  ul{list-style:none;margin-top:12px}
+  li{position:relative;padding-left:18px;color:var(--ink2);font-size:13.5px;margin-top:7px}
+  li:before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+  li b{color:var(--ink);font-weight:600}
+  .out{margin-top:auto;min-height:62px;border-top:1px solid var(--line);padding:12px 0 14px;font-size:12.5px;color:var(--ink2);display:flex;gap:8px;align-items:flex-start}
+  .out b{color:var(--ink)}
+
+  .hw{margin-top:22px;background:var(--brand);color:#fff;border-radius:8px;height:64px;display:flex;align-items:center;padding:0 22px;gap:18px}
+  .hw .lab{font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .hw .lab small{font-weight:400;opacity:.8;font-size:13px}
+  .hw .items{display:flex;gap:10px;margin-left:auto}
+  .hw .it{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 12px;font-size:12.5px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="#0b3d2e" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="#3dcd58"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="#0b3d2e" stroke-width="2"/></svg>UrjaLens · Onboarding</div>
+      <h1>Energy X-Ray in 7 days</h1>
+      <div class="lede">From clamp-on sensors to verified, bankable savings — no production stop, no upfront capex.</div>
+    </div>
+    <div class="pills">
+      <span class="pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4-hour install</span>
+      <span class="pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.6"><path d="M4 12l5 5L20 6"/></svg>IPMVP-verified</span>
+      <span class="pill">₹0 capex</span>
+    </div>
+  </div>
+
+  <div class="track">
+    <div class="node"><span><i>1</i>Day 0</span></div>
+    <div class="node"><span><i>2</i>Day 1–3</span></div>
+    <div class="node"><span><i>3</i>Day 7</span></div>
+    <div class="node"><span><i>4</i>Day 30</span></div>
+  </div>
+
+  <div class="cards">
+    <!-- STEP 1 -->
+    <div class="card">
+      <div class="ill">
+        <svg width="326" height="191" viewBox="0 0 300 176">
+          <!-- panel -->
+          <rect x="22" y="10" width="150" height="148" rx="6" fill="#fcfcfb" stroke="#b9b8b2" stroke-width="1.5"/>
+          <rect x="34" y="26" width="126" height="34" rx="3" fill="#fff" stroke="#cfcec8"/>
+          <rect x="44" y="33" width="58" height="20" rx="2" fill="#0b3d2e"/>
+          <text x="73" y="47" text-anchor="middle" font-size="11" fill="#3dcd58" font-weight="700">1,184 kW</text>
+          <text x="131" y="47" text-anchor="middle" font-size="9.5" fill="#52514e">Main meter</text>
+          <!-- feeders -->
+          <g stroke="#52514e" stroke-width="3" stroke-linecap="round">
+            <path d="M48 72v80"/><path d="M73 72v80"/><path d="M98 72v80"/><path d="M123 72v80"/><path d="M148 72v80"/>
+          </g>
+          <g fill="#3dcd58" stroke="#0b3d2e" stroke-width="1.5">
+            <rect x="41" y="98" width="14" height="18" rx="3"/><rect x="66" y="108" width="14" height="18" rx="3"/><rect x="91" y="94" width="14" height="18" rx="3"/><rect x="116" y="112" width="14" height="18" rx="3"/><rect x="141" y="100" width="14" height="18" rx="3"/>
+          </g>
+          <!-- wireless arcs -->
+          <g fill="none" stroke="#0b3d2e" stroke-width="1.5" stroke-linecap="round" opacity=".55">
+            <path d="M180 92a14 14 0 0 1 14 -14"/><path d="M180 104a26 26 0 0 1 26 -26"/>
+          </g>
+          <!-- gateway -->
+          <rect x="214" y="86" width="64" height="44" rx="6" fill="#0b3d2e"/>
+          <path d="M262 86V60" stroke="#0b3d2e" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="262" cy="57" r="4" fill="#3dcd58"/>
+          <text x="246" y="106" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">4G</text>
+          <text x="246" y="121" text-anchor="middle" font-size="9.5" fill="#cfe9d6">gateway</text>
+          <text x="246" y="150" text-anchor="middle" font-size="10.5" fill="#52514e">→ cloud</text>
+          <text x="97" y="174" text-anchor="middle" font-size="10" fill="#52514e">clamp-on CT sensors ×8 · no rewiring</text>
+        </svg>
+      </div>
+      <div class="body">
+        <div class="day">Day 0</div>
+        <h2>Clamp-on install</h2>
+        <span class="chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>4 hrs · no shutdown for CT sensors</span>
+        <ul>
+          <li><b>1 main-incomer meter</b></li>
+          <li><b>8 wireless CT sensors</b> on furnace, compressors, muller, pumps</li>
+          <li><b>4G gateway</b> — no plant Wi-Fi or IT team needed</li>
+        </ul>
+        <div class="out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2"><path d="M4 12l5 5L20 6"/></svg><span><b>Live data</b> on dashboard and WhatsApp the same day</span></div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card">
+      <div class="ill">
+        <svg width="326" height="191" viewBox="0 0 300 176">
+          <rect x="14" y="12" width="272" height="112" rx="6" fill="#fcfcfb" stroke="#cfcec8"/>
+          <line x1="26" y1="108" x2="274" y2="108" stroke="#b9b8b2"/>
+          <path d="M26 104 H44 V40 H92 V96 H100 V36 H148 V98 H156 V44 H176 V88 H200 V78 H226 V70 H236 V88 H274" fill="none" stroke="#0b3d2e" stroke-width="2" stroke-linejoin="round"/>
+          <!-- brackets -->
+          <g stroke="#52514e" stroke-width="1" fill="none">
+            <path d="M44 30v-4h48v4"/><path d="M100 26v-4h48v4"/>
+            <path d="M200 70v-4h26v4"/><path d="M178 84v-4h20"/>
+          </g>
+          <text x="68" y="22" text-anchor="middle" font-size="9.5" fill="#0b0b0b" font-weight="600">Heat #1</text>
+          <text x="124" y="18" text-anchor="middle" font-size="9.5" fill="#0b0b0b" font-weight="600">Heat #2</text>
+          <text x="213" y="62" text-anchor="middle" font-size="9" fill="#52514e">compressor</text>
+          <text x="255" y="62" text-anchor="middle" font-size="9" fill="#52514e">muller</text>
+          <path d="M240 64 L234 70" stroke="#52514e"/>
+          <!-- whatsapp log -->
+          <rect x="18" y="136" width="136" height="32" rx="8" fill="#fff" stroke="#cfcec8"/>
+          <circle cx="34" cy="152" r="8" fill="#0b3d2e"/><path d="M30.5 152l2.5 2.5 4.5-5" stroke="#3dcd58" stroke-width="1.8" fill="none"/>
+          <text x="48" y="149" font-size="9.5" fill="#0b0b0b" font-weight="600">Heat #2 · 1.50 t</text>
+          <text x="48" y="161" font-size="9" fill="#52514e">SG iron · tapped 07:58</text>
+          <path d="M154 152 H178" stroke="#0b3d2e" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <rect x="178" y="136" width="96" height="32" rx="8" fill="#0b3d2e"/>
+          <text x="226" y="149" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="600">AI links kWh</text>
+          <text x="226" y="161" text-anchor="middle" font-size="9" fill="#cfe9d6">to each heat</text>
+        </svg>
+      </div>
+      <div class="body">
+        <div class="day">Day 1–3</div>
+        <h2>Auto-learn</h2>
+        <span class="chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Runs in the background</span>
+        <ul>
+          <li><b>AI maps each machine's signature</b> — furnace, compressor, muller, pumps</li>
+          <li><b>Links heats</b> from the furnace panel or the supervisor's WhatsApp log</li>
+          <li>Supervisor confirms with <b>one-tap replies</b> — no forms</li>
+        </ul>
+        <div class="out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2"><path d="M4 12l5 5L20 6"/></svg><span><b>kWh per heat</b> and per machine, automatically</span></div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card">
+      <div class="ill">
+        <svg width="326" height="191" viewBox="0 0 300 176">
+          <rect x="40" y="8" width="220" height="162" rx="6" fill="#fff" stroke="#b9b8b2" stroke-width="1.5"/>
+          <rect x="40" y="8" width="220" height="26" rx="6" fill="#0b3d2e"/><rect x="40" y="26" width="220" height="8" fill="#0b3d2e"/>
+          <text x="54" y="25" font-size="11" fill="#fff" font-weight="700">Energy X-Ray</text>
+          <text x="246" y="25" text-anchor="end" font-size="9.5" fill="#cfe9d6">Day 7 report</text>
+          <text x="54" y="52" font-size="9.5" fill="#52514e" font-weight="600">Top 5 waste sources (₹)</text>
+          <g font-size="9" fill="#52514e">
+            <text x="54" y="69">Peak-hour melting</text><rect x="140" y="61" width="104" height="9" rx="2" fill="#0b3d2e"/>
+            <text x="54" y="84">Idle compressor</text><rect x="140" y="76" width="70" height="9" rx="2" fill="#0b3d2e"/>
+            <text x="54" y="99">Holding at temp</text><rect x="140" y="91" width="48" height="9" rx="2" fill="#0b3d2e"/>
+            <text x="54" y="114">Pump after-run</text><rect x="140" y="106" width="30" height="9" rx="2" fill="#0b3d2e"/>
+            <text x="54" y="129">Lid-open losses</text><rect x="140" y="121" width="20" height="9" rx="2" fill="#0b3d2e"/>
+          </g>
+          <line x1="54" y1="140" x2="246" y2="140" stroke="#e3e2dd"/>
+          <text x="54" y="157" font-size="9.5" fill="#52514e" font-weight="600">vs cluster</text>
+          <rect x="112" y="150" width="134" height="8" rx="4" fill="#e9e8e3"/>
+          <circle cx="206" cy="154" r="6" fill="#fff" stroke="#0b3d2e" stroke-width="2"/>
+          <text x="112" y="167" font-size="8" fill="#8a8984">best</text><text x="246" y="167" text-anchor="end" font-size="8" fill="#8a8984">worst</text>
+        </svg>
+      </div>
+      <div class="body">
+        <div class="day">Day 7</div>
+        <h2>Energy X-Ray report</h2>
+        <span class="chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/></svg>PDF + dashboard, in English / Tamil / Hindi</span>
+        <ul>
+          <li><b>SEC per heat</b> (kWh per tonne of good castings)</li>
+          <li><b>Top 5 waste sources in ₹</b>, each with an owner and a fix</li>
+          <li><b>Benchmark vs cluster</b> — how your plant ranks among local peers</li>
+        </ul>
+        <div class="out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2"><path d="M4 12l5 5L20 6"/></svg><span><b>Ranked action list</b>, starting with no-cost fixes</span></div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="card">
+      <div class="ill">
+        <svg width="326" height="191" viewBox="0 0 300 176">
+          <rect x="14" y="10" width="272" height="112" rx="6" fill="#fcfcfb" stroke="#cfcec8"/>
+          <line x1="30" y1="104" x2="270" y2="104" stroke="#b9b8b2"/>
+          <path d="M30 40 L270 44 L270 72 L150 66 L110 58 L70 44 L30 42 Z" fill="#3dcd58" fill-opacity=".25"/>
+          <path d="M30 40 L270 44" stroke="#52514e" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
+          <path d="M30 42 L70 44 L110 58 L150 66 L270 72" stroke="#0b3d2e" stroke-width="2" fill="none"/>
+          <text x="264" y="36" text-anchor="end" font-size="9.5" fill="#52514e">Baseline (IPMVP model)</text>
+          <text x="264" y="88" text-anchor="end" font-size="9.5" fill="#0b0b0b" font-weight="600">Actual</text>
+          <text x="196" y="62" text-anchor="middle" font-size="9.5" fill="#0b3d2e" font-weight="700">verified savings</text>
+          <text x="30" y="117" font-size="8.5" fill="#8a8984">Day 0</text><text x="270" y="117" text-anchor="end" font-size="8.5" fill="#8a8984">Day 30</text>
+          <!-- split bar -->
+          <text x="14" y="140" font-size="9.5" fill="#52514e" font-weight="600">Each ₹ of verified savings</text>
+          <rect x="14" y="148" width="188" height="20" rx="4" fill="#0b3d2e"/>
+          <rect x="204" y="148" width="82" height="20" rx="4" fill="#fff" stroke="#0b3d2e" stroke-width="1.2"/>
+          <text x="108" y="162" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">Plant keeps 70%</text>
+          <text x="245" y="162" text-anchor="middle" font-size="10" fill="#0b3d2e" font-weight="600">Fee 30%</text>
+        </svg>
+      </div>
+      <div class="body">
+        <div class="day">Day 30</div>
+        <h2>Verified savings &amp; pay-from-savings</h2>
+        <span class="chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>IPMVP-verified baseline</span>
+        <ul>
+          <li><b>Bankable baseline</b> unlocks <b>zero-capex retrofit</b> finance (SIDBI / NBFC)</li>
+          <li><b>30% share of verified savings</b> — no savings, no fee</li>
+          <li>Monthly M&amp;V statement for owner, lender and EU buyer</li>
+        </ul>
+        <div class="out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2.2"><path d="M4 12l5 5L20 6"/></svg><span><b>Savings you can bank on</b> — and a Carbon Passport for CBAM</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hw">
+    <div class="lab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3dcd58" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>Hardware: off-the-shelf<small>e.g.</small></div>
+    <div class="items">
+      <span class="it"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7" y="6" width="10" height="5" rx="1"/></svg>Schneider PowerLogic PM2000-series meter</span>
+      <span class="it"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="8" y="8" width="8" height="12" rx="2"/><path d="M6 6a8 8 0 0 1 12 0M9 4a4 4 0 0 1 6 0" stroke-linecap="round"/></svg>PowerTag wireless sensors</span>
+      <span class="it"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="11" width="18" height="9" rx="2"/><path d="M17 11V4"/><circle cx="17" cy="4" r="1.5" fill="#fff"/></svg>Any Modbus / 4G gateway</span>
+    </div>
+  </div>
+</body>
+</html>

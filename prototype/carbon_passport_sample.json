@@ -1,0 +1,11 @@
+{
+  "product": "SG-iron pump casing (EN-GJS-500-7), HS 7325 99",
+  "installation": "Sample foundry, Coimbatore cluster",
+  "reporting_period": "FY 2026-27 (simulated)",
+  "method": "Measured site energy allocated per heat by mass; CEA grid factor",
+  "direct_emissions_t_co2_per_t": 0.013,
+  "indirect_emissions_t_co2_per_t": 0.977,
+  "electricity_kwh_per_t": 1357,
+  "precursors": "Scrap-based charge; pig-iron share and supplier values captured per heat",
+  "data_quality": "15-min metered, gap-filled <1%, audit log retained"
+}

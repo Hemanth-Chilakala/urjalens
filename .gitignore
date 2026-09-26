@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets and local config (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# Real plant / meter data (keep out of the public repo)
+data/raw/
+*.csv
+*.parquet
+*.db
+*.sqlite
+
+# Submission documents are shared privately, not in this repo
+*.pdf
+*.pptx
+*.docx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

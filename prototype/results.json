@@ -1,0 +1,301 @@
+{
+  "assumptions": {
+    "plant": {
+      "description": "Grey/SG-iron foundry, twin-track 1.5 t induction furnace, 2 shifts (06:00-22:00), exports castings to EU",
+      "production_days": 300,
+      "non_production_days": 65,
+      "heats_per_day": 12,
+      "tonnes_per_heat": 1.5,
+      "casting_yield": 0.65,
+      "furnace_power_kw": 1200
+    },
+    "baseline": {
+      "furnace_sec_kwh_per_t": 650,
+      "heat_start_hours": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21
+      ],
+      "compressor_prod_air_kw": 40,
+      "compressor_leak_share": 0.3,
+      "compressor_unload_kw": 8,
+      "compressor_left_on_24h": true,
+      "cooling_kw": 30,
+      "cooling_runs_24h": true,
+      "night_lighting_kw": 12,
+      "power_factor": 0.95
+    },
+    "urjalens": {
+      "furnace_sec_kwh_per_t": 615,
+      "compressor_leak_share": 0.1,
+      "compressor_left_on_24h": false,
+      "cooling_kw": 24,
+      "cooling_runs_24h": false,
+      "cooling_after_run_h": 2,
+      "night_lighting_kw": 5,
+      "power_factor": 0.985
+    },
+    "urjalens_conservative": {
+      "furnace_sec_kwh_per_t": 635,
+      "compressor_leak_share": 0.2,
+      "compressor_left_on_24h": false,
+      "cooling_kw": 27,
+      "cooling_runs_24h": false,
+      "cooling_after_run_h": 3,
+      "night_lighting_kw": 8,
+      "power_factor": 0.97
+    },
+    "fixed_loads_kw": {
+      "sand_plant_moulding": [
+        110,
+        6,
+        22
+      ],
+      "fettling_shot_blast": [
+        60,
+        8,
+        20
+      ],
+      "dust_collector": [
+        45,
+        6,
+        22
+      ],
+      "lighting_fans_day": [
+        25,
+        6,
+        22
+      ],
+      "office_misc": [
+        10,
+        9,
+        18
+      ]
+    },
+    "tariff": {
+      "energy_rs_per_kvah": 7.5,
+      "tod_multipliers": {
+        "solar_09_17": 0.9,
+        "peak_18_22": 1.2,
+        "normal": 1.0
+      },
+      "demand_rs_per_kva_month": 600
+    },
+    "scheduler": {
+      "moulds_initial_stock_heats": 4,
+      "mould_buffer_max_heats": 5,
+      "shift_start": 6,
+      "shift_end": 22
+    },
+    "carbon": {
+      "grid_ef_t_per_mwh": 0.72,
+      "lpg_ladle_preheat_t_co2_per_day": 0.15
+    },
+    "commercials": {
+      "kit_capex_rs": 150000,
+      "saas_rs_per_month": 6000,
+      "retrofit_capex_rs": 2500000
+    }
+  },
+  "baseline": {
+    "annual_kwh": 5301171.428571428,
+    "annual_kvah": 5580180.45112782,
+    "energy_cost_rs": 42237406.01503759,
+    "demand_cost_rs": 11649924.812030077,
+    "total_cost_rs": 53887330.827067666,
+    "max_demand_kva": 1618.045112781955,
+    "peak_window_kwh_share": 0.2937731958762887,
+    "sec_site_kwh_per_t_good": 1510.3052503052502,
+    "scope1_t": 45.0,
+    "scope2_t": 3816.843428571428,
+    "co2_t_per_t_good": 1.1002402930402928,
+    "good_castings_t": 3510.0,
+    "kwh_by_load": {
+      "induction_furnace": 3510000,
+      "sand_plant_moulding": 528000,
+      "fettling_shot_blast": 216000,
+      "dust_collector": 216000,
+      "lighting_fans_day": 120000,
+      "office_misc": 27000,
+      "compressors": 373851,
+      "cooling_water": 262800,
+      "standby_lighting": 47520
+    }
+  },
+  "urjalens": {
+    "annual_kwh": 4761933.333333334,
+    "annual_kvah": 4834450.08460237,
+    "energy_cost_rs": 34477563.45177665,
+    "demand_cost_rs": 11099289.340101523,
+    "total_cost_rs": 45576852.79187818,
+    "max_demand_kva": 1541.5679639029893,
+    "peak_window_kwh_share": 0.0672537581332735,
+    "sec_site_kwh_per_t_good": 1356.6761633428303,
+    "scope1_t": 45.0,
+    "scope2_t": 3428.5920000000006,
+    "co2_t_per_t_good": 0.9896273504273506,
+    "good_castings_t": 3510.0,
+    "kwh_by_load": {
+      "induction_furnace": 3321000,
+      "sand_plant_moulding": 528000,
+      "fettling_shot_blast": 216000,
+      "dust_collector": 216000,
+      "lighting_fans_day": 120000,
+      "office_misc": 27000,
+      "compressors": 213333,
+      "cooling_water": 100800,
+      "standby_lighting": 19800
+    }
+  },
+  "baseline_heat_hours": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16,
+    18,
+    19,
+    20,
+    21
+  ],
+  "optimised_heat_hours": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "measures": [
+    {
+      "measure": "Switch off idle loads after shift",
+      "kwh_saved": 127285.71428571362,
+      "rs_saved": 1004887.2180451155,
+      "t_co2_saved": 91.6457142857139
+    },
+    {
+      "measure": "Compressed-air leak index + repair",
+      "kwh_saved": 60952.38095238153,
+      "rs_saved": 577443.6090225503,
+      "t_co2_saved": 43.88571428571413
+    },
+    {
+      "measure": "Cooling-pump interlock + VFD",
+      "kwh_saved": 140400.0,
+      "rs_saved": 1153894.7368420959,
+      "t_co2_saved": 101.08800000000019
+    },
+    {
+      "measure": "Furnace holding-time & lid alerts",
+      "kwh_saved": 189000.0,
+      "rs_saved": 1516973.6842105389,
+      "t_co2_saved": 136.08000000000038
+    },
+    {
+      "measure": "ToD-aware heat scheduling",
+      "kwh_saved": 21599.99999999907,
+      "rs_saved": 2378131.5789473504,
+      "t_co2_saved": 15.55199999999877
+    },
+    {
+      "measure": "Power-factor (APFC) tuning",
+      "kwh_saved": 0.0,
+      "rs_saved": 1679147.2081218362,
+      "t_co2_saved": 0.0
+    }
+  ],
+  "summary": {
+    "kwh_saved": 539238.0952380942,
+    "kwh_saved_pct": 0.10172055412729963,
+    "bill_saved_rs": 8310478.035189487,
+    "bill_saved_pct": 0.15421951519289437,
+    "t_co2_saved": 388.25142857142737,
+    "net_saving_after_saas_rs": 8238478.035189487,
+    "payback_months_all_capex": 3.859936248439435,
+    "payback_months_kit_only": 0.21848695745883595
+  },
+  "conservative": {
+    "kwh_saved": 371991.4285714282,
+    "kwh_saved_pct": 0.07017155237925843,
+    "bill_saved_rs": 6294959.693047047,
+    "bill_saved_pct": 0.11681706249746338,
+    "t_co2_saved": 267.83382857142806,
+    "payback_months_all_capex": 5.110108624924945,
+    "measures": [
+      {
+        "measure": "Switch off idle loads after shift",
+        "kwh_saved": 115405.71428571362,
+        "rs_saved": 911097.7443609089,
+        "t_co2_saved": 83.0921142857137
+      },
+      {
+        "measure": "Compressed-air leak index + repair",
+        "kwh_saved": 34285.71428571455,
+        "rs_saved": 324812.0300751701,
+        "t_co2_saved": 24.685714285714766
+      },
+      {
+        "measure": "Cooling-pump interlock + VFD",
+        "kwh_saved": 125100.0,
+        "rs_saved": 1010368.4210526347,
+        "t_co2_saved": 90.07199999999966
+      },
+      {
+        "measure": "Furnace holding-time & lid alerts",
+        "kwh_saved": 81000.0,
+        "rs_saved": 650131.5789473653,
+        "t_co2_saved": 58.31999999999971
+      },
+      {
+        "measure": "ToD-aware heat scheduling",
+        "kwh_saved": 16200.0,
+        "rs_saved": 2396605.263157904,
+        "t_co2_saved": 11.664000000000215
+      },
+      {
+        "measure": "Power-factor (APFC) tuning",
+        "kwh_saved": 0.0,
+        "rs_saved": 1001944.6554530635,
+        "t_co2_saved": 0.0
+      }
+    ]
+  },
+  "tod_sensitivity": [
+    {
+      "solar_mult": 0.95,
+      "peak_mult": 1.1,
+      "saving_rs": 7227045.628029473,
+      "saving_pct": 0.13459613070342444
+    },
+    {
+      "solar_mult": 0.9,
+      "peak_mult": 1.2,
+      "saving_rs": 8310478.035189487,
+      "saving_pct": 0.15421951519289437
+    },
+    {
+      "solar_mult": 0.8,
+      "peak_mult": 1.2,
+      "saving_rs": 8528286.248616457,
+      "saving_pct": 0.16452615536470516
+    }
+  ]
+}

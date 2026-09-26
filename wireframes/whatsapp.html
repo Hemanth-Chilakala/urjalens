@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>UrjaLens Saathi - WhatsApp mockup</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:430px;height:900px;overflow:hidden}
+  body{font-family:"Segoe UI","Nirmala UI",system-ui,sans-serif;color:#0b0b0b;background:#efeae2;display:flex;flex-direction:column;font-size:14.5px;line-height:1.4}
+  .status{height:30px;background:#0b3d2e;color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+  .status .ic{display:flex;gap:6px;align-items:center}
+  .header{height:62px;background:#0b3d2e;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px 0 8px}
+  .av{width:40px;height:40px;border-radius:50%;background:#fcfcfb;display:grid;place-items:center;flex:none}
+  .who{flex:1;line-height:1.2}
+  .who b{font-size:16px;font-weight:600;display:flex;align-items:center;gap:5px}
+  .who span{font-size:12px;opacity:.8}
+  .hicons{display:flex;gap:18px;align-items:center}
+  .chat{flex:1;padding:10px 12px 10px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;overflow:hidden;
+    background-color:#efeae2;
+    background-image:radial-gradient(#e2dcd1 1px,transparent 1px);background-size:18px 18px}
+  .day{align-self:center;background:#fcfcfb;color:#52514e;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:7px;box-shadow:0 1px .5px rgba(0,0,0,.08);margin:4px 0}
+  .enc{align-self:center;background:#fdf6d8;color:#52514e;font-size:11.5px;padding:5px 10px;border-radius:7px;text-align:center;max-width:330px;margin-bottom:2px}
+  .msg{max-width:84%;padding:7px 9px 5px;border-radius:8px;box-shadow:0 1px .5px rgba(0,0,0,.12);position:relative}
+  .in{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+  .out{align-self:flex-end;background:#d9fdd3;border-top-right-radius:2px}
+  .meta{font-size:11px;color:#6b6a66;text-align:right;margin-top:2px;display:flex;justify-content:flex-end;gap:4px;align-items:center}
+  .ta{font-weight:600}
+  .alert{border-left:4px solid #d03b3b}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#8e1f1f;background:#fbe7e7;border-radius:10px;padding:2px 8px;margin-bottom:4px}
+  .quick{display:flex;gap:6px;margin-top:-4px;align-self:flex-start;max-width:84%;width:84%}
+  .quick span{flex:1;background:#fff;border-radius:8px;text-align:center;color:#0b3d2e;font-weight:600;font-size:13px;padding:7px 4px;box-shadow:0 1px .5px rgba(0,0,0,.12)}
+  .score{display:flex;align-items:center;gap:10px;margin-top:6px;padding:7px 9px;background:#f3f6f2;border-radius:6px}
+  .ring{flex:none}
+  .voice{display:flex;align-items:center;gap:10px;width:300px}
+  .play{width:34px;height:34px;border-radius:50%;background:#0b3d2e;display:grid;place-items:center;flex:none}
+  .wave{flex:1;display:flex;align-items:center;gap:2px;height:28px}
+  .wave i{display:block;width:3px;border-radius:2px;background:#9fb7ad}
+  .wave i.p{background:#0b3d2e}
+  .vlabel{font-size:12px;color:#52514e;display:flex;align-items:center;gap:5px;margin-top:3px}
+  .input{height:62px;display:flex;align-items:center;gap:8px;padding:0 8px 6px;background:#efeae2}
+  .box{flex:1;height:46px;background:#fff;border-radius:23px;display:flex;align-items:center;gap:10px;padding:0 14px;color:#8a8984;font-size:15px}
+  .mic{width:46px;height:46px;border-radius:50%;background:#0b3d2e;display:grid;place-items:center;flex:none}
+</style>
+</head>
+<body>
+  <div class="status"><span>22:25</span><span class="ic">
+    <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx=".5"/><rect x="4.3" y="5" width="3" height="6" rx=".5"/><rect x="8.6" y="2.5" width="3" height="8.5" rx=".5"/><rect x="12.9" y="0" width="3" height="11" rx=".5"/></svg>
+    <span style="font-size:11px">4G</span>
+    <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x=".5" y=".5" width="20" height="11" rx="2.5" stroke="#fff"/><rect x="2" y="2" width="14" height="8" rx="1.2" fill="#fff"/><rect x="21.5" y="4" width="2" height="4" rx="1" fill="#fff"/></svg>
+  </span></div>
+  <div class="header">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>
+    <div class="av"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#0b3d2e" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#3dcd58"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#0b3d2e" stroke-width="2"/></svg></div>
+    <div class="who"><b>UrjaLens Saathi <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3dcd58"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#0b3d2e" stroke-width="2.6" fill="none"/></svg></b><span>Business account · Sri Murugan Castings</span></div>
+    <div class="hicons">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>
+      <svg width="4" height="18" viewBox="0 0 4 18" fill="#fff"><circle cx="2" cy="2" r="2"/><circle cx="2" cy="9" r="2"/><circle cx="2" cy="16" r="2"/></svg>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="day">TODAY</div>
+    <div class="enc">Shift supervisor alerts for Ravi · Tamil + English</div>
+
+    <div class="msg in">
+      <div><span class="ta">காலை வணக்கம் Ravi!</span> Good morning.</div>
+      <div style="margin-top:4px">Today's plan: <b>12 heats</b>, finish melting by <b>18:00</b>.</div>
+      <div style="margin-top:4px">Cheapest window: <b>09:00–17:00</b> (solar tariff).</div>
+      <div class="meta">06:05</div>
+    </div>
+
+    <div class="msg in alert">
+      <div class="tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="#d03b3b"><path d="M12 2l10 18H2z"/><path d="M12 9v5M12 16.5v.5" stroke="#fff" stroke-width="2.4"/></svg>Alert · Critical</div>
+      <div><b>Compressor is ON but no production.</b></div>
+      <div style="margin-top:3px">Wasting ~<b>₹1,600</b> tonight.</div>
+      <div style="margin-top:6px;color:#52514e;font-size:13.5px">Reply <b style="color:#0b0b0b">1</b> = switched off, <b style="color:#0b0b0b">2</b> = needed (reason).</div>
+      <div class="meta">22:20</div>
+    </div>
+    <div class="quick"><span>1 · Switched off</span><span>2 · Needed</span></div>
+
+    <div class="msg out">
+      <div style="min-width:44px">1</div>
+      <div class="meta">22:23 <svg width="17" height="11" viewBox="0 0 17 11" fill="none" stroke="#1d8fe0" stroke-width="1.6"><path d="M1 6l3 3 6-7M7 9l1 1 7-8"/></svg></div>
+    </div>
+
+    <div class="msg in">
+      <div><span class="ta">நன்றி!</span> Saved <b>₹1,600</b>.</div>
+      <div class="score">
+        <svg class="ring" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" stroke="#dfe6e2" stroke-width="4" fill="none"/><circle cx="20" cy="20" r="16" stroke="#0b3d2e" stroke-width="4" fill="none" stroke-dasharray="82.4 100.5" stroke-linecap="round" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#0b0b0b" font-family="Segoe UI">82</text></svg>
+        <div style="font-size:13px;line-height:1.35">Plant score this week: <b>82/100</b><br><span style="color:#52514e">Rank <b style="color:#0b0b0b">#3</b> in Coimbatore cluster</span></div>
+      </div>
+      <div class="meta">22:24</div>
+    </div>
+
+    <div class="msg in">
+      <div class="voice">
+        <div class="play"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l14 8-14 8z"/></svg></div>
+        <div class="wave" id="wave"></div>
+      </div>
+      <div class="vlabel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#52514e" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z" fill="#52514e"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>Voice summary in Tamil <span style="margin-left:auto">0:24</span></div>
+      <div class="meta">22:25</div>
+    </div>
+  </div>
+
+  <div class="input">
+    <div class="box">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a8984" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0"/><circle cx="9" cy="10" r=".8" fill="#8a8984"/><circle cx="15" cy="10" r=".8" fill="#8a8984"/></svg>
+      <span style="flex:1">Message</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a8984" stroke-width="1.8"><path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4L16 7.5"/></svg>
+    </div>
+    <div class="mic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+  </div>
+<script>
+  const w=document.getElementById('wave');
+  const hs=[8,14,20,12,24,18,10,16,26,22,14,9,18,24,20,12,8,15,22,26,18,11,16,20,13,9,17,23,15,10,7,12,18,14,9,6];
+  hs.forEach((h,i)=>{const b=document.createElement('i');b.style.height=h+'px';if(i<9)b.className='p';w.appendChild(b);});
+</script>
+</body>
+</html>
