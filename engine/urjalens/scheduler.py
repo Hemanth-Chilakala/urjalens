@@ -298,14 +298,18 @@ def optimise(inp: ScheduleInputs, time_limit_s: float = 10.0) -> ScheduleResult:
         return result("error")
     ordered = sorted((int(index % choices), int(index // choices)) for index in selected)
     starts, ps = [_datetime(inp, t) for t, _ in ordered], [f for _, f in ordered]
-    binding = []
-    for k in range(slots):
-        stamp = _datetime(inp, k).strftime("%H:%M")
-        if abs(ready[k] - cumulative[k]) < SLACK_TOLERANCE:
-            binding.append(f"Mould readiness limits heats before {stamp}")
-        if abs(ready[k] + inp.mould_rate_per_slot - cumulative[k] - inp.buffer_max) < SLACK_TOLERANCE:
-            binding.append(f"Floor buffer full at {stamp}")
-        if abs(inp.contract_demand_kva * inp.power_factor - base[k] - inp.furnace_kw * activity[k]) < SLACK_TOLERANCE:
-            end = _datetime(inp, k + 1).strftime("%H:%M")
-            binding.append(f"Contract demand binding {stamp}–{end}")
+    # Compact consecutive active slots before presenting constraints to operators.
+    ranges = []
+    masks = (
+        ("Mould readiness limits starts", abs(ready - cumulative) < SLACK_TOLERANCE),
+        ("Floor buffer full", abs(ready + inp.mould_rate_per_slot - cumulative - inp.buffer_max) < SLACK_TOLERANCE),
+        ("Contract demand binding", abs(inp.contract_demand_kva * inp.power_factor - base - inp.furnace_kw * activity) < SLACK_TOLERANCE),
+    )
+    for order, (label, mask) in enumerate(masks):
+        edges = np.flatnonzero(np.diff(np.r_[False, mask, False]))
+        for first, last in zip(edges[::2], edges[1::2]):
+            start = _datetime(inp, int(first)).strftime("%H:%M")
+            end = _datetime(inp, int(last)).strftime("%H:%M")
+            ranges.append((int(first), order, f"{label} {start}–{end}"))
+    binding = [text for _, _, text in sorted(ranges)[:6]]
     return result(status, starts, ps, cost_of_starts(inp, starts, ps), binding)

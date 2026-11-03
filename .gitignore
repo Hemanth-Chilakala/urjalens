@@ -47,3 +47,8 @@ engine/tests/fixtures/wp3_demo_results.json
 artifacts/
 .pytest_tmp*/
 data/*.db*
+!.env.example
+api/overview_sample.json
+api/performance.json
+data/test_report.json
+api/headline_report.json

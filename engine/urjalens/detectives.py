@@ -276,7 +276,8 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
             values["action"] = action
             text = f"{energy / duration:.0f} kW for {duration:.1f} h \u00b7 {rupees(cost_day)} today \u00b7 {action}"
             if detective in ("power_factor", "peak_melting", "max_demand"):
-                text = f"{rupees(monthly if detective == 'max_demand' else cost_day)} avoidable \u00b7 {action}"
+                period = "per month avoidable" if detective == "max_demand" else "today"
+                text = f"{rupees(monthly if detective == 'max_demand' else cost_day)} {period} \u00b7 {action}"
             findings.append(Finding(id=f"{detective}:{root}:{first.date()}", detective=detective,
                 severity="critical" if monthly >= CRITICAL_RS else ("warning" if monthly >= WARNING_RS else "info"),
                 title=fact_title.format(start=first.strftime("%H:%M"), end=last.strftime("%H:%M")), body=text,
@@ -385,7 +386,7 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
     limit = cfg.plant.contract_demand_kva * DEMAND_ALERT_SHARE
     for day, values in blocks.groupby(blocks.index.normalize()):
         highest = float(values.max())
-        if highest <= limit:
+        if not np.isfinite(highest) or highest <= limit:
             continue
         stamp = values.idxmax()
         mask = (idx >= stamp) & (idx < stamp + pd.Timedelta(minutes=cfg.tariff.md_interval_min))

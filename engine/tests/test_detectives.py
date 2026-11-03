@@ -48,6 +48,22 @@ def test_all_eight_rules_and_stable_findings(twin, detected, findings):
     assert [f.to_dict() for f in a] == [f.to_dict() for f in b]
 
 
+def test_finding_bodies_name_the_cost_period(findings):
+    for finding in findings:
+        if finding.detective == "max_demand":
+            assert "per month avoidable" in finding.body
+        else:
+            assert f"{rupees(finding.params['rs_per_occurrence'])} today" in finding.body
+    pf = next(f for f in findings if f.detective == "power_factor")
+    assert "avoidable" not in pf.body
+
+
+def test_incomplete_demand_block_is_not_a_demand_finding(twin, detected):
+    frame = twin.readings.iloc[:10]
+    result = run_detectives(frame, detected.iloc[:0], twin.cfg, frame.index[0], frame.index[-1] + pd.Timedelta(minutes=1))
+    assert not any(f.detective == "max_demand" for f in result)
+
+
 def test_clean_reporting_days_have_no_critical_false_alarm(twin, findings):
     clean = 0
     for value in twin.phases.loc[twin.phases.phase == "reporting", "date"]:

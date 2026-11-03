@@ -193,3 +193,19 @@ def test_zero_heats_when_heat_duration_exceeds_horizon():
                  buffer_max=0, baseline_starts=[])
     result = optimise(inp)
     assert result.status == "optimal" and result.starts == [] and result.cost_rs == 0
+
+
+def test_binding_constraints_are_compact_sorted_ranges():
+    inp = hourly(n_heats=12, furnace_kw=800, base_load_kw=np.full(16, 100.), contract_demand_kva=900)
+    result = optimise(inp)
+    assert 1 <= len(result.binding_constraints) <= 6
+    times = []
+    for text in result.binding_constraints:
+        span = text.split()[-1]
+        start, end = span.split("–")
+        assert start < end
+        times.append(start)
+    assert times == sorted(times)
+    demand = [text for text in result.binding_constraints if text.startswith("Contract demand")]
+    assert demand
+    assert any(int(text[-5:-3]) - int(text[-11:-9]) > 1 for text in demand)
