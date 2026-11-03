@@ -45,3 +45,5 @@ engine/tests/fixtures/wp3_demo_results.json
 !engine/tests/fixtures/*.csv
 .pytest_tmp/
 artifacts/
+.pytest_tmp*/
+data/*.db*
