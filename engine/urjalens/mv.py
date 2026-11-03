@@ -1,0 +1,203 @@
+"""Whole-facility Option C regression and adjusted-baseline savings estimates.
+
+Fit statistics and uncertainty follow the supplied ASHRAE Guideline 14 method.
+They quantify regression error; non-routine adjustments and meter uncertainty
+require a site-specific M&V plan and are not inferred by this module.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Sequence
+
+import numpy as np
+import pandas as pd
+from scipy.stats import t as student_t
+
+# Fractions, not percentage points. Daily is interpolated between the published
+# hourly and monthly guidance; it is a project acceptance criterion.
+ASHRAE_LIMITS = {"monthly": (0.15, 0.05), "hourly": (0.30, 0.10), "daily": (0.25, 0.10)}
+
+
+@dataclass
+class BaselineModel:
+    target: str
+    features: list[str]
+    coef: dict[str, float]
+    intercept: float
+    n: int
+    p: int
+    r2: float
+    adj_r2: float
+    cv_rmse: float
+    nmbe: float
+    rmse: float
+    rho: float
+    n_effective: float
+    t_stat_90: float
+    ashrae: dict
+    resolution: str
+
+
+def _numeric(df: pd.DataFrame, columns: Sequence[str]) -> np.ndarray:
+    missing = [column for column in columns if column not in df]
+    if missing:
+        raise ValueError(f"Missing columns: {', '.join(missing)}")
+    try:
+        values = df[list(columns)].to_numpy(dtype=float)
+    except (ValueError, TypeError) as exc:
+        raise ValueError("Model inputs must be numeric (bools are accepted as 0/1)") from exc
+    if not np.isfinite(values).all():
+        raise ValueError("Model inputs must contain only finite values; select complete points explicitly")
+    return values
+
+
+def _ols(df: pd.DataFrame, target: str, features: list[str]) -> tuple:
+    x = np.column_stack([np.ones(len(df)), _numeric(df, features)])
+    y = _numeric(df, [target]).ravel()
+    n, p = x.shape  # p includes the intercept: the residual degrees of freedom are n-p.
+    if n <= p:
+        raise ValueError(f"Too few points: need more than {p} observations for {p} fitted parameters")
+    if np.linalg.matrix_rank(x) < p:
+        raise ValueError("Constant or collinear features make the baseline rank deficient")
+    if y.mean() <= 0:
+        raise ValueError("Mean baseline target must be positive for CV(RMSE) and NMBE")
+    coef, _, _, _ = np.linalg.lstsq(x, y, rcond=None)
+    residual = y - x @ coef
+    sse = float(residual @ residual)
+    sst = float(np.sum((y - y.mean()) ** 2))
+    # A constant target has no defined R². Reject it instead of inventing a score.
+    if sst <= np.finfo(float).eps * max(1, float(y @ y)):
+        raise ValueError("Constant target has undefined R²")
+    r2 = 1 - sse / sst
+    adjusted = 1 - (sse / (n - p)) / (sst / (n - 1))
+    return coef, residual, y, p, r2, adjusted
+
+
+def fit_baseline(df: pd.DataFrame, target: str = "kwh",
+                 features: Sequence[str] = ("liquid_t", "production_day"),
+                 mask: pd.Series | None = None, resolution: str = "daily",
+                 try_extra: Sequence[str] = ("heats",)) -> BaselineModel:
+    """OLS with an intercept; add optional features only if adjusted R² improves.
+
+    CV(RMSE)=sqrt(SSE/(n-p))/mean(y); NMBE=sum(y-yhat)/((n-p)mean(y)).
+    Both are fractions. p counts all fitted coefficients including the intercept.
+    Lag-1 residual Pearson correlation assumes observations are equally spaced
+    and chronological; dates, when present, are sorted before estimating it.
+    """
+    if resolution not in ASHRAE_LIMITS:
+        raise ValueError("resolution must be daily, hourly or monthly")
+    if len(set(features)) != len(features) or target in features:
+        raise ValueError("Features must be unique and cannot include the target")
+    try:
+        frame = df.loc[mask].copy() if mask is not None else df.copy()
+    except (ValueError, KeyError, pd.errors.IndexingError) as exc:
+        raise ValueError("mask must align with the baseline DataFrame") from exc
+    if "date" in frame:
+        frame = frame.sort_values("date", kind="stable")
+    chosen = list(features)
+    fit = _ols(frame, target, chosen)
+    for extra in try_extra:
+        if extra not in frame or extra in chosen or extra == target:
+            continue
+        # Collinear optional predictors (e.g. heats proportional to tonnes) are
+        # unidentifiable; missing/non-finite optional data remain explicit errors.
+        _numeric(frame, [extra])
+        x = np.column_stack([np.ones(len(frame)), _numeric(frame, [*chosen, extra])])
+        if x.shape[0] <= x.shape[1] or np.linalg.matrix_rank(x) < x.shape[1]:
+            continue
+        candidate = _ols(frame, target, [*chosen, extra])
+        if candidate[-1] > fit[-1] + 1e-12:
+            chosen.append(extra)
+            fit = candidate
+    coef, residual, y, p, r2, adjusted = fit
+    n = len(frame)
+    rmse = float(np.sqrt(residual @ residual / (n - p)))
+    cv = rmse / float(y.mean())
+    nmbe = float(residual.sum() / ((n - p) * y.mean()))
+    # Exact fits have roundoff residuals, not identifiable serial correlation.
+    if rmse < np.finfo(float).eps ** 0.5 * float(y.mean()) or n < 3:
+        rho = 0.0
+    elif np.std(residual[:-1]) == 0 or np.std(residual[1:]) == 0:
+        rho = 0.0
+    else:
+        rho = float(np.clip(np.corrcoef(residual[:-1], residual[1:])[0, 1], -1 + 1e-9, 1 - 1e-9))
+    effective = n * (1 - rho) / (1 + rho)
+    # Student t is two-sided 90%. A one-df floor is conservative when the
+    # effective sample is smaller than the model dimension; disclose n_effective.
+    t90 = float(student_t.ppf(0.95, max(1.0, effective - p)))
+    cv_limit, nmbe_limit = ASHRAE_LIMITS[resolution]
+    ashrae = {"cv_rmse_ok": bool(cv <= cv_limit), "nmbe_ok": bool(abs(nmbe) <= nmbe_limit),
+              "limits": {"cv_rmse": cv_limit, "nmbe": nmbe_limit}, "resolution": resolution}
+    return BaselineModel(target, chosen, dict(zip(chosen, map(float, coef[1:]))), float(coef[0]),
+                         n, p, float(r2), float(adjusted), cv, nmbe, rmse, rho, effective, t90,
+                         ashrae, resolution)
+
+
+def predict(model: BaselineModel, df: pd.DataFrame) -> pd.Series:
+    """Adjusted baseline at the reporting period's actual independent variables."""
+    x = _numeric(df, model.features)
+    values = model.intercept + x @ np.array([model.coef[name] for name in model.features])
+    return pd.Series(values, index=df.index, name="baseline")
+
+
+def verify_savings(model: BaselineModel, reporting: pd.DataFrame,
+                   rate_rs_per_kwh: float | pd.Series, date_col: str = "date") -> dict:
+    """Avoided energy and two-sided 90% regression uncertainty.
+
+    ASHRAE G14 fractional savings uncertainty:
+    ΔE/E = 1.26*t*CV*sqrt[(n/n′)*(1+2/n)*(1/m)] / |F|,
+    n′=n*(1-rho)/(1+rho), F=avoided energy / adjusted-baseline energy.
+    For cumulative k points, absolute uncertainty is the reporting mean adjusted
+    baseline times 1.26*t*CV*sqrt[(n/n′)*(1+2/n)*k]. Thus bands grow as sqrt(k),
+    rather than adding the final uncertainty at every point. This assumes a
+    stationary residual variance, regular observations and no non-routine change.
+    Rates are effective Rs/kWh (including PF/ToD if applicable), not Rs/kVAh.
+    """
+    if reporting.empty:
+        raise ValueError("Reporting period must contain at least one point")
+    if date_col not in reporting:
+        raise ValueError(f"Missing date column: {date_col}")
+    order = reporting[date_col].sort_values(kind="stable").index
+    if not reporting.index.is_unique:
+        raise ValueError("Reporting index must be unique for rate alignment")
+    frame = reporting.loc[order]
+    baseline = predict(model, frame).to_numpy()
+    actual = _numeric(frame, [model.target]).ravel()
+    if baseline.sum() <= 0:
+        raise ValueError("Adjusted-baseline total must be positive")
+    if isinstance(rate_rs_per_kwh, pd.Series):
+        if not rate_rs_per_kwh.index.is_unique:
+            raise ValueError("Rate Series index must be unique")
+        rates = rate_rs_per_kwh.reindex(frame.index).to_numpy(dtype=float)
+    else:
+        rates = np.full(len(frame), float(rate_rs_per_kwh))
+    if not np.isfinite(rates).all() or (rates < 0).any():
+        raise ValueError("Rates must be finite, non-negative and aligned to reporting points")
+    saving = baseline - actual
+    avoided = float(saving.sum())
+    fraction = avoided / float(baseline.sum())
+    coefficient = 1.26 * model.t_stat_90 * model.cv_rmse * np.sqrt(
+        model.n / model.n_effective * (1 + 2 / model.n))
+    cumulative_uncertainty = baseline.mean() * coefficient * np.sqrt(np.arange(1, len(frame) + 1))
+    absolute = float(cumulative_uncertainty[-1])
+    fractional = absolute / abs(avoided) if avoided != 0 else (0.0 if absolute == 0 else float("inf"))
+    cumulative = np.cumsum(saving)
+    provenance = reporting.attrs.get("provenance", "simulated")
+    if "provenance" in frame:
+        sources = frame["provenance"].dropna().unique()
+        if len(sources) > 1:
+            raise ValueError("Verify reporting periods with a single provenance at a time")
+        if len(sources) == 1:
+            provenance = sources[0]
+    def iso(value):
+        return value.isoformat() if hasattr(value, "isoformat") else str(value)
+
+    series = [{"date": iso(day), "baseline": float(b), "actual": float(a), "saving": float(s),
+               "cum_saving": float(c), "cum_lo": float(c - u), "cum_hi": float(c + u)}
+              for day, b, a, s, c, u in zip(frame[date_col], baseline, actual, saving, cumulative,
+                                           cumulative_uncertainty)]
+    return {"avoided_kwh": avoided, "avoided_pct": fraction, "avoided_rs": float(saving @ rates),
+            "fractional_uncertainty_90": fractional, "absolute_uncertainty_kwh_90": absolute,
+            "meets_50pct_rule": bool(avoided > 0 and fractional < 0.5),
+            "series": series, "model": asdict(model), "provenance": provenance}
