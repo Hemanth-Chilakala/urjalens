@@ -54,6 +54,7 @@ DAILY_COLUMNS = (
     "max_demand_kva",     # highest 15-min average kVA of the day
     "power_factor",       # kWh / kVAh for the day
     "sec_kwh_per_t_good", # kwh / good_t (NaN on non-production days)
+    "coverage",           # share of the day's minutes with incomer data (0..1)
 )
 
 
