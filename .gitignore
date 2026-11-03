@@ -28,3 +28,13 @@ data/raw/
 Thumbs.db
 .vscode/
 .idea/
+
+# Build outputs
+*.egg-info/
+node_modules/
+web/dist/
+api/static/
+.pytest_cache/
+
+# Public datasets we redistribute (with licence) are allowed
+!data/public/**
