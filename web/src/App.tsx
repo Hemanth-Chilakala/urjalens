@@ -1,0 +1,286 @@
+import { lazy, Suspense, useEffect, useState } from "react";
+import {
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import {
+  ArrowRight,
+  ChevronLeft,
+  Menu,
+  MessageCircle,
+  Play,
+  X,
+} from "lucide-react";
+import { fixtureMode, usePlant } from "./api/client";
+import { Skeleton } from "./components/ui";
+import { WhatsApp } from "./components/WhatsApp";
+const Overview = lazy(() => import("./pages/Overview"));
+const Heats = lazy(() => import("./pages/Heats"));
+const Actions = lazy(() => import("./pages/Actions"));
+const Scheduler = lazy(() => import("./pages/Scheduler"));
+const Savings = lazy(() => import("./pages/Savings"));
+const Carbon = lazy(() => import("./pages/Carbon"));
+const Decarbonise = lazy(() => import("./pages/Decarbonise"));
+const Impact = lazy(() => import("./pages/Impact"));
+const Evidence = lazy(() => import("./pages/Evidence"));
+const nav = [
+  ["/", "Overview"],
+  ["/heats", "Heats"],
+  ["/actions", "Actions"],
+  ["/scheduler", "Scheduler"],
+  ["/savings", "Savings"],
+  ["/carbon", "Carbon"],
+  ["/decarbonise", "Decarbonise"],
+  ["/impact", "Impact"],
+  ["/evidence", "Evidence"],
+];
+const steps = [
+  {
+    route: "/",
+    title: "Your plant, at a glance",
+    body: "Read the five operating KPIs, then follow the load against India’s time-of-day tariff. Every claim carries its source.",
+    target: "overview-load",
+  },
+  {
+    route: "/actions",
+    title: "Turn waste into accountable work",
+    body: "Each finding has an owner, an energy window and a transparent savings basis. Assign it, inspect the evidence, then close the loop.",
+    target: "action-inbox",
+  },
+  {
+    route: "/scheduler",
+    title: "A production plan that respects constraints",
+    body: "Change heats, mould capacity, demand or solar. The optimiser finds a feasible lower-cost schedule, with its solver status exposed.",
+    target: "schedule-controls",
+  },
+  {
+    route: "/savings",
+    title: "Verify savings against a fair baseline",
+    body: "Production-adjusted M&V separates an actual improvement from a lighter production day. Inspect the uncertainty and model fit.",
+    target: "mv-verified",
+  },
+  {
+    route: "/carbon",
+    title: "Give your buyer a defensible passport",
+    body: "Direct and precursor emissions form CBAM embedded carbon. Electricity is disclosed separately for the buyer’s Scope 3.",
+    target: "carbon-passport",
+  },
+  {
+    route: "/decarbonise",
+    title: "Choose the next investment with evidence",
+    body: "Compare solar sizes, self-consumption and financial returns. Fuel switching reports when grid electricity does not cut carbon.",
+    target: "solar-planner",
+  },
+  {
+    route: "/evidence",
+    title: "Audit the product’s claims",
+    body: "See what runs on a digital twin, what was tested on real meter data, and which assumptions still need site validation.",
+    target: "evidence-real",
+  },
+];
+export default function App() {
+  const plant = usePlant();
+  const [chat, setChat] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [clock, setClock] = useState(new Date());
+  const [tour, setTour] = useState<number | null>(null);
+  const [seen, setSeen] = useState(
+    () => localStorage.getItem("urjalens-tour-seen") === "1",
+  );
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const id = setInterval(() => setClock(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    setMenu(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  useEffect(() => {
+    const open = () => setChat(true);
+    window.addEventListener("urjalens:whatsapp", open);
+    return () => window.removeEventListener("urjalens:whatsapp", open);
+  }, []);
+  useEffect(() => {
+    if (tour === null) return;
+    const step = steps[tour];
+    navigate(step.route);
+    const id = setTimeout(() => {
+      document.getElementById(step.target)?.classList.add("tour-highlight");
+    }, 500);
+    return () => {
+      clearTimeout(id);
+      document
+        .querySelectorAll(".tour-highlight")
+        .forEach((e) => e.classList.remove("tour-highlight"));
+    };
+  }, [tour, navigate]);
+  const closeTour = () => {
+    localStorage.setItem("urjalens-tour-seen", "1");
+    setSeen(true);
+    setTour(null);
+  };
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="topbar">
+        <div className="topbar-main">
+          <NavLink to="/" className="brand" aria-label="UrjaLens home">
+            <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+              <circle
+                cx="16"
+                cy="16"
+                r="12"
+                fill="none"
+                stroke="#3dcd58"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M16 2v6M16 24v6M2 16h6M24 16h6"
+                stroke="#3dcd58"
+                strokeWidth="2"
+              />
+              <circle cx="16" cy="16" r="5" fill="#3dcd58" />
+            </svg>
+            <span>UrjaLens</span>
+          </NavLink>
+          <div className="plant-identity">
+            <strong>{plant.data?.name ?? "Plant intelligence"}</strong>
+            <span>
+              {plant.data
+                ? `${plant.data.city} · ${plant.data.description}`
+                : plant.isError
+                  ? "Plant profile unavailable"
+                  : "Connecting to your plant…"}
+            </span>
+          </div>
+          <div className="topbar-right">
+            {fixtureMode && <span className="fixture-badge">Fixture data</span>}
+            <time className="live-clock" dateTime={clock.toISOString()}>
+              <span className="online-dot" />
+              {new Intl.DateTimeFormat("en-IN", {
+                timeZone: "Asia/Kolkata",
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              }).format(clock)}{" "}
+              IST
+            </time>
+            <button
+              className="chat-toggle"
+              aria-label="Open WhatsApp panel"
+              onClick={() => setChat(true)}
+            >
+              <MessageCircle size={18} />
+              <span>WhatsApp</span>
+            </button>
+            <span className="avatar" aria-label="Signed in as SK">
+              SK
+            </span>
+            <button
+              className="mobile-menu icon-button"
+              aria-label="Toggle navigation"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X size={21} /> : <Menu size={21} />}
+            </button>
+          </div>
+        </div>
+        <div className={`nav-row ${menu ? "expanded" : ""}`}>
+          <nav aria-label="Main navigation">
+            {nav.map(([path, name]) => (
+              <NavLink key={path} to={path} end={path === "/"}>
+                {name}
+              </NavLink>
+            ))}
+          </nav>
+          <button className="tour-button" onClick={() => setTour(0)}>
+            <Play size={13} />
+            {seen ? "Replay guided tour" : "Guided tour"}
+            <span>7 steps</span>
+          </button>
+        </div>
+      </header>
+      <main id="main">
+        <Suspense fallback={<Skeleton />}>
+          <Routes>
+            <Route path="/" element={<Overview />} />
+            <Route path="heats" element={<Heats />} />
+            <Route path="actions" element={<Actions />} />
+            <Route path="scheduler" element={<Scheduler />} />
+            <Route path="savings" element={<Savings />} />
+            <Route path="carbon" element={<Carbon />} />
+            <Route path="decarbonise" element={<Decarbonise />} />
+            <Route path="impact" element={<Impact />} />
+            <Route path="evidence" element={<Evidence />} />
+            <Route
+              path="*"
+              element={
+                <div className="empty">
+                  <h1>Page not found</h1>
+                  <NavLink to="/">Return to Overview</NavLink>
+                </div>
+              }
+            />
+          </Routes>
+        </Suspense>
+        <footer className="app-footer">
+          <span>UrjaLens · Energy intelligence, made actionable.</span>
+          <span>Transparent models. Traceable savings.</span>
+        </footer>
+      </main>
+      {chat && <WhatsApp onClose={() => setChat(false)} />}{" "}
+      {tour !== null && (
+        <div
+          className="tour-shade"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Guided product tour"
+        >
+          <div className="tour-callout">
+            <div className="tour-top">
+              <span>PRODUCT WALKTHROUGH · {tour + 1} OF 7</span>
+              <button
+                autoFocus
+                onClick={closeTour}
+                aria-label="Dismiss guided tour"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <h2>{steps[tour].title}</h2>
+            <p>{steps[tour].body}</p>
+            <div className="tour-dots">
+              {steps.map((_, i) => (
+                <span key={i} className={i === tour ? "active" : ""} />
+              ))}
+            </div>
+            <div className="button-row">
+              <button disabled={tour === 0} onClick={() => setTour(tour - 1)}>
+                <ChevronLeft size={14} />
+                Back
+              </button>
+              <button
+                className="primary"
+                onClick={() => (tour === 6 ? closeTour() : setTour(tour + 1))}
+              >
+                {tour === 6 ? "Finish tour" : "Next screen"}
+                <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

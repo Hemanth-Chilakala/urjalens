@@ -1,0 +1,321 @@
+﻿import { useState } from "react";
+import { FlaskConical, Search, ShieldCheck, Terminal } from "lucide-react";
+import { fixtureMode, useValidation } from "../api/client";
+import {
+  Card,
+  Metric,
+  PageTitle,
+  ProvenanceTag,
+  QueryView,
+} from "../components/ui";
+import { Plot } from "../components/charts";
+import { num, pct, rs } from "../lib/format";
+export default function Evidence() {
+  const q = useValidation();
+  const [search, setSearch] = useState("");
+  return (
+    <>
+      <PageTitle
+        title="Open the evidence. Audit the claim."
+        description="Measured validation, twin ground truth and every assumption behind the product."
+        provenance="measured"
+      />
+      <div className="info-note evidence-intro">
+        <ShieldCheck size={19} />
+        <span>
+          <strong>Different sources. Clear boundaries.</strong> Foundry
+          operations are simulated. UCI steel-plant validation uses real meter
+          readings. Investment and scale-up results are modelled; configured
+          inputs are assumptions.
+          {fixtureMode
+            ? " Fixture mode is active: all values on this page are development examples, including the measured-data response."
+            : ""}
+        </span>
+      </div>
+      <QueryView query={q}>
+        {(d) => (
+          <>
+            <Card
+              id="evidence-real"
+              title="Real meter data · UCI steel plant"
+              sub={`${num(d.real_data.dataset.rows)} readings · ${d.real_data.dataset.interval_min}-minute meter data · DAEWOO Steel, Korea, 2018 · CC BY 4.0`}
+              provenance={d.real_data.provenance}
+              className="section-gap"
+            >
+              <div className="metric-grid four inset-metrics">
+                <Metric
+                  label="Energy-weighted power factor"
+                  value={num(d.real_data.power_factor.energy_weighted_pf, 3)}
+                  provenance="measured"
+                />
+                <Metric
+                  label="Peak energy exposure"
+                  value={pct(d.real_data.tod.peak_kwh_share)}
+                  provenance="measured"
+                />
+                <Metric
+                  label="Night idle baseload"
+                  value={num(d.real_data.idle_baseload.night_median_kw, 1)}
+                  unit="kW"
+                  provenance="measured"
+                />
+                <Metric
+                  label="Load factor"
+                  value={pct(d.real_data.demand.load_factor)}
+                  provenance="measured"
+                />
+              </div>
+              <div className="grid-two">
+                <Plot
+                  data={d.real_data.series.daily_profiles}
+                  x="hour"
+                  xType="number"
+                  unit="kW"
+                  series={[
+                    { key: "weekday_kw", label: "Weekday" },
+                    { key: "weekend_kw", label: "Weekend", color: "#898781" },
+                  ]}
+                  summary="Mean hourly weekday and weekend demand from measured Korean steel-plant readings. Clock is local to the source dataset."
+                />
+                <div className="stat-list">
+                  <div>
+                    <span>Illustrative kVAh penalty / year</span>
+                    <strong>
+                      {rs(d.real_data.power_factor.kvah_penalty_rs_yr)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>M&V R²</span>
+                    <strong>{num(d.real_data.mv.r2, 3)}</strong>
+                  </div>
+                  <div>
+                    <span>CV(RMSE) · limit ≤25%</span>
+                    <strong>{pct(d.real_data.mv.cv_rmse)}</strong>
+                  </div>
+                  <div>
+                    <span>NMBE · limit ±10%</span>
+                    <strong>{pct(d.real_data.mv.nmbe)}</strong>
+                  </div>
+                  <div>
+                    <span>ASHRAE daily fit limits</span>
+                    <strong>
+                      {d.real_data.mv.ashrae.cv_rmse_ok &&
+                      d.real_data.mv.ashrae.nmbe_ok
+                        ? "Met"
+                        : "Not met"}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+              {d.real_data.assumptions.map((a) => (
+                <p key={a} className="small">
+                  {a}
+                </p>
+              ))}
+            </Card>
+            <div className="grid-two section-gap">
+              <Card
+                title="Heat detection against ground truth"
+                provenance="simulated"
+                action={<FlaskConical size={19} />}
+              >
+                <div className="stat-list">
+                  <div>
+                    <span>Precision / recall</span>
+                    <strong>
+                      {pct(d.heat_detection.precision)} /{" "}
+                      {pct(d.heat_detection.recall)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>F1 score</span>
+                    <strong>{num(d.heat_detection.f1, 3)}</strong>
+                  </div>
+                  <div>
+                    <span>Median absolute kWh error</span>
+                    <strong>
+                      {pct(d.heat_detection.median_abs_kwh_err_pct)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Median hold-time error</span>
+                    <strong>
+                      {num(d.heat_detection.median_abs_hold_err_min, 1)} min
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Ground-truth heats</span>
+                    <strong>{num(d.heat_detection.n_true)}</strong>
+                  </div>
+                </div>
+              </Card>
+              <Card title="Reproducibility checks" provenance="modelled">
+                <ul className="verification-list">
+                  <li>
+                    <ShieldCheck size={19} />
+                    <div>
+                      <strong>
+                        {d.scheduler.milp_equals_dp
+                          ? "MILP equals DP"
+                          : "MILP / DP mismatch"}
+                      </strong>
+                      <p>
+                        {num(d.scheduler.cases_checked)} cases checked ·
+                        production solve {num(d.scheduler.production_solve_ms)}{" "}
+                        ms
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <ShieldCheck size={19} />
+                    <div>
+                      <strong>
+                        {d.round1_reproduced
+                          ? "Round-1 results reproduced"
+                          : "Round-1 check not passed"}
+                      </strong>
+                      <p>
+                        Same configured assumptions; deterministic annual model.
+                      </p>
+                    </div>
+                  </li>
+                  <li>
+                    <FlaskConical size={19} />
+                    <div>
+                      <strong>
+                        {d.tests
+                          ? `${d.tests.passed}/${d.tests.total} tests passed`
+                          : "Test-run result not supplied"}
+                      </strong>
+                      <p>
+                        {d.tests
+                          ? `Last run ${d.tests.run_at}`
+                          : "Use the commands below to run the current engine checks."}
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </Card>
+            </div>
+            <Card
+              title="Waste detective detection rates"
+              sub="Events recovered from labelled twin ground truth"
+              provenance="simulated"
+              className="section-gap"
+            >
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Event type</th>
+                      <th>True events</th>
+                      <th>Detected</th>
+                      <th>Detection rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(d.detectives.by_type).map(([key, r]) => (
+                      <tr key={key}>
+                        <td>{key.replaceAll("_", " ")}</td>
+                        <td>{num(r.total)}</td>
+                        <td>{num(r.detected)}</td>
+                        <td>{pct(r.rate)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            <Card
+              title="Assumptions register"
+              sub="Search inputs, boundaries and sources."
+              provenance="assumption"
+              className="section-gap"
+            >
+              <label className="search-field">
+                <Search size={16} />
+                <input
+                  aria-label="Search assumptions"
+                  placeholder="Search by name, group or source"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </label>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Group</th>
+                      <th>Input</th>
+                      <th>Value</th>
+                      <th>Unit</th>
+                      <th>Provenance</th>
+                      <th>Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.assumptions
+                      .filter((a) =>
+                        `${a.group} ${a.name} ${a.source}`
+                          .toLowerCase()
+                          .includes(search.toLowerCase()),
+                      )
+                      .map((a, i) => (
+                        <tr key={i}>
+                          <td>{a.group}</td>
+                          <td>{a.name}</td>
+                          <td>
+                            {a.value == null
+                              ? "—"
+                              : typeof a.value === "number"
+                                ? num(a.value, 3)
+                                : typeof a.value === "string"
+                                  ? a.value
+                                  : JSON.stringify(a.value)}
+                          </td>
+                          <td>{a.unit}</td>
+                          <td>
+                            <ProvenanceTag value={a.provenance} />
+                          </td>
+                          <td>{a.source}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+                {!d.assumptions.some((a) =>
+                  `${a.group} ${a.name} ${a.source}`
+                    .toLowerCase()
+                    .includes(search.toLowerCase()),
+                ) && <p className="empty">No assumptions match “{search}”.</p>}
+              </div>
+            </Card>
+            <Card
+              title="Run it yourself"
+              sub="Deterministic models. No LLM in the analysis path."
+              provenance="modelled"
+              action={<Terminal size={18} />}
+              className="section-gap"
+            >
+              <p>
+                From the repository root, build the single-container product or
+                run the engine checks locally.
+              </p>
+              <pre>
+                <code>
+                  docker build -t urjalens .{"\n"}docker run --rm -p 8000:8000
+                  urjalens{"\n\n"}pip install -e engine &amp;&amp; pytest
+                  engine/tests
+                </code>
+              </pre>
+              <p className="small">
+                The frontend does not execute these commands. Dataset
+                attribution and analysis boundaries are recorded alongside the
+                engine.
+              </p>
+            </Card>
+          </>
+        )}
+      </QueryView>
+    </>
+  );
+}
