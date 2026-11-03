@@ -38,3 +38,8 @@ api/static/
 
 # Public datasets we redistribute (with licence) are allowed
 !data/public/**
+
+# Generated test artefacts
+engine/tests/fixtures/*.png
+engine/tests/fixtures/wp3_demo_results.json
+!engine/tests/fixtures/*.csv
