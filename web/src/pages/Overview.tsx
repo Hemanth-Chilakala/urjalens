@@ -1,7 +1,7 @@
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, MessageCircle, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useOverview } from "../api/client";
-import type { Overview as OverviewData } from "../api/types";
+import { useOverview, usePlant } from "../api/client";
+import type { Overview as OverviewData, Plant } from "../api/types";
 import { ActionList } from "../components/ActionList";
 import { Gantt, LoadChart } from "../components/charts";
 import {
@@ -11,15 +11,65 @@ import {
   ProvenanceTag,
   QueryView,
 } from "../components/ui";
+import { openSimulator } from "../components/WhatsApp";
 import { date, dayLabel, num, rs } from "../lib/format";
 const healthLabel = { ok: "OK", warning: "Warning", critical: "Critical" };
 function scheduleSub(s: OverviewData["schedule"]) {
   if (s.is_today === false && s.day)
-    return `Plan for ${dayLabel(s.day)} · 06:00–22:00`;
-  return "Before vs optimised · 06:00–22:00";
+    return `Plan for ${dayLabel(s.day)} · reference vs optimised`;
+  return "Today · reference vs optimised";
+}
+/** D1: tariff name, billing unit and the demand floor, from /plant. */
+function TariffLine({ plant }: { plant?: Plant }) {
+  const t = plant?.tariff;
+  if (!t) return null;
+  const unit = t.billing_unit ?? "kVAh";
+  const energy = t.energy_rs_per_unit ?? t.energy_rs_per_kvah;
+  const floor =
+    t.demand_floor_kva ??
+    (t.demand_floor_share != null && plant
+      ? t.demand_floor_share * plant.contract_demand_kva
+      : null);
+  return (
+    <p className="tariff-line">
+      <strong>{t.name ?? "Configured tariff"}</strong>
+      <span>
+        Billed in {unit} · {rs(energy, false, 2)}/{unit}
+      </span>
+      <span>
+        Demand {rs(t.demand_rs_per_kva_month, false)}/kVA·month
+        {floor != null
+          ? ` on max(15-min MD, ${num(floor)} kVA floor${t.demand_floor_share != null ? ` = ${num(t.demand_floor_share * 100)}% of ${num(plant?.contract_demand_kva)} kVA` : ""})`
+          : " on recorded MD"}
+      </span>
+      {t.provenance && <ProvenanceTag value={t.provenance} />}
+    </p>
+  );
+}
+function ScheduleSummary({ s }: { s: OverviewData["schedule"] }) {
+  const notShown = s.reference_feasible === false || s.saving_rs_day == null;
+  return (
+    <div className="schedule-summary-line">
+      <span className="schedule-facts">
+        {num(s.optimised.length)} heats · {num(s.heat_minutes)}-min cycle ·{" "}
+        {num(s.heats_moved_out_of_peak)} moved out of peak
+      </span>
+      {notShown ? (
+        <span className="schedule-saving neutral">
+          Saving not shown: the reference plan breaks a constraint
+        </span>
+      ) : (
+        <span className="schedule-saving">
+          <Check size={14} />
+          Saves {rs(s.saving_rs_day, false)}/day vs the reference plan
+        </span>
+      )}
+    </div>
+  );
 }
 export default function Overview() {
   const q = useOverview();
+  const plant = usePlant();
   return (
     <QueryView query={q}>
       {(d) => {
@@ -27,7 +77,7 @@ export default function Overview() {
           <Card
             id="overview-load"
             title="Today’s load vs ToD tariff"
-            sub="Incomer demand · 15-minute intervals"
+            sub="Incomer demand · 15-minute intervals · plan from today's schedule"
             provenance={d.load.provenance}
             className="overview-load"
           >
@@ -39,6 +89,7 @@ export default function Overview() {
               cd={d.load.contract_demand_kw}
               annotations={d.annotations}
             />
+            <TariffLine plant={plant.data} />
           </Card>
         );
         const actions = (
@@ -57,6 +108,7 @@ export default function Overview() {
             <ActionList actions={d.actions} />
           </Card>
         );
+        const planId = d.schedule.plan_id;
         const schedule = (
           <Card
             title="Heat schedule"
@@ -64,20 +116,30 @@ export default function Overview() {
             provenance="modelled"
             className="overview-schedule"
           >
-            <div className="schedule-saving">
-              <Check size={14} />
-              {d.schedule.heats_moved_out_of_peak} heats moved out of peak ·
-              saves {rs(d.schedule.saving_rs_day, false)}/day
-            </div>
+            <ScheduleSummary s={d.schedule} />
             <Gantt
               baseline={d.schedule.baseline}
               optimised={d.schedule.optimised}
               minutes={d.schedule.heat_minutes}
+              bands={d.load.bands}
             />
-            <Link to="/scheduler" className="text-link">
-              Explore the optimiser
-              <ArrowRight size={14} />
-            </Link>
+            <div className="schedule-actions">
+              <button
+                className="primary"
+                disabled={!planId}
+                title={planId ? undefined : "This plan has no plan id yet"}
+                onClick={() =>
+                  planId && openSimulator({ button_id: `plan:${planId}` })
+                }
+              >
+                <MessageCircle size={15} />
+                Send this plan to the supervisor (simulator)
+              </button>
+              <Link to="/scheduler" className="text-link">
+                Explore the optimiser
+                <ArrowRight size={14} />
+              </Link>
+            </div>
           </Card>
         );
         const health = (
@@ -109,13 +171,13 @@ export default function Overview() {
         );
         const passport = (
           <Card
-            title="Carbon Passport"
+            title="Emissions worksheet"
             provenance={d.passport.provenance}
             className="overview-passport"
             action={<ShieldCheck size={18} />}
           >
             <p className="muted">
-              {d.passport.status_label} · t CO₂ / t good casting
+              {d.passport.status_label} · t CO₂ / t good casting · illustrative
             </p>
             <div className="passport-mini-row">
               <span>
@@ -163,7 +225,7 @@ export default function Overview() {
                       {k.delta_label}
                     </span>
                   )}
-                  <p>{k.context}</p>
+                  <p title={k.context}>{k.context}</p>
                   <ProvenanceTag value={k.provenance} />
                 </section>
               ))}

@@ -37,6 +37,34 @@ function NowPill({
     </g>
   );
 }
+function MarkerLabel({
+  viewBox,
+  value,
+  anchor,
+  row,
+  color,
+}: {
+  viewBox?: { x?: number; y?: number };
+  value: string;
+  anchor: "start" | "middle" | "end";
+  row: number;
+  color?: string;
+}) {
+  const x = (viewBox?.x ?? 0) + (anchor === "start" ? 4 : anchor === "end" ? -4 : 0);
+  const y = (viewBox?.y ?? 0) - 8 + row * 14;
+  return (
+    <text
+      x={x}
+      y={y}
+      textAnchor={anchor}
+      fontSize={10}
+      fontWeight={600}
+      fill={color ?? green}
+    >
+      {value}
+    </text>
+  );
+}
 type Row = Record<string, string | number | null | number[]>;
 export interface ChartSeries {
   key: string;
@@ -86,7 +114,15 @@ export function Plot({
   summary: string;
   xType?: "number" | "category";
   xDomain?: [number, number];
-  markers?: { value: number; label: string; color?: string }[];
+  /** `anchor`/`row` stagger labels of close markers so they never collide:
+   * "end" draws the label left of the line, "start" right of it. */
+  markers?: {
+    value: number;
+    label: string;
+    color?: string;
+    anchor?: "start" | "middle" | "end";
+    row?: number;
+  }[];
   phases?: boolean;
 }) {
   if (!data.length) return <Empty />;
@@ -106,11 +142,18 @@ export function Plot({
     }
     leftValues.push(...Object.values(stacks));
   }
+  // Band labels sit inside the top of the plot. With a reference line, keep
+  // ~20% headroom above it so a label never sits on the dashed line.
+  const refTop =
+    reference == null
+      ? 0
+      : reference.value * (bands.length || phases ? 1.22 : 1);
   const axis = yDomain
-    ? niceAxis(yDomain[0], yDomain[1])
+    ? niceAxis(yDomain[0], Math.max(yDomain[1], refTop))
     : niceAxis(
         Math.min(0, ...leftValues),
-        Math.max(0, reference?.value ?? 0, ...leftValues),
+        Math.max(0, refTop, ...leftValues),
+        reference ? 5 : 4,
       );
   const phaseBands = phases
     ? (["baseline", "adoption", "reporting"] as const)
@@ -122,6 +165,7 @@ export function Plot({
                 end: String(rows.at(-1)?.[x]),
                 label: p[0].toUpperCase() + p.slice(1),
                 color: ["#efefeb", "#fdf1c2", "#e9f4e9"][i],
+                phase: true,
               }
             : null;
         })
@@ -231,7 +275,8 @@ export function Plot({
                 fillOpacity={0.7}
                 label={{
                   value: b.label ?? "",
-                  className: "tod-label",
+                  // ToD labels are repeated in the BandLegend; phones hide them.
+                  className: "phase" in b ? "phase-label" : "tod-label",
                   position: "insideTop",
                   fontSize: 10,
                   fill: "#7a6b44",
@@ -273,7 +318,18 @@ export function Plot({
                 x={m.value}
                 stroke={m.color ?? green}
                 strokeDasharray="3 3"
-                label={{ value: m.label, position: "top", fontSize: 10 }}
+                label={
+                  m.anchor ? (
+                    <MarkerLabel
+                      value={m.label}
+                      anchor={m.anchor}
+                      row={m.row ?? 0}
+                      color={m.color}
+                    />
+                  ) : (
+                    { value: m.label, position: "top", fontSize: 10 }
+                  )
+                }
               />
             ))}
             {series.map((s) => {
@@ -368,15 +424,67 @@ export function paddedDomain(
     round(Math.ceil((hi + Math.max(pad, range * headroom)) / step) * step),
   ];
 }
+/** Band colours and names (DESIGN §9; night is a calm light blue). */
+export const bandStyle: Record<string, { name: string; color: string }> = {
+  peak: { name: "Peak", color: "#fbe1e1" },
+  solar: { name: "Solar", color: "#fdf1c2" },
+  night: { name: "Night", color: "#e6eef8" },
+};
+export const bandLabel = (b: { band: string; multiplier: number }) =>
+  `${bandStyle[b.band]?.name ?? b.band} ×${num(b.multiplier, 2)}`;
+/** Non-normal bands in clock hours. An end at or before its start (00:00 of
+ * the next day) is read as 24:00. */
 export const todBands = (bands: Band[]) =>
   bands
     .filter((b) => b.band !== "normal")
-    .map((b) => ({
-      start: hour(b.start),
-      end: hour(b.end),
-      label: `${b.band === "solar" ? "Solar" : "Peak"} ×${num(b.multiplier, 2)}`,
-      color: b.band === "solar" ? "#fdf1c2" : "#fbe1e1",
-    }));
+    .map((b) => {
+      const start = hour(b.start);
+      let end = hour(b.end);
+      if (end <= start) end = 24;
+      return {
+        start,
+        end,
+        band: b.band,
+        multiplier: b.multiplier,
+        label: bandLabel(b),
+        color: bandStyle[b.band]?.color ?? "#efefeb",
+      };
+    });
+/** One swatch per distinct band label, with its hours. */
+export function BandLegend({ bands }: { bands: Band[] }) {
+  const groups = new Map<string, { color: string; hours: string[] }>();
+  for (const b of todBands(bands)) {
+    const g = groups.get(b.label) ?? { color: b.color, hours: [] };
+    const h = (v: number) => String(Math.floor(v) % 24).padStart(2, "0");
+    g.hours.push(`${h(b.start)}–${h(b.end)}`);
+    groups.set(b.label, g);
+  }
+  if (!groups.size) return null;
+  return (
+    <ul className="band-legend" aria-label="Tariff bands">
+      {[...groups].map(([label, g]) => (
+        <li key={label}>
+          <i style={{ background: g.color }} />
+          <strong>{label}</strong> {mergeHours(g.hours)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+/** ["00–05","22–00"] -> "22–05"; otherwise joined with commas. */
+function mergeHours(hours: string[]) {
+  if (hours.length === 2 && hours[0].startsWith("00–") && hours[1].endsWith("–00"))
+    return `${hours[1].slice(0, 2)}–${hours[0].slice(3)}`;
+  return hours.join(", ");
+}
+export const bandSummary = (bands: Band[]) => {
+  const parts = new Map<string, string[]>();
+  for (const b of todBands(bands)) {
+    const h = (v: number) => String(Math.floor(v) % 24).padStart(2, "0");
+    parts.set(b.label, [...(parts.get(b.label) ?? []), `${h(b.start)}–${h(b.end)}`]);
+  }
+  return [...parts].map(([l, h]) => `${l} ${mergeHours(h)}`).join("; ");
+};
 export function LoadChart({
   points,
   plan = [],
@@ -447,8 +555,9 @@ export function LoadChart({
             ? undefined
             : { value: cd, label: `CD equivalent ${num(cd)} kW` }
         }
-        summary="15-minute incomer demand; actual readings end at the live clock, followed by the proposed plan. Solar 09–17; peak 18–22."
+        summary={`15-minute incomer demand; actual readings end at the live clock, followed by today's plan. ${bandSummary(bands)}.`}
       />
+      <BandLegend bands={bands} />
       {notes.length > 0 && (
         <ul className="annotations" aria-label="Detected events today">
           {notes.map((a) => (
@@ -468,47 +577,61 @@ export function Gantt({
   baseline,
   optimised,
   minutes = 60,
+  bands = [],
   provenance: _provenance,
 }: {
   baseline: string[];
   optimised: string[];
   minutes?: number;
+  /** Tariff bands for the plan day; labels and peak outlines come from them. */
+  bands?: Band[];
   provenance?: Provenance;
 }) {
-  const x = (h: number) => 110 + ((h - 6) / 16) * 850;
+  // Window: 06:00–22:00, widened to whole hours if a heat falls outside it.
+  const hs = [...baseline, ...optimised].map(hour);
+  const lo = Math.min(6, Math.floor(Math.min(...hs, 6)));
+  const hi = Math.max(22, Math.ceil(Math.max(...hs.map((h) => h + minutes / 60), 22)));
+  const span = hi - lo;
+  const x = (h: number) => 110 + ((h - lo) / span) * 850;
+  const shown = todBands(bands)
+    .map((b) => ({ ...b, start: Math.max(lo, b.start), end: Math.min(hi, b.end) }))
+    .filter((b) => b.end > b.start);
+  const peaks = shown.filter((b) => b.band === "peak");
+  const inPeak = (h: number) =>
+    peaks.some((p) => h < p.end && h + minutes / 60 > p.start);
+  const ticks = Array.from(
+    { length: Math.floor(span / 2) + 1 },
+    (_, i) => lo + i * 2,
+  );
   return (
     <figure
       className="gantt"
       tabIndex={0}
       role="img"
-      aria-label={`Before and optimised heat schedule from 06:00 to 22:00. ${optimised.length} optimised heats.`}
+      aria-label={`Reference and optimised heat schedule from ${String(lo).padStart(2, "0")}:00 to ${String(hi).padStart(2, "0")}:00. ${optimised.length} optimised heats of ${minutes} min. ${bandSummary(bands)}.`}
     >
       <svg viewBox="0 0 990 170">
-        <rect
-          x={x(9)}
-          y="12"
-          width={x(17) - x(9)}
-          height="134"
-          fill="#fdf1c2"
-        />
-        <rect
-          x={x(18)}
-          y="12"
-          width={x(22) - x(18)}
-          height="134"
-          fill="#fbe1e1"
-        />
-        <text x={x(12)} y="28" textAnchor="middle">
-          Solar hours
-        </text>
-        <text x={x(20)} y="28" textAnchor="middle">
-          Evening peak
-        </text>
-        {Array.from({ length: 9 }, (_, i) => 6 + i * 2).map((h) => (
+        {shown.map((b, i) => (
+          <g key={i}>
+            <rect
+              x={x(b.start)}
+              y="12"
+              width={x(b.end) - x(b.start)}
+              height="134"
+              fill={b.color}
+            />
+            {x(b.end) - x(b.start) > 60 && (
+              <text x={(x(b.start) + x(b.end)) / 2} y="28" textAnchor="middle">
+                {b.label}
+              </text>
+            )}
+          </g>
+        ))}
+        {ticks.map((h) => (
           <g key={h}>
             <line x1={x(h)} x2={x(h)} y1="34" y2="146" stroke="#e1e0d9" />
             <text x={x(h)} y="164" textAnchor="middle">
-              {String(h).padStart(2, "0")}:00
+              {String(h % 24).padStart(2, "0")}:00
             </text>
           </g>
         ))}
@@ -519,11 +642,11 @@ export function Gantt({
               y={row ? 114 : 65}
               className={row ? "gantt-strong" : ""}
             >
-              {row ? "Optimised" : "Before"}
+              {row ? "Optimised" : "Reference"}
             </text>
             {arr.map((start, i) => {
               const h = hour(start);
-              const peak = h + minutes / 60 > 18 && h < 22;
+              const peak = inPeak(h);
               return (
                 <g key={start}>
                   <title>
@@ -533,7 +656,7 @@ export function Gantt({
                   <rect
                     x={x(h) + 2}
                     y={row ? 92 : 45}
-                    width={Math.max(8, (minutes / 60 / 16) * 850 - 4)}
+                    width={Math.max(8, (minutes / 60 / span) * 850 - 4)}
                     height={row ? 36 : 29}
                     rx="4"
                     fill={row ? "#0b3d2e" : peak ? "#fff" : "#e8e7e2"}
@@ -554,9 +677,10 @@ export function Gantt({
           </g>
         ))}
       </svg>
+      <BandLegend bands={bands} />
       <figcaption>
-        One rectangle per heat. Red outlines identify baseline heats exposed to
-        the evening peak.
+        One rectangle per {minutes}-min heat. Red outlines mark reference heats
+        that run into a peak band.
         <span className="gantt-scroll-hint">
           Scroll horizontally to compare all heat slots.
         </span>

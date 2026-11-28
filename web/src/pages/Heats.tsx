@@ -1,5 +1,5 @@
 ﻿import { useMemo, useState } from "react";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowRight, ArrowUpDown, Search } from "lucide-react";
 import { useHeat, useHeats, useMV } from "../api/client";
 import type { Heat, Heats as HeatsResponse } from "../api/types";
 import { Card, Drawer, Metric, PageTitle, QueryView } from "../components/ui";
@@ -55,7 +55,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
                   color: ["#898781", "#0b5e0b", "#b67c05", "#477a85"][i],
                   step: true,
                 }))}
-                summary={`Grade benchmark ${num(d.benchmark_sec_kwh_per_t)} kWh/t liquid. Waste estimate ${num(d.waste_kwh)} kWh.`}
+                summary={`Grade practice target ${num(d.benchmark_sec_kwh_per_t)} kWh/t liquid. Holding waste estimate ${num(d.waste_kwh)} kWh.`}
               />
             </Card>
           </>
@@ -68,10 +68,25 @@ const PAGE = 25;
 const withUnit = (v: number | null, unit: string, digits = 0) =>
   v == null || !Number.isFinite(v) ? "—" : `${num(v, digits)} ${unit}`;
 const flagChip: Record<string, [string, string]> = {
+  long_hold: ["warning", "Long hold"],
+  high_sec: ["warning", "High SEC"],
   possible_merged: ["warning", "Check: possible merged heats"],
   missing_log: ["neutral", "No log entry"],
   implausible_tonnage: ["warning", "Implausible tonnage"],
 };
+/** The heat with the longest hold on the most recent day in the list. */
+function longestHoldToday(heats: Heat[]) {
+  const last = heats.reduce<string>(
+    (m, h) => (h.start.slice(0, 10) > m ? h.start.slice(0, 10) : m),
+    "",
+  );
+  return heats
+    .filter((h) => h.start.slice(0, 10) === last && h.hold_min != null)
+    .reduce<Heat | null>(
+      (a, h) => (a == null || (h.hold_min ?? 0) > (a.hold_min ?? 0) ? h : a),
+      null,
+    );
+}
 function FlagChip({ flag }: { flag: string | null }) {
   if (!flag) return <span className="muted-cell">Clear</span>;
   const [tone, label] = flagChip[flag] ?? ["warning", humanise(flag)];
@@ -149,8 +164,21 @@ export default function Heats() {
         provenance="simulated"
       />
       <QueryView query={q}>
-        {(d) => (
+        {(d) => {
+          const longest = longestHoldToday(d.heats);
+          return (
           <>
+            {longest && (
+              <button
+                className="inspect-link"
+                onClick={() => setSelected(longest.heat_id)}
+              >
+                <Search size={14} />
+                Inspect the longest hold today: H{longest.heat_no ?? "—"} ·{" "}
+                {num(longest.hold_min)} min at {time(longest.start)}
+                <ArrowRight size={14} />
+              </button>
+            )}
             <Card
               title="120-day specific energy trend"
               sub="Furnace electricity per tonne of liquid metal · different boundary from site SEC per good tonne"
@@ -166,8 +194,10 @@ export default function Heats() {
                       <strong>
                         {g.grade}
                         <small>
-                          {num(g.heats)} heats · target{" "}
+                          {num(g.heats)} heats · practice target{" "}
                           {num(g.target_sec_kwh_per_t)} kWh/t
+                          {g.melt_benchmark_kwh_per_t != null &&
+                            ` · melt benchmark ${num(g.melt_benchmark_kwh_per_t)} kWh/t`}
                         </small>
                       </strong>
                       <b>
@@ -283,6 +313,34 @@ export default function Heats() {
                   <p className="empty">No detected heats in this period.</p>
                 )}
               </div>
+              {/* Phones: compact row cards with the key columns only. */}
+              <ul className="heat-cards" aria-label="Detected heats">
+                {rows.slice(0, limit).map((h) => (
+                  <li key={h.heat_id}>
+                    <button
+                      className="heat-card"
+                      onClick={() => setSelected(h.heat_id)}
+                    >
+                      <span className="heat-card-id">H{h.heat_no ?? "—"}</span>
+                      <span className="heat-card-time">
+                        {date(h.start)}
+                        <small>{time(h.start)}</small>
+                      </span>
+                      <span className="heat-card-num">
+                        {withUnit(h.hold_min, "min")}
+                        <small>hold</small>
+                      </span>
+                      <span className="heat-card-num">
+                        {withUnit(h.sec_kwh_per_t, "")}
+                        <small>kWh/t</small>
+                      </span>
+                      <span className="heat-card-flag">
+                        <FlagChip flag={h.flag} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
               {rows.length > PAGE && (
                 <div className="table-footer">
                   <span>
@@ -307,7 +365,8 @@ export default function Heats() {
               detection on the twin, not an unseen site.
             </p>
           </>
-        )}
+          );
+        }}
       </QueryView>
       {selected && <Detail id={selected} onClose={() => setSelected(null)} />}
     </>

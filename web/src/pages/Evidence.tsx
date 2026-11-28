@@ -8,6 +8,7 @@ import {
   PageTitle,
   ProvenanceTag,
   QueryView,
+  StackTable,
 } from "../components/ui";
 import { Plot } from "../components/charts";
 import { humanise, num, pct, rs } from "../lib/format";
@@ -40,8 +41,8 @@ function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
           onChange={(e) => setSearch(e.target.value)}
         />
       </label>
-      <div className="table-scroll">
-        <table>
+      <div>
+        <StackTable className="assumptions-table">
           <thead>
             <tr>
               <th>Group</th>
@@ -55,9 +56,10 @@ function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
           <tbody>
             {shown.map((a, i) => (
               <tr key={i}>
-                <td>{a.group}</td>
-                <td>{a.name}</td>
-                <td>
+                <td data-label="Group">{a.group}</td>
+                <td data-label="Input">{a.name}</td>
+                <td data-label="Value">
+                  <span>
                   {a.value == null
                     ? "—"
                     : typeof a.value === "number"
@@ -65,16 +67,22 @@ function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
                       : typeof a.value === "string"
                         ? a.value
                         : JSON.stringify(a.value)}
+                  {a.unit ? <span className="inline-unit"> {a.unit}</span> : null}
+                  </span>
                 </td>
-                <td>{a.unit}</td>
-                <td>
+                <td data-label="Unit" className="unit-cell">
+                  {a.unit}
+                </td>
+                <td data-label="Provenance">
                   <ProvenanceTag value={a.provenance} />
                 </td>
-                <td>{a.source}</td>
+                <td data-label="Source" className="wrap-cell">
+                  {a.source}
+                </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </StackTable>
         {!matches.length && (
           <p className="empty">No assumptions match “{search}”.</p>
         )}
@@ -101,23 +109,42 @@ export default function Evidence() {
       <PageTitle
         title="Evidence"
         description="Real-data validation, twin ground truth and the assumptions register"
-        provenance="measured"
+        badge={
+          <span
+            className="mixed-badge"
+            tabIndex={0}
+            title="Each section below carries its own source tag: measured, simulated, modelled or assumption."
+          >
+            Mixed sources
+          </span>
+        }
       />
-      <div className="info-note evidence-intro">
-        <ShieldCheck size={19} />
-        <span>
-          <strong>Different sources. Clear boundaries.</strong> Foundry
-          operations are simulated. UCI steel-plant validation uses real meter
-          readings. Investment and scale-up results are modelled; configured
-          inputs are assumptions.
-          {fixtureMode
-            ? " Fixture mode is active: all values on this page are development examples, including the measured-data response."
-            : ""}
-        </span>
-      </div>
       <QueryView query={q}>
         {(d) => (
           <>
+            <p className="evidence-lead">
+              <ShieldCheck size={18} />
+              <span>
+                <strong>
+                  Korean meter data: {num(d.real_data.dataset.rows)} readings ·
+                  daily fit CV(RMSE) {pct(d.real_data.mv.cv_rmse)} · no heat
+                  log
+                </strong>
+                <ProvenanceTag value={d.real_data.provenance} />
+              </span>
+            </p>
+            <details className="method-box evidence-intro">
+              <summary>How to read this page</summary>
+              <p>
+                Foundry operations are simulated on the digital twin. The UCI
+                steel-plant check uses real meter readings. Indian tariff ₹
+                values on those readings, investment and scale-up results are
+                modelled; configured inputs are assumptions.
+                {fixtureMode
+                  ? " Fixture mode is active: all values on this page are development examples, including the measured-data response."
+                  : ""}
+              </p>
+            </details>
             <Card
               id="evidence-real"
               title="Real meter data · UCI steel plant"
@@ -162,7 +189,13 @@ export default function Evidence() {
                 />
                 <div className="stat-list">
                   <div>
-                    <span>Illustrative kVAh penalty / year</span>
+                    <span>
+                      Tariff counterfactual: kVAh penalty / year
+                      <small>
+                        Indian kVAh tariff applied to Korean readings{" "}
+                        <ProvenanceTag value="modelled" />
+                      </small>
+                    </span>
                     <strong>
                       {rs(d.real_data.power_factor.kvah_penalty_rs_yr)}
                     </strong>
@@ -180,7 +213,7 @@ export default function Evidence() {
                     <strong>{pct(d.real_data.mv.nmbe)}</strong>
                   </div>
                   <div>
-                    <span>ASHRAE daily fit limits</span>
+                    <span>Prototype daily fit criteria</span>
                     <strong>
                       {d.real_data.mv.ashrae.cv_rmse_ok &&
                       d.real_data.mv.ashrae.nmbe_ok
@@ -190,11 +223,16 @@ export default function Evidence() {
                   </div>
                 </div>
               </div>
-              {d.real_data.assumptions.map((a) => (
-                <p key={a} className="small">
-                  {a}
-                </p>
-              ))}
+              {d.real_data.assumptions.length > 0 && (
+                <details>
+                  <summary>Method notes ({d.real_data.assumptions.length})</summary>
+                  <ul>
+                    {d.real_data.assumptions.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </Card>
             <div className="grid-two section-gap">
               <Card
@@ -286,28 +324,26 @@ export default function Evidence() {
               provenance="simulated"
               className="section-gap"
             >
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Event type</th>
-                      <th>True events</th>
-                      <th>Detected</th>
-                      <th>Detection rate</th>
+              <StackTable className="compact-stack">
+                <thead>
+                  <tr>
+                    <th>Event type</th>
+                    <th>True events</th>
+                    <th>Detected</th>
+                    <th>Detection rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(d.detectives.by_type).map(([key, r]) => (
+                    <tr key={key}>
+                      <td data-label="Event type">{humanise(key)}</td>
+                      <td data-label="True">{num(r.total)}</td>
+                      <td data-label="Detected">{num(r.detected)}</td>
+                      <td data-label="Rate">{pct(r.rate)}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {Object.entries(d.detectives.by_type).map(([key, r]) => (
-                      <tr key={key}>
-                        <td>{humanise(key)}</td>
-                        <td>{num(r.total)}</td>
-                        <td>{num(r.detected)}</td>
-                        <td>{pct(r.rate)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </StackTable>
             </Card>
             <Card
               title="Assumptions register"
@@ -331,15 +367,20 @@ export default function Evidence() {
               <pre>
                 <code>{commands}</code>
               </pre>
-              <p className="small">
-                The container serves the dashboard and API on
-                http://localhost:7860.
-              </p>
-              <p className="small">
-                The frontend does not execute these commands. Dataset
-                attribution and analysis boundaries are recorded alongside the
-                engine.
-              </p>
+              <details>
+                <summary>Method notes</summary>
+                <ul>
+                  <li>
+                    The container serves the dashboard and API on
+                    http://localhost:7860.
+                  </li>
+                  <li>
+                    The frontend does not execute these commands. Dataset
+                    attribution and analysis boundaries are recorded alongside
+                    the engine.
+                  </li>
+                </ul>
+              </details>
             </Card>
           </>
         )}

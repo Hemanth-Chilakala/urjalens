@@ -42,7 +42,18 @@ export interface Finding {
   status: ActionStatus;
   assignee: string | null;
   provenance: Provenance;
+  /** D3: a demand spike is a risk, not an opportunity. Absent means opportunity. */
+  kind?: FindingKind;
+  /** D4: grouped by root cause. Number of merged findings. */
+  occurrences?: number;
+  /** ISO dates of the first and last merged finding. */
+  first_seen?: string;
+  last_seen?: string;
+  /** Every finding id merged into this card; POST on any member updates the group. */
+  group_ids?: string[];
 }
+export type FindingKind = "opportunity" | "risk";
+export type BandName = "solar" | "peak" | "normal" | "night";
 export interface SeriesPoint {
   ts: string;
   [column: string]: number | string | null;
@@ -50,7 +61,13 @@ export interface SeriesPoint {
 export interface Band {
   start: string;
   end: string;
-  band: "solar" | "peak" | "normal";
+  band: BandName;
+  multiplier: number;
+}
+export interface TariffBand {
+  band: BandName;
+  start_hour: number;
+  end_hour: number;
   multiplier: number;
 }
 export interface Health {
@@ -70,14 +87,21 @@ export interface Plant {
   timezone: string;
   channels: { id: string; label: string; rated_kw: N }[];
   tariff: {
+    /** Alias of energy_rs_per_unit, kept for older clients. */
     energy_rs_per_kvah: number;
-    bands: {
-      band: Band["band"];
-      start_hour: number;
-      end_hour: number;
-      multiplier: number;
-    }[];
+    bands: TariffBand[];
     demand_rs_per_kva_month: number;
+    /** D1 contract fields; optional until the API ships them. */
+    name?: string;
+    billing_unit?: "kWh" | "kVAh";
+    energy_rs_per_unit?: number;
+    demand_floor_share?: N;
+    demand_floor_kva?: N;
+    pf_penalty_below?: N;
+    md_interval_min?: number;
+    source?: string;
+    note?: string;
+    provenance?: Provenance;
   };
   contract_demand_kva: number;
   shift: { start_hour: number; end_hour: number };
@@ -113,13 +137,19 @@ export interface Overview {
   schedule: {
     baseline: string[];
     optimised: string[];
+    /** Null when the reference plan is infeasible (D2). */
     saving_rs_day: N;
     heats_moved_out_of_peak: number;
+    /** Heat cycle in minutes (D2: ~70 incl. tap). */
     heat_minutes: number;
+    slot_minutes?: number;
     /** Plan date, YYYY-MM-DD. Optional until the backend adds it. */
     day?: string;
     /** False when today is a non-production day and the plan is for a later day. */
     is_today?: boolean;
+    /** D9: immutable id of this plan, sent to the bot as `plan:<plan_id>`. */
+    plan_id?: string;
+    reference_feasible?: boolean;
   };
   passport: {
     actual_t_co2_per_t: N;
@@ -151,15 +181,25 @@ export interface Heat {
   sec_kwh_per_t: N;
   in_peak: boolean;
   shift: "A" | "B";
-  flag: string | null;
+  flag: HeatFlag | (string & {}) | null;
 }
+/** D11 flag values; unknown strings are rendered humanised. */
+export type HeatFlag =
+  | "long_hold"
+  | "high_sec"
+  | "possible_merged"
+  | "missing_log"
+  | "implausible_tonnage";
 export interface Heats {
   heats: Heat[];
   by_grade: {
     grade: string;
     heats: number;
     mean_sec_kwh_per_t: N;
+    /** D11: practice target (FG260 600, SG500-7 625 kWh/t liquid). */
     target_sec_kwh_per_t: N;
+    /** D11: melt-only physics benchmark (560 / 585). */
+    melt_benchmark_kwh_per_t?: N;
   }[];
   by_shift: {
     shift: string;
@@ -197,9 +237,12 @@ export interface HeatDetail {
 export interface Actions {
   actions: Finding[];
   totals: {
+    /** D4: distinct opportunity root causes only. */
     open_rs_per_month: N;
     done_rs_per_month: N;
     count_by_severity: Record<Severity, number>;
+    /** D3: demand-charge risks, kept out of the open total. */
+    risk_rs_per_month?: N;
   };
   provenance: Provenance;
 }
@@ -243,10 +286,30 @@ export interface Schedule {
   optimised_slots: { start: string; end: string; band: string; ps: number }[];
   load: SeriesPoint[];
   bands: Band[];
+  /** Null when the reference plan is infeasible (D2). */
   annual_saving_rs: N;
   /** Requested day (YYYY-MM-DD) when it was a non-production day and the plan rolled forward. */
   rolled_from?: string | null;
+  /** D9: immutable id for exactly this solve. */
+  plan_id?: string;
+  /** D2: cycle derived from the twin's furnace physics. */
+  heat_cycle?: HeatCycle;
+  /** D2: the tariff-blind feasible plan the saving is measured against. */
+  reference?: ScheduleReference;
   provenance: "modelled";
+}
+export interface HeatCycle {
+  minutes: number;
+  slots: number;
+  melt_kw: N;
+  hold_kw: N;
+  profile_kw: number[];
+}
+export interface ScheduleReference {
+  method: string;
+  feasible: boolean;
+  violations: string[];
+  configured_violations: string[];
 }
 export interface AshraeChecks {
   cv_rmse_ok: boolean;
@@ -295,8 +358,13 @@ export interface MV {
     measure: string;
     kwh_month: N;
     rs_month: N;
-    method: "Option B sub-meter" | "Option C whole-facility";
+    /** D5: "Sub-meter engineering estimate". Older APIs send "Option B sub-meter". */
+    method: string;
+    note?: string;
   }[];
+  /** D5 coverage gate. Absent means "ok". */
+  status?: "ok" | "insufficient_data";
+  excluded_days?: { date: string; reason: string }[];
   zero_capex: { share: number; invoice_rs_month: N; plant_keeps_rs_month: N };
   real_data: FitStats & { dataset: string; provenance: "measured" };
   /** Rolling window behind the monthly verified figure. */
@@ -325,9 +393,18 @@ export interface PassportWeek {
   phase: Phase;
   t_co2_per_t_good: N;
   cbam_embedded_t_co2_per_t: N;
+  other_upstream_t_co2_per_t?: N;
   kwh_per_t: N;
   heats: number;
   provenance?: Provenance;
+}
+export type CarbonProductKey = "sg_fitting" | "grey_fitting" | (string & {});
+export interface CarbonProduct {
+  key: CarbonProductKey;
+  product: string;
+  cn_code: string;
+  grade: string;
+  cbam_covered: boolean;
 }
 export interface CarbonPassport {
   product: string;
@@ -354,6 +431,24 @@ export interface CarbonPassport {
   trend?: PassportWeek[];
   cbam: { covered: boolean; cn_code: string; note: string };
   buyer_scope3_t_co2_per_t: N;
+  /** D6: FeSi/FeSiMg; in the total footprint, not in CBAM embedded. */
+  other_upstream_t_co2_per_t?: N;
+  product_key?: CarbonProductKey;
+  grade?: string;
+  title?: string;
+  coverage?: {
+    heats_matched: number;
+    heats_detected: number;
+    furnace_kwh_unmatched: N;
+    share_furnace_kwh_matched: N;
+  };
+  grid_ef_source?: string;
+}
+export interface SelectedSolar extends SolarRow {
+  /** D7: zero-export sensitivity for the selected size. */
+  zero_export?: { saving_rs_yr: N; payback_yr: N };
+  /** D7: "best tested size at the assumed roof limit" when at the roof limit. */
+  label?: string;
 }
 export interface SolarRow {
   kwp: number;
@@ -381,7 +476,7 @@ export interface Renewables {
     assumptions: string[];
     provenance: Provenance;
   };
-  selected: SolarRow;
+  selected: SelectedSolar;
   day_profile: SeriesPoint[];
   schedule_with_solar: {
     saving_rs_day_extra: N;
@@ -401,6 +496,11 @@ export interface Renewables {
     t_co2_avoided_yr: N;
     provenance: Provenance;
     assumptions: string[];
+    /** D7: daytime share of load that solar OA can cover, 0-1. */
+    coverage_share?: N;
+    charges?: { name: string; rs_per_kwh: N; source: string }[];
+    landed_rs_per_kwh_note?: string;
+    green_attributes_note?: string;
   };
   fuel_switch: {
     ladle_preheat: {
@@ -411,21 +511,10 @@ export interface Renewables {
       solar_mix: FuelCase & { solar_share: N; solar_lcoe_rs_per_kwh: N };
       green_open_access: FuelCase;
     };
-    cupola_vs_induction: {
-      cupola_t_co2_per_t: N;
-      induction_grid_t_co2_per_t: N;
-      induction_solar_mix_t_co2_per_t: N;
-      induction_green_t_co2_per_t: N;
-      solar_share: N;
-      break_even_grid_ef: N;
-      break_even_grid_ef_unit: string;
-      verdict: string;
-      annual_t_co2_saved_grid: N;
-      cupola_cost_rs_per_t: N;
-      induction_grid_cost_rs_per_t: N;
-      induction_solar_mix_cost_rs_per_t: N;
-      induction_green_cost_rs_per_t: N;
-    };
+    /** Older key for the melting comparison; merged with `melting` when both exist. */
+    cupola_vs_induction?: MeltingCase;
+    /** D7 contract key; carries `break_even_coke_ratio`. */
+    melting?: Partial<MeltingCase>;
     provenance: Provenance;
     assumptions: string[];
   };
@@ -440,6 +529,24 @@ export interface Renewables {
     assumptions: string[];
   };
   provenance: "modelled";
+}
+export interface MeltingCase {
+  cupola_t_co2_per_t: N;
+  induction_grid_t_co2_per_t: N;
+  induction_solar_mix_t_co2_per_t: N;
+  induction_green_t_co2_per_t: N;
+  solar_share: N;
+  break_even_grid_ef: N;
+  break_even_grid_ef_unit: string;
+  verdict: string;
+  annual_t_co2_saved_grid: N;
+  cupola_cost_rs_per_t: N;
+  induction_grid_cost_rs_per_t: N;
+  induction_solar_mix_cost_rs_per_t: N;
+  induction_green_cost_rs_per_t: N;
+  /** Cupola coke ratio (t coke per t liquid metal) above which induction on the grid is lower-carbon. */
+  break_even_coke_ratio?: N;
+  break_even_coke_ratio_unit?: string;
 }
 export interface AnnualSummary {
   kwh_saved: N;
@@ -495,6 +602,8 @@ export interface Impact {
     histogram: { bin_edges: number[]; counts: number[] };
     prob_payback_under_12_months: N;
     inputs: Record<string, unknown>;
+    /** D8: "5,000 of 5,000 assumed draws". */
+    label?: string;
   };
   tornado: {
     param: string;
@@ -511,8 +620,36 @@ export interface Impact {
     t_co2_yr: N;
     rs_crore_yr: N;
     conservative: { gwh_yr: N; t_co2_yr: N; rs_crore_yr: N };
+    /** D8: Round-1 method, assumption shown. */
+    avg_plant_gwh?: N;
+    method?: string;
+    provenance?: Provenance;
   };
+  /** D8: TN HT (primary) then Round-1 (legacy). */
+  scenarios?: ImpactScenario[];
+  ladder?: LadderRung[];
+  scenarios_measures?: Record<string, Impact["round1"]["measures"]>;
   provenance: "modelled";
+}
+export interface ImpactScenario {
+  key: "tn_ht" | "round1" | (string & {});
+  label: string;
+  bill_rs: N;
+  bill_saved_rs: N;
+  bill_saved_pct: N;
+  kwh_saved: N;
+  t_co2_saved: N;
+  payback_months: N;
+  provenance: Provenance;
+}
+export interface LadderRung {
+  key: string;
+  label: string;
+  value_rs_yr: N;
+  low_rs_yr: N;
+  high_rs_yr: N;
+  basis: string;
+  provenance: Provenance;
 }
 export interface RealData {
   provenance: "measured";

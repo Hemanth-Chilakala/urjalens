@@ -1,23 +1,27 @@
-import { carbon } from "./index";
+import { passport } from "./index";
 /** Small, valid development PDF. This module is eliminated from the real-API build. */
-export function downloadFixturePassport(period: string) {
+export function downloadFixturePassport(period: string, product: string) {
+  const carbon = passport(product, period);
+  const f = (v: number | null | undefined) => (v == null ? "-" : v.toFixed(3));
   const lines = [
-    "UrjaLens - Carbon Passport",
-    "DEVELOPMENT FIXTURE - NOT A VERIFIED DECLARATION",
+    "UrjaLens - Illustrative supplier emissions worksheet",
+    "SIMULATED - UNVERIFIED - DEVELOPMENT FIXTURE",
     carbon.installation,
-    `Product: ${carbon.product} | CN ${carbon.cn_code}`,
+    `Product: ${carbon.product}`,
     `Period: ${carbon.period_start} to ${carbon.period_end} (${period})`,
     "",
-    `Direct: ${carbon.direct_t_co2_per_t} t CO2 / t good`,
-    `Precursor: ${carbon.precursor_t_co2_per_t} t CO2 / t good`,
-    `CBAM embedded (direct + precursor): ${carbon.cbam_embedded_t_co2_per_t}`,
-    `Indirect electricity: ${carbon.indirect_t_co2_per_t} t CO2 / t good`,
-    `Total product footprint: ${carbon.total_t_co2_per_t} t CO2 / t good`,
+    `Direct: ${f(carbon.direct_t_co2_per_t)} t CO2 / t good`,
+    `Precursor (pig iron): ${f(carbon.precursor_t_co2_per_t)} t CO2 / t good`,
+    `CBAM embedded (direct + precursor): ${f(carbon.cbam_embedded_t_co2_per_t)}`,
+    `Other upstream (FeSi/FeSiMg): ${f(carbon.other_upstream_t_co2_per_t)}`,
+    `Indirect electricity: ${f(carbon.indirect_t_co2_per_t)} t CO2 / t good`,
+    `Total footprint: ${f(carbon.total_t_co2_per_t)} t CO2 / t good`,
     "",
     "Electricity is reported separately for buyer Scope 3.",
-    "Provenance: simulated. Seeded development example only.",
+    "CN heading match is illustrative. Provenance: simulated.",
   ];
-  const escape = (s: string) => s.replace(/[()\\]/g, "\\$&");
+  const escape = (s: string) =>
+    s.replace(/[^\x20-\x7e]/g, "-").replace(/[()\\]/g, "\\$&");
   const stream = `BT /F1 12 Tf 48 790 Td 20 TL ${lines.map((s, i) => `${i ? "T* " : ""}(${escape(s)}) Tj`).join("\n")} ET`;
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
@@ -40,7 +44,7 @@ export function downloadFixturePassport(period: string) {
   const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `UrjaLens_Carbon_Passport_${period}_FIXTURE.pdf`;
+  a.download = `UrjaLens_Emissions_Worksheet_${product}_${period}_FIXTURE.pdf`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

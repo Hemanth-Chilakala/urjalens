@@ -28,31 +28,44 @@ export default function Actions() {
       <QueryView query={q}>
         {(d) => (
           <>
-            <div className="metric-grid four">
-              <Metric
-                label="Open opportunity"
-                value={rs(d.totals.open_rs_per_month)}
-                unit="/month"
-                provenance={d.provenance}
-                note="Potential, not verified savings"
-              />
-              <Metric
-                label="Completed actions"
-                value={rs(d.totals.done_rs_per_month)}
-                unit="/month"
-                provenance={d.provenance}
-                note="Monitor in Savings for verification"
-              />
-              <Metric
-                label="Critical findings"
-                value={num(d.totals.count_by_severity.critical)}
-                provenance={d.provenance}
-              />
-              <Metric
-                label="Warning findings"
-                value={num(d.totals.count_by_severity.warning)}
-                provenance={d.provenance}
-              />
+            <div className="totals-block">
+              <div className="metric-grid four">
+                <Metric
+                  label="Open opportunity"
+                  value={rs(d.totals.open_rs_per_month)}
+                  unit="/month"
+                  provenance={d.provenance}
+                  note="Opportunities only, one per root cause"
+                />
+                <Metric
+                  label="Demand-charge risk"
+                  value={
+                    d.totals.risk_rs_per_month === undefined
+                      ? "—"
+                      : rs(d.totals.risk_rs_per_month)
+                  }
+                  unit="/month"
+                  provenance={d.provenance}
+                  note="If a spike repeats; not in the open total"
+                />
+                <Metric
+                  label="Completed actions"
+                  value={rs(d.totals.done_rs_per_month)}
+                  unit="/month"
+                  provenance={d.provenance}
+                  note="Track the effect on Savings"
+                />
+                <Metric
+                  label="Findings by severity"
+                  value={`${num(d.totals.count_by_severity.critical)} · ${num(d.totals.count_by_severity.warning)}`}
+                  provenance={d.provenance}
+                  note={`Critical · warning (${num(d.totals.count_by_severity.info)} info)`}
+                />
+              </div>
+              <p className="totals-note">
+                Estimates can overlap between findings and are not verified
+                savings. Do not add them to the twin estimate on Savings.
+              </p>
             </div>
             <Card
               title="Action inbox"
@@ -136,9 +149,10 @@ export default function Actions() {
               />
             </Card>
             <p className="page-note">
-              Action estimates can overlap. Verified whole-facility savings are
-              shown on the Savings page and must not be added to these
-              opportunities.
+              Findings with the same root cause are merged into one card; its
+              ₹ figure is the largest single estimate, not a sum. A demand
+              spike is shown as a risk: a recorded maximum cannot be undone
+              this month.
             </p>
           </>
         )}

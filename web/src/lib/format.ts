@@ -47,6 +47,43 @@ export const dayLabel = (v: string, withYear = false) => {
   );
   return `${parts.weekday} ${parts.day} ${parts.month}${withYear ? ` ${parts.year}` : ""}`;
 };
+const dayParts = (v: string) => {
+  const d = new Date(`${v.slice(0, 10)}T12:00:00+05:30`);
+  if (Number.isNaN(d.getTime())) return null;
+  return {
+    day: d.getUTCDate(),
+    month: new Intl.DateTimeFormat("en-GB", {
+      month: "short",
+      timeZone: "Asia/Kolkata",
+    }).format(d),
+    key: v.slice(0, 7),
+  };
+};
+/** "2026-11-01","2026-11-28" -> "1–28 Nov"; across months "30 Oct–28 Nov". */
+export const dayRange = (first?: string | null, last?: string | null) => {
+  const a = first ? dayParts(first) : null;
+  const b = last ? dayParts(last) : null;
+  if (!a && !b) return "";
+  if (!a || !b) {
+    const x = (a ?? b)!;
+    return `${x.day} ${x.month}`;
+  }
+  if (first!.slice(0, 10) === last!.slice(0, 10)) return `${b.day} ${b.month}`;
+  return a.key === b.key
+    ? `${a.day}–${b.day} ${b.month}`
+    : `${a.day} ${a.month}–${b.day} ${b.month}`;
+};
+/** "3 times · 1–28 Nov" / "Once · 28 Nov". */
+export const occurrenceLabel = (
+  n?: number,
+  first?: string | null,
+  last?: string | null,
+) => {
+  if (n == null) return "";
+  const range = dayRange(first, last);
+  const count = n === 1 ? "Once" : `${num(n)} times`;
+  return range ? `${count} · ${range}` : count;
+};
 /** First letter upper-case only; the rest is rendered exactly as sent. */
 export const sentence = (v: string) =>
   v ? v.charAt(0).toUpperCase() + v.slice(1) : v;

@@ -2,7 +2,15 @@ import { useState } from "react";
 import { ChevronDown, Check, X } from "lucide-react";
 import { useTimeseries, useUpdateAction } from "../api/client";
 import type { Finding } from "../api/types";
-import { humanise, num, pct, rs, sentence, time } from "../lib/format";
+import {
+  humanise,
+  num,
+  occurrenceLabel,
+  pct,
+  rs,
+  sentence,
+  time,
+} from "../lib/format";
 import { Empty, ProvenanceTag, QueryView } from "./ui";
 import { Plot } from "./charts";
 function Evidence({ finding }: { finding: Finding }) {
@@ -76,24 +84,37 @@ export function ActionList({
     <>
       {!actions.length && <Empty>No open actions. Nice work.</Empty>}
       <ol className="action-list">
-        {actions.map((a, i) => (
-          <li key={a.id}>
+        {actions.map((a, i) => {
+          const risk = a.kind === "risk";
+          const seen = occurrenceLabel(a.occurrences, a.first_seen, a.last_seen);
+          return (
+          <li key={a.id} className={risk ? "risk" : undefined}>
             <div className="action-rank">{i + 1}</div>
             <div className="action-content">
               <div className="action-line">
                 <span className={`chip ${a.severity}`}>
                   {sentence(a.severity)}
                 </span>
+                {risk && <span className="chip risk-chip">Risk</span>}
                 <ProvenanceTag value={a.provenance} />
-                <span className="action-status">{sentence(a.status)}</span>
+                <span className="action-status">
+                  {risk && a.status === "done" ? "Noted" : sentence(a.status)}
+                </span>
               </div>
               <div className="action-title-row">
                 <h3>{a.title}</h3>
                 <strong className="impact-number">
-                  {rs(a.rs_per_month)}
-                  <small>/month potential</small>
+                  {a.rs_per_month > 0 ? rs(a.rs_per_month) : "No ₹ charge"}
+                  <small>
+                    {risk
+                      ? "/month demand-charge risk if repeated"
+                      : a.rs_per_month > 0
+                        ? "/month potential"
+                        : "under the TN tariff"}
+                  </small>
                 </strong>
               </div>
+              {seen && <p className="occurrences">{seen}</p>}
               <p>{a.body}</p>
               <div className="action-controls">
                 <label className="sr-only" htmlFor={`assign-${a.id}`}>
@@ -130,11 +151,15 @@ export function ActionList({
                     <button
                       disabled={mutation.isPending || a.status === "done"}
                       onClick={() =>
-                        mutation.mutate({ id: a.id, status: "done" })
+                        mutation.mutate(
+                          risk
+                            ? { id: a.id, status: "done", note: "noted" }
+                            : { id: a.id, status: "done" },
+                        )
                       }
                     >
                       <Check size={14} />
-                      Mark done
+                      {risk ? "Noted" : "Mark done"}
                     </button>
                     <button
                       disabled={mutation.isPending || a.status === "dismissed"}
@@ -155,7 +180,8 @@ export function ActionList({
               )}
             </div>
           </li>
-        ))}
+          );
+        })}
       </ol>
       {mutation.isError && (
         <p className="inline-error" role="alert">

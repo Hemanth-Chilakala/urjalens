@@ -12,9 +12,11 @@ const browser = await chromium.launch({ headless: true, executablePath });
 const page = await browser.newPage();
 let fail = true;
 const requests = [];
+const sessionHeaders = new Set();
 await page.route("**/api/**", async (route) => {
   const url = new URL(route.request().url());
   requests.push(url.pathname);
+  sessionHeaders.add(route.request().headers()["x-demo-session"] ?? "missing");
   if (url.pathname === "/api/overview" && fail) {
     await route.fulfill({
       status: 503,
@@ -48,6 +50,9 @@ await expect(
 await expect(page.locator(".kpi-value").first()).toContainText("—");
 expect(requests).toContain("/api/overview");
 expect(requests).toContain("/api/plant");
+// D10: every request carries the same per-browser session header.
+expect(sessionHeaders.size).toBe(1);
+expect([...sessionHeaders][0]).toMatch(/^demo-[0-9a-f]{12}$/);
 const bundles = readdirSync("dist/assets")
   .filter((f) => f.endsWith(".js") || f.endsWith(".css"))
   .map((file) => {
@@ -67,8 +72,10 @@ const result = {
     "No fixture badge or fixture modules in default build",
     "503 error details and retry",
     "Null KPI renders em dash",
+    "Every request sends one X-Demo-Session demo-<12 hex> header",
   ],
   requests,
+  session_header: [...sessionHeaders][0],
   bundles,
 };
 writeFileSync(

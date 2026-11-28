@@ -98,3 +98,18 @@ Round-1 fixed scenarios (₹83.1 lakh base, ₹62.9 lakh conservative; 1,510→1
 The backend was being built concurrently and was unavailable during frontend verification. Real-API deployment, PDF generation, actual solver output and Meta webhook delivery require end-to-end verification against that service. The frontend does not claim those integration tests passed. Development translations exercise the interface; production language templates and native-speaker review belong to the bot package. Buyer sharing copies a period-specific dashboard URL; it does not publish a new public report or send a message.
 
 `Evidence` shows the repository's documented Docker/test commands; the frontend does not build the root Docker image. ASHRAE daily acceptance limits displayed here follow the supplied project/API criterion, and do not replace a site-specific M&V plan.
+
+## Review fixes (work package W): contract assumptions
+
+Built against the API contract in `reviews/CONSOLIDATED.md`. Every new field is optional in `src/api/types.ts` and has a fallback; fixtures carry realistic TN HT values.
+
+- **Session (D10):** `demo-<12 hex>` in `localStorage["urjalens-demo-session"]`, sent as `X-Demo-Session` on every `/api` fetch. The PDF link is a plain `<a href>`, so it cannot carry the header. The PDF is not session-scoped in the contract.
+- **Bands:** a band whose `end` is at or before its `start` (for example night 22:00 → next-day 00:00) is drawn to 24:00.
+- **Plan handoff (D9):** sends `{phone: session, button_id: "plan:<plan_id>"}`. The button is disabled while a re-solve is pending, when the displayed result is stale (inputs changed or the last solve failed), when the result is infeasible, or when it has no `plan_id`.
+- **Null saving:** a saving is shown only if `saving_rs` is non-null and `reference.feasible !== false` (Overview: `reference_feasible !== false` and `saving_rs_day != null`).
+- **Melting break-even (D7):** read from `fuel_switch.melting`, merged over the older `fuel_switch.cupola_vs_induction`. Shown in `break_even_coke_ratio_unit` when sent, otherwise as "t coke/t liquid metal".
+- **Open access:** `landed_rs_per_kwh_note` takes precedence over a numeric `landed_rs_per_kwh`. A charge with `rs_per_kwh: null` renders "Quote".
+- **Actions:** `kind` absent means opportunity. Risk cards POST `{status: "done", note: "noted"}`. Optimistic updates apply to every card whose `id` or `group_ids` contains the posted id.
+- **Heats:** "longest hold today" is the longest `hold_min` on the latest date present in `/heats`.
+- **Fixture caveat:** fixture conversations live in page memory, so a reload empties them. The auto-brief is sent once per session (`localStorage["urjalens-auto-brief:<session>"]`). With the real API, history persists on the server.
+- `scripts/verify-production.mjs` defaults to port 4173. Where that port is blocked, set `PRODUCTION_URL` and start `vite preview` on another port.

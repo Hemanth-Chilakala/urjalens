@@ -1,6 +1,30 @@
 ﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type * as T from "./types";
 export const fixtureMode = import.meta.env.VITE_USE_FIXTURES === "1";
+const SESSION_KEY = "urjalens-demo-session";
+let session: string | null = null;
+/** D10: per-browser demo session `demo-<12 hex>`, kept in localStorage.
+ * The API scopes action states, bot memory and messages to it; the
+ * WhatsApp simulator uses it as its phone. */
+export function sessionId(): string {
+  if (session) return session;
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(SESSION_KEY);
+  } catch {
+    // Storage unavailable (private mode): fall back to a per-tab id.
+  }
+  if (stored && /^demo-[0-9a-f]{12}$/.test(stored)) return (session = stored);
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  session = `demo-${[...bytes].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+  try {
+    localStorage.setItem(SESSION_KEY, session);
+  } catch {
+    // Keep the in-memory id.
+  }
+  return session;
+}
 export async function request<T>(
   path: string,
   body?: unknown,
@@ -8,11 +32,12 @@ export async function request<T>(
 ): Promise<T> {
   if (import.meta.env.VITE_USE_FIXTURES === "1") {
     const { fixtureRequest } = await import("./fixtures");
-    return (await fixtureRequest(path, body)) as T;
+    return (await fixtureRequest(path, body, sessionId())) as T;
   }
   const response = await fetch(`/api${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
+      "X-Demo-Session": sessionId(),
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       ...headers,
     },
@@ -30,7 +55,8 @@ export async function request<T>(
     );
   return response.json() as Promise<T>;
 }
-const qs = (p: Record<string, string | undefined>) => {
+export const DEFAULT_PRODUCT = "sg_fitting";
+export const qs = (p: Record<string, string | undefined>) => {
   const q = new URLSearchParams();
   Object.entries(p).forEach(([k, v]) => {
     if (v) q.set(k, v);
@@ -59,10 +85,9 @@ export const api = {
   optimise: (p: T.OptimiseRequest) =>
     request<T.Schedule>("/schedule/optimise", p),
   mv: () => request<T.MV>("/mv"),
-  carbon: (period = "last_30d") =>
-    request<T.CarbonPassport>(
-      `/carbon/passport${qs({ period, product: "default" })}`,
-    ),
+  carbon: (period = "last_30d", product = DEFAULT_PRODUCT) =>
+    request<T.CarbonPassport>(`/carbon/passport${qs({ product, period })}`),
+  carbonProducts: () => request<T.CarbonProduct[]>("/carbon/products"),
   renewables: () => request<T.Renewables>("/renewables"),
   renewablePlan: (p: { kwp?: number; solar_share?: number }) =>
     request<T.Renewables>("/renewables/plan", p),
@@ -102,8 +127,17 @@ export const useActions = (p: { status?: string; window?: string } = {}) =>
 export const useSchedule = () =>
   useQuery({ queryKey: ["schedule"], queryFn: api.schedule });
 export const useMV = () => useQuery({ queryKey: ["mv"], queryFn: api.mv });
-export const useCarbon = (period: string) =>
-  useQuery({ queryKey: ["carbon", period], queryFn: () => api.carbon(period) });
+export const useCarbon = (period: string, product: string) =>
+  useQuery({
+    queryKey: ["carbon", period, product],
+    queryFn: () => api.carbon(period, product),
+  });
+export const useCarbonProducts = () =>
+  useQuery({
+    queryKey: ["carbon-products"],
+    queryFn: api.carbonProducts,
+    retry: false,
+  });
 export const useRenewables = () =>
   useQuery({ queryKey: ["renewables"], queryFn: api.renewables });
 export const useImpact = () =>
@@ -151,13 +185,16 @@ export function useUpdateAction() {
         queryKey: ["actions"],
       });
       const previousOverview = c.getQueryData<T.Overview>(["overview"]);
+      // A POST on any group member updates the whole root-cause group (D4).
+      const { id, ...update } = p;
+      const hit = (a: T.Finding) => a.id === id || !!a.group_ids?.includes(id);
       c.setQueriesData<T.Actions>(
         { queryKey: ["actions"] },
         (old) =>
           old && {
             ...old,
             actions: old.actions.map((a) =>
-              a.id === p.id ? { ...a, ...p } : a,
+              hit(a) ? { ...a, ...update } : a,
             ),
           },
       );
@@ -167,7 +204,7 @@ export function useUpdateAction() {
           old && {
             ...old,
             actions: old.actions.map((a) =>
-              a.id === p.id ? { ...a, ...p } : a,
+              hit(a) ? { ...a, ...update } : a,
             ),
           },
       );

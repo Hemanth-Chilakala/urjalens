@@ -68,8 +68,23 @@ expect(
   ),
 ).toBe(true);
 checks.push({ interaction: "Explicit development PDF download", passed: true });
+await expect(page.locator(".demo-badge")).toHaveText(
+  "Demo plant · simulated data",
+);
+await page.getByLabel("Product").selectOption("grey_fitting");
+await expect(page.locator("#carbon-passport")).toContainText("Grey-iron pipe fitting");
+await expect(page.locator("#carbon-passport")).toContainText("CN heading match (illustrative)");
+await expect(page.locator(".unverified-banner")).toContainText("Simulated · unverified");
+checks.push({ interaction: "Header demo badge, carbon product selector, unverified banner", passed: true });
 await page.goto(`${base}/actions`);
 await ready();
+const inbox = page.locator("#action-inbox .action-list > li");
+const before = await inbox.count();
+await expect(inbox.first()).toContainText("Risk");
+await expect(inbox.first().getByRole("button", { name: "Noted" })).toBeVisible();
+await expect(inbox.first().getByRole("button", { name: "Mark done" })).toHaveCount(0);
+await expect(page.locator("#action-inbox")).toContainText(/\d+ times · /);
+await expect(page.locator(".metric", { hasText: "Demand-charge risk" })).toBeVisible();
 await page
   .locator(".action-controls select")
   .first()
@@ -80,8 +95,11 @@ await expect(
   page.locator(".evidence-window .recharts-surface").first(),
 ).toBeVisible();
 await page.getByRole("button", { name: "Mark done" }).first().click();
-await expect(page.locator(".action-list > li")).toHaveCount(2);
-checks.push({ interaction: "Assign, evidence query, mark done", passed: true });
+await expect(inbox).toHaveCount(before - 1);
+checks.push({
+  interaction: "Risk card (chip, Noted), occurrences, assign, evidence query, mark done",
+  passed: true,
+});
 await page.goto(`${base}/heats`);
 await ready();
 await page.getByRole("button", { name: "SEC", exact: true }).click();
@@ -121,36 +139,51 @@ checks.push({
 });
 await page.goto(`${base}/scheduler`);
 await ready();
+const sendPlan = page.getByRole("button", {
+  name: "Send this plan to the supervisor (simulator)",
+});
+await expect(sendPlan).toBeEnabled();
+await expect(page.locator(".cycle-note")).toContainText("Heat cycle 70 min");
 await page.locator("#n_heats").focus();
 await page.keyboard.press("ArrowRight");
 await expect(page.locator(".range-controls label").first()).toContainText(
   "13 heats",
 );
+// The displayed solve is stale until the re-solve lands: sending is blocked.
+await expect(sendPlan).toBeDisabled();
 await page.waitForTimeout(900);
+await expect(sendPlan).toBeEnabled();
 await expect(
   page.locator(".gantt").getByText("H13", { exact: true }).first(),
 ).toBeVisible();
-await page
-  .getByRole("button", { name: "Send plan to supervisor on WhatsApp" })
-  .click();
+// 13 heats: the reference plan overruns 22:00, so no saving is claimed.
+await expect(
+  page.locator(".metric", { hasText: "Energy-cost saving" }),
+).toContainText("Not shown");
+await sendPlan.click();
 await expect(
   page.getByRole("dialog", { name: "UrjaLens WhatsApp assistant" }),
 ).toBeVisible();
+await expect(page.locator(".message").last()).toContainText("13 heats");
 await expect(page.locator(".message").last()).toContainText(
   "Supervisor approval",
 );
 await page.getByRole("button", { name: "Close WhatsApp panel" }).click();
 checks.push({
-  interaction: "Debounced schedule solve and plan message",
+  interaction:
+    "Debounced solve; send disabled while stale; plan:<id> sends the displayed 13-heat plan; null saving shown as not shown",
   passed: true,
 });
 await page.goto(`${base}/decarbonise`);
 await ready();
+await expect(page.locator(".solar-selector")).toContainText(
+  "best tested size at the assumed roof limit",
+);
 await page.locator("#solar-size").focus();
-await page.keyboard.press("ArrowRight");
-await expect(page.locator(".solar-selector")).toContainText("400");
+await page.keyboard.press("ArrowLeft");
+await expect(page.locator(".solar-selector")).toContainText("300");
 await page.waitForTimeout(900);
-await expect(page.locator(".solar-selector")).toContainText("6,00,000");
+await expect(page.locator(".solar-selector")).toContainText("4,29,000");
 checks.push({ interaction: "Solar POST recalculation", passed: true });
 await page.goto(`${base}/`);
 await ready();
@@ -179,6 +212,14 @@ await page.screenshot({
   path: "screenshots/overview-mobile-full.png",
   fullPage: true,
 });
+// Overview's schedule card sends its own plan id to the simulator.
+await page
+  .getByRole("button", { name: "Send this plan to the supervisor (simulator)" })
+  .click();
+await expect(page.locator(".message").last()).toContainText(
+  "Supervisor approval",
+);
+await page.getByRole("button", { name: "Close WhatsApp panel" }).click();
 await page.getByRole("button", { name: "Open WhatsApp panel" }).click();
 await expect(page.locator(".message").first()).toBeVisible();
 await page.waitForTimeout(250);
@@ -220,6 +261,43 @@ for (const route of [
 }
 checks.push({
   interaction: "All nine routes checked at phone width with no page overflow",
+  passed: true,
+});
+// A second browser gets its own demo session; an empty simulator opened for
+// the first time sends one daily brief, and only once.
+const fresh = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  reducedMotion: "reduce",
+});
+await fresh.addInitScript(() => localStorage.setItem("urjalens-tour-seen", "1"));
+const judge = await fresh.newPage();
+judge.on("pageerror", (e) => errors.push(e.message));
+judge.on("console", (m) => {
+  if (m.type() === "error") errors.push(m.text());
+  if (m.type() === "warning") warnings.push(m.text());
+});
+await judge.goto(`${base}/`);
+await judge.locator("h1").waitFor();
+const sessions = await Promise.all(
+  [page, judge].map((p) =>
+    p.evaluate(() => localStorage.getItem("urjalens-demo-session")),
+  ),
+);
+expect(sessions[0]).toMatch(/^demo-[0-9a-f]{12}$/);
+expect(sessions[1]).toMatch(/^demo-[0-9a-f]{12}$/);
+expect(sessions[0]).not.toBe(sessions[1]);
+await judge.getByRole("button", { name: "Open WhatsApp panel" }).click();
+await expect(judge.locator(".message").last()).toContainText("Daily brief");
+await expect(judge.locator(".message")).toHaveCount(2);
+await judge.screenshot({ path: "screenshots/whatsapp-first-open-390x844.png" });
+await judge.getByRole("button", { name: "Close WhatsApp panel" }).click();
+await judge.getByRole("button", { name: "Open WhatsApp panel" }).click();
+await judge.waitForTimeout(600);
+await expect(judge.locator(".message")).toHaveCount(2);
+await fresh.close();
+checks.push({
+  interaction:
+    "Per-browser demo-<12 hex> sessions differ; first empty simulator open sends one brief",
   passed: true,
 });
 writeFileSync(

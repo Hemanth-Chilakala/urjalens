@@ -1,11 +1,24 @@
 ﻿import { useModalFocus } from "../lib/useModalFocus";
 import { useEffect, useRef, useState } from "react";
 import { Send, X, ShieldCheck } from "lucide-react";
-import { useMessages, useSimulate } from "../api/client";
+import { sessionId, useMessages, useSimulate } from "../api/client";
 import type { BotMessage, Language } from "../api/types";
 import { time } from "../lib/format";
 import { QueryView, ProvenanceTag } from "./ui";
-export const phone = "919876543210";
+/** A message to send as soon as the simulator opens. */
+export interface SimulatorIntent {
+  button_id?: string;
+  text?: string;
+}
+/** Open the simulator panel, optionally sending one message (D9 plan handoff). */
+export function openSimulator(intent?: SimulatorIntent) {
+  window.dispatchEvent(
+    new CustomEvent<SimulatorIntent | undefined>("urjalens:whatsapp", {
+      detail: intent,
+    }),
+  );
+}
+const autoBriefKey = (phone: string) => `urjalens-auto-brief:${phone}`;
 function Markup({ text }: { text: string }) {
   return (
     <>
@@ -17,16 +30,56 @@ function Markup({ text }: { text: string }) {
     </>
   );
 }
-export function WhatsApp({ onClose }: { onClose: () => void }) {
+export function WhatsApp({
+  onClose,
+  intent,
+}: {
+  onClose: () => void;
+  intent?: SimulatorIntent;
+}) {
   useModalFocus();
+  // D10: the simulator phone is this browser's demo session.
+  const phone = sessionId();
   const q = useMessages(phone);
   const send = useSimulate();
   const [lang, setLang] = useState<Language>("en");
   const [text, setText] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "nearest" });
   }, [q.data]);
+  // On open: send the requested message (e.g. `plan:<id>`), or, for an empty
+  // history opened for the first time in this session, one daily brief so the
+  // phone is never blank.
+  useEffect(() => {
+    if (started.current) return;
+    const mark = () => {
+      try {
+        localStorage.setItem(autoBriefKey(phone), "1");
+      } catch {
+        // Ignore: the ref still prevents a repeat in this panel.
+      }
+    };
+    if (intent?.button_id || intent?.text) {
+      started.current = true;
+      mark();
+      send.mutate({ phone, lang, ...intent });
+      return;
+    }
+    if (!q.data) return;
+    started.current = true;
+    let done = false;
+    try {
+      done = localStorage.getItem(autoBriefKey(phone)) === "1";
+    } catch {
+      done = false;
+    }
+    if (!q.data.messages.length && !done) {
+      mark();
+      send.mutate({ phone, lang, text: "brief" });
+    }
+  }, [intent, q.data, phone, lang, send]);
   const submit = (value: string, button = false) => {
     if (!value.trim() || send.isPending) return;
     send.mutate({
@@ -116,7 +169,7 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
             </div>
             <div>
               <strong>UrjaLens Bot</strong>
-              <span>Sri Murugan Castings</span>
+              <span>Sri Murugan Castings · simulator</span>
             </div>
             <span className="online-dot" />
           </div>
@@ -143,7 +196,9 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
                 d.messages.length ? (
                   d.messages.map(message)
                 ) : (
-                  <p className="empty">Start with a daily brief below.</p>
+                  !send.isPending && (
+                    <p className="empty">Start with a daily brief below.</p>
+                  )
                 )
               }
             </QueryView>
@@ -209,7 +264,8 @@ export function WhatsApp({ onClose }: { onClose: () => void }) {
           </form>
         </div>
         <p className="panel-footnote">
-          Messages use the simulator endpoint. No message is sent to a personal
+          Simulator only. Its phone is this browser’s demo session ({phone}), so
+          other visitors do not see these messages. Nothing is sent to a real
           WhatsApp number.
         </p>
       </aside>

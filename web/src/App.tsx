@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { fixtureMode, usePlant } from "./api/client";
 import { Skeleton } from "./components/ui";
-import { WhatsApp } from "./components/WhatsApp";
+import { WhatsApp, type SimulatorIntent } from "./components/WhatsApp";
 const Overview = lazy(() => import("./pages/Overview"));
 const Heats = lazy(() => import("./pages/Heats"));
 const Actions = lazy(() => import("./pages/Actions"));
@@ -58,14 +58,14 @@ const steps = [
   },
   {
     route: "/savings",
-    title: "Verify savings against a fair baseline",
-    body: "Production-adjusted M&V separates an actual improvement from a lighter production day. Inspect the uncertainty and model fit.",
+    title: "Estimate savings against a fair baseline",
+    body: "A production-adjusted regression on the twin separates an actual improvement from a lighter production day. Inspect the uncertainty and the fit criteria.",
     target: "mv-verified",
   },
   {
     route: "/carbon",
-    title: "Give your buyer a defensible passport",
-    body: "Direct and precursor emissions form CBAM embedded carbon. Electricity is disclosed separately for the buyer’s Scope 3.",
+    title: "An illustrative emissions worksheet for your buyer",
+    body: "Direct and precursor emissions form CBAM embedded carbon. Other upstream inputs and electricity are shown separately. Simulated and unverified.",
     target: "carbon-passport",
   },
   {
@@ -83,7 +83,8 @@ const steps = [
 ];
 export default function App() {
   const plant = usePlant();
-  const [chat, setChat] = useState(false);
+  // null = closed; otherwise the panel is open with an optional message to send.
+  const [chat, setChat] = useState<{ intent?: SimulatorIntent } | null>(null);
   const [menu, setMenu] = useState(false);
   const [clock, setClock] = useState(new Date());
   const [tour, setTour] = useState<number | null>(null);
@@ -101,7 +102,10 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
   useEffect(() => {
-    const open = () => setChat(true);
+    const open = (e: Event) =>
+      setChat({
+        intent: (e as CustomEvent<SimulatorIntent | undefined>).detail,
+      });
     window.addEventListener("urjalens:whatsapp", open);
     return () => window.removeEventListener("urjalens:whatsapp", open);
   }, []);
@@ -151,8 +155,11 @@ export default function App() {
             <span>UrjaLens</span>
           </NavLink>
           <div className="plant-identity">
-            <strong>{plant.data?.name ?? "Plant intelligence"}</strong>
-            <span>
+            <div className="plant-name-row">
+              <strong>{plant.data?.name ?? "Plant intelligence"}</strong>
+              <span className="demo-badge">Demo plant · simulated data</span>
+            </div>
+            <span className="plant-description">
               {plant.data
                 ? `${plant.data.city} · ${plant.data.description}`
                 : plant.isError
@@ -178,7 +185,7 @@ export default function App() {
             <button
               className="chat-toggle"
               aria-label="Open WhatsApp panel"
-              onClick={() => setChat(true)}
+              onClick={() => setChat({})}
             >
               <MessageCircle size={18} />
               <span>WhatsApp</span>
@@ -239,7 +246,9 @@ export default function App() {
           <span>Transparent models. Traceable savings.</span>
         </footer>
       </main>
-      {chat && <WhatsApp onClose={() => setChat(false)} />}{" "}
+      {chat && (
+        <WhatsApp intent={chat.intent} onClose={() => setChat(null)} />
+      )}{" "}
       {tour !== null && (
         <div
           className="tour-shade"
