@@ -2,14 +2,46 @@
 
 **Production-aware energy intelligence for India's SME factory floor.**
 
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)
+![React](https://img.shields.io/badge/React-dashboard-61DAFB)
+![Tests](https://img.shields.io/badge/tests-796%20passing-3dcd58)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 UrjaLens links every kWh to every heat in an Indian SME foundry. It tells the shift supervisor on WhatsApp, in their own language, what to switch off, when to melt and what each fix is worth in rupees. It also produces verified savings and CBAM-ready carbon data from the same meter stream.
 
-This repository contains the working **digital-twin simulation** that quantifies the benefit, plus the system architecture and UX wireframes. It was built for the *Yuva Yodha Energy Tech Hackathon 2026* (Schneider Electric), Challenge 04: Smart Manufacturing, Industrial Energy & Process Efficiency.
+It was built for the *Yuva Yodha Energy Tech Hackathon 2026* (Schneider Electric), Challenge 04: Smart Manufacturing, Industrial Energy & Process Efficiency. Round 1 was the simulation and wireframes below; the **Prototype Round** adds the working product.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
-![NumPy](https://img.shields.io/badge/NumPy-simulation-013243)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-charts-11557c)
-![License](https://img.shields.io/badge/License-MIT-green)
+## Prototype: the working product
+
+| Part | Where | What it is |
+|---|---|---|
+| Engines | `engine/urjalens/` | Digital twin, heat detection, eight waste detectives, MILP heat scheduler, IPMVP / ASHRAE G14 M&V, CBAM Carbon Passport, solar and fuel-switch planner, real-data (UCI steel plant) analysis. No AI or LLM calls: every number comes from an auditable algorithm. |
+| API | `api/` | FastAPI with a live demo clock, gateway ingest, WhatsApp webhook and simulator. OpenAPI docs at `/api/docs`. |
+| Dashboard | `web/` | React + TypeScript, nine pages, works at phone width. |
+| WhatsApp bot | `api/urjalens_api/bot/` | Deterministic bot in English, Tamil, Hindi, Kannada and Telugu: daily brief, 1-tap actions, heat log, tomorrow's plan. |
+| Gateway | `gateway/` | Edge-gateway simulator that posts readings to `/api/ingest`. |
+
+Every figure is labelled **measured**, **simulated**, **modelled** or **assumption**. The foundry data comes from a digital twin; the analytics are also run on 35,040 real meter readings from a Korean steel plant. See [docs/VALIDATION.md](docs/VALIDATION.md) for every claim and its evidence, including the checks that fail.
+
+Run it with Docker (one container serves the API and the dashboard):
+
+```bash
+docker build -t urjalens .
+docker run --rm -p 7860:7860 urjalens      # open http://localhost:7860
+```
+
+Or for development (Python 3.11+, Node 22+):
+
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e engine -e "api[dev]"
+python -m pytest -q engine/tests && (cd api && python -m pytest -q)
+uvicorn urjalens_api.main:app --app-dir api --port 7860
+(cd web && npm ci && npm run dev)                       # http://localhost:5173
+```
+
+`python scripts/test_report.py` records a test run for the Evidence page, and `python scripts/validation_report.py` regenerates `docs/VALIDATION.md` from a running API. The design and API contracts are in [docs/DESIGN.md](docs/DESIGN.md) and [docs/API.md](docs/API.md).
 
 ---
 
@@ -34,12 +66,12 @@ UrjaLens runs a **Measure -> Understand -> Act -> Verify -> Report** loop:
 | Measure | Clamp-on retrofit kit: one main-incomer meter, 8 wireless CT sensors on the largest loads, and a 4G edge gateway. |
 | Understand | Load disaggregation and heat-level specific energy consumption (kWh per tonne by grade, shift and crew). |
 | Act | Waste detectors priced in rupees, a constraint-aware ToD heat scheduler, and three ranked actions a day on WhatsApp. |
-| Verify | IPMVP Option B baseline, so savings can be verified and used for pay-from-savings financing. |
+| Verify | IPMVP Option C whole-facility baseline (Option B sub-meters per measure) with ASHRAE Guideline 14 statistics, so savings can be verified and used for pay-from-savings financing. |
 | Report | Carbon Passport: per-product Scope 1 + 2 emissions in CBAM and buyer formats. |
 
 ![System architecture](diagrams/architecture.png)
 
-## What the simulation shows
+## Round 1: what the simulation shows
 
 `prototype/urjalens_sim.py` models a typical SG-iron export foundry at 15-minute resolution (the interval DISCOMs use for maximum demand) over a full year:
 
@@ -105,6 +137,11 @@ urjalens/
 │   ├── dashboard.*                  # Plant-manager dashboard
 │   ├── whatsapp.*                   # Bilingual Tamil/English WhatsApp bot
 │   └── onboarding.*                 # "Energy X-Ray in 7 days" deployment flow
+├── engine/  api/  web/  gateway/     # Prototype: engines, API + bot, dashboard, gateway simulator
+├── scripts/                         # test_report.py, validation_report.py
+├── docs/                            # DESIGN, API contract, VALIDATION report, TRANSLATIONS review sheet
+├── data/public/                     # UCI steel-plant dataset (CC BY 4.0)
+├── Dockerfile
 ├── requirements.txt
 └── LICENSE
 ```
@@ -140,17 +177,16 @@ Every plant, tariff, carbon and cost parameter lives in the `ASSUMPTIONS` dictio
 
 ## Verification
 
-- Tested with Python 3.14.5, NumPy 2.5.1 and Matplotlib 3.11.0 on Windows 11. Repeated runs reproduce `results.json` exactly.
-- There is no automated test suite yet.
-- The simulation has **not** been validated against real plant meter data. Plant parameters and tariffs are illustrative of an HT industrial foundry consumer in Tamil Nadu or Gujarat, and state tariffs vary. Validating against real or replayed 15-minute meter data from a partner foundry is the next milestone.
-- The wireframes are static design mockups, not a working application.
+- The Round-1 script reproduces `results.json` exactly, and `engine/urjalens/annual.py` reproduces its headline numbers; a test enforces it.
+- The prototype has 796 automated tests (engine, API and WhatsApp bot); results are in `docs/test_report.json`.
+- The foundry data is simulated. Plant parameters and tariffs are illustrative of an HT industrial foundry consumer in Tamil Nadu, and state tariffs vary. The analytics were also run on real meter data (UCI steel plant), where the whole-facility M&V fit **does not** meet ASHRAE limits without a production driver; [docs/VALIDATION.md](docs/VALIDATION.md) explains why that is the case for collecting a heat log.
 
 ## Roadmap
 
-1. Run the scheduler and waste detectors on real or replayed meter data.
-2. Edge gateway ingestion (Modbus -> MQTT) and a time-series store.
-3. WhatsApp bot (Tamil and Hindi) with a one-tap action loop, and a web dashboard.
-4. M&V baseline model with reported CV(RMSE), and a Carbon Passport PDF export in the CBAM communication format.
+1. A pilot on a real foundry: replay its DISCOM load-survey data (the importer is in `engine/urjalens/realdata.py`), then install the retrofit kit.
+2. Production transport: AWS IoT Core (MQTT/TLS) into the same ingest handler, TimescaleDB for time series.
+3. Native-speaker review of the WhatsApp copy, then the Meta WhatsApp Cloud API with a business number.
+4. Third-party verification of the Carbon Passport method.
 
 ## Author
 

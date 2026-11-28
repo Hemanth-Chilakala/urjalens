@@ -9,6 +9,7 @@ WORKDIR /app
 COPY engine /app/engine
 COPY api /app/api
 COPY data/public /app/data/public
+COPY docs/test_report.json /app/docs/test_report.json
 RUN pip install --no-cache-dir ./engine ./api && useradd --create-home --uid 1000 appuser && mkdir -p /app/data && chown -R appuser:appuser /app/data
 COPY --from=web-build /source/web/dist /app/web/dist
 USER appuser

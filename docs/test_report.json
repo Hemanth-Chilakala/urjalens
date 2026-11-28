@@ -1,0 +1,24 @@
+{
+  "passed": 796,
+  "total": 796,
+  "failed": 0,
+  "run_at": "2026-11-28 12:10 UTC",
+  "python": "3.12.3",
+  "base_commit": null,
+  "suites": {
+    "engine": {
+      "total": 157,
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 21.1
+    },
+    "api": {
+      "total": 639,
+      "passed": 639,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 28.6
+    }
+  }
+}
