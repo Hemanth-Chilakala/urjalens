@@ -1,0 +1,390 @@
+{
+ "provenance": "simulated",
+ "heat": {
+  "heat_id": "20261123-02",
+  "start": "2026-11-23T07:14:00+05:30",
+  "melt_end": "2026-11-23T08:05:00+05:30",
+  "end": "2026-11-23T08:15:00+05:30",
+  "kwh": 852.220398383049,
+  "kwh_melt": 831.712200458309,
+  "kwh_hold": 20.508197924739992,
+  "hold_min": 10.0,
+  "peak_kw": 1154.2144831517965,
+  "heat_no": 2,
+  "grade": "FG260",
+  "tonnes": 1.419161668014439,
+  "sec_kwh_per_t": 600.509735846655,
+  "log_flag": "ok",
+  "heat_ref": "20261123-02",
+  "in_peak": true,
+  "shift": "A",
+  "flag": null,
+  "flags": [],
+  "target_sec_kwh_per_t": 600.0,
+  "melt_benchmark_kwh_per_t": 560.0,
+  "provenance": "simulated"
+ },
+ "trace": [
+  {
+   "ts": "2026-11-23T07:14:00+05:30",
+   "furnace_kw": 377.2887539752197,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:15:00+05:30",
+   "furnace_kw": 755.4754833296,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:16:00+05:30",
+   "furnace_kw": 1123.948105794235,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:17:00+05:30",
+   "furnace_kw": 1124.4621142386975,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:18:00+05:30",
+   "furnace_kw": 1117.6338930030256,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:19:00+05:30",
+   "furnace_kw": 1118.9271999199468,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:20:00+05:30",
+   "furnace_kw": 1140.1016230995733,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:21:00+05:30",
+   "furnace_kw": 464.55323962701425,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:22:00+05:30",
+   "furnace_kw": 461.7373873211249,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:23:00+05:30",
+   "furnace_kw": null
+  },
+  {
+   "ts": "2026-11-23T07:24:00+05:30",
+   "furnace_kw": 461.06380518441716,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:25:00+05:30",
+   "furnace_kw": 1144.793156872956,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:26:00+05:30",
+   "furnace_kw": 1123.118543082994,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:27:00+05:30",
+   "furnace_kw": 1135.1995263682309,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:28:00+05:30",
+   "furnace_kw": 1138.177924746246,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:29:00+05:30",
+   "furnace_kw": 1141.8403955268739,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:30:00+05:30",
+   "furnace_kw": 1131.1932754936868,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:31:00+05:30",
+   "furnace_kw": 1142.35798604006,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:32:00+05:30",
+   "furnace_kw": 1154.2144831517965,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:33:00+05:30",
+   "furnace_kw": 1141.5452447431805,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:34:00+05:30",
+   "furnace_kw": 1144.6203416210046,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:35:00+05:30",
+   "furnace_kw": 1137.6815133045257,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:36:00+05:30",
+   "furnace_kw": 1125.034608366281,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:37:00+05:30",
+   "furnace_kw": 1108.3278662046002,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:38:00+05:30",
+   "furnace_kw": 1098.1408257083824,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:39:00+05:30",
+   "furnace_kw": 1121.2033660826587,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:40:00+05:30",
+   "furnace_kw": 1116.470484434449,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:41:00+05:30",
+   "furnace_kw": 1108.4139125217687,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:42:00+05:30",
+   "furnace_kw": 1117.5980922335154,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:43:00+05:30",
+   "furnace_kw": 1116.1474596439814,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:44:00+05:30",
+   "furnace_kw": 1083.8532854416903,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:45:00+05:30",
+   "furnace_kw": 1098.011514728109,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:46:00+05:30",
+   "furnace_kw": 1118.4291022104298,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:47:00+05:30",
+   "furnace_kw": 1083.9747103143384,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:48:00+05:30",
+   "furnace_kw": 1088.6018750735016,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:49:00+05:30",
+   "furnace_kw": 1118.104501739956,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:50:00+05:30",
+   "furnace_kw": 1104.5589459157104,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:51:00+05:30",
+   "furnace_kw": 1115.4046704581306,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:52:00+05:30",
+   "furnace_kw": 1101.9150486359729,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:53:00+05:30",
+   "furnace_kw": 1114.627456300019,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:54:00+05:30",
+   "furnace_kw": 1111.0469337263276,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:55:00+05:30",
+   "furnace_kw": 430.9887857610991,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:56:00+05:30",
+   "furnace_kw": 429.22548609112783,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:57:00+05:30",
+   "furnace_kw": 427.5057509755427,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:58:00+05:30",
+   "furnace_kw": 431.2441275181957,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T07:59:00+05:30",
+   "furnace_kw": 427.04952103502586,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:00:00+05:30",
+   "furnace_kw": 1110.87607246223,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:01:00+05:30",
+   "furnace_kw": 1112.865667881949,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:02:00+05:30",
+   "furnace_kw": 1117.364817183949,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:03:00+05:30",
+   "furnace_kw": 1122.4979915273018,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:04:00+05:30",
+   "furnace_kw": 1101.914554625119,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:05:00+05:30",
+   "furnace_kw": 170.35241088806043,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:06:00+05:30",
+   "furnace_kw": 171.59317451149258,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:07:00+05:30",
+   "furnace_kw": 174.05755212145556,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:08:00+05:30",
+   "furnace_kw": 170.22016770639843,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:09:00+05:30",
+   "furnace_kw": 178.66635899244432,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:10:00+05:30",
+   "furnace_kw": 174.20358838136107,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:11:00+05:30",
+   "furnace_kw": 6.256680359916135,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:12:00+05:30",
+   "furnace_kw": 6.217624180386182,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:13:00+05:30",
+   "furnace_kw": 6.261196539918059,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:14:00+05:30",
+   "furnace_kw": 172.66312180296669,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:15:00+05:30",
+   "furnace_kw": 0.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:16:00+05:30",
+   "furnace_kw": 0.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:17:00+05:30",
+   "furnace_kw": 0.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:18:00+05:30",
+   "furnace_kw": 0.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:19:00+05:30",
+   "furnace_kw": 0.0,
+   "provenance": "simulated"
+  },
+  {
+   "ts": "2026-11-23T08:20:00+05:30",
+   "furnace_kw": 0.0,
+   "provenance": "simulated"
+  }
+ ],
+ "phases": [
+  {
+   "name": "ramp",
+   "start": "2026-11-23T07:14:00+05:30",
+   "end": "2026-11-23T07:15:00+05:30"
+  },
+  {
+   "name": "melt",
+   "start": "2026-11-23T07:15:00+05:30",
+   "end": "2026-11-23T08:05:00+05:30"
+  },
+  {
+   "name": "hold",
+   "start": "2026-11-23T08:05:00+05:30",
+   "end": "2026-11-23T08:15:00+05:30"
+  },
+  {
+   "name": "tap",
+   "start": "2026-11-23T08:15:00+05:30",
+   "end": "2026-11-23T08:21:00+05:30"
+  }
+ ],
+ "benchmark_sec_kwh_per_t": 600.0,
+ "waste_kwh": 0.7233975743855581,
+ "waste_rs": 5.4254818078916855,
+ "melt_benchmark_kwh_per_t": 560.0,
+ "waste_basis": "kWh above the grade's furnace practice target x tonnes, at the base energy rate"
+}

@@ -52,3 +52,5 @@ api/overview_sample.json
 api/performance.json
 data/test_report.json
 api/headline_report.json
+# Captured evidence (incl. the sample worksheet PDFs) is published on purpose
+!docs/evidence/**

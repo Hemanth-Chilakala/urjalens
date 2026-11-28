@@ -1,0 +1,3321 @@
+{
+ "real_data": {
+  "provenance": "measured",
+  "dataset": {
+   "rows": 35040,
+   "start": "2018-01-01T00:00:00",
+   "end": "2019-01-01T00:00:00",
+   "interval_min": 15.0,
+   "total_mwh": 959.6367100000001,
+   "completeness": 1.0,
+   "missing_blocks": 0,
+   "annualisation_factor": 1.0,
+   "provenance": "measured"
+  },
+  "power_factor": {
+   "energy_weighted_pf": 0.8092311995275098,
+   "kwh_weighted_interval_pf": 0.8714233728952904,
+   "share_below_0_90": 0.7565353881278539,
+   "share_below_0_95": 0.8920091324200913,
+   "kvah": 1185862.2239976763,
+   "kvah_penalty_rs_yr": 1784642.197961735,
+   "kvah_penalty_basis": "What kVAh billing would add versus PF 0.99 at the configured rates (illustrative).",
+   "pf_penalty_rs_yr": 701739.863533979,
+   "pf_penalty_basis": "TN HT-I A (FY2025-26) PF rule on each month's PF; observed months, annualised.",
+   "reference_pf": 0.99,
+   "provenance": "measured"
+  },
+  "tod": {
+   "peak_kwh_share": 0.35978999802956674,
+   "shift_10pct_saving_rs_yr": 64737.691875,
+   "shift_25pct_saving_rs_yr": 161844.2296875,
+   "provenance": "measured"
+  },
+  "demand": {
+   "monthly_max_kw": {
+    "2018-01": 612.56,
+    "2018-02": 582.04,
+    "2018-03": 605.24,
+    "2018-04": 556.12,
+    "2018-05": 560.16,
+    "2018-06": 535.4,
+    "2018-07": 486.72,
+    "2018-08": 534.8,
+    "2018-09": 510.48,
+    "2018-10": 557.72,
+    "2018-11": 628.72,
+    "2018-12": 596.72
+   },
+   "monthly_max_kva": {
+    "2018-01": 677.2025103320276,
+    "2018-02": 667.9799242492247,
+    "2018-03": 659.0387679036795,
+    "2018-04": 642.3500677979259,
+    "2018-05": 614.6447962848135,
+    "2018-06": 626.175884556408,
+    "2018-07": 570.7154527433088,
+    "2018-08": 608.5201248931706,
+    "2018-09": 614.6357698670001,
+    "2018-10": 659.5144893025474,
+    "2018-11": 701.3809327319926,
+    "2018-12": 667.0995847697703
+   },
+   "load_factor": 0.1742390406456025,
+   "demand_charge_rs": 4687229.049702576,
+   "provenance": "measured"
+  },
+  "idle_baseload": {
+   "night_median_kw": 12.8,
+   "weekend_median_kw": 13.84,
+   "weekday_shift_median_kw": 199.51999999999998,
+   "floor_p10_kw": 11.52,
+   "always_on_kwh_yr": 116546.72000000002,
+   "always_on_share": 0.12144879284578432,
+   "provenance": "measured"
+  },
+  "load_type_mix": {
+   "Light_Load": {
+    "intervals": 18072,
+    "minutes": 271080.0,
+    "share": 0.5157534246575343,
+    "provenance": "measured"
+   },
+   "Medium_Load": {
+    "intervals": 9696,
+    "minutes": 145440.0,
+    "share": 0.27671232876712326,
+    "provenance": "measured"
+   },
+   "Maximum_Load": {
+    "intervals": 7272,
+    "minutes": 109080.0,
+    "share": 0.20753424657534247,
+    "provenance": "measured"
+   }
+  },
+  "series": {
+   "daily_profiles": [
+    {
+     "hour": 0,
+     "weekday_kw": 31.74206896551724,
+     "weekend_kw": 30.21673076923077,
+     "provenance": "measured"
+    },
+    {
+     "hour": 1,
+     "weekday_kw": 20.705785440613028,
+     "weekend_kw": 21.38375,
+     "provenance": "measured"
+    },
+    {
+     "hour": 2,
+     "weekday_kw": 17.687892720306518,
+     "weekend_kw": 17.568269230769232,
+     "provenance": "measured"
+    },
+    {
+     "hour": 3,
+     "weekday_kw": 17.288352490421456,
+     "weekend_kw": 17.6625,
+     "provenance": "measured"
+    },
+    {
+     "hour": 4,
+     "weekday_kw": 16.982988505747127,
+     "weekend_kw": 17.684903846153848,
+     "provenance": "measured"
+    },
+    {
+     "hour": 5,
+     "weekday_kw": 17.182183908045978,
+     "weekend_kw": 16.20951923076923,
+     "provenance": "measured"
+    },
+    {
+     "hour": 6,
+     "weekday_kw": 17.292873563218393,
+     "weekend_kw": 16.175673076923076,
+     "provenance": "measured"
+    },
+    {
+     "hour": 7,
+     "weekday_kw": 21.46103448275862,
+     "weekend_kw": 15.54346153846154,
+     "provenance": "measured"
+    },
+    {
+     "hour": 8,
+     "weekday_kw": 248.14647509578546,
+     "weekend_kw": 94.40173076923075,
+     "provenance": "measured"
+    },
+    {
+     "hour": 9,
+     "weekday_kw": 281.61808429118776,
+     "weekend_kw": 104.81519230769231,
+     "provenance": "measured"
+    },
+    {
+     "hour": 10,
+     "weekday_kw": 270.31049808429117,
+     "weekend_kw": 106.61067307692308,
+     "provenance": "measured"
+    },
+    {
+     "hour": 11,
+     "weekday_kw": 273.89183908045976,
+     "weekend_kw": 96.94471153846153,
+     "provenance": "measured"
+    },
+    {
+     "hour": 12,
+     "weekday_kw": 32.05360153256705,
+     "weekend_kw": 19.256826923076922,
+     "provenance": "measured"
+    },
+    {
+     "hour": 13,
+     "weekday_kw": 250.66701149425288,
+     "weekend_kw": 94.98663461538462,
+     "provenance": "measured"
+    },
+    {
+     "hour": 14,
+     "weekday_kw": 271.17241379310343,
+     "weekend_kw": 105.76201923076923,
+     "provenance": "measured"
+    },
+    {
+     "hour": 15,
+     "weekday_kw": 267.8065900383142,
+     "weekend_kw": 106.35490384615385,
+     "provenance": "measured"
+    },
+    {
+     "hour": 16,
+     "weekday_kw": 271.45406130268196,
+     "weekend_kw": 87.54538461538462,
+     "provenance": "measured"
+    },
+    {
+     "hour": 17,
+     "weekday_kw": 198.32789272030652,
+     "weekend_kw": 27.592499999999998,
+     "provenance": "measured"
+    },
+    {
+     "hour": 18,
+     "weekday_kw": 193.1676245210728,
+     "weekend_kw": 24.86298076923077,
+     "provenance": "measured"
+    },
+    {
+     "hour": 19,
+     "weekday_kw": 203.6483141762452,
+     "weekend_kw": 24.016923076923078,
+     "provenance": "measured"
+    },
+    {
+     "hour": 20,
+     "weekday_kw": 178.8637931034483,
+     "weekend_kw": 23.12067307692308,
+     "provenance": "measured"
+    },
+    {
+     "hour": 21,
+     "weekday_kw": 49.7271264367816,
+     "weekend_kw": 20.651634615384616,
+     "provenance": "measured"
+    },
+    {
+     "hour": 22,
+     "weekday_kw": 39.244214559386975,
+     "weekend_kw": 19.094615384615388,
+     "provenance": "measured"
+    },
+    {
+     "hour": 23,
+     "weekday_kw": 37.531072796934865,
+     "weekend_kw": 17.841153846153848,
+     "provenance": "measured"
+    }
+   ],
+   "monthly_kwh": [
+    {
+     "month": "2018-01",
+     "kwh": 126238.29000000001,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-02",
+     "kwh": 91497.34000000001,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-03",
+     "kwh": 80230.41,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-04",
+     "kwh": 78769.8,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-05",
+     "kwh": 79059.28000000001,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-06",
+     "kwh": 65404.64,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-07",
+     "kwh": 81674.41,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-08",
+     "kwh": 68559.43,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-09",
+     "kwh": 57883.06999999999,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-10",
+     "kwh": 84665.65000000001,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-11",
+     "kwh": 86217.61,
+     "provenance": "measured"
+    },
+    {
+     "month": "2018-12",
+     "kwh": 59436.78,
+     "provenance": "measured"
+    }
+   ]
+  },
+  "assumptions": [
+   "Measured Korean steel-plant data; Indian ToD/kVAh/demand costs are illustrative tariff counterfactuals, not actual bills.",
+   "Net reactive block energy = lag minus lead. Apparent energy = hypot(kWh, net kvarh); sub-block timing is unavailable.",
+   "Energy-weighted billing PF is total kWh / total kVAh; arithmetic kWh-weighted interval PF is reported separately.",
+   "Shifting moves peak-band energy to the normal-band rate of TN HT-I A (FY2025-26) and assumes feasible rescheduling; no demand or production effect claimed.",
+   "Demand charge uses observed monthly maximum kVA; no DISCOM contract minimum, ratchet or taxes are modelled.",
+   "Night [00,05), weekends and configured off-shift hours are heuristic non-production periods; always-on above global p10 is not verified avoidable waste.",
+   "Partial-sample energy/costs annualised by 8760/observed block-hours. Monthly demand charges are for observed months, not annualised.",
+   "UCI PF percentages are converted to fractions; diagnostics reconstruct PF from active and net reactive energy."
+  ],
+  "mv": {
+   "target": "kwh",
+   "features": [
+    "weekday",
+    "Maximum_Load_minutes"
+   ],
+   "coef": {
+    "weekday": 1369.278780870622,
+    "Maximum_Load_minutes": 5.59998155615358
+   },
+   "intercept": 22.449853564969768,
+   "n": 270,
+   "p": 3,
+   "r2": 0.5735777694004922,
+   "adj_r2": 0.5703835953885108,
+   "cv_rmse": 0.3791576232499427,
+   "nmbe": 1.639126832025552e-13,
+   "rmse": 1018.5297892632021,
+   "rho": 0.5308353285329319,
+   "n_effective": 82.74858760772538,
+   "t_stat_90": 1.6641860455101047,
+   "ashrae": {
+    "cv_rmse_ok": false,
+    "nmbe_ok": true,
+    "limits": {
+     "cv_rmse": 0.25,
+     "nmbe": 0.1,
+     "provenance": "measured"
+    },
+    "resolution": "daily",
+    "label": "Does not meet prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+    "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
+   },
+   "resolution": "daily",
+   "verified": {
+    "avoided_kwh": 16785.236503796306,
+    "avoided_pct": 0.06684099131730856,
+    "avoided_rs": 125889.2737784723,
+    "fractional_uncertainty_90": 2.2308740686924278,
+    "absolute_uncertainty_kwh_90": 37445.74885318873,
+    "meets_50pct_rule": false,
+    "series": [
+     {
+      "date": "2018-09-28",
+      "baseline": 3407.7219946508803,
+      "actual": 2290.36,
+      "saving": 1117.3619946508802,
+      "cum_saving": 1117.3619946508802,
+      "cum_lo": -2724.490775448032,
+      "cum_hi": 4959.214764749792,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-09-29",
+      "baseline": 2038.4432137802585,
+      "actual": 1460.9999999999998,
+      "saving": 577.4432137802587,
+      "cum_saving": 1694.805208431139,
+      "cum_lo": -3738.395083683387,
+      "cum_hi": 7128.005500545665,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-09-30",
+      "baseline": 22.449853564969768,
+      "actual": 265.25999999999993,
+      "saving": -242.81014643503016,
+      "cum_saving": 1451.9950619961087,
+      "cum_lo": -5202.2891310144405,
+      "cum_hi": 8106.279255006657,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-01",
+      "baseline": 3407.7219946508803,
+      "actual": 2200.01,
+      "saving": 1207.7119946508801,
+      "cum_saving": 2659.707056646989,
+      "cum_lo": -5023.998483550835,
+      "cum_hi": 10343.412596844813,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-02",
+      "baseline": 3407.7219946508803,
+      "actual": 3197.7400000000002,
+      "saving": 209.9819946508801,
+      "cum_saving": 2869.689051297869,
+      "cum_lo": -5720.95490218917,
+      "cum_hi": 11460.333004784909,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-03",
+      "baseline": 3407.7219946508803,
+      "actual": 2029.47,
+      "saving": 1378.2519946508803,
+      "cum_saving": 4247.941045948749,
+      "cum_lo": -5162.637907691674,
+      "cum_hi": 13658.51999958917,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-04",
+      "baseline": 3407.7219946508803,
+      "actual": 2968.54,
+      "saving": 439.18199465088037,
+      "cum_saving": 4687.123040599629,
+      "cum_lo": -5477.463962806697,
+      "cum_hi": 14851.710044005955,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-05",
+      "baseline": 3407.7219946508803,
+      "actual": 2510.8200000000006,
+      "saving": 896.9019946508797,
+      "cum_saving": 5584.025035250509,
+      "cum_lo": -5282.375548978543,
+      "cum_hi": 16450.42561947956,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-06",
+      "baseline": 2038.4432137802585,
+      "actual": 3121.3199999999997,
+      "saving": -1082.8767862197412,
+      "cum_saving": 4501.148249030768,
+      "cum_lo": -7024.410061265968,
+      "cum_hi": 16026.706559327504,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-07",
+      "baseline": 22.449853564969768,
+      "actual": 264.22999999999996,
+      "saving": -241.7801464350302,
+      "cum_saving": 4259.368102595738,
+      "cum_lo": -7889.637085944058,
+      "cum_hi": 16408.373291135533,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-08",
+      "baseline": 3407.7219946508803,
+      "actual": 4057.4500000000003,
+      "saving": -649.7280053491199,
+      "cum_saving": 3609.6400972466176,
+      "cum_lo": -9132.344040958998,
+      "cum_hi": 16351.624235452235,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-09",
+      "baseline": 3407.7219946508803,
+      "actual": 2571.0099999999998,
+      "saving": 836.7119946508806,
+      "cum_saving": 4446.352091897498,
+      "cum_lo": -8862.216294123598,
+      "cum_hi": 17754.920477918597,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-10",
+      "baseline": 3407.7219946508803,
+      "actual": 4200.280000000001,
+      "saving": -792.5580053491203,
+      "cum_saving": 3653.794086548378,
+      "cum_lo": -10198.203068826615,
+      "cum_hi": 17505.79124192337,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-11",
+      "baseline": 3407.7219946508803,
+      "actual": 3952.4200000000005,
+      "saving": -544.6980053491202,
+      "cum_saving": 3109.0960811992577,
+      "cum_lo": -11265.800714939265,
+      "cum_hi": 17483.99287733778,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-12",
+      "baseline": 3407.7219946508803,
+      "actual": 2764.38,
+      "saving": 643.3419946508802,
+      "cum_saving": 3752.438075850138,
+      "cum_lo": -11126.99372132378,
+      "cum_hi": 18631.869873024058,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-13",
+      "baseline": 2038.4432137802585,
+      "actual": 1735.8400000000004,
+      "saving": 302.6032137802581,
+      "cum_saving": 4055.041289630396,
+      "cum_lo": -11312.369790765253,
+      "cum_hi": 19422.452370026043,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-14",
+      "baseline": 22.449853564969768,
+      "actual": 288.48999999999995,
+      "saving": -266.0401464350302,
+      "cum_saving": 3789.001143195366,
+      "cum_lo": -12051.36362599425,
+      "cum_hi": 19629.365912384983,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-15",
+      "baseline": 3407.7219946508803,
+      "actual": 4431.240000000001,
+      "saving": -1023.5180053491204,
+      "cum_saving": 2765.4831378462454,
+      "cum_lo": -13534.11773849733,
+      "cum_hi": 19065.084014189822,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-16",
+      "baseline": 3407.7219946508803,
+      "actual": 3332.5,
+      "saving": 75.22199465088033,
+      "cum_saving": 2840.7051324971258,
+      "cum_lo": -13905.542848325833,
+      "cum_hi": 19586.953113320084,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-17",
+      "baseline": 3407.7219946508803,
+      "actual": 3061.2100000000005,
+      "saving": 346.51199465087984,
+      "cum_saving": 3187.2171271480056,
+      "cum_lo": -13994.070779826072,
+      "cum_hi": 20368.505034122085,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-18",
+      "baseline": 3407.7219946508803,
+      "actual": 2996.0799999999995,
+      "saving": 411.64199465088086,
+      "cum_saving": 3598.8591217988865,
+      "cum_lo": -14006.722006055152,
+      "cum_hi": 21204.440249652926,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-19",
+      "baseline": 3407.7219946508803,
+      "actual": 3812.04,
+      "saving": -404.31800534911963,
+      "cum_saving": 3194.541116449767,
+      "cum_lo": -14825.345663343469,
+      "cum_hi": 21214.427896243003,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-20",
+      "baseline": 2038.4432137802585,
+      "actual": 2572.43,
+      "saving": -533.9867862197414,
+      "cum_saving": 2660.5543302300257,
+      "cum_lo": -15764.324292536628,
+      "cum_hi": 21085.432952996678,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-21",
+      "baseline": 22.449853564969768,
+      "actual": 362.57,
+      "saving": -340.1201464350302,
+      "cum_saving": 2320.4341837949955,
+      "cum_lo": -16500.72372348585,
+      "cum_hi": 21141.59209107584,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-22",
+      "baseline": 3407.7219946508803,
+      "actual": 3109.0900000000006,
+      "saving": 298.63199465087973,
+      "cum_saving": 2619.0661784458753,
+      "cum_lo": -16590.197672048685,
+      "cum_hi": 21828.330028940436,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-23",
+      "baseline": 3407.7219946508803,
+      "actual": 3710.8599999999997,
+      "saving": -303.13800534911934,
+      "cum_saving": 2315.928173096756,
+      "cum_lo": -17273.754069988092,
+      "cum_hi": 21905.610416181604,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-24",
+      "baseline": 3407.7219946508803,
+      "actual": 2412.29,
+      "saving": 995.4319946508804,
+      "cum_saving": 3311.3601677476363,
+      "cum_lo": -16651.492411284013,
+      "cum_hi": 23274.212746779285,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-25",
+      "baseline": 3407.7219946508803,
+      "actual": 3005.51,
+      "saving": 402.2119946508801,
+      "cum_saving": 3713.5721623985164,
+      "cum_lo": -16615.601844414137,
+      "cum_hi": 24042.74616921117,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-26",
+      "baseline": 3407.7219946508803,
+      "actual": 3206.4500000000003,
+      "saving": 201.27199465088006,
+      "cum_saving": 3914.8441570493965,
+      "cum_lo": -16774.16617467947,
+      "cum_hi": 24603.854488778263,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-27",
+      "baseline": 2038.4432137802585,
+      "actual": 1575.6299999999999,
+      "saving": 462.8132137802586,
+      "cum_saving": 4377.657370829655,
+      "cum_lo": -16665.036877139173,
+      "cum_hi": 25420.351618798486,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-28",
+      "baseline": 22.449853564969768,
+      "actual": 292.96999999999997,
+      "saving": -270.5201464350302,
+      "cum_saving": 4107.137224394624,
+      "cum_lo": -17283.3937162019,
+      "cum_hi": 25497.668164991148,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-29",
+      "baseline": 3407.7219946508803,
+      "actual": 3918.149999999999,
+      "saving": -510.42800534911885,
+      "cum_saving": 3596.7092190455055,
+      "cum_lo": -18136.0919494126,
+      "cum_hi": 25329.510387503607,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-30",
+      "baseline": 3407.7219946508803,
+      "actual": 3023.7999999999997,
+      "saving": 383.9219946508806,
+      "cum_saving": 3980.631213696386,
+      "cum_lo": -18089.132702912477,
+      "cum_hi": 26050.39513030525,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-10-31",
+      "baseline": 3407.7219946508803,
+      "actual": 3980.83,
+      "saving": -573.1080053491196,
+      "cum_saving": 3407.5232083472665,
+      "cum_lo": -18994.135481177655,
+      "cum_hi": 25809.181897872186,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-01",
+      "baseline": 3407.7219946508803,
+      "actual": 2867.08,
+      "saving": 540.6419946508804,
+      "cum_saving": 3948.165202998147,
+      "cum_lo": -18780.542299829285,
+      "cum_hi": 26676.872705825575,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-02",
+      "baseline": 3407.7219946508803,
+      "actual": 3029.44,
+      "saving": 378.2819946508803,
+      "cum_saving": 4326.447197649028,
+      "cum_lo": -18724.669422944444,
+      "cum_hi": 27377.5638182425,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-03",
+      "baseline": 2038.4432137802585,
+      "actual": 1906.5700000000002,
+      "saving": 131.8732137802583,
+      "cum_saving": 4458.320411429286,
+      "cum_lo": -18910.757665450798,
+      "cum_hi": 27827.39848830937,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-04",
+      "baseline": 2038.4432137802585,
+      "actual": 2398.6500000000005,
+      "saving": -360.20678621974207,
+      "cum_saving": 4098.113625209544,
+      "cum_lo": -19584.65738813334,
+      "cum_hi": 27780.88463855243,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-05",
+      "baseline": 3407.7219946508803,
+      "actual": 3336.57,
+      "saving": 71.15199465088017,
+      "cum_saving": 4169.265619860424,
+      "cum_lo": -19823.097239548624,
+      "cum_hi": 28161.62847926947,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-06",
+      "baseline": 3407.7219946508803,
+      "actual": 2789.0299999999997,
+      "saving": 618.6919946508806,
+      "cum_saving": 4787.957614511304,
+      "cum_lo": -19510.052762568288,
+      "cum_hi": 29085.967991590893,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-07",
+      "baseline": 3407.7219946508803,
+      "actual": 2640.2999999999997,
+      "saving": 767.4219946508806,
+      "cum_saving": 5555.379609162184,
+      "cum_lo": -19044.48097970669,
+      "cum_hi": 30155.240198031057,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-08",
+      "baseline": 3407.7219946508803,
+      "actual": 3107.7800000000007,
+      "saving": 299.9419946508797,
+      "cum_saving": 5855.321603813064,
+      "cum_lo": -19042.73000065793,
+      "cum_hi": 30753.373208284058,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-09",
+      "baseline": 3407.7219946508803,
+      "actual": 3119.25,
+      "saving": 288.47199465088033,
+      "cum_saving": 6143.793598463944,
+      "cum_lo": -19048.919760879016,
+      "cum_hi": 31336.506957806905,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-10",
+      "baseline": 2038.4432137802585,
+      "actual": 1811.0000000000002,
+      "saving": 227.44321378025825,
+      "cum_saving": 6371.236812244202,
+      "cum_lo": -19112.73146416703,
+      "cum_hi": 31855.205088655435,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-11",
+      "baseline": 22.449853564969768,
+      "actual": 291.4000000000001,
+      "saving": -268.9501464350303,
+      "cum_saving": 6102.286665809172,
+      "cum_lo": -19669.645194651945,
+      "cum_hi": 31874.21852627029,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-12",
+      "baseline": 3407.7219946508803,
+      "actual": 3788.05,
+      "saving": -380.32800534911985,
+      "cum_saving": 5721.958660460052,
+      "cum_lo": -20334.754572934668,
+      "cum_hi": 31778.67189385477,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-13",
+      "baseline": 3407.7219946508803,
+      "actual": 4726.84,
+      "saving": -1319.1180053491198,
+      "cum_saving": 4402.840655110932,
+      "cum_lo": -21935.574962281167,
+      "cum_hi": 30741.256272503033,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-14",
+      "baseline": 3407.7219946508803,
+      "actual": 3266.6499999999996,
+      "saving": 141.0719946508807,
+      "cum_saving": 4543.912649761813,
+      "cum_lo": -22073.224122280382,
+      "cum_hi": 31161.049421804008,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-15",
+      "baseline": 3407.7219946508803,
+      "actual": 3685.3300000000004,
+      "saving": -277.60800534912005,
+      "cum_saving": 4266.304644412692,
+      "cum_lo": -22626.664746279694,
+      "cum_hi": 31159.274035105078,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-16",
+      "baseline": 3407.7219946508803,
+      "actual": 3283.2300000000005,
+      "saving": 124.49199465087986,
+      "cum_saving": 4390.796639063572,
+      "cum_lo": -22775.204821509054,
+      "cum_hi": 31556.798099636202,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-17",
+      "baseline": 2038.4432137802585,
+      "actual": 3401.46,
+      "saving": -1363.0167862197416,
+      "cum_saving": 3027.7798528438307,
+      "cum_lo": -24408.53673781664,
+      "cum_hi": 30464.0964435043,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-18",
+      "baseline": 2038.4432137802585,
+      "actual": 1432.7300000000007,
+      "saving": 605.7132137802578,
+      "cum_saving": 3633.4930666240884,
+      "cum_lo": -24070.5012441259,
+      "cum_hi": 31337.487377374073,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-19",
+      "baseline": 3407.7219946508803,
+      "actual": 2812.4999999999995,
+      "saving": 595.2219946508808,
+      "cum_saving": 4228.715061274969,
+      "cum_lo": -23740.395283481874,
+      "cum_hi": 32197.82540603181,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-20",
+      "baseline": 3407.7219946508803,
+      "actual": 2139.8999999999996,
+      "saving": 1267.8219946508807,
+      "cum_saving": 5496.53705592585,
+      "cum_lo": -22735.199804995427,
+      "cum_hi": 33728.27391684712,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-21",
+      "baseline": 3407.7219946508803,
+      "actual": 4292.860000000001,
+      "saving": -885.1380053491202,
+      "cum_saving": 4611.39905057673,
+      "cum_lo": -23880.543650675103,
+      "cum_hi": 33103.341751828564,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-22",
+      "baseline": 3407.7219946508803,
+      "actual": 4281.029999999999,
+      "saving": -873.3080053491185,
+      "cum_saving": 3738.091045227611,
+      "cum_lo": -25011.702547049434,
+      "cum_hi": 32487.884637504656,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-23",
+      "baseline": 3407.7219946508803,
+      "actual": 3685.340000000001,
+      "saving": -277.6180053491207,
+      "cum_saving": 3460.4730398784905,
+      "cum_lo": -25544.87929905459,
+      "cum_hi": 32465.825378811576,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-24",
+      "baseline": 22.449853564969768,
+      "actual": 359.4899999999999,
+      "saving": -337.0401464350301,
+      "cum_saving": 3123.43289344346,
+      "cum_lo": -26135.246109764594,
+      "cum_hi": 32382.111896651513,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-25",
+      "baseline": 22.449853564969768,
+      "actual": 301.64,
+      "saving": -279.1901464350302,
+      "cum_saving": 2844.24274700843,
+      "cum_lo": -26665.58832197406,
+      "cum_hi": 32354.07381599092,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-26",
+      "baseline": 3407.7219946508803,
+      "actual": 3501.4399999999987,
+      "saving": -93.71800534911836,
+      "cum_saving": 2750.5247416593115,
+      "cum_lo": -27008.338852688525,
+      "cum_hi": 32509.38833600715,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-27",
+      "baseline": 3407.7219946508803,
+      "actual": 4266.929999999999,
+      "saving": -859.208005349119,
+      "cum_saving": 1891.3167363101925,
+      "cum_lo": -28114.512616235916,
+      "cum_hi": 31897.1460888563,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-28",
+      "baseline": 3407.7219946508803,
+      "actual": 3833.2200000000007,
+      "saving": -425.4980053491204,
+      "cum_saving": 1465.818730961072,
+      "cum_lo": -28784.96023159185,
+      "cum_hi": 31716.597693513995,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-29",
+      "baseline": 3407.7219946508803,
+      "actual": 3200.0,
+      "saving": 207.72199465088033,
+      "cum_saving": 1673.5407256119524,
+      "cum_lo": -28820.22028460703,
+      "cum_hi": 32167.30173583093,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-11-30",
+      "baseline": 3407.7219946508803,
+      "actual": 2661.9000000000005,
+      "saving": 745.8219946508798,
+      "cum_saving": 2419.362720262832,
+      "cum_lo": -28315.459440528466,
+      "cum_hi": 33154.18488105413,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-01",
+      "baseline": 2038.4432137802585,
+      "actual": 805.5699999999999,
+      "saving": 1232.8732137802585,
+      "cum_saving": 3652.2359340430908,
+      "cum_lo": -27321.771329509105,
+      "cum_hi": 34626.243197595286,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-02",
+      "baseline": 22.449853564969768,
+      "actual": 370.7900000000001,
+      "saving": -348.3401464350303,
+      "cum_saving": 3303.8957876080603,
+      "cum_lo": -27907.46366163255,
+      "cum_hi": 34515.25523684867,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-03",
+      "baseline": 3407.7219946508803,
+      "actual": 2728.3300000000004,
+      "saving": 679.39199465088,
+      "cum_saving": 3983.2877822589403,
+      "cum_lo": -27463.632438596043,
+      "cum_hi": 35430.20800311393,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-04",
+      "baseline": 3407.7219946508803,
+      "actual": 2807.68,
+      "saving": 600.0419946508805,
+      "cum_saving": 4583.329776909821,
+      "cum_lo": -27097.399761469413,
+      "cum_hi": 36264.05931528905,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-05",
+      "baseline": 3407.7219946508803,
+      "actual": 2486.63,
+      "saving": 921.0919946508802,
+      "cum_saving": 5504.421771560701,
+      "cum_lo": -26408.40412636083,
+      "cum_hi": 37417.24766948223,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-06",
+      "baseline": 3407.7219946508803,
+      "actual": 2791.67,
+      "saving": 616.0519946508803,
+      "cum_saving": 6120.473766211581,
+      "cum_lo": -26022.772639498093,
+      "cum_hi": 38263.72017192125,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-07",
+      "baseline": 3407.7219946508803,
+      "actual": 2672.510000000001,
+      "saving": 735.2119946508792,
+      "cum_saving": 6855.6857608624605,
+      "cum_lo": -25516.341086483455,
+      "cum_hi": 39227.71260820838,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-08",
+      "baseline": 2038.4432137802585,
+      "actual": 1573.6599999999999,
+      "saving": 464.7832137802586,
+      "cum_saving": 7320.468974642719,
+      "cum_lo": -25278.732778044432,
+      "cum_hi": 39919.670727329874,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-09",
+      "baseline": 22.449853564969768,
+      "actual": 339.98,
+      "saving": -317.53014643503025,
+      "cum_saving": 7002.938828207689,
+      "cum_lo": -25821.86562847594,
+      "cum_hi": 39827.74328489132,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-10",
+      "baseline": 3407.7219946508803,
+      "actual": 2475.66,
+      "saving": 932.0619946508805,
+      "cum_saving": 7935.000822858569,
+      "cum_lo": -25113.866333621012,
+      "cum_hi": 40983.86797933815,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-11",
+      "baseline": 3407.7219946508803,
+      "actual": 3202.0499999999997,
+      "saving": 205.6719946508806,
+      "cum_saving": 8140.67281750945,
+      "cum_lo": -25130.748147543298,
+      "cum_hi": 41412.093782562195,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-12",
+      "baseline": 3407.7219946508803,
+      "actual": 3276.02,
+      "saving": 131.70199465088035,
+      "cum_saving": 8272.374812160331,
+      "cum_lo": -25220.121149485585,
+      "cum_hi": 41764.87077380625,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-13",
+      "baseline": 3407.7219946508803,
+      "actual": 3307.4500000000007,
+      "saving": 100.2719946508796,
+      "cum_saving": 8372.646806811212,
+      "cum_lo": -25339.474432410516,
+      "cum_hi": 42084.76804603294,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-14",
+      "baseline": 3407.7219946508803,
+      "actual": 4129.66,
+      "saving": -721.9380053491195,
+      "cum_saving": 7650.708801462092,
+      "cum_lo": -26279.61614769072,
+      "cum_hi": 41581.0337506149,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-15",
+      "baseline": 22.449853564969768,
+      "actual": 361.12,
+      "saving": -338.67014643503023,
+      "cum_saving": 7312.038655027062,
+      "cum_lo": -26835.09568831452,
+      "cum_hi": 41459.172998368645,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-16",
+      "baseline": 2038.4432137802585,
+      "actual": 2014.66,
+      "saving": 23.783213780258393,
+      "cum_saving": 7335.821868807321,
+      "cum_lo": -27026.753945140834,
+      "cum_hi": 41698.39768275547,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-17",
+      "baseline": 3407.7219946508803,
+      "actual": 2209.12,
+      "saving": 1198.6019946508804,
+      "cum_saving": 8534.423863458202,
+      "cum_lo": -26042.251067432007,
+      "cum_hi": 43111.09879434841,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-18",
+      "baseline": 3407.7219946508803,
+      "actual": 3078.959999999999,
+      "saving": 328.7619946508812,
+      "cum_saving": 8863.185858109082,
+      "cum_lo": -25926.270619156672,
+      "cum_hi": 43652.64233537484,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-19",
+      "baseline": 3407.7219946508803,
+      "actual": 3456.9500000000007,
+      "saving": -49.228005349120394,
+      "cum_saving": 8813.957852759962,
+      "cum_lo": -26186.98663007771,
+      "cum_hi": 43814.90233559764,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-20",
+      "baseline": 3407.7219946508803,
+      "actual": 2512.3,
+      "saving": 895.4219946508802,
+      "cum_saving": 9709.379847410843,
+      "cum_lo": -25501.782408297237,
+      "cum_hi": 44920.54210311892,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-21",
+      "baseline": 3407.7219946508803,
+      "actual": 2297.700000000001,
+      "saving": 1110.0219946508792,
+      "cum_saving": 10819.401842061721,
+      "cum_lo": -24600.73057023903,
+      "cum_hi": 46239.53425436247,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-22",
+      "baseline": 22.449853564969768,
+      "actual": 364.1300000000001,
+      "saving": -341.68014643503034,
+      "cum_saving": 10477.721695626691,
+      "cum_lo": -25150.155210133984,
+      "cum_hi": 46105.59860138737,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-23",
+      "baseline": 22.449853564969768,
+      "actual": 368.42999999999995,
+      "saving": -345.9801464350302,
+      "cum_saving": 10131.741549191662,
+      "cum_lo": -25702.67550368017,
+      "cum_hi": 45966.15860206349,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-24",
+      "baseline": 3407.7219946508803,
+      "actual": 1940.2599999999998,
+      "saving": 1467.4619946508806,
+      "cum_saving": 11599.203543842543,
+      "cum_lo": -24440.570015743928,
+      "cum_hi": 47638.97710342902,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-25",
+      "baseline": 1391.7286344355919,
+      "actual": 350.50000000000006,
+      "saving": 1041.2286344355919,
+      "cum_saving": 12640.432178278135,
+      "cum_lo": -23603.534366974396,
+      "cum_hi": 48884.39872353066,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-26",
+      "baseline": 3407.7219946508803,
+      "actual": 2006.8400000000001,
+      "saving": 1400.8819946508802,
+      "cum_saving": 14041.314172929015,
+      "cum_lo": -22405.701392690367,
+      "cum_hi": 50488.3297385484,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-27",
+      "baseline": 3407.7219946508803,
+      "actual": 2613.87,
+      "saving": 793.8519946508804,
+      "cum_saving": 14835.166167579895,
+      "cum_lo": -21813.773467116465,
+      "cum_hi": 51484.10580227626,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-28",
+      "baseline": 3407.7219946508803,
+      "actual": 1838.5799999999997,
+      "saving": 1569.1419946508806,
+      "cum_saving": 16404.308162230776,
+      "cum_lo": -20445.44908330253,
+      "cum_hi": 53254.06540776408,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-29",
+      "baseline": 22.449853564969768,
+      "actual": 377.42,
+      "saving": -354.97014643503024,
+      "cum_saving": 16049.338015795745,
+      "cum_lo": -21000.14837419152,
+      "cum_hi": 53098.82440578301,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-30",
+      "baseline": 22.449853564969768,
+      "actual": 339.2000000000001,
+      "saving": -316.75014643503033,
+      "cum_saving": 15732.587869360716,
+      "cum_lo": -21515.556708174532,
+      "cum_hi": 52980.73244689596,
+      "provenance": "measured"
+     },
+     {
+      "date": "2018-12-31",
+      "baseline": 1391.7286344355919,
+      "actual": 339.08,
+      "saving": 1052.648634435592,
+      "cum_saving": 16785.236503796306,
+      "cum_lo": -20660.512349392422,
+      "cum_hi": 54230.98535698504,
+      "provenance": "measured"
+     }
+    ],
+    "model": {
+     "target": "kwh",
+     "features": [
+      "weekday",
+      "Maximum_Load_minutes"
+     ],
+     "coef": {
+      "weekday": 1369.278780870622,
+      "Maximum_Load_minutes": 5.59998155615358
+     },
+     "intercept": 22.449853564969768,
+     "n": 270,
+     "p": 3,
+     "r2": 0.5735777694004922,
+     "adj_r2": 0.5703835953885108,
+     "cv_rmse": 0.3791576232499427,
+     "nmbe": 1.639126832025552e-13,
+     "rmse": 1018.5297892632021,
+     "rho": 0.5308353285329319,
+     "n_effective": 82.74858760772538,
+     "t_stat_90": 1.6641860455101047,
+     "ashrae": {
+      "cv_rmse_ok": false,
+      "nmbe_ok": true,
+      "limits": {
+       "cv_rmse": 0.25,
+       "nmbe": 0.1,
+       "provenance": "measured"
+      },
+      "resolution": "daily",
+      "label": "Does not meet prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+      "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
+     },
+     "resolution": "daily",
+     "provenance": "measured"
+    },
+    "provenance": "measured"
+   },
+   "provenance": "measured",
+   "note": "Chronological first 270 days fitted; remaining days evaluated. No intervention or causal savings claim."
+  }
+ },
+ "heat_detection": {
+  "provenance": "simulated",
+  "precision": 0.9935327405012127,
+  "recall": 0.9983753046303818,
+  "f1": 0.9959481361426257,
+  "n_true": 1231,
+  "n_detected": 1237,
+  "median_abs_kwh_err_pct": 0.0005856320784174963,
+  "p95_abs_kwh_err_pct": 0.0033322366308450478,
+  "median_abs_start_err_min": 0.0,
+  "median_abs_hold_err_min": 0.0,
+  "p95_abs_start_err_min": 0.0,
+  "p95_abs_hold_err_min": 0.0
+ },
+ "detectives": {
+  "provenance": "simulated",
+  "by_type": {
+   "sunday_compressor": {
+    "total": 1,
+    "detected": 1,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "air_leaks": {
+    "total": 1,
+    "detected": 1,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "peak_melting": {
+    "total": 1,
+    "detected": 1,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "long_holding": {
+    "total": 2,
+    "detected": 2,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "apfc_failure": {
+    "total": 4,
+    "detected": 4,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "compressor_slippage": {
+    "total": 3,
+    "detected": 3,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "office_anomaly": {
+    "total": 1,
+    "detected": 1,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "cooling_overnight": {
+    "total": 1,
+    "detected": 1,
+    "rate": 1.0,
+    "provenance": "simulated"
+   },
+   "demand_spike": {
+    "total": 1,
+    "detected": 1,
+    "rate": 1.0,
+    "provenance": "simulated"
+   }
+  },
+  "overall": 1.0,
+  "overall_counts": {
+   "total": 15,
+   "detected": 15,
+   "rate": 1.0,
+   "provenance": "simulated"
+  }
+ },
+ "scheduler": {
+  "provenance": "modelled",
+  "milp_equals_dp": true,
+  "cases_checked": 2,
+  "production_solve_ms": 133.02580200002012,
+  "production_status": "optimal",
+  "reference_feasible": true,
+  "heat_cycle_minutes": 70,
+  "slot_minutes": 10
+ },
+ "round1_reproduced": true,
+ "tests": {
+  "passed": 1085,
+  "total": 1085,
+  "failed": 0,
+  "run_at": "2026-11-28 14:34 UTC",
+  "python": "3.12.3",
+  "base_commit": null,
+  "suites": {
+   "engine": {
+    "total": 185,
+    "passed": 185,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 28.9,
+    "provenance": "simulated"
+   },
+   "api": {
+    "total": 900,
+    "passed": 900,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 46.9,
+    "provenance": "simulated"
+   }
+  },
+  "provenance": "simulated"
+ },
+ "assumptions": [
+  {
+   "group": "PlantProfile",
+   "name": "name",
+   "value": "Sri Murugan Castings",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "city",
+   "value": "Coimbatore",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "state",
+   "value": "Tamil Nadu",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "description",
+   "value": "Grey/SG-iron foundry, twin-track 1.5 t induction furnace, 2 shifts (06:00-22:00), exports cast fittings to the EU",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "timezone",
+   "value": "Asia/Kolkata",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "production_days_per_year",
+   "value": 300,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "non_production_days_per_year",
+   "value": 65,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "heats_per_day",
+   "value": 12,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "tonnes_per_heat",
+   "value": 1.5,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "casting_yield",
+   "value": 0.65,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "furnace_power_kw",
+   "value": 1200.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "furnace_power_supplies",
+   "value": 1,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "shift_start_hour",
+   "value": 6,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "shift_end_hour",
+   "value": 22,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "contract_demand_kva",
+   "value": 1900.0,
+   "unit": "kVA",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "unmetered_share",
+   "value": 0.02,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "languages",
+   "value": [
+    "ta",
+    "en",
+    "hi",
+    "kn",
+    "te"
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "furnace_sec_kwh_per_t",
+   "value": 650,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "compressor_leak_share",
+   "value": 0.3,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "compressor_left_on_24h",
+   "value": true,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_kw",
+   "value": 30,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_runs_24h",
+   "value": true,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_after_run_h",
+   "value": 0,
+   "unit": "h",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "night_lighting_kw",
+   "value": 12,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "power_factor",
+   "value": 0.95,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "furnace_sec_kwh_per_t",
+   "value": 615,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "compressor_leak_share",
+   "value": 0.1,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "compressor_left_on_24h",
+   "value": false,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_kw",
+   "value": 24,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_runs_24h",
+   "value": false,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_after_run_h",
+   "value": 2,
+   "unit": "h",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "night_lighting_kw",
+   "value": 5,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "power_factor",
+   "value": 0.985,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "furnace_sec_kwh_per_t",
+   "value": 635,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "compressor_leak_share",
+   "value": 0.2,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "compressor_left_on_24h",
+   "value": false,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_kw",
+   "value": 27,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_runs_24h",
+   "value": false,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "cooling_after_run_h",
+   "value": 3,
+   "unit": "h",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "night_lighting_kw",
+   "value": 8,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Practices",
+   "name": "power_factor",
+   "value": 0.97,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Round-1 model"
+  },
+  {
+   "group": "Loads",
+   "name": "baseline_heat_start_hours",
+   "value": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16,
+    18,
+    19,
+    20,
+    21
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Loads",
+   "name": "compressor_prod_air_kw",
+   "value": 40,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Loads",
+   "name": "compressor_unload_kw",
+   "value": 8,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Loads",
+   "name": "fixed",
+   "value": {
+    "sand_plant_moulding": [
+     110,
+     6,
+     22
+    ],
+    "fettling_shot_blast": [
+     60,
+     8,
+     20
+    ],
+    "dust_collector": [
+     45,
+     6,
+     22
+    ],
+    "lighting_fans_day": [
+     25,
+     6,
+     22
+    ],
+    "office_misc": [
+     10,
+     9,
+     18
+    ]
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Tariff",
+   "name": "name",
+   "value": "TN HT-I A (FY2025-26)",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "billing_unit",
+   "value": "kWh",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "energy_rs_per_unit",
+   "value": 7.5,
+   "unit": "₹/unit",
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "bands",
+   "value": [
+    [
+     "night",
+     0.0,
+     5.0,
+     0.95
+    ],
+    [
+     "normal",
+     5.0,
+     6.0,
+     1.0
+    ],
+    [
+     "peak",
+     6.0,
+     10.0,
+     1.25
+    ],
+    [
+     "normal",
+     10.0,
+     18.0,
+     1.0
+    ],
+    [
+     "peak",
+     18.0,
+     22.0,
+     1.25
+    ],
+    [
+     "night",
+     22.0,
+     24.0,
+     0.95
+    ]
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "demand_rs_per_kva_month",
+   "value": 608.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "demand_floor_share",
+   "value": 0.9,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "pf_penalty_below",
+   "value": 0.9,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "pf_penalty_share_per_point",
+   "value": 0.01,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "md_interval_min",
+   "value": 15,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "source",
+   "value": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "Tariff",
+   "name": "note",
+   "value": "ToD bands 06-10 and 18-22 x1.25, 22-05 x0.95: confirm against the current TNERC order. PF penalty below 0.90 at 1% of the energy charge per 0.01 is an assumption; no PF incentive.",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "moulds_initial_stock_heats",
+   "value": 4,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "mould_buffer_max_heats",
+   "value": 5,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "slot_minutes",
+   "value": 10,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "cycle_quantile",
+   "value": 0.75,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "annual_plan",
+   "value": "milp_cycle",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Carbon",
+   "name": "grid_ef_t_per_mwh",
+   "value": 0.675,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "grid_ef_source",
+   "value": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "grid_ef_by_fy",
+   "value": {
+    "FY2024-25": [
+     0.71,
+     "CEA CO2 Baseline Database v21.0, FY2024-25"
+    ],
+    "FY2025-26": [
+     0.675,
+     "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+    ]
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "lpg_ladle_preheat_t_co2_per_day",
+   "value": 0.15,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "charge_mix",
+   "value": {
+    "steel_scrap": [
+     0.55,
+     0.0
+    ],
+    "foundry_returns": [
+     0.3,
+     0.0
+    ],
+    "pig_iron": [
+     0.13,
+     1.9
+    ],
+    "ferroalloys": [
+     0.02,
+     4.0
+    ]
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "cbam_precursors",
+   "value": [
+    "pig_iron"
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "products",
+   "value": {
+    "sg_fitting": {
+     "product": "Ductile-iron pipe fitting (EN-GJS-500-7)",
+     "cn_code": "7307 19",
+     "grade": "SG500-7"
+    },
+    "grey_fitting": {
+     "product": "Grey-iron pipe fitting",
+     "cn_code": "7307 11",
+     "grade": "FG260"
+    }
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "default_product",
+   "value": "sg_fitting",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "cbam_product",
+   "value": "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "cbam_cn_code",
+   "value": "7307 19",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Carbon",
+   "name": "cbam_covered_73_headings",
+   "value": [
+    "7301",
+    "7302",
+    "7303",
+    "7304",
+    "7305",
+    "7306",
+    "7307",
+    "7308",
+    "7309",
+    "7310",
+    "7311",
+    "7318",
+    "7326"
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+  },
+  {
+   "group": "Commercials",
+   "name": "kit_capex_rs",
+   "value": 150000,
+   "unit": "₹",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "saas_rs_per_month",
+   "value": 6000,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "retrofit_capex_rs",
+   "value": 2500000,
+   "unit": "₹",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "zero_capex_share_of_savings",
+   "value": 0.3,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "carbon_passport_rs_per_month",
+   "value": 2000,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "specific_yield_kwh_per_kwp_yr",
+   "value": 1500.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "monthly_shape",
+   "value": [
+    1.05,
+    1.12,
+    1.18,
+    1.12,
+    1.02,
+    0.85,
+    0.8,
+    0.84,
+    0.92,
+    0.93,
+    0.98,
+    1.0
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "sunrise_h",
+   "value": 6.25,
+   "unit": "h",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "sunset_h",
+   "value": 18.25,
+   "unit": "h",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "roof_area_m2",
+   "value": 3500.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "m2_per_kwp",
+   "value": 10.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "capex_rs_per_kwp",
+   "value": 42000.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "om_rs_per_kwp_yr",
+   "value": 600.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "export_rs_per_kwh",
+   "value": 3.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "degradation_per_yr",
+   "value": 0.005,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "discount_rate",
+   "value": 0.1,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "life_years",
+   "value": 25,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "open_access_landed_rs_per_kwh",
+   "value": 6.4,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "open_access_min_cd_kw",
+   "value": 100.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "open_access_supply_hours",
+   "value": [
+    9.0,
+    17.0
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "open_access_charges",
+   "value": [
+    [
+     "Solar generator tariff",
+     null,
+     "Developer quote needed"
+    ],
+    [
+     "Transmission and wheeling charges",
+     null,
+     "TNERC open-access order; quote needed"
+    ],
+    [
+     "Cross-subsidy surcharge",
+     null,
+     "TNERC open-access order; quote needed"
+    ],
+    [
+     "Additional surcharge",
+     0.63,
+     "TNPDCL, Oct 2026-Mar 2027 (Times of India)"
+    ],
+    [
+     "Banking charges",
+     null,
+     "Not used: daytime-only supply, no banking assumed"
+    ]
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "lpg_kg_per_day",
+   "value": 50.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "lpg_t_co2_per_t",
+   "value": 2.98,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "lpg_rs_per_kg",
+   "value": 95.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "electric_ladle_kwh_per_day",
+   "value": 420.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "cupola_coke_ratio",
+   "value": 0.12,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "coke_t_co2_per_t",
+   "value": 3.1,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "cupola_blower_kwh_per_t",
+   "value": 35.0,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "FuelSwitch",
+   "name": "coke_rs_per_t",
+   "value": 38000.0,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Water",
+   "name": "makeup_litres_per_kwh_rejected",
+   "value": 1.8,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Water",
+   "name": "coil_heat_rejected_share",
+   "value": 0.18,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Water",
+   "name": "pump_flow_m3_per_h",
+   "value": 60.0,
+   "unit": "h",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Water",
+   "name": "drift_blowdown_litres_per_m3_circulated",
+   "value": 2.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "draws",
+   "value": 5000,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "seed",
+   "value": 7,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "furnace_sec_after",
+   "value": [
+    630,
+    615,
+    605
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "leak_share_after",
+   "value": [
+    0.2,
+    0.1,
+    0.08
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "cooling_kw_after",
+   "value": [
+    28,
+    24,
+    22
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "power_factor_after",
+   "value": [
+    0.96,
+    0.985,
+    0.99
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "peak_multiplier",
+   "value": [
+    1.15,
+    1.25,
+    1.25
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "adoption_factor",
+   "value": [
+    0.6,
+    0.9,
+    1.0
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "days",
+   "value": 120,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "seed",
+   "value": 42,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "baseline_days",
+   "value": 60,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_idle_switch_off_day",
+   "value": 61,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_apfc_fix_day",
+   "value": 64,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_leak_repair_day",
+   "value": 68,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_cooling_interlock_day",
+   "value": 72,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_furnace_practice_start_day",
+   "value": 61,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_furnace_practice_full_day",
+   "value": 85,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "adopt_scheduler_day",
+   "value": 78,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "reporting_start_day",
+   "value": 91,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "heats_per_day_dist",
+   "value": {
+    "10": 0.1,
+    "11": 0.2,
+    "12": 0.5,
+    "13": 0.2,
+    "provenance": "assumption"
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "tonnes_tapped_range",
+   "value": [
+    1.4,
+    1.5
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "grade_mix",
+   "value": {
+    "FG260": 0.6,
+    "SG500-7": 0.4,
+    "provenance": "assumption"
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "melt_kwh_per_t",
+   "value": {
+    "FG260": 560.0,
+    "SG500-7": 585.0,
+    "provenance": "assumption"
+   },
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "cold_start_penalty",
+   "value": 0.08,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "lid_open_penalty_range",
+   "value": [
+    0.02,
+    0.04
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "melt_kw_range",
+   "value": [
+    1120.0,
+    1200.0
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "hold_kw_range",
+   "value": [
+    120.0,
+    220.0
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "hold_median_min_baseline",
+   "value": 14.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "hold_median_min_after",
+   "value": 7.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "hold_sigma",
+   "value": 0.55,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "hold_max_min",
+   "value": 45.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "tap_off_min_range",
+   "value": [
+    4,
+    8
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "slippage_compressor_nights",
+   "value": 0.1,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "lunch_break",
+   "value": [
+    "12:30",
+    "13:00"
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "TwinConfig",
+   "name": "minute_noise",
+   "value": 0.05,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "HeatTargets",
+   "name": "practice_sec_kwh_per_t",
+   "value": {
+    "FG260": 600.0,
+    "SG500-7": 625.0,
+    "provenance": "assumption"
+   },
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "HeatTargets",
+   "name": "long_hold_min",
+   "value": 15.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "HeatTargets",
+   "name": "high_sec_ratio",
+   "value": 1.05,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "HeatTargets",
+   "name": "merged_sec_ratio",
+   "value": 1.6,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "RAMP_MIN_RANGE",
+   "value": [
+    2,
+    3
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "THERMAL_LOSS_AFTER_KWH_PER_T",
+   "value": 8.0,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "THERMAL_LOSS_BASE_KWH_PER_T",
+   "value": 22.0,
+   "unit": "t",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "START_JITTER_SD_MIN",
+   "value": 8.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "START_JITTER_CLIP_MIN",
+   "value": 15.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "LOG_JITTER_SD_MIN",
+   "value": 3.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "LOG_JITTER_CLIP_MIN",
+   "value": 5.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "COMPRESSOR_SHIFT_DUTY",
+   "value": 0.96,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "COMPRESSOR_CYCLE_MIN",
+   "value": 20,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "APFC_FAILURE_PF_RANGE",
+   "value": [
+    0.91,
+    0.93
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "PF_NOISE_SD",
+   "value": 0.0008,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "DEMAND_EVENT_CD_SHARE",
+   "value": 0.96,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "DEMO_HOLD_MIN",
+   "value": 36,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "ANOMALY_EXTRA_KW",
+   "value": 35.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "APFC_BASELINE_DAY_OFFSETS",
+   "value": [
+    19,
+    39,
+    56
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "APFC_EPISODE_DAYS",
+   "value": 2,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "LONG_HOLD_PRODUCTION_OFFSET",
+   "value": 12,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "LUNCH_STANDBY_SHARE",
+   "value": 0.2,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "twin",
+   "name": "COOLING_BYPASS_UNTIL_MIN",
+   "value": 300,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "OFF_KW",
+   "value": 40.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "MIN_HEAT_MIN",
+   "value": 3.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "MAX_DROPOUT_MIN",
+   "value": 8.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "MELT_ON_SHARE",
+   "value": 0.5,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "HOLD_CEILING_SHARE",
+   "value": 0.35,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "MATCH_TOLERANCE_MIN",
+   "value": 20.0,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "heats",
+   "name": "RESUME_ON_SHARE",
+   "value": 0.75,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "HOLD_CEILING_SHARE",
+   "value": 0.35,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "MELT_ON_SHARE",
+   "value": 0.5,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "OFF_KW",
+   "value": 40.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "REFERENCE_DAYS",
+   "value": 28,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "MONTH_DAYS",
+   "value": 30,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "WARNING_RS",
+   "value": 3000.0,
+   "unit": "₹",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "CRITICAL_RS",
+   "value": 20000.0,
+   "unit": "₹",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "IDLE_MARGIN_KW",
+   "value": 2.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "MIN_IDLE_MIN",
+   "value": 30,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "LEAK_SHARE_ALERT",
+   "value": 0.18,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "PF_ALERT",
+   "value": 0.96,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "PF_MIN_MIN",
+   "value": 15,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "DEMAND_ALERT_SHARE",
+   "value": 0.9,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "ANOMALY_Z",
+   "value": 4.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "ANOMALY_MIN_MIN",
+   "value": 30,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "ANOMALY_MIN_KW",
+   "value": 5.0,
+   "unit": "kW",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "ANOMALY_RELATIVE_FLOOR",
+   "value": 0.1,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "MIN_PROFILE_WEEKS",
+   "value": 2,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "HOLD_ALERT_MULTIPLE",
+   "value": 2.5,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "PROFILE_BIN_MIN",
+   "value": 30,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "MAD_NORMAL_SCALE",
+   "value": 1.4826,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "RULE_CONFIDENCE",
+   "value": 0.9,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "ANOMALY_CONFIDENCE",
+   "value": 0.75,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "STANDBY_FLOOR_QUANTILE",
+   "value": 0.05,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "NO_DEMAND_SAND_SHARE",
+   "value": 0.5,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "carbon",
+   "name": "MELT_LOSS_SHARE",
+   "value": 0.03,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "renewables",
+   "name": "CLOUD_SEED",
+   "value": 731,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "renewables",
+   "name": "CLOUD_RANGE",
+   "value": [
+    0.75,
+    1.25
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "renewables",
+   "name": "GREEN_EF_T_PER_MWH",
+   "value": 0.0,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "renewables",
+   "name": "ANNUAL_HOURS",
+   "value": 8760,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  }
+ ]
+}

@@ -1484,6 +1484,7 @@ export const validation: T.Validation = {
       share_below_0_95: 0.42,
       kvah: 3967568,
       kvah_penalty_rs_yr: 1900000,
+      pf_penalty_rs_yr: 650000,
       reference_pf: 0.99,
     },
     tod: {

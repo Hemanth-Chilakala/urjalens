@@ -1,0 +1,893 @@
+{
+ "provenance": "modelled",
+ "scenarios": [
+  {
+   "key": "tn_ht",
+   "label": "TN HT-I A tariff (primary)",
+   "bill_rs": 56869471.60714284,
+   "bill_saved_rs": 4691920.982142858,
+   "bill_saved_pct": 0.0825033335029888,
+   "kwh_saved": 521238.09523809515,
+   "kwh_saved_pct": 0.09832507819475655,
+   "t_co2_saved": 351.8357142857135,
+   "payback_months": 6.883234610053916,
+   "conservative_bill_saved_rs": 3300976.6071428433,
+   "grid_ef_t_per_mwh": 0.675,
+   "tariff": "TN HT-I A (FY2025-26)",
+   "provenance": "modelled"
+  },
+  {
+   "key": "round1",
+   "label": "Round-1 illustrative tariff (legacy)",
+   "bill_rs": 53887330.827067666,
+   "bill_saved_rs": 8310478.035189487,
+   "bill_saved_pct": 0.15421951519289437,
+   "kwh_saved": 539238.0952380942,
+   "kwh_saved_pct": 0.10172055412729963,
+   "t_co2_saved": 388.25142857142737,
+   "payback_months": 3.859936248439435,
+   "conservative_bill_saved_rs": 6294959.693047047,
+   "grid_ef_t_per_mwh": 0.72,
+   "tariff": "Round-1 illustrative tariff",
+   "provenance": "modelled"
+  }
+ ],
+ "ladder": [
+  {
+   "key": "round1_modelled",
+   "label": "Round-1 modelled (illustrative kVAh tariff)",
+   "value_rs_yr": 8310478.035189487,
+   "low_rs_yr": 6294959.693047047,
+   "high_rs_yr": null,
+   "basis": "Round-1 annual model: kVAh billing, solar 09-17 x0.90, peak 18-22 x1.20, Rs 600/kVA on recorded MD, 0.72 t/MWh. Low = conservative scenario.",
+   "provenance": "modelled"
+  },
+  {
+   "key": "tn_modelled",
+   "label": "TN HT tariff, modelled",
+   "value_rs_yr": 4691920.982142858,
+   "low_rs_yr": 3300976.6071428433,
+   "high_rs_yr": null,
+   "basis": "Same annual model on TN HT-I A (FY2025-26): kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario.",
+   "provenance": "modelled"
+  },
+  {
+   "key": "monte_carlo",
+   "label": "Monte Carlo P10-P90 (TN)",
+   "value_rs_yr": 4046486.830515813,
+   "low_rs_yr": 3664436.369048456,
+   "high_rs_yr": 4438357.312309995,
+   "basis": "5,000 of 5,000 assumed draws on the TN annual model; P50 shown with P10 and P90.",
+   "provenance": "modelled"
+  },
+  {
+   "key": "twin_estimated",
+   "label": "Estimated on twin, annualised",
+   "value_rs_yr": 3520377.8305461556,
+   "low_rs_yr": 3036690.0260917884,
+   "high_rs_yr": 4004065.6350005227,
+   "basis": "Whole-facility regression on 26 complete twin reporting days, x 365/30; energy only (ToD and PF bill effects excluded); band = regression uncertainty at 90%.",
+   "provenance": "simulated"
+  }
+ ],
+ "round1": {
+  "baseline": {
+   "annual_kwh": 5301171.428571428,
+   "annual_kvah": 5580180.45112782,
+   "energy_cost_rs": 42237406.01503759,
+   "demand_cost_rs": 11649924.812030075,
+   "total_cost_rs": 53887330.827067666,
+   "max_demand_kva": 1618.045112781955,
+   "peak_window_kwh_share": 0.2937731958762887,
+   "sec_site_kwh_per_t_good": 1510.3052503052502,
+   "scope1_t": 45.0,
+   "scope2_t": 3816.843428571428,
+   "co2_t_per_t_good": 1.1002402930402928,
+   "good_castings_t": 3510.0,
+   "kwh_by_load": {
+    "induction_furnace": 3510000,
+    "sand_plant_moulding": 528000,
+    "fettling_shot_blast": 216000,
+    "dust_collector": 216000,
+    "lighting_fans_day": 120000,
+    "office_misc": 27000,
+    "compressors": 373851,
+    "cooling_water": 262800,
+    "standby_lighting": 47520
+   },
+   "provenance": "modelled"
+  },
+  "urjalens": {
+   "annual_kwh": 4761933.333333334,
+   "annual_kvah": 4834450.08460237,
+   "energy_cost_rs": 34477563.45177665,
+   "demand_cost_rs": 11099289.340101521,
+   "total_cost_rs": 45576852.79187818,
+   "max_demand_kva": 1541.5679639029893,
+   "peak_window_kwh_share": 0.0672537581332735,
+   "sec_site_kwh_per_t_good": 1356.6761633428303,
+   "scope1_t": 45.0,
+   "scope2_t": 3428.5920000000006,
+   "co2_t_per_t_good": 0.9896273504273506,
+   "good_castings_t": 3510.0,
+   "kwh_by_load": {
+    "induction_furnace": 3321000,
+    "sand_plant_moulding": 528000,
+    "fettling_shot_blast": 216000,
+    "dust_collector": 216000,
+    "lighting_fans_day": 120000,
+    "office_misc": 27000,
+    "compressors": 213333,
+    "cooling_water": 100800,
+    "standby_lighting": 19800
+   },
+   "provenance": "modelled"
+  },
+  "baseline_heat_hours": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   15,
+   16,
+   18,
+   19,
+   20,
+   21
+  ],
+  "optimised_heat_hours": [
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "measures": [
+   {
+    "measure": "Switch off idle loads after shift",
+    "kwh_saved": 127285.71428571362,
+    "rs_saved": 1004887.2180451155,
+    "t_co2_saved": 91.6457142857139,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Compressed-air leak index + repair",
+    "kwh_saved": 60952.38095238153,
+    "rs_saved": 577443.6090225503,
+    "t_co2_saved": 43.88571428571413,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Cooling-pump interlock + VFD",
+    "kwh_saved": 140400.0,
+    "rs_saved": 1153894.7368421033,
+    "t_co2_saved": 101.08800000000019,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Furnace holding-time & lid alerts",
+    "kwh_saved": 189000.0,
+    "rs_saved": 1516973.6842105314,
+    "t_co2_saved": 136.08000000000038,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "ToD-aware heat scheduling",
+    "kwh_saved": 21599.99999999907,
+    "rs_saved": 2378131.578947358,
+    "t_co2_saved": 15.55199999999877,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Power-factor (APFC) tuning",
+    "kwh_saved": 0.0,
+    "rs_saved": 1679147.2081218287,
+    "t_co2_saved": 0.0,
+    "provenance": "modelled"
+   }
+  ],
+  "summary": {
+   "kwh_saved": 539238.0952380942,
+   "kwh_saved_pct": 0.10172055412729963,
+   "bill_saved_rs": 8310478.035189487,
+   "bill_saved_pct": 0.15421951519289437,
+   "t_co2_saved": 388.25142857142737,
+   "net_saving_after_saas_rs": 8238478.035189487,
+   "payback_months_all_capex": 3.859936248439435,
+   "payback_months_kit_only": 0.21848695745883595,
+   "provenance": "modelled"
+  },
+  "conservative": {
+   "kwh_saved": 371991.4285714282,
+   "kwh_saved_pct": 0.07017155237925843,
+   "bill_saved_rs": 6294959.693047047,
+   "bill_saved_pct": 0.11681706249746338,
+   "t_co2_saved": 267.83382857142806,
+   "payback_months_all_capex": 5.110108624924945,
+   "measures": [
+    {
+     "measure": "Switch off idle loads after shift",
+     "kwh_saved": 115405.71428571362,
+     "rs_saved": 911097.7443609089,
+     "t_co2_saved": 83.0921142857137,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Compressed-air leak index + repair",
+     "kwh_saved": 34285.71428571455,
+     "rs_saved": 324812.0300751701,
+     "t_co2_saved": 24.685714285714766,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Cooling-pump interlock + VFD",
+     "kwh_saved": 125100.0,
+     "rs_saved": 1010368.4210526347,
+     "t_co2_saved": 90.07199999999966,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Furnace holding-time & lid alerts",
+     "kwh_saved": 81000.0,
+     "rs_saved": 650131.5789473653,
+     "t_co2_saved": 58.31999999999971,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "ToD-aware heat scheduling",
+     "kwh_saved": 16200.0,
+     "rs_saved": 2396605.263157904,
+     "t_co2_saved": 11.664000000000215,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Power-factor (APFC) tuning",
+     "kwh_saved": 0.0,
+     "rs_saved": 1001944.6554530635,
+     "t_co2_saved": 0.0,
+     "provenance": "modelled"
+    }
+   ],
+   "provenance": "modelled"
+  },
+  "tod_sensitivity": [
+   {
+    "solar_mult": 0.95,
+    "peak_mult": 1.1,
+    "saving_rs": 7227045.628029481,
+    "saving_pct": 0.13459613070342458,
+    "provenance": "modelled"
+   },
+   {
+    "solar_mult": 0.9,
+    "peak_mult": 1.2,
+    "saving_rs": 8310478.035189487,
+    "saving_pct": 0.15421951519289437,
+    "provenance": "modelled"
+   },
+   {
+    "solar_mult": 0.8,
+    "peak_mult": 1.2,
+    "saving_rs": 8528286.248616464,
+    "saving_pct": 0.1645261553647053,
+    "provenance": "modelled"
+   }
+  ]
+ },
+ "monte_carlo": {
+  "provenance": "modelled",
+  "draws": 5000,
+  "seed": 7,
+  "inputs": {
+   "furnace_sec_after": {
+    "label": "Furnace SEC after (kWh/t liquid metal)",
+    "distribution": "triangular",
+    "pessimistic": 630,
+    "mode": 615,
+    "optimistic": 605,
+    "left": 605,
+    "right": 630,
+    "provenance": "modelled"
+   },
+   "leak_share_after": {
+    "label": "Compressed-air leak share after",
+    "distribution": "triangular",
+    "pessimistic": 0.2,
+    "mode": 0.1,
+    "optimistic": 0.08,
+    "left": 0.08,
+    "right": 0.2,
+    "provenance": "modelled"
+   },
+   "cooling_kw_after": {
+    "label": "Cooling power after (kW)",
+    "distribution": "triangular",
+    "pessimistic": 28,
+    "mode": 24,
+    "optimistic": 22,
+    "left": 22,
+    "right": 28,
+    "provenance": "modelled"
+   },
+   "power_factor_after": {
+    "label": "Power factor after",
+    "distribution": "triangular",
+    "pessimistic": 0.96,
+    "mode": 0.985,
+    "optimistic": 0.99,
+    "left": 0.96,
+    "right": 0.99,
+    "provenance": "modelled"
+   },
+   "peak_multiplier": {
+    "label": "Peak-band tariff multiplier",
+    "distribution": "triangular",
+    "pessimistic": 1.15,
+    "mode": 1.25,
+    "optimistic": 1.25,
+    "left": 1.15,
+    "right": 1.25,
+    "provenance": "modelled"
+   },
+   "adoption_factor": {
+    "label": "Share of furnace, leak, cooling and lighting gains sustained",
+    "distribution": "triangular",
+    "pessimistic": 0.6,
+    "mode": 0.9,
+    "optimistic": 1.0,
+    "left": 0.6,
+    "right": 1.0,
+    "provenance": "modelled"
+   }
+  },
+  "tariff": "TN HT-I A (FY2025-26)",
+  "label": "5,000 of 5,000 assumed draws",
+  "basis": "Independent triangular draws over the stated input ranges on the annual model; percentiles describe those assumptions, not a confidence interval. PF tuning, scheduling and switch-off/interlock are treated as adopted in every draw.",
+  "bill_saved_rs": {
+   "p10": 3664436.369048456,
+   "p50": 4046486.830515813,
+   "p90": 4438357.312309995,
+   "mean": 4048417.865084787,
+   "provenance": "modelled"
+  },
+  "bill_saved_pct": {
+   "p10": 0.06527502987701234,
+   "p50": 0.07193386573154636,
+   "p90": 0.07868899960203075,
+   "mean": 0.0719711998300734,
+   "provenance": "modelled"
+  },
+  "kwh_saved": {
+   "p10": 409934.2472255745,
+   "p50": 456076.44245898305,
+   "p90": 501482.54700313817,
+   "mean": 456131.4586204921,
+   "provenance": "modelled"
+  },
+  "t_co2_saved": {
+   "p10": 276.7056168772627,
+   "p50": 307.85159865981336,
+   "p90": 338.500719227118,
+   "mean": 307.88873456883186,
+   "provenance": "modelled"
+  },
+  "payback_months_all_capex": {
+   "p10": 7.282958709067719,
+   "p50": 8.001032927284689,
+   "p90": 8.851931317338108,
+   "mean": 8.041203339817763,
+   "provenance": "modelled"
+  },
+  "histogram": {
+   "bin_edges": [
+    3106751.875415206,
+    3155334.093493304,
+    3203916.311571403,
+    3252498.529649501,
+    3301080.7477275995,
+    3349662.965805698,
+    3398245.1838837964,
+    3446827.4019618947,
+    3495409.620039993,
+    3543991.8381180917,
+    3592574.05619619,
+    3641156.2742742887,
+    3689738.492352387,
+    3738320.710430485,
+    3786902.9285085835,
+    3835485.146586682,
+    3884067.3646647804,
+    3932649.5827428787,
+    3981231.8008209774,
+    4029814.0188990757,
+    4078396.236977174,
+    4126978.455055272,
+    4175560.673133371,
+    4224142.891211469,
+    4272725.109289568,
+    4321307.327367666,
+    4369889.545445764,
+    4418471.763523863,
+    4467053.981601961,
+    4515636.19968006,
+    4564218.417758158,
+    4612800.635836257,
+    4661382.853914355,
+    4709965.071992453,
+    4758547.290070551,
+    4807129.50814865,
+    4855711.726226749,
+    4904293.944304847,
+    4952876.162382945
+   ],
+   "counts": [
+    2,
+    2,
+    5,
+    7,
+    8,
+    22,
+    35,
+    60,
+    74,
+    93,
+    108,
+    155,
+    198,
+    218,
+    243,
+    253,
+    269,
+    307,
+    340,
+    292,
+    314,
+    319,
+    261,
+    229,
+    231,
+    216,
+    176,
+    163,
+    125,
+    82,
+    72,
+    51,
+    35,
+    18,
+    7,
+    8,
+    1,
+    1
+   ]
+  },
+  "prob_payback_under_12_months": 1.0
+ },
+ "tornado": [
+  {
+   "param": "furnace_sec_after",
+   "label": "Furnace SEC after (kWh/t liquid metal)",
+   "low_value": 630,
+   "high_value": 605,
+   "saving_low_rs": 3845050.0787337497,
+   "saving_high_rs": 4851221.95373375,
+   "swing_rs": 1006171.875,
+   "provenance": "modelled"
+  },
+  {
+   "param": "adoption_factor",
+   "label": "Share of furnace, leak, cooling and lighting gains sustained",
+   "low_value": 0.6,
+   "high_value": 1.0,
+   "saving_low_rs": 3707276.476045288,
+   "saving_high_rs": 4691920.982142858,
+   "swing_rs": 984644.5060975701,
+   "provenance": "modelled"
+  },
+  {
+   "param": "peak_multiplier",
+   "label": "Peak-band tariff multiplier",
+   "low_value": 1.15,
+   "high_value": 1.25,
+   "saving_low_rs": 4121500.278409086,
+   "saving_high_rs": 4448753.20373375,
+   "swing_rs": 327252.9253246635,
+   "provenance": "modelled"
+  },
+  {
+   "param": "leak_share_after",
+   "label": "Compressed-air leak share after",
+   "low_value": 0.2,
+   "high_value": 0.08,
+   "saving_low_rs": 4239029.38325043,
+   "saving_high_rs": 4485653.3859568685,
+   "swing_rs": 246624.0027064383,
+   "provenance": "modelled"
+  },
+  {
+   "param": "cooling_kw_after",
+   "label": "Cooling power after (kW)",
+   "low_value": 28,
+   "high_value": 22,
+   "saving_low_rs": 4299105.703733742,
+   "saving_high_rs": 4523576.953733757,
+   "swing_rs": 224471.2500000149,
+   "provenance": "modelled"
+  },
+  {
+   "param": "power_factor_after",
+   "label": "Power factor after",
+   "low_value": 0.96,
+   "high_value": 0.99,
+   "saving_low_rs": 4448753.20373375,
+   "saving_high_rs": 4448753.20373375,
+   "swing_rs": 0.0,
+   "provenance": "modelled"
+  }
+ ],
+ "scale": {
+  "provenance": "modelled",
+  "plants": 1000,
+  "avg_plant_gwh": 2.0,
+  "gwh_yr": 196.6501563895131,
+  "t_co2_yr": 132738.85556292135,
+  "rs_crore_yr": 177.01449746956203,
+  "kwh_saved_pct": 0.09832507819475655,
+  "bill_saved_pct": 0.0825033335029888,
+  "method": "1,000 plants x an average 2 GWh/yr cluster foundry (Round-1 method, assumption) x the model's % kWh and % bill saving; CO2 at 0.675 t/MWh; bill value at the model's average Rs 10.73/kWh.",
+  "conservative": {
+   "gwh_yr": 132.70328391029463,
+   "t_co2_yr": 89574.71663944887,
+   "rs_crore_yr": 124.53762914935182,
+   "kwh_saved_pct": 0.06635164195514731,
+   "bill_saved_pct": 0.05804479123608097,
+   "provenance": "modelled"
+  }
+ },
+ "tn": {
+  "baseline": {
+   "annual_kwh": 5301171.428571428,
+   "annual_kvah": 5580180.45112782,
+   "energy_cost_rs": 44393311.60714284,
+   "demand_cost_rs": 12476160.0,
+   "total_cost_rs": 56869471.60714284,
+   "max_demand_kva": 1618.045112781955,
+   "peak_window_kwh_share": 0.4755463917525774,
+   "sec_site_kwh_per_t_good": 1510.3052503052502,
+   "scope1_t": 45.0,
+   "scope2_t": 3578.290714285714,
+   "co2_t_per_t_good": 1.0322765567765566,
+   "good_castings_t": 3510.0,
+   "kwh_by_load": {
+    "induction_furnace": 3510000,
+    "sand_plant_moulding": 528000,
+    "fettling_shot_blast": 216000,
+    "dust_collector": 216000,
+    "lighting_fans_day": 120000,
+    "office_misc": 27000,
+    "compressors": 373851,
+    "cooling_water": 262800,
+    "standby_lighting": 47520
+   },
+   "pf_penalty_rs": 0.0,
+   "billable_kva": 1710.0,
+   "provenance": "modelled"
+  },
+  "urjalens": {
+   "annual_kwh": 4779933.333333333,
+   "annual_kvah": 4852724.1962774955,
+   "energy_cost_rs": 39701390.624999985,
+   "demand_cost_rs": 12476160.0,
+   "total_cost_rs": 52177550.624999985,
+   "max_demand_kva": 1541.5679639029893,
+   "peak_window_kwh_share": 0.4306285099606046,
+   "sec_site_kwh_per_t_good": 1361.804368471035,
+   "scope1_t": 45.0,
+   "scope2_t": 3226.4550000000004,
+   "co2_t_per_t_good": 0.9320384615384616,
+   "good_castings_t": 3510.0,
+   "kwh_by_load": {
+    "induction_furnace": 3321000,
+    "sand_plant_moulding": 528000,
+    "fettling_shot_blast": 216000,
+    "dust_collector": 216000,
+    "lighting_fans_day": 120000,
+    "office_misc": 27000,
+    "compressors": 213333,
+    "cooling_water": 118800,
+    "standby_lighting": 19800
+   },
+   "pf_penalty_rs": 0.0,
+   "billable_kva": 1710.0,
+   "provenance": "modelled"
+  },
+  "baseline_heat_hours": [
+   6.3333,
+   7.6667,
+   8.8333,
+   10.0,
+   11.1667,
+   12.3333,
+   14.3333,
+   15.6667,
+   17.0,
+   18.3333,
+   19.6667,
+   20.8333
+  ],
+  "optimised_heat_hours": [
+   6.0,
+   7.1667,
+   8.6667,
+   10.0,
+   11.1667,
+   12.3333,
+   13.5,
+   14.6667,
+   15.8333,
+   17.0,
+   18.3333,
+   19.5
+  ],
+  "measures": [
+   {
+    "measure": "Switch off idle loads after shift",
+    "kwh_saved": 127285.71428571362,
+    "rs_saved": 955185.2678571343,
+    "t_co2_saved": 85.91785714285652,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Compressed-air leak index + repair",
+    "kwh_saved": 60952.38095238153,
+    "rs_saved": 514285.71428570896,
+    "t_co2_saved": 41.14285714285688,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Cooling-pump interlock + VFD",
+    "kwh_saved": 136800.0,
+    "rs_saved": 1061606.2500000075,
+    "t_co2_saved": 92.34000000000015,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Furnace holding-time & lid alerts",
+    "kwh_saved": 189000.0,
+    "rs_saved": 1594687.5,
+    "t_co2_saved": 127.57500000000027,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "ToD-aware heat scheduling",
+    "kwh_saved": 7200.0,
+    "rs_saved": 566156.2500000075,
+    "t_co2_saved": 4.859999999999673,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Power-factor (APFC) tuning",
+    "kwh_saved": 0.0,
+    "rs_saved": 0.0,
+    "t_co2_saved": 0.0,
+    "provenance": "modelled"
+   }
+  ],
+  "summary": {
+   "kwh_saved": 521238.09523809515,
+   "kwh_saved_pct": 0.09832507819475655,
+   "bill_saved_rs": 4691920.982142858,
+   "bill_saved_pct": 0.0825033335029888,
+   "t_co2_saved": 351.8357142857135,
+   "net_saving_after_saas_rs": 4619920.982142858,
+   "payback_months_all_capex": 6.883234610053916,
+   "payback_months_kit_only": 0.3896170533992782,
+   "provenance": "modelled"
+  },
+  "conservative": {
+   "kwh_saved": 351741.4285714282,
+   "kwh_saved_pct": 0.06635164195514731,
+   "bill_saved_rs": 3300976.6071428433,
+   "bill_saved_pct": 0.05804479123608097,
+   "t_co2_saved": 237.4254642857136,
+   "payback_months_all_capex": 9.848321579554025,
+   "measures": [
+    {
+     "measure": "Switch off idle loads after shift",
+     "kwh_saved": 115405.71428571362,
+     "rs_saved": 866034.6428571418,
+     "t_co2_saved": 77.89885714285674,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Compressed-air leak index + repair",
+     "kwh_saved": 34285.71428571455,
+     "rs_saved": 289285.7142857015,
+     "t_co2_saved": 23.142857142857338,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Cooling-pump interlock + VFD",
+     "kwh_saved": 119025.0,
+     "rs_saved": 916565.625,
+     "t_co2_saved": 80.34187499999962,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Furnace holding-time & lid alerts",
+     "kwh_saved": 81000.0,
+     "rs_saved": 683437.5,
+     "t_co2_saved": 54.67500000000018,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "ToD-aware heat scheduling",
+     "kwh_saved": 2025.0,
+     "rs_saved": 545653.125,
+     "t_co2_saved": 1.366874999999709,
+     "provenance": "modelled"
+    },
+    {
+     "measure": "Power-factor (APFC) tuning",
+     "kwh_saved": 0.0,
+     "rs_saved": 0.0,
+     "t_co2_saved": 0.0,
+     "provenance": "modelled"
+    }
+   ],
+   "provenance": "modelled"
+  },
+  "tariff": "TN HT-I A (FY2025-26)",
+  "grid_ef_t_per_mwh": 0.675,
+  "notes": [
+   "Same representative-day annual model as Round 1, re-rated on the TN HT tariff. Heats are placed by the live MILP scheduler with the measured ~70-minute heat cycle; the before-plan is its tariff-blind feasible reference, so the ToD saving matches the Scheduler page.",
+   "Demand billed on max(MD, 90% of 1,900 kVA); MD reductions below the floor save nothing.",
+   "kWh billing: APFC/PF tuning has no bill value while PF stays at or above 0.90.",
+   "Both ToD peaks fall inside the two-shift day, so ToD scheduling is worth less than in Round 1."
+  ],
+  "provenance": "modelled"
+ },
+ "measures": [
+  {
+   "measure": "Switch off idle loads after shift",
+   "kwh_saved": 127285.71428571362,
+   "rs_saved": 955185.2678571343,
+   "t_co2_saved": 85.91785714285652,
+   "provenance": "modelled"
+  },
+  {
+   "measure": "Compressed-air leak index + repair",
+   "kwh_saved": 60952.38095238153,
+   "rs_saved": 514285.71428570896,
+   "t_co2_saved": 41.14285714285688,
+   "provenance": "modelled"
+  },
+  {
+   "measure": "Cooling-pump interlock + VFD",
+   "kwh_saved": 136800.0,
+   "rs_saved": 1061606.2500000075,
+   "t_co2_saved": 92.34000000000015,
+   "provenance": "modelled"
+  },
+  {
+   "measure": "Furnace holding-time & lid alerts",
+   "kwh_saved": 189000.0,
+   "rs_saved": 1594687.5,
+   "t_co2_saved": 127.57500000000027,
+   "provenance": "modelled"
+  },
+  {
+   "measure": "ToD-aware heat scheduling",
+   "kwh_saved": 7200.0,
+   "rs_saved": 566156.2500000075,
+   "t_co2_saved": 4.859999999999673,
+   "provenance": "modelled"
+  },
+  {
+   "measure": "Power-factor (APFC) tuning",
+   "kwh_saved": 0.0,
+   "rs_saved": 0.0,
+   "t_co2_saved": 0.0,
+   "provenance": "modelled"
+  }
+ ],
+ "scenarios_measures": {
+  "tn_ht": [
+   {
+    "measure": "Switch off idle loads after shift",
+    "kwh_saved": 127285.71428571362,
+    "rs_saved": 955185.2678571343,
+    "t_co2_saved": 85.91785714285652,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Compressed-air leak index + repair",
+    "kwh_saved": 60952.38095238153,
+    "rs_saved": 514285.71428570896,
+    "t_co2_saved": 41.14285714285688,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Cooling-pump interlock + VFD",
+    "kwh_saved": 136800.0,
+    "rs_saved": 1061606.2500000075,
+    "t_co2_saved": 92.34000000000015,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Furnace holding-time & lid alerts",
+    "kwh_saved": 189000.0,
+    "rs_saved": 1594687.5,
+    "t_co2_saved": 127.57500000000027,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "ToD-aware heat scheduling",
+    "kwh_saved": 7200.0,
+    "rs_saved": 566156.2500000075,
+    "t_co2_saved": 4.859999999999673,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Power-factor (APFC) tuning",
+    "kwh_saved": 0.0,
+    "rs_saved": 0.0,
+    "t_co2_saved": 0.0,
+    "provenance": "modelled"
+   }
+  ],
+  "round1": [
+   {
+    "measure": "Switch off idle loads after shift",
+    "kwh_saved": 127285.71428571362,
+    "rs_saved": 1004887.2180451155,
+    "t_co2_saved": 91.6457142857139,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Compressed-air leak index + repair",
+    "kwh_saved": 60952.38095238153,
+    "rs_saved": 577443.6090225503,
+    "t_co2_saved": 43.88571428571413,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Cooling-pump interlock + VFD",
+    "kwh_saved": 140400.0,
+    "rs_saved": 1153894.7368421033,
+    "t_co2_saved": 101.08800000000019,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Furnace holding-time & lid alerts",
+    "kwh_saved": 189000.0,
+    "rs_saved": 1516973.6842105314,
+    "t_co2_saved": 136.08000000000038,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "ToD-aware heat scheduling",
+    "kwh_saved": 21599.99999999907,
+    "rs_saved": 2378131.578947358,
+    "t_co2_saved": 15.55199999999877,
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Power-factor (APFC) tuning",
+    "kwh_saved": 0.0,
+    "rs_saved": 1679147.2081218287,
+    "t_co2_saved": 0.0,
+    "provenance": "modelled"
+   }
+  ]
+ }
+}

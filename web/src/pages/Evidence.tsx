@@ -190,14 +190,21 @@ export default function Evidence() {
                 <div className="stat-list">
                   <div>
                     <span>
-                      Tariff counterfactual: kVAh penalty / year
+                      {d.real_data.power_factor.pf_penalty_rs_yr != null
+                        ? "Tariff counterfactual: TN PF penalty / year"
+                        : "Tariff counterfactual: kVAh penalty / year"}
                       <small>
-                        Indian kVAh tariff applied to Korean readings{" "}
+                        {d.real_data.power_factor.pf_penalty_rs_yr != null
+                          ? "TN HT PF rule (below 0.90) applied to the Korean readings' monthly PF"
+                          : "Indian kVAh tariff applied to Korean readings"}{" "}
                         <ProvenanceTag value="modelled" />
                       </small>
                     </span>
                     <strong>
-                      {rs(d.real_data.power_factor.kvah_penalty_rs_yr)}
+                      {rs(
+                        d.real_data.power_factor.pf_penalty_rs_yr ??
+                          d.real_data.power_factor.kvah_penalty_rs_yr,
+                      )}
                     </strong>
                   </div>
                   <div>

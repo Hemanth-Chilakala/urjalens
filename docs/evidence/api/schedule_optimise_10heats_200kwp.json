@@ -1,0 +1,1111 @@
+{
+ "provenance": "modelled",
+ "plan_id": "50471b7e17087dab",
+ "day": "2026-11-30",
+ "rolled_from": "2026-11-29",
+ "inputs": {
+  "provenance": "assumption",
+  "n_heats": 10,
+  "heat_minutes": 70,
+  "slot_minutes": 10,
+  "buffer_max": 5,
+  "mould_stock0": 4,
+  "mould_rate_per_hour": 0.625,
+  "contract_demand_kva": 1900.0,
+  "solar_kwp": 200.0,
+  "power_supplies": 1,
+  "tariff": "TN HT-I A (FY2025-26)",
+  "multipliers": {
+   "night": 0.95,
+   "normal": 1.0,
+   "peak": 1.25,
+   "provenance": "assumption"
+  }
+ },
+ "heat_cycle": {
+  "provenance": "modelled",
+  "minutes": 70,
+  "slots": 7,
+  "melt_kw": 1160.0,
+  "hold_kw": 170.0,
+  "profile_kw": [
+   1160.0,
+   1160.0,
+   1160.0,
+   1160.0,
+   725.0000000000002,
+   170.0,
+   0.0
+  ],
+  "quantile": 0.75,
+  "quantile_minutes": 71.0,
+  "kwh_per_heat": 922.5,
+  "basis": "p75 of 600 seeded after-practice heats from the twin physics (melt 1120-1200 kW with charging/sampling pauses, hold median 7 min, tap 4-8 min): 71 min, rounded to 7 x 10 min slots. Melt slots at 1160 kW, hold at 170 kW, tap at 0 kW; profile energy 922.5 kWh/heat."
+ },
+ "reference": {
+  "provenance": "modelled",
+  "method": "tariff-blind feasible plan nearest the usual start hours",
+  "feasible": true,
+  "status": "optimal",
+  "violations": [],
+  "configured_starts": [
+   "2026-11-30T07:00:00+05:30",
+   "2026-11-30T08:00:00+05:30",
+   "2026-11-30T09:00:00+05:30",
+   "2026-11-30T11:00:00+05:30",
+   "2026-11-30T12:00:00+05:30",
+   "2026-11-30T15:00:00+05:30",
+   "2026-11-30T16:00:00+05:30",
+   "2026-11-30T19:00:00+05:30",
+   "2026-11-30T20:00:00+05:30",
+   "2026-11-30T21:00:00+05:30"
+  ],
+  "configured_violations": [
+   "Heat at 21:00 does not finish inside the shift",
+   "6 heats start before the furnace is free (cycle 70 min), first at 08:00",
+   "Floor buffer exceeded at 07:30–08:00, 15:30–16:00, 18:40–20:00 (up to 5.75 sets vs 5)"
+  ]
+ },
+ "result": {
+  "provenance": "modelled",
+  "status": "optimal",
+  "slot_minutes": 10,
+  "starts": [
+   "2026-11-30T06:00:00+05:30",
+   "2026-11-30T07:10:00+05:30",
+   "2026-11-30T08:20:00+05:30",
+   "2026-11-30T10:00:00+05:30",
+   "2026-11-30T11:10:00+05:30",
+   "2026-11-30T12:20:00+05:30",
+   "2026-11-30T13:30:00+05:30",
+   "2026-11-30T14:40:00+05:30",
+   "2026-11-30T15:50:00+05:30",
+   "2026-11-30T17:00:00+05:30"
+  ],
+  "power_supply": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "cost_rs": 111276.66708953043,
+  "baseline_starts": [
+   "2026-11-30T06:30:00+05:30",
+   "2026-11-30T07:50:00+05:30",
+   "2026-11-30T09:00:00+05:30",
+   "2026-11-30T10:50:00+05:30",
+   "2026-11-30T12:00:00+05:30",
+   "2026-11-30T14:30:00+05:30",
+   "2026-11-30T16:00:00+05:30",
+   "2026-11-30T17:40:00+05:30",
+   "2026-11-30T19:20:00+05:30",
+   "2026-11-30T20:50:00+05:30"
+  ],
+  "baseline_cost_rs": 115740.72958953041,
+  "saving_rs": 4464.062499999985,
+  "heats_moved_out_of_peak": 2,
+  "binding_constraints": [],
+  "solve_ms": 105.07504299994253,
+  "reference_feasible": true,
+  "reference_status": "optimal",
+  "reference_violations": [],
+  "configured_starts": [
+   "2026-11-30T07:00:00+05:30",
+   "2026-11-30T08:00:00+05:30",
+   "2026-11-30T09:00:00+05:30",
+   "2026-11-30T11:00:00+05:30",
+   "2026-11-30T12:00:00+05:30",
+   "2026-11-30T15:00:00+05:30",
+   "2026-11-30T16:00:00+05:30",
+   "2026-11-30T19:00:00+05:30",
+   "2026-11-30T20:00:00+05:30",
+   "2026-11-30T21:00:00+05:30"
+  ],
+  "configured_violations": [
+   "Heat at 21:00 does not finish inside the shift",
+   "6 heats start before the furnace is free (cycle 70 min), first at 08:00",
+   "Floor buffer exceeded at 07:30–08:00, 15:30–16:00, 18:40–20:00 (up to 5.75 sets vs 5)"
+  ],
+  "heat_slots": 7,
+  "peak_furnace_kwh": {
+   "reference": 5148.333333333333,
+   "optimised": 2767.5,
+   "provenance": "modelled"
+  }
+ },
+ "baseline_slots": [
+  {
+   "start": "2026-11-30T06:30:00+05:30",
+   "end": "2026-11-30T07:40:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true
+  },
+  {
+   "start": "2026-11-30T07:50:00+05:30",
+   "end": "2026-11-30T09:00:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true
+  },
+  {
+   "start": "2026-11-30T09:00:00+05:30",
+   "end": "2026-11-30T10:10:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true
+  },
+  {
+   "start": "2026-11-30T10:50:00+05:30",
+   "end": "2026-11-30T12:00:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false
+  },
+  {
+   "start": "2026-11-30T12:00:00+05:30",
+   "end": "2026-11-30T13:10:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false
+  },
+  {
+   "start": "2026-11-30T14:30:00+05:30",
+   "end": "2026-11-30T15:40:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false
+  },
+  {
+   "start": "2026-11-30T16:00:00+05:30",
+   "end": "2026-11-30T17:10:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false
+  },
+  {
+   "start": "2026-11-30T17:40:00+05:30",
+   "end": "2026-11-30T18:50:00+05:30",
+   "band": "normal",
+   "overlaps_peak": true
+  },
+  {
+   "start": "2026-11-30T19:20:00+05:30",
+   "end": "2026-11-30T20:30:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true
+  },
+  {
+   "start": "2026-11-30T20:50:00+05:30",
+   "end": "2026-11-30T22:00:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true
+  }
+ ],
+ "optimised_slots": [
+  {
+   "start": "2026-11-30T06:00:00+05:30",
+   "end": "2026-11-30T07:10:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T07:10:00+05:30",
+   "end": "2026-11-30T08:20:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T08:20:00+05:30",
+   "end": "2026-11-30T09:30:00+05:30",
+   "band": "peak",
+   "overlaps_peak": true,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T10:00:00+05:30",
+   "end": "2026-11-30T11:10:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T11:10:00+05:30",
+   "end": "2026-11-30T12:20:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T12:20:00+05:30",
+   "end": "2026-11-30T13:30:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T13:30:00+05:30",
+   "end": "2026-11-30T14:40:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T14:40:00+05:30",
+   "end": "2026-11-30T15:50:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T15:50:00+05:30",
+   "end": "2026-11-30T17:00:00+05:30",
+   "band": "normal",
+   "overlaps_peak": false,
+   "ps": 0,
+   "provenance": "modelled"
+  },
+  {
+   "start": "2026-11-30T17:00:00+05:30",
+   "end": "2026-11-30T18:10:00+05:30",
+   "band": "normal",
+   "overlaps_peak": true,
+   "ps": 0,
+   "provenance": "modelled"
+  }
+ ],
+ "load": [
+  {
+   "ts": "2026-11-30T06:00:00+05:30",
+   "base_kw": 262.1826199698404,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T06:10:00+05:30",
+   "base_kw": 276.1761098960175,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 0.49173743250121055,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T06:20:00+05:30",
+   "base_kw": 276.708097729656,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 3.9324953290882716,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T06:30:00+05:30",
+   "base_kw": 277.1116436723318,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 7.857504929808792,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T06:40:00+05:30",
+   "base_kw": 275.3631344353328,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 11.7675573233046,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T06:50:00+05:30",
+   "base_kw": 270.8185959270937,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 15.655209502610973,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T07:00:00+05:30",
+   "base_kw": 258.9820789697644,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 19.513061100844972,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T07:10:00+05:30",
+   "base_kw": 268.4897966261238,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 23.333768478224002,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T07:20:00+05:30",
+   "base_kw": 275.09085493664804,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 27.11005870109975,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T07:30:00+05:30",
+   "base_kw": 276.2932018802082,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 30.83474338640319,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T07:40:00+05:30",
+   "base_kw": 274.2454763523238,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 34.50073238513801,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T07:50:00+05:30",
+   "base_kw": 275.60247812902156,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 38.10104727888456,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T08:00:00+05:30",
+   "base_kw": 331.03532288657726,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 41.62883466361367,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T08:10:00+05:30",
+   "base_kw": 320.00548616306315,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 45.077379195532316,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T08:20:00+05:30",
+   "base_kw": 321.655918465469,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 48.44011637412144,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T08:30:00+05:30",
+   "base_kw": 325.8990960638185,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 51.71064503803633,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T08:40:00+05:30",
+   "base_kw": 331.0616221951227,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 54.88273955008022,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T08:50:00+05:30",
+   "base_kw": 334.7035442163998,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 57.95036164805987,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T09:00:00+05:30",
+   "base_kw": 345.85407843029714,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 60.907671938959055,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T09:10:00+05:30",
+   "base_kw": 344.63371208775095,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 63.749041014556276,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T09:20:00+05:30",
+   "base_kw": 338.24787385856087,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 66.46906016732433,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T09:30:00+05:30",
+   "base_kw": 337.8707680931402,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 69.06255168620892,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T09:40:00+05:30",
+   "base_kw": 333.31180118525754,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 71.52457871270015,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T09:50:00+05:30",
+   "base_kw": 334.33845694256433,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 73.85045463842023,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T10:00:00+05:30",
+   "base_kw": 343.540833229794,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 76.03575202635167,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T10:10:00+05:30",
+   "base_kw": 346.3579365835733,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 78.07631103870995,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T10:20:00+05:30",
+   "base_kw": 347.4989190251505,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 79.96824735543959,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T10:30:00+05:30",
+   "base_kw": 345.1282059261183,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 81.70795956822926,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T10:40:00+05:30",
+   "base_kw": 343.4696844863539,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 83.29213603600486,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T10:50:00+05:30",
+   "base_kw": 339.8453199947431,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 84.71776118881955,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T11:00:00+05:30",
+   "base_kw": 333.39598795933057,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 85.9821212681694,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T11:10:00+05:30",
+   "base_kw": 339.48712968945335,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 87.08280949277997,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T11:20:00+05:30",
+   "base_kw": 344.8844813569033,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 88.01773064005874,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T11:30:00+05:30",
+   "base_kw": 346.12631159710713,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 88.78510503446249,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T11:40:00+05:30",
+   "base_kw": 343.0855005741465,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 89.38347193521851,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T11:50:00+05:30",
+   "base_kw": 346.69662398307537,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 89.81169231692004,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T12:00:00+05:30",
+   "base_kw": 343.0057937800043,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 90.06895103773525,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T12:10:00+05:30",
+   "base_kw": 336.9211042551874,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 90.15475839106469,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T12:20:00+05:30",
+   "base_kw": 340.9775680963384,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 90.06895103773525,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T12:30:00+05:30",
+   "base_kw": 177.92187929538235,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 89.81169231692004,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T12:40:00+05:30",
+   "base_kw": 178.72511623908707,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 89.38347193521851,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T12:50:00+05:30",
+   "base_kw": 180.06446436954377,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 88.78510503446245,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T13:00:00+05:30",
+   "base_kw": 340.99965193743446,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 88.01773064005882,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T13:10:00+05:30",
+   "base_kw": 341.15542888211485,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 87.0828094927805,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T13:20:00+05:30",
+   "base_kw": 336.4073374475082,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 85.9821212681694,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T13:30:00+05:30",
+   "base_kw": 340.0960830577823,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 84.71776118881955,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T13:40:00+05:30",
+   "base_kw": 345.4648795566895,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 83.29213603600486,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T13:50:00+05:30",
+   "base_kw": 344.9112802698179,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 81.70795956822926,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T14:00:00+05:30",
+   "base_kw": 346.05359216265737,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 79.96824735543959,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T14:10:00+05:30",
+   "base_kw": 344.28084703851783,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 78.07631103871029,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T14:20:00+05:30",
+   "base_kw": 339.8188250920876,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 76.0357520263512,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T14:30:00+05:30",
+   "base_kw": 336.19961569385475,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 73.85045463842023,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T14:40:00+05:30",
+   "base_kw": 337.80701415529313,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 71.52457871270039,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T14:50:00+05:30",
+   "base_kw": 343.1073680488645,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 69.06255168620915,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T15:00:00+05:30",
+   "base_kw": 345.7319545743691,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 66.46906016732433,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T15:10:00+05:30",
+   "base_kw": 347.8691920806261,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 63.74904101455673,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T15:20:00+05:30",
+   "base_kw": 342.28805510158315,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 60.907671938959055,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T15:30:00+05:30",
+   "base_kw": 343.3033747922203,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 57.95036164805987,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T15:40:00+05:30",
+   "base_kw": 337.7541914235186,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 54.88273955008067,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T15:50:00+05:30",
+   "base_kw": 341.5885834331827,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 51.71064503803587,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T16:00:00+05:30",
+   "base_kw": 348.0091574762849,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 48.44011637412213,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T16:10:00+05:30",
+   "base_kw": 345.234955115875,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 45.07737919553277,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T16:20:00+05:30",
+   "base_kw": 344.09891334022933,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 41.6288346636139,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T16:30:00+05:30",
+   "base_kw": 343.43589134963247,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 38.101047278884785,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T16:40:00+05:30",
+   "base_kw": 340.0533837234539,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 34.5007323851387,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T16:50:00+05:30",
+   "base_kw": 336.7400538185115,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 30.83474338640319,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T17:00:00+05:30",
+   "base_kw": 343.62944302592484,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 27.11005870109998,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T17:10:00+05:30",
+   "base_kw": 346.8043015730342,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 23.333768478223778,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T17:20:00+05:30",
+   "base_kw": 344.5616533097369,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 19.5130611008452,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T17:30:00+05:30",
+   "base_kw": 343.1219615985756,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 1160.0,
+   "pv_kw": 15.65520950261074,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T17:40:00+05:30",
+   "base_kw": 342.47253610306586,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 725.0000000000002,
+   "pv_kw": 11.7675573233046,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T17:50:00+05:30",
+   "base_kw": 339.02450620272515,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 170.0,
+   "pv_kw": 7.857504929808792,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T18:00:00+05:30",
+   "base_kw": 324.1083241822984,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 3.9324953290882716,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T18:10:00+05:30",
+   "base_kw": 324.3223426814968,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.49173743250121055,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T18:20:00+05:30",
+   "base_kw": 334.95003607360235,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T18:30:00+05:30",
+   "base_kw": 333.50918914300433,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T18:40:00+05:30",
+   "base_kw": 330.2843905364929,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T18:50:00+05:30",
+   "base_kw": 332.07295054915176,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T19:00:00+05:30",
+   "base_kw": 332.6633548823382,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T19:10:00+05:30",
+   "base_kw": 329.47546420074525,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T19:20:00+05:30",
+   "base_kw": 324.1593216265562,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T19:30:00+05:30",
+   "base_kw": 330.9505081833566,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T19:40:00+05:30",
+   "base_kw": 332.42091003341955,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T19:50:00+05:30",
+   "base_kw": 329.12958657691365,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T20:00:00+05:30",
+   "base_kw": 270.9576769164289,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T20:10:00+05:30",
+   "base_kw": 271.3682783200596,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T20:20:00+05:30",
+   "base_kw": 267.40831544028805,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T20:30:00+05:30",
+   "base_kw": 266.1191753013055,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T20:40:00+05:30",
+   "base_kw": 262.2616866879418,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T20:50:00+05:30",
+   "base_kw": 259.2125080672337,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T21:00:00+05:30",
+   "base_kw": 255.82465488362095,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T21:10:00+05:30",
+   "base_kw": 254.2823547019497,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T21:20:00+05:30",
+   "base_kw": 253.44004058566975,
+   "furnace_baseline_kw": 1160.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T21:30:00+05:30",
+   "base_kw": 253.9821746115611,
+   "furnace_baseline_kw": 725.0000000000002,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T21:40:00+05:30",
+   "base_kw": 254.02188805596228,
+   "furnace_baseline_kw": 170.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-30T21:50:00+05:30",
+   "base_kw": 254.86368490785912,
+   "furnace_baseline_kw": 0.0,
+   "furnace_optimised_kw": 0.0,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  }
+ ],
+ "bands": [
+  {
+   "provenance": "assumption",
+   "start": "2026-11-30T00:00:00+05:30",
+   "end": "2026-11-30T05:00:00+05:30",
+   "band": "night",
+   "multiplier": 0.95,
+   "label": "Night ×0.95"
+  },
+  {
+   "provenance": "assumption",
+   "start": "2026-11-30T05:00:00+05:30",
+   "end": "2026-11-30T06:00:00+05:30",
+   "band": "normal",
+   "multiplier": 1.0,
+   "label": "Normal"
+  },
+  {
+   "provenance": "assumption",
+   "start": "2026-11-30T06:00:00+05:30",
+   "end": "2026-11-30T10:00:00+05:30",
+   "band": "peak",
+   "multiplier": 1.25,
+   "label": "Peak ×1.25"
+  },
+  {
+   "provenance": "assumption",
+   "start": "2026-11-30T10:00:00+05:30",
+   "end": "2026-11-30T18:00:00+05:30",
+   "band": "normal",
+   "multiplier": 1.0,
+   "label": "Normal"
+  },
+  {
+   "provenance": "assumption",
+   "start": "2026-11-30T18:00:00+05:30",
+   "end": "2026-11-30T22:00:00+05:30",
+   "band": "peak",
+   "multiplier": 1.25,
+   "label": "Peak ×1.25"
+  },
+  {
+   "provenance": "assumption",
+   "start": "2026-11-30T22:00:00+05:30",
+   "end": "2026-12-01T00:00:00+05:30",
+   "band": "night",
+   "multiplier": 0.95,
+   "label": "Night ×0.95"
+  }
+ ],
+ "annual_saving_rs": 1339218.7499999956,
+ "day_label": "Mon 30 Nov",
+ "next_production_day": "Next production day · Mon 30 Nov",
+ "custom": true,
+ "solar_unaware_cost_rs": 111276.66708953043
+}

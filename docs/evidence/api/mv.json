@@ -1,0 +1,2289 @@
+{
+ "provenance": "simulated",
+ "status": "ok",
+ "excluded_days": [
+  {
+   "date": "2026-09-05",
+   "reason": "heat log covers 85% of heats"
+  },
+  {
+   "date": "2026-09-10",
+   "reason": "detected heats explain 96.4% of furnace kWh (meter gap inside a heat)"
+  },
+  {
+   "date": "2026-10-08",
+   "reason": "heat log covers 82% of heats"
+  },
+  {
+   "date": "2026-10-27",
+   "reason": "heat log covers 85% of heats"
+  },
+  {
+   "date": "2026-11-03",
+   "reason": "heat log covers 83% of heats"
+  },
+  {
+   "date": "2026-11-09",
+   "reason": "heat log covers 83% of heats"
+  },
+  {
+   "date": "2026-11-26",
+   "reason": "detected heats explain 96.7% of furnace kWh (meter gap inside a heat)"
+  }
+ ],
+ "model": {
+  "provenance": "simulated",
+  "target": "kwh",
+  "features": [
+   "liquid_t",
+   "production_day"
+  ],
+  "coef": {
+   "liquid_t": 537.2130528979712,
+   "production_day": 6224.979786230049
+  },
+  "intercept": 1645.124918727503,
+  "n": 58,
+  "p": 3,
+  "r2": 0.9946386916089793,
+  "adj_r2": 0.994443734940215,
+  "cv_rmse": 0.028828920948071882,
+  "nmbe": 6.542635604012842e-16,
+  "rmse": 420.4254054603087,
+  "rho": 0.031772838849259695,
+  "n_effective": 54.427848100145034,
+  "t_stat_90": 1.675027152375327,
+  "ashrae": {
+   "cv_rmse_ok": true,
+   "nmbe_ok": true,
+   "limits": {
+    "cv_rmse": 0.25,
+    "nmbe": 0.1,
+    "provenance": "simulated"
+   },
+   "resolution": "daily",
+   "label": "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+   "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
+  },
+  "resolution": "daily"
+ },
+ "baseline_period": {
+  "start": "2026-08-01",
+  "end": "2026-09-29",
+  "days": 58,
+  "provenance": "simulated"
+ },
+ "reporting_period": {
+  "start": "2026-10-30",
+  "end": "2026-11-27",
+  "days": 26,
+  "provenance": "simulated"
+ },
+ "verified": {
+  "avoided_kwh": 35001.36219738478,
+  "avoided_pct": 0.09128466514664553,
+  "avoided_rs": 289346.12305858807,
+  "fractional_uncertainty_90": 0.13739656018096427,
+  "absolute_uncertainty_kwh_90": 4809.0667675687055,
+  "meets_50pct_rule": true,
+  "provenance": "simulated"
+ },
+ "series": [
+  {
+   "date": "2026-08-01",
+   "baseline": 17245.895064536737,
+   "actual": 16886.117868733527,
+   "saving": 359.7771958032099,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-02",
+   "baseline": 1645.124918727503,
+   "actual": 1644.2521061850935,
+   "saving": 0.8728125424095197,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-03",
+   "baseline": 17264.124907987672,
+   "actual": 17162.934678450765,
+   "saving": 101.19022953690728,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-04",
+   "baseline": 17232.6872687324,
+   "actual": 16977.440066449242,
+   "saving": 255.2472022831571,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-05",
+   "baseline": 17949.768139385975,
+   "actual": 17939.27192407446,
+   "saving": 10.496215311515698,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-06",
+   "baseline": 16405.515333685566,
+   "actual": 15966.668750319732,
+   "saving": 438.8465833658338,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-07",
+   "baseline": 14906.977056778227,
+   "actual": 15091.805435426128,
+   "saving": -184.82837864790054,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-08",
+   "baseline": 16467.201165218285,
+   "actual": 17319.347141109774,
+   "saving": -852.1459758914898,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-09",
+   "baseline": 1645.124918727503,
+   "actual": 1645.3119658857863,
+   "saving": -0.18704715828334884,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-10",
+   "baseline": 17191.492767427913,
+   "actual": 17113.409888203743,
+   "saving": 78.08287922417003,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-11",
+   "baseline": 17184.07567182014,
+   "actual": 17150.314589808553,
+   "saving": 33.76108201158786,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-12",
+   "baseline": 16458.49800510165,
+   "actual": 17273.699286825835,
+   "saving": -815.2012817241848,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-13",
+   "baseline": 16461.509474590766,
+   "actual": 16238.099756357595,
+   "saving": 223.4097182331716,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-14",
+   "baseline": 18118.298997137113,
+   "actual": 18025.094647128648,
+   "saving": 93.20435000846555,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-15",
+   "baseline": 17277.121674507252,
+   "actual": 16983.137002018113,
+   "saving": 293.9846724891395,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-16",
+   "baseline": 1645.124918727503,
+   "actual": 1645.4455677221044,
+   "saving": -0.3206489946014699,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-17",
+   "baseline": 17230.36742535231,
+   "actual": 16879.401335690203,
+   "saving": 350.96608966210624,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-18",
+   "baseline": 16426.44980552334,
+   "actual": 16164.859646781177,
+   "saving": 261.59015874216493,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-19",
+   "baseline": 16445.62862553249,
+   "actual": 17265.6549858865,
+   "saving": -820.0263603540116,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-20",
+   "baseline": 16258.085061544814,
+   "actual": 16968.053701764296,
+   "saving": -709.968640219482,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-21",
+   "baseline": 16529.073918123555,
+   "actual": 16254.19811462771,
+   "saving": 274.8758034958446,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-22",
+   "baseline": 17151.401822163167,
+   "actual": 16949.74197969408,
+   "saving": 201.65984246908556,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-23",
+   "baseline": 1645.124918727503,
+   "actual": 1645.4489368801444,
+   "saving": -0.32401815264142897,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-24",
+   "baseline": 17284.817715154793,
+   "actual": 18005.088444758025,
+   "saving": -720.2707296032313,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-25",
+   "baseline": 17142.60190562754,
+   "actual": 16908.332174861745,
+   "saving": 234.26973076579452,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-26",
+   "baseline": 17253.82141889842,
+   "actual": 17899.709936257197,
+   "saving": -645.8885173587769,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-27",
+   "baseline": 17175.198955567797,
+   "actual": 16827.192052133683,
+   "saving": 348.00690343411407,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-28",
+   "baseline": 17180.394438337873,
+   "actual": 16885.221565384043,
+   "saving": 295.17287295382994,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-29",
+   "baseline": 17969.309498557475,
+   "actual": 18088.404948887466,
+   "saving": -119.09545032999085,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-30",
+   "baseline": 1645.124918727503,
+   "actual": 1645.2329098839375,
+   "saving": -0.1079911564345366,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-31",
+   "baseline": 15613.917674230062,
+   "actual": 15168.939973165338,
+   "saving": 444.9777010647249,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-01",
+   "baseline": 17174.623213308354,
+   "actual": 17819.54274772522,
+   "saving": -644.9195344168656,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-02",
+   "baseline": 17185.097441151018,
+   "actual": 16814.362531048566,
+   "saving": 370.734910102452,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-03",
+   "baseline": 15580.385544125744,
+   "actual": 14961.575201125906,
+   "saving": 618.8103429998373,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-04",
+   "baseline": 17224.037474786637,
+   "actual": 17098.622944991297,
+   "saving": 125.41452979534006,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-06",
+   "baseline": 1645.124918727503,
+   "actual": 1645.28733285872,
+   "saving": -0.16241413121701953,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-07",
+   "baseline": 16413.909693315196,
+   "actual": 16086.282648288972,
+   "saving": 327.62704502622364,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-08",
+   "baseline": 16528.37967442799,
+   "actual": 17262.90275128045,
+   "saving": -734.5230768524598,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-09",
+   "baseline": 17249.103220488072,
+   "actual": 18035.787638786896,
+   "saving": -786.6844182988243,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-11",
+   "baseline": 17919.368638923082,
+   "actual": 17697.39415337994,
+   "saving": 221.97448554314178,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-12",
+   "baseline": 17987.86911420761,
+   "actual": 17847.376977802473,
+   "saving": 140.492136405137,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-13",
+   "baseline": 1645.124918727503,
+   "actual": 1644.5187564610253,
+   "saving": 0.6061622664776678,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-14",
+   "baseline": 17148.829547607336,
+   "actual": 17094.112597869826,
+   "saving": 54.71694973751073,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-15",
+   "baseline": 17192.396700360478,
+   "actual": 17034.472887693453,
+   "saving": 157.92381266702432,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-16",
+   "baseline": 15635.994403228931,
+   "actual": 14928.38695752785,
+   "saving": 707.6074457010818,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-17",
+   "baseline": 17205.32218812998,
+   "actual": 17111.658386304156,
+   "saving": 93.66380182582361,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-18",
+   "baseline": 16496.81430567974,
+   "actual": 16039.734850012293,
+   "saving": 457.0794556674482,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-19",
+   "baseline": 17156.4612517377,
+   "actual": 16840.58942101344,
+   "saving": 315.8718307242598,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-20",
+   "baseline": 1645.124918727503,
+   "actual": 1645.441331503207,
+   "saving": -0.316412775704066,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-21",
+   "baseline": 16363.24485609343,
+   "actual": 17160.209819251013,
+   "saving": -796.964963157583,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-22",
+   "baseline": 17186.423383657173,
+   "actual": 17177.329878883957,
+   "saving": 9.09350477321641,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-23",
+   "baseline": 17255.88222706862,
+   "actual": 16807.74190487217,
+   "saving": 448.14032219645014,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-24",
+   "baseline": 17243.065882006234,
+   "actual": 17067.878832983784,
+   "saving": 175.18704902245008,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-25",
+   "baseline": 17276.19691116268,
+   "actual": 17098.70775511044,
+   "saving": 177.48915605223738,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-26",
+   "baseline": 17303.600697073653,
+   "actual": 17240.802358715944,
+   "saving": 62.79833835770842,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-27",
+   "baseline": 1645.124918727503,
+   "actual": 1645.1853611675274,
+   "saving": -0.06044244002441701,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-28",
+   "baseline": 17264.66050471315,
+   "actual": 17295.299270905507,
+   "saving": -30.638766192358162,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-29",
+   "baseline": 17218.634889525933,
+   "actual": 18121.62314393141,
+   "saving": -902.9882544054781,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-30",
+   "baseline": 15661.329994820044,
+   "actual": 14777.130226943036,
+   "saving": 884.1997678770076,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-01",
+   "baseline": 17147.991116559762,
+   "actual": 16599.15859527045,
+   "saving": 548.8325212893105,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-02",
+   "baseline": 16503.062589495006,
+   "actual": 16626.401996524022,
+   "saving": -123.339407029016,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-03",
+   "baseline": 18021.077523764452,
+   "actual": 17420.447558483473,
+   "saving": 600.6299652809794,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-04",
+   "baseline": 1645.124918727503,
+   "actual": 856.6063594695673,
+   "saving": 788.5185592579356,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-05",
+   "baseline": 17270.181073475356,
+   "actual": 16829.758617603642,
+   "saving": 440.4224558717142,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-06",
+   "baseline": 17264.732827659605,
+   "actual": 16696.838672680133,
+   "saving": 567.8941549794727,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-07",
+   "baseline": 17205.25344214332,
+   "actual": 16433.11952940078,
+   "saving": 772.1339127425381,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-09",
+   "baseline": 17253.295445795506,
+   "actual": 16460.36162362229,
+   "saving": 792.9338221732141,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-10",
+   "baseline": 17216.31070850302,
+   "actual": 16418.411312887154,
+   "saving": 797.8993956158665,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-11",
+   "baseline": 1645.124918727503,
+   "actual": 122.39449005920585,
+   "saving": 1522.730428668297,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-12",
+   "baseline": 17145.270398500656,
+   "actual": 16142.268676111878,
+   "saving": 1003.0017223887771,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-13",
+   "baseline": 17312.559554984655,
+   "actual": 17011.86967594176,
+   "saving": 300.68987904289315,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-14",
+   "baseline": 17269.439073015383,
+   "actual": 16199.620719672743,
+   "saving": 1069.81835334264,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-15",
+   "baseline": 17228.75557246045,
+   "actual": 17016.50667093021,
+   "saving": 212.2489015302417,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-16",
+   "baseline": 16373.336091536012,
+   "actual": 14908.301988795849,
+   "saving": 1465.0341027401628,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-17",
+   "baseline": 17167.154580896302,
+   "actual": 15843.750452964492,
+   "saving": 1323.4041279318099,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-18",
+   "baseline": 1645.124918727503,
+   "actual": 122.3902480062212,
+   "saving": 1522.7346707212819,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-19",
+   "baseline": 18054.22417658413,
+   "actual": 16747.84720121659,
+   "saving": 1306.3769753675406,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-20",
+   "baseline": 17135.99377509232,
+   "actual": 15769.132642003855,
+   "saving": 1366.861133088465,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-21",
+   "baseline": 16435.543909356067,
+   "actual": 15934.710955465634,
+   "saving": 500.8329538904327,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-22",
+   "baseline": 18062.883510175387,
+   "actual": 16726.18026021787,
+   "saving": 1336.703249957518,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-23",
+   "baseline": 15637.854613562864,
+   "actual": 14797.294760590901,
+   "saving": 840.5598529719628,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-24",
+   "baseline": 17254.97960583143,
+   "actual": 15714.22455684114,
+   "saving": 1540.7550489902915,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-25",
+   "baseline": 1645.124918727503,
+   "actual": 122.41616634949534,
+   "saving": 1522.7087523780076,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-26",
+   "baseline": 17228.533863626813,
+   "actual": 15742.444076893295,
+   "saving": 1486.0897867335188,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-28",
+   "baseline": 15689.205048452233,
+   "actual": 13815.012156605819,
+   "saving": 1874.1928918464146,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-29",
+   "baseline": 17225.554601770084,
+   "actual": 15797.253843555442,
+   "saving": 1428.300758214642,
+   "cum_saving": null,
+   "cum_lo": null,
+   "cum_hi": null,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-30",
+   "baseline": 17991.616889965575,
+   "actual": 16511.39815523049,
+   "saving": 1480.2187347350846,
+   "cum_saving": 1480.2187347350846,
+   "cum_lo": 537.0831466580304,
+   "cum_hi": 2423.354322812139,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-31",
+   "baseline": 15650.459087406103,
+   "actual": 13861.988540105523,
+   "saving": 1788.4705473005797,
+   "cum_saving": 3268.6892820356643,
+   "cum_lo": 1934.8941422203695,
+   "cum_hi": 4602.484421850959,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-01",
+   "baseline": 1645.124918727503,
+   "actual": 122.41680311404875,
+   "saving": 1522.7081156134543,
+   "cum_saving": 4791.397397649119,
+   "cum_lo": 3157.838640673309,
+   "cum_hi": 6424.956154624929,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-02",
+   "baseline": 17203.52913918399,
+   "actual": 16535.141373722086,
+   "saving": 668.3877654619027,
+   "cum_saving": 5459.785163111022,
+   "cum_lo": 3573.513986956913,
+   "cum_hi": 7346.05633926513,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-04",
+   "baseline": 16465.77859622354,
+   "actual": 14738.632208776125,
+   "saving": 1727.1463874474139,
+   "cum_saving": 7186.931550558435,
+   "cum_lo": 5078.016263618902,
+   "cum_hi": 9295.84683749797,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-05",
+   "baseline": 18019.950306569557,
+   "actual": 16692.2647489079,
+   "saving": 1327.685557661658,
+   "cum_saving": 8514.617108220093,
+   "cum_lo": 6204.416159171567,
+   "cum_hi": 10824.818057268618,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-06",
+   "baseline": 16414.342792976266,
+   "actual": 15573.71567696977,
+   "saving": 840.6271160064953,
+   "cum_saving": 9355.244224226588,
+   "cum_lo": 6859.942005560048,
+   "cum_hi": 11850.546442893128,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-07",
+   "baseline": 17294.923614218744,
+   "actual": 15870.551576538583,
+   "saving": 1424.3720376801612,
+   "cum_saving": 10779.616261906749,
+   "cum_lo": 8112.02598227616,
+   "cum_hi": 13447.206541537338,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-08",
+   "baseline": 1645.124918727503,
+   "actual": 122.38090852441395,
+   "saving": 1522.744010203089,
+   "cum_saving": 12302.360272109838,
+   "cum_lo": 9472.953507878676,
+   "cum_hi": 15131.767036341,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-10",
+   "baseline": 16466.854654746196,
+   "actual": 15775.770208597927,
+   "saving": 691.0844461482684,
+   "cum_saving": 12993.444718258106,
+   "cum_lo": 10010.988117572271,
+   "cum_hi": 15975.901318943941,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-11",
+   "baseline": 17195.899785255042,
+   "actual": 15779.731264126314,
+   "saving": 1416.1685211287277,
+   "cum_saving": 14409.613239386834,
+   "cum_lo": 11281.586367304057,
+   "cum_hi": 17537.64011146961,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-12",
+   "baseline": 17145.040069767812,
+   "actual": 16552.262556931877,
+   "saving": 592.7775128359353,
+   "cum_saving": 15002.39075222277,
+   "cum_lo": 11735.27323827115,
+   "cum_hi": 18269.508266174387,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-13",
+   "baseline": 17137.25679659519,
+   "actual": 15722.302062099732,
+   "saving": 1414.9547344954572,
+   "cum_saving": 16417.345486718226,
+   "cum_lo": 13016.821764191523,
+   "cum_hi": 19817.869209244927,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-14",
+   "baseline": 17147.933655025463,
+   "actual": 15667.27931491389,
+   "saving": 1480.6543401115723,
+   "cum_saving": 17897.9998268298,
+   "cum_lo": 14369.109586971907,
+   "cum_hi": 21426.890066687694,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-15",
+   "baseline": 1645.124918727503,
+   "actual": 122.41183893601907,
+   "saving": 1522.713079791484,
+   "cum_saving": 19420.712906621284,
+   "cum_lo": 15767.964480783314,
+   "cum_hi": 23073.461332459254,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-16",
+   "baseline": 17181.407212759514,
+   "actual": 15704.55809857037,
+   "saving": 1476.8491141891445,
+   "cum_saving": 20897.56202081043,
+   "cum_lo": 17125.019668502213,
+   "cum_hi": 24670.104373118647,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-17",
+   "baseline": 17254.814340456236,
+   "actual": 15850.042027115316,
+   "saving": 1404.77231334092,
+   "cum_saving": 22302.33433415135,
+   "cum_lo": 18413.686685230627,
+   "cum_hi": 26190.981983072073,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-18",
+   "baseline": 17231.42016406148,
+   "actual": 15719.202822138293,
+   "saving": 1512.2173419231876,
+   "cum_saving": 23814.551676074538,
+   "cum_lo": 19813.166256628654,
+   "cum_hi": 27815.93709552042,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-19",
+   "baseline": 17179.93145271791,
+   "actual": 15714.69942139494,
+   "saving": 1465.2320313229684,
+   "cum_saving": 25279.783707397506,
+   "cum_lo": 21168.750988912823,
+   "cum_hi": 29390.81642588219,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-20",
+   "baseline": 17122.907742110885,
+   "actual": 15785.580415906663,
+   "saving": 1337.3273262042221,
+   "cum_saving": 26617.11103360173,
+   "cum_lo": 22399.280459722664,
+   "cum_hi": 30834.941607480796,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-21",
+   "baseline": 17228.713759109727,
+   "actual": 15741.415544529307,
+   "saving": 1487.2982145804199,
+   "cum_saving": 28104.40924818215,
+   "cum_lo": 23782.41902521236,
+   "cum_hi": 32426.39947115194,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-22",
+   "baseline": 1645.124918727503,
+   "actual": 122.43519404482242,
+   "saving": 1522.6897246826807,
+   "cum_saving": 29627.09897286483,
+   "cum_lo": 25203.400946897877,
+   "cum_hi": 34050.796998831785,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-23",
+   "baseline": 17875.938245547644,
+   "actual": 16666.487653557673,
+   "saving": 1209.4505919899711,
+   "cum_saving": 30836.549564854802,
+   "cum_lo": 26313.430180796786,
+   "cum_hi": 35359.66894891282,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-24",
+   "baseline": 15613.752910326428,
+   "actual": 13905.451473361012,
+   "saving": 1708.3014369654156,
+   "cum_saving": 32544.851001820218,
+   "cum_lo": 27924.449103723167,
+   "cum_hi": 37165.252899917265,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-25",
+   "baseline": 18008.85963370972,
+   "actual": 16829.16791160239,
+   "saving": 1179.6917221073272,
+   "cum_saving": 33724.542723927545,
+   "cum_lo": 29008.864783542274,
+   "cum_hi": 38440.220664312816,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-27",
+   "baseline": 18019.079160435344,
+   "actual": 16742.259686978112,
+   "saving": 1276.8194734572317,
+   "cum_saving": 35001.36219738478,
+   "cum_lo": 30192.29542981607,
+   "cum_hi": 39810.428964953484,
+   "phase": "reporting",
+   "provenance": "simulated"
+  }
+ ],
+ "scatter": [
+  {
+   "date": "2026-08-01",
+   "liquid_t": 17.452648086270266,
+   "kwh": 16886.117868733527,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-02",
+   "liquid_t": 0.0,
+   "kwh": 1644.2521061850935,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-03",
+   "liquid_t": 17.48658218997939,
+   "kwh": 17162.934678450765,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-04",
+   "liquid_t": 17.428062317676055,
+   "kwh": 16977.440066449242,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-05",
+   "liquid_t": 18.762878861662312,
+   "kwh": 17939.27192407446,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-06",
+   "liquid_t": 15.888315785858387,
+   "kwh": 15966.668750319732,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-07",
+   "liquid_t": 13.098848424960245,
+   "kwh": 15091.805435426128,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-08",
+   "liquid_t": 16.00314142384309,
+   "kwh": 17319.347141109774,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-09",
+   "liquid_t": 0.0,
+   "kwh": 1645.3119658857863,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-10",
+   "liquid_t": 17.35138044801138,
+   "kwh": 17113.409888203743,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-11",
+   "liquid_t": 17.337573829635744,
+   "kwh": 17150.314589808553,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-12",
+   "liquid_t": 15.986940849285777,
+   "kwh": 17273.699286825835,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-13",
+   "liquid_t": 15.992546575864589,
+   "kwh": 16238.099756357595,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-14",
+   "liquid_t": 19.076592120940003,
+   "kwh": 18025.094647128648,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-15",
+   "liquid_t": 17.5107751362406,
+   "kwh": 16983.137002018113,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-16",
+   "liquid_t": 0.0,
+   "kwh": 1645.4455677221044,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-17",
+   "liquid_t": 17.42374402464953,
+   "kwh": 16879.401335690203,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-18",
+   "liquid_t": 15.927284444056182,
+   "kwh": 16164.859646781177,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-19",
+   "liquid_t": 15.96298502859278,
+   "kwh": 17265.6549858865,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-20",
+   "liquid_t": 15.613880398733215,
+   "kwh": 16968.053701764296,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-21",
+   "liquid_t": 16.118315008273886,
+   "kwh": 16254.19811462771,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-22",
+   "liquid_t": 17.27675280252049,
+   "kwh": 16949.74197969408,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-23",
+   "liquid_t": 0.0,
+   "kwh": 1645.4489368801444,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-24",
+   "liquid_t": 17.525100999333507,
+   "kwh": 18005.088444758025,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-25",
+   "liquid_t": 17.26037211986925,
+   "kwh": 16908.332174861745,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-26",
+   "liquid_t": 17.46740266886822,
+   "kwh": 17899.709936257197,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-27",
+   "liquid_t": 17.321050187470945,
+   "kwh": 16827.192052133683,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-28",
+   "liquid_t": 17.330721364934057,
+   "kwh": 16885.221565384043,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-29",
+   "liquid_t": 18.799254297936777,
+   "kwh": 18088.404948887466,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-30",
+   "liquid_t": 0.0,
+   "kwh": 1645.2329098839375,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-08-31",
+   "liquid_t": 14.414789304725312,
+   "kwh": 15168.939973165338,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-01",
+   "liquid_t": 17.31997846693784,
+   "kwh": 17819.54274772522,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-02",
+   "liquid_t": 17.339475811215237,
+   "kwh": 16814.362531048566,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-03",
+   "liquid_t": 14.352370623862237,
+   "kwh": 14961.575201125906,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-04",
+   "liquid_t": 17.411961082050638,
+   "kwh": 17098.622944991297,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-05",
+   "liquid_t": 16.008338020998963,
+   "kwh": 17017.283231233738,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-06",
+   "liquid_t": 0.0,
+   "kwh": 1645.28733285872,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-07",
+   "liquid_t": 15.903941541011482,
+   "kwh": 16086.282648288972,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-08",
+   "liquid_t": 16.11702270219193,
+   "kwh": 17262.90275128045,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-09",
+   "liquid_t": 17.45861993660791,
+   "kwh": 18035.787638786896,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-10",
+   "liquid_t": 15.962876859717234,
+   "kwh": 16282.883965581545,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-11",
+   "liquid_t": 18.706291442017715,
+   "kwh": 17697.39415337994,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-12",
+   "liquid_t": 18.833802259029707,
+   "kwh": 17847.376977802473,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-13",
+   "liquid_t": 0.0,
+   "kwh": 1644.5187564610253,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-14",
+   "liquid_t": 17.271964619243942,
+   "kwh": 17094.112597869826,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-15",
+   "liquid_t": 17.353063081982555,
+   "kwh": 17034.472887693453,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-16",
+   "liquid_t": 14.455884227642354,
+   "kwh": 14928.38695752785,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-17",
+   "liquid_t": 17.377123345782504,
+   "kwh": 17111.658386304156,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-18",
+   "liquid_t": 16.05826506669151,
+   "kwh": 16039.734850012293,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-19",
+   "liquid_t": 17.286170722556577,
+   "kwh": 16840.58942101344,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-20",
+   "liquid_t": 0.0,
+   "kwh": 1645.441331503207,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-21",
+   "liquid_t": 15.809631030593955,
+   "kwh": 17160.209819251013,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-22",
+   "liquid_t": 17.341943998648514,
+   "kwh": 17177.329878883957,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-23",
+   "liquid_t": 17.471238778506816,
+   "kwh": 16807.74190487217,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-24",
+   "liquid_t": 17.447381679366632,
+   "kwh": 17067.878832983784,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-25",
+   "liquid_t": 17.509053727314313,
+   "kwh": 17098.70775511044,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-26",
+   "liquid_t": 17.56006474754762,
+   "kwh": 17240.802358715944,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-27",
+   "liquid_t": 0.0,
+   "kwh": 1645.1853611675274,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-28",
+   "liquid_t": 17.487579181252382,
+   "kwh": 17295.299270905507,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-29",
+   "liquid_t": 17.40190439182027,
+   "kwh": 18121.62314393141,
+   "phase": "baseline",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-09-30",
+   "liquid_t": 14.503045389223297,
+   "kwh": 14777.130226943036,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-01",
+   "liquid_t": 17.27040391433729,
+   "kwh": 16599.15859527045,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-02",
+   "liquid_t": 16.069895989993835,
+   "kwh": 16626.401996524022,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-03",
+   "liquid_t": 18.89561834740973,
+   "kwh": 17420.447558483473,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-04",
+   "liquid_t": 0.0,
+   "kwh": 856.6063594695673,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-05",
+   "liquid_t": 17.497855492917605,
+   "kwh": 16829.758617603642,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-06",
+   "liquid_t": 17.487713807442244,
+   "kwh": 16696.838672680133,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-07",
+   "liquid_t": 17.376995377956167,
+   "kwh": 16433.11952940078,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-08",
+   "liquid_t": 13.101290123381652,
+   "kwh": 15493.583843353492,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-09",
+   "liquid_t": 17.466423591572763,
+   "kwh": 16460.36162362229,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-10",
+   "liquid_t": 17.397578024450052,
+   "kwh": 16418.411312887154,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-11",
+   "liquid_t": 0.0,
+   "kwh": 122.39449005920585,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-12",
+   "liquid_t": 17.265339409585536,
+   "kwh": 16142.268676111878,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-13",
+   "liquid_t": 17.576741293031155,
+   "kwh": 17011.86967594176,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-14",
+   "liquid_t": 17.496474289583155,
+   "kwh": 16199.620719672743,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-15",
+   "liquid_t": 17.420743626794028,
+   "kwh": 17016.50667093021,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-16",
+   "liquid_t": 15.828415450272786,
+   "kwh": 14908.301988795849,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-17",
+   "liquid_t": 17.306075914920978,
+   "kwh": 15843.750452964492,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-18",
+   "liquid_t": 0.0,
+   "kwh": 122.3902480062212,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-19",
+   "liquid_t": 18.95731947816386,
+   "kwh": 16747.84720121659,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-20",
+   "liquid_t": 17.24807135669983,
+   "kwh": 15769.132642003855,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-21",
+   "liquid_t": 15.944212744259739,
+   "kwh": 15934.710955465634,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-22",
+   "liquid_t": 18.973438471446954,
+   "kwh": 16726.18026021787,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-23",
+   "liquid_t": 14.459346932660218,
+   "kwh": 14797.294760590901,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-24",
+   "liquid_t": 17.469558586202623,
+   "kwh": 15714.22455684114,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-25",
+   "liquid_t": 0.0,
+   "kwh": 122.41616634949534,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-26",
+   "liquid_t": 17.42033092492009,
+   "kwh": 15742.444076893295,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-27",
+   "liquid_t": 15.85619270259524,
+   "kwh": 16658.702968587815,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-28",
+   "liquid_t": 14.554933654934297,
+   "kwh": 13815.012156605819,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-29",
+   "liquid_t": 17.414785151524118,
+   "kwh": 15797.253843555442,
+   "phase": "adoption",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-30",
+   "liquid_t": 18.840778589440426,
+   "kwh": 16511.39815523049,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-31",
+   "liquid_t": 14.482809642241167,
+   "kwh": 13861.988540105523,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-01",
+   "liquid_t": 0.0,
+   "kwh": 122.41680311404875,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-02",
+   "liquid_t": 17.373785658925645,
+   "kwh": 16535.141373722086,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-03",
+   "liquid_t": 14.40505564920385,
+   "kwh": 15663.659985296192,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-04",
+   "liquid_t": 16.00049337017598,
+   "kwh": 14738.632208776125,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-05",
+   "liquid_t": 18.893520078968905,
+   "kwh": 16692.2647489079,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-06",
+   "liquid_t": 15.904747738215242,
+   "kwh": 15573.71567696977,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-07",
+   "liquid_t": 17.543912714740337,
+   "kwh": 15870.551576538583,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-08",
+   "liquid_t": 0.0,
+   "kwh": 122.38090852441395,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-09",
+   "liquid_t": 14.457959577125866,
+   "kwh": 14826.28009658013,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-10",
+   "liquid_t": 16.002496408852814,
+   "kwh": 15775.770208597927,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-11",
+   "liquid_t": 17.35958393041627,
+   "kwh": 15779.731264126314,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-12",
+   "liquid_t": 17.264910662123796,
+   "kwh": 16552.262556931877,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-13",
+   "liquid_t": 17.250422419273708,
+   "kwh": 15722.302062099732,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-14",
+   "liquid_t": 17.270296952054842,
+   "kwh": 15667.27931491389,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-15",
+   "liquid_t": 0.0,
+   "kwh": 122.41183893601907,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-16",
+   "liquid_t": 17.33260660286001,
+   "kwh": 15704.55809857037,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-17",
+   "liquid_t": 17.469250951504804,
+   "kwh": 15850.042027115316,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-18",
+   "liquid_t": 17.42570365445281,
+   "kwh": 15719.202822138293,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-19",
+   "liquid_t": 17.329859536247156,
+   "kwh": 15714.69942139494,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-20",
+   "liquid_t": 17.223712244591802,
+   "kwh": 15785.580415906663,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-21",
+   "liquid_t": 17.42066579296163,
+   "kwh": 15741.415544529307,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-22",
+   "liquid_t": 0.0,
+   "kwh": 122.43519404482242,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-23",
+   "liquid_t": 18.62544755123518,
+   "kwh": 16666.487653557673,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-24",
+   "liquid_t": 14.414482603496173,
+   "kwh": 13905.451473361012,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-25",
+   "liquid_t": 18.87287524764917,
+   "kwh": 16829.16791160239,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-26",
+   "liquid_t": 16.054361859950696,
+   "kwh": 15121.118169086447,
+   "phase": "reporting",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-27",
+   "liquid_t": 18.891898476274196,
+   "kwh": 16742.259686978112,
+   "phase": "reporting",
+   "provenance": "simulated"
+  }
+ ],
+ "by_measure": [
+  {
+   "measure": "furnace",
+   "kwh_month": 7470.718977913984,
+   "rs_month": 56030.39233435488,
+   "method": "Sub-meter engineering estimate",
+   "days_before": 60,
+   "days_after": 29,
+   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "provenance": "simulated"
+  },
+  {
+   "measure": "compressor",
+   "kwh_month": 12323.100072382053,
+   "rs_month": 92423.2505428654,
+   "method": "Sub-meter engineering estimate",
+   "days_before": 60,
+   "days_after": 29,
+   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "provenance": "simulated"
+  },
+  {
+   "measure": "cooling",
+   "kwh_month": 11385.959752042758,
+   "rs_month": 85394.69814032069,
+   "method": "Sub-meter engineering estimate",
+   "days_before": 60,
+   "days_after": 29,
+   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "provenance": "simulated"
+  },
+  {
+   "measure": "lighting",
+   "kwh_month": 2070.6418285865793,
+   "rs_month": 15529.813714399344,
+   "method": "Sub-meter engineering estimate",
+   "days_before": 60,
+   "days_after": 29,
+   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "provenance": "simulated"
+  }
+ ],
+ "zero_capex": {
+  "provenance": "modelled",
+  "share": 0.3,
+  "invoice_rs_month": 86803.83691757644,
+  "plant_keeps_rs_month": 202542.2861410117,
+  "financed_capex_rs": 2650000,
+  "recovery_months": 30.528604426971082,
+  "cash_36m": {
+   "months": 36,
+   "plant_saving_rs": 10416460.430109173,
+   "financier_receipts_rs": 3124938.1290327515,
+   "financier_net_rs": 474938.12903275155,
+   "plant_keeps_rs": 7291522.301076421,
+   "provenance": "modelled"
+  },
+  "basis": "Share of the twin's estimated avoided-electricity value only, at a constant monthly run rate; excludes finance cost, service fees and bill-only measures (ToD, PF), which need agreed bill-based terms."
+ },
+ "real_data": {
+  "provenance": "measured",
+  "r2": 0.5735777694004922,
+  "cv_rmse": 0.3791576232499427,
+  "nmbe": 1.639126832025552e-13,
+  "ashrae": {
+   "cv_rmse_ok": false,
+   "nmbe_ok": true,
+   "limits": {
+    "cv_rmse": 0.25,
+    "nmbe": 0.1,
+    "provenance": "measured"
+   },
+   "resolution": "daily",
+   "label": "Does not meet prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+   "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
+  },
+  "dataset": "UCI Steel Industry Energy Consumption (Korea, 2018)"
+ },
+ "insufficient_reason": null,
+ "fit_label": "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+ "labels": {
+  "result": "Estimated on twin",
+  "fit": "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+  "rs_tile": "Estimated value of avoided electricity",
+  "kwh_band": "±4,809 kWh (90%, regression only)",
+  "method": "Whole-facility regression on twin data (IPMVP Option C-style); sub-meters are engineering estimates"
+ },
+ "verified_saving_rs_month": 289346.1230585881,
+ "verification_cutoff": "2026-11-28",
+ "verified_window": {
+  "start": "2026-10-30",
+  "end": "2026-11-27",
+  "days": 26,
+  "avoided_kwh": 35001.36219738477,
+  "kwh_30d_equivalent": 40386.18715082858,
+  "uncertainty_pct_90": 0.13739656018096427,
+  "provenance": "simulated"
+ },
+ "reconciliation": {
+  "scenario": "tn_ht",
+  "modelled_kwh_month": 43436.50793650793,
+  "verified_kwh_month": 40386.18715082858,
+  "verified_share": 0.9297751838122422,
+  "energy_measures_rs_month_modelled": 343813.7276785709,
+  "verified_rs_month": 333860.9112214478,
+  "days": 26,
+  "scheduling_cooling_interaction_kwh_yr": {
+   "round1": 21599.99999999907,
+   "tn_ht": 7200.0,
+   "provenance": "modelled"
+  },
+  "tariff_measures": [
+   {
+    "measure": "ToD-aware heat scheduling",
+    "rs_month_modelled": 47179.68750000062,
+    "verified_by": "Bill ToD split: peak-band share of kWh, before vs after (peak energy share tile).",
+    "provenance": "modelled"
+   },
+   {
+    "measure": "Power-factor (APFC) tuning",
+    "rs_month_modelled": 0.0,
+    "verified_by": "Monthly bill: average PF against the tariff's 0.90 penalty threshold.",
+    "provenance": "modelled"
+   }
+  ],
+  "note": "The annual model is the TN-tariff scenario at full, sustained adoption. The twin's reporting period keeps realistic slippage (the compressor is left on about one night in ten, holding time still varies), so the whole-facility estimate is below the model. ToD shifting and PF correction change the bill rather than the kWh, so they are checked from the tariff bands and the bill, not by this regression. Scheduling also changes the cooling run window: in Round 1 the ToD measure carried 21,600 kWh/yr of cooling energy; on the TN plan it carries 7,200 kWh/yr. That interaction is counted under scheduling, not cooling.",
+  "provenance": "modelled"
+ },
+ "note": "Daily M&V excludes the current partial day and days below 95% meter coverage. Cumulative bands apply to reporting days only."
+}

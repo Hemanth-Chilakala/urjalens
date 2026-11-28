@@ -1,0 +1,1172 @@
+{
+ "provenance": "modelled",
+ "solar": {
+  "provenance": "modelled",
+  "rows": [
+   {
+    "kwp": 0.0,
+    "gen_kwh": 0.0,
+    "self_kwh": 0.0,
+    "export_kwh": 0.0,
+    "self_share": 0.0,
+    "saving_rs_yr": 0.0,
+    "capex_rs": 0.0,
+    "payback_yr": null,
+    "npv_rs": 0.0,
+    "t_co2_yr": 0.0,
+    "zero_export": {
+     "saving_rs_yr": 0.0,
+     "payback_yr": null,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 17.5,
+    "gen_kwh": 25064.558617710227,
+    "self_kwh": 24034.31066508609,
+    "export_kwh": 1030.247952624137,
+    "self_share": 0.9588962260082976,
+    "saving_rs_yr": 183141.90310564678,
+    "capex_rs": 735000.0,
+    "payback_yr": 4.013281436613716,
+    "npv_rs": 866744.6049626623,
+    "t_co2_yr": 16.223159698933113,
+    "zero_export": {
+     "saving_rs_yr": 180051.15924777437,
+     "payback_yr": 4.082173106081156,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 35.0,
+    "gen_kwh": 50129.117235420454,
+    "self_kwh": 45834.05307947081,
+    "export_kwh": 4295.064155949645,
+    "self_share": 0.9143199722472907,
+    "saving_rs_yr": 355217.1147147694,
+    "capex_rs": 1470000.0,
+    "payback_yr": 4.138314115805973,
+    "npv_rs": 1634806.6915794872,
+    "t_co2_yr": 30.9379858286428,
+    "zero_export": {
+     "saving_rs_yr": 342331.9222469205,
+     "payback_yr": 4.294078070054197,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 52.5,
+    "gen_kwh": 75193.67585313068,
+    "self_kwh": 67440.35251428236,
+    "export_kwh": 7753.323338848324,
+    "self_share": 0.896888624596672,
+    "saving_rs_yr": 526240.3998835223,
+    "capex_rs": 2205000.0,
+    "payback_yr": 4.190100190878643,
+    "npv_rs": 2392831.316178302,
+    "t_co2_yr": 45.5222379471406,
+    "zero_export": {
+     "saving_rs_yr": 502980.42986697727,
+     "payback_yr": 4.383868375521398,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 70.0,
+    "gen_kwh": 100258.23447084091,
+    "self_kwh": 88998.66734645932,
+    "export_kwh": 11259.567124381589,
+    "self_share": 0.8876943406812503,
+    "saving_rs_yr": 697002.7867431077,
+    "capex_rs": 2940000.0,
+    "payback_yr": 4.2180606102563365,
+    "npv_rs": 3148479.669533738,
+    "t_co2_yr": 60.07410045886004,
+    "zero_export": {
+     "saving_rs_yr": 663224.085369963,
+     "payback_yr": 4.43289088085514,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 87.5,
+    "gen_kwh": 125322.79308855115,
+    "self_kwh": 110542.08989767137,
+    "export_kwh": 14780.703190879773,
+    "self_share": 0.8820589389478739,
+    "saving_rs_yr": 867684.1300569698,
+    "capex_rs": 3675000.0,
+    "payback_yr": 4.235412257406056,
+    "npv_rs": 3903222.544824299,
+    "t_co2_yr": 74.61591068092818,
+    "zero_export": {
+     "saving_rs_yr": 823342.0204843305,
+     "payback_yr": 4.463515657609924,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 105.0,
+    "gen_kwh": 150387.35170626137,
+    "self_kwh": 132075.3764277167,
+    "export_kwh": 18311.97527854467,
+    "self_share": 0.8782346050330624,
+    "saving_rs_yr": 1038310.3291765307,
+    "capex_rs": 4410000.0,
+    "payback_yr": 4.247285109354069,
+    "npv_rs": 4657621.890768135,
+    "t_co2_yr": 89.15087908870876,
+    "zero_export": {
+     "saving_rs_yr": 983374.4033408967,
+     "payback_yr": 4.484558460152668,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 122.5,
+    "gen_kwh": 175451.91032397156,
+    "self_kwh": 153597.84375332308,
+    "export_kwh": 21854.066570648516,
+    "self_share": 0.8754412731654218,
+    "saving_rs_yr": 1208877.7588055325,
+    "capex_rs": 5145000.0,
+    "payback_yr": 4.25601344927023,
+    "npv_rs": 5411422.000856386,
+    "t_co2_yr": 103.67854453349308,
+    "zero_export": {
+     "saving_rs_yr": 1143315.5590935869,
+     "payback_yr": 4.500069958007851,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 140.0,
+    "gen_kwh": 200516.46894168181,
+    "self_kwh": 175118.48663675453,
+    "export_kwh": 25397.982304927296,
+    "self_share": 0.8733371755498346,
+    "saving_rs_yr": 1379435.2376758377,
+    "capex_rs": 5880000.0,
+    "payback_yr": 4.2626140317446195,
+    "npv_rs": 6165064.936243131,
+    "t_co2_yr": 118.20497847980931,
+    "zero_export": {
+     "saving_rs_yr": 1303241.2907610557,
+     "payback_yr": 4.511827580728545,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 157.5,
+    "gen_kwh": 225581.02755939204,
+    "self_kwh": 196639.12952018596,
+    "export_kwh": 28941.898039206077,
+    "self_share": 0.8717006551821557,
+    "saving_rs_yr": 1549992.7165461427,
+    "capex_rs": 6615000.0,
+    "payback_yr": 4.267761989708081,
+    "npv_rs": 6918706.507520176,
+    "t_co2_yr": 132.73141242612553,
+    "zero_export": {
+     "saving_rs_yr": 1463167.0224285247,
+     "payback_yr": 4.521014961791993,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 175.0,
+    "gen_kwh": 250645.5861771023,
+    "self_kwh": 218159.77240361742,
+    "export_kwh": 32485.81377348485,
+    "self_share": 0.8703914388880126,
+    "saving_rs_yr": 1720550.1954164482,
+    "capex_rs": 7350000.0,
+    "payback_yr": 4.271889317487177,
+    "npv_rs": 7672348.078797221,
+    "t_co2_yr": 147.25784637244178,
+    "zero_export": {
+     "saving_rs_yr": 1623092.7540959932,
+     "payback_yr": 4.5283918503435725,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 192.5,
+    "gen_kwh": 275710.1447948125,
+    "self_kwh": 239680.41528704885,
+    "export_kwh": 36029.72950776363,
+    "self_share": 0.8693202619200774,
+    "saving_rs_yr": 1891107.6742867527,
+    "capex_rs": 8085000.0,
+    "payback_yr": 4.275272164526182,
+    "npv_rs": 8425989.650074266,
+    "t_co2_yr": 161.784280318758,
+    "zero_export": {
+     "saving_rs_yr": 1783018.4857634618,
+     "payback_yr": 4.534445416328998,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 210.0,
+    "gen_kwh": 300774.70341252274,
+    "self_kwh": 261201.05817048033,
+    "export_kwh": 39573.6452420424,
+    "self_share": 0.8684276144467981,
+    "saving_rs_yr": 2061665.1531570577,
+    "capex_rs": 8820000.0,
+    "payback_yr": 4.278095299080846,
+    "npv_rs": 9179631.22135131,
+    "t_co2_yr": 176.31071426507424,
+    "zero_export": {
+     "saving_rs_yr": 1942944.217430931,
+     "payback_yr": 4.53950243186204,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 227.5,
+    "gen_kwh": 325839.262030233,
+    "self_kwh": 282721.70105391176,
+    "export_kwh": 43117.560976321176,
+    "self_share": 0.8676722973540231,
+    "saving_rs_yr": 2232222.632027363,
+    "capex_rs": 9555000.0,
+    "payback_yr": 4.280487019039808,
+    "npv_rs": 9933272.792628353,
+    "t_co2_yr": 190.83714821139046,
+    "zero_export": {
+     "saving_rs_yr": 2102869.9490984,
+     "payback_yr": 4.5437902634429115,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 245.0,
+    "gen_kwh": 350903.8206479431,
+    "self_kwh": 304242.3439373432,
+    "export_kwh": 46661.476710599956,
+    "self_share": 0.8670248827030734,
+    "saving_rs_yr": 2402780.1108976677,
+    "capex_rs": 10290000.0,
+    "payback_yr": 4.282539194215198,
+    "npv_rs": 10686914.3639054,
+    "t_co2_yr": 205.3635821577067,
+    "zero_export": {
+     "saving_rs_yr": 2262795.680765868,
+     "payback_yr": 4.547471999998354,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 262.5,
+    "gen_kwh": 375968.3792656534,
+    "self_kwh": 325762.9868207747,
+    "export_kwh": 50205.39244487874,
+    "self_share": 0.8664637900055835,
+    "saving_rs_yr": 2573337.5897679734,
+    "capex_rs": 11025000.0,
+    "payback_yr": 4.28431933837102,
+    "npv_rs": 11440555.935182448,
+    "t_co2_yr": 219.89001610402292,
+    "zero_export": {
+     "saving_rs_yr": 2422721.412433337,
+     "payback_yr": 4.550667667945648,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 280.0,
+    "gen_kwh": 401032.93788336363,
+    "self_kwh": 347282.38285593555,
+    "export_kwh": 53750.55502742808,
+    "self_share": 0.8659697248033504,
+    "saving_rs_yr": 2743887.119980553,
+    "capex_rs": 11760000.0,
+    "payback_yr": 4.285890594538505,
+    "npv_rs": 12194171.994580245,
+    "t_co2_yr": 234.4156084277565,
+    "zero_export": {
+     "saving_rs_yr": 2582635.454898269,
+     "payback_yr": 4.553488173367941,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 297.5,
+    "gen_kwh": 426097.4965010738,
+    "self_kwh": 368799.7184806213,
+    "export_kwh": 57297.77802045256,
+    "self_share": 0.8655289493814049,
+    "saving_rs_yr": 2914423.5150763546,
+    "capex_rs": 12495000.0,
+    "payback_yr": 4.287297276927387,
+    "npv_rs": 12947694.628918326,
+    "t_co2_yr": 248.93980997441938,
+    "zero_export": {
+     "saving_rs_yr": 2742530.181014997,
+     "payback_yr": 4.556011848655632,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 315.0,
+    "gen_kwh": 451162.0551187841,
+    "self_kwh": 390314.657785316,
+    "export_kwh": 60847.39733346813,
+    "self_share": 0.8651318375667744,
+    "saving_rs_yr": 3084944.6336322124,
+    "capex_rs": 13230000.0,
+    "payback_yr": 4.288569673428143,
+    "npv_rs": 13701093.244894573,
+    "t_co2_yr": 263.4623940050883,
+    "zero_export": {
+     "saving_rs_yr": 2902402.4416318084,
+     "payback_yr": 4.558292747494293,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 332.5,
+    "gen_kwh": 476226.6137364943,
+    "self_kwh": 411829.37999432685,
+    "export_kwh": 64397.23374216752,
+    "self_share": 0.8647760711294482,
+    "saving_rs_yr": 3255464.3682030863,
+    "capex_rs": 13965000.0,
+    "payback_yr": 4.289710597480211,
+    "npv_rs": 14454421.098045453,
+    "t_co2_yr": 277.98483149617067,
+    "zero_export": {
+     "saving_rs_yr": 3062272.666976583,
+     "payback_yr": 4.560338519361114,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": false,
+    "provenance": "modelled"
+   },
+   {
+    "kwp": 350.0,
+    "gen_kwh": 501291.1723542046,
+    "self_kwh": 433342.5703213627,
+    "export_kwh": 67948.60203284185,
+    "self_share": 0.8644528254632211,
+    "saving_rs_yr": 3425974.3370263693,
+    "capex_rs": 14700000.0,
+    "payback_yr": 4.290750179045155,
+    "npv_rs": 15207697.409944283,
+    "t_co2_yr": 292.5062349669198,
+    "zero_export": {
+     "saving_rs_yr": 3222128.530927844,
+     "payback_yr": 4.562201618868068,
+     "provenance": "modelled"
+    },
+    "at_roof_limit": true,
+    "provenance": "modelled"
+   }
+  ],
+  "recommended_kwp": 350.0,
+  "roof_limit_kwp": 350.0,
+  "annualisation_factor": 12.586206896551724,
+  "assumptions": [
+   "Observed 29 days repeated to 365 days; factor 12.5862. Seasonal and production-day representativeness are not guaranteed.",
+   "Annual calendar yield normalised; monthly weights and seeded mean-one daily cloudiness are illustrative, not measured weather.",
+   "Self-use valued at the timestamp ToD rate per billed unit (kWh, PF 0.985 where kVAh). Demand-charge savings excluded.",
+   "Export credit Rs 3/kWh is an assumption; the zero-export case values exports at nothing.",
+   "The best size can sit at the assumed roof limit: it is the best tested size, not an unconstrained optimum.",
+   "Generation degrades annually; self/export split recomputed. Constant O&M; no inflation, tax, financing or replacement costs.",
+   "Avoided CO2 covers self-use only with zero operational PV EF; lifecycle emissions excluded.",
+   "Representative modelled load: 2 missing slots filled using visible time-of-day means, solely for solar screening."
+  ]
+ },
+ "selected": {
+  "provenance": "modelled",
+  "kwp": 350.0,
+  "gen_kwh": 501291.1723542046,
+  "self_kwh": 433342.5703213627,
+  "export_kwh": 67948.60203284185,
+  "self_share": 0.8644528254632211,
+  "saving_rs_yr": 3425974.3370263693,
+  "capex_rs": 14700000.0,
+  "payback_yr": 4.290750179045155,
+  "npv_rs": 15207697.409944283,
+  "t_co2_yr": 292.5062349669198,
+  "zero_export": {
+   "saving_rs_yr": 3222128.530927844,
+   "payback_yr": 4.562201618868068,
+   "provenance": "modelled"
+  },
+  "at_roof_limit": true,
+  "label": "best tested size at the assumed roof limit"
+ },
+ "day_profile": [
+  {
+   "ts": "2026-11-27T00:00:00+05:30",
+   "load_kw": 5.107313213472357,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T00:15:00+05:30",
+   "load_kw": 5.088233117406898,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T00:30:00+05:30",
+   "load_kw": 5.105192877195067,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T00:45:00+05:30",
+   "load_kw": 5.1205394966913165,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T01:00:00+05:30",
+   "load_kw": 5.104178290801127,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T01:15:00+05:30",
+   "load_kw": 5.108961261782961,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T01:30:00+05:30",
+   "load_kw": 5.1040915354321195,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T01:45:00+05:30",
+   "load_kw": 5.1039133069622205,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T02:00:00+05:30",
+   "load_kw": 5.096355845364736,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T02:15:00+05:30",
+   "load_kw": 5.096006274588382,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T02:30:00+05:30",
+   "load_kw": 5.10044401650554,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T02:45:00+05:30",
+   "load_kw": 5.102015869578798,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T03:00:00+05:30",
+   "load_kw": 5.093710448362936,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T03:15:00+05:30",
+   "load_kw": 5.1016190796453715,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T03:30:00+05:30",
+   "load_kw": 5.096576223095821,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T03:45:00+05:30",
+   "load_kw": 5.099899863033969,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T04:00:00+05:30",
+   "load_kw": 5.100485188791804,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T04:15:00+05:30",
+   "load_kw": 5.103736815753646,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T04:30:00+05:30",
+   "load_kw": 5.09704241749682,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T04:45:00+05:30",
+   "load_kw": 5.102859332875116,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T05:00:00+05:30",
+   "load_kw": 5.087686871149543,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T05:15:00+05:30",
+   "load_kw": 5.106599146764103,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T05:30:00+05:30",
+   "load_kw": 5.088446488226176,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T05:45:00+05:30",
+   "load_kw": 5.096934003272691,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T06:00:00+05:30",
+   "load_kw": 815.9768821144223,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T06:15:00+05:30",
+   "load_kw": 1434.7352816172347,
+   "pv_kw": 5.38711401905959,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T06:30:00+05:30",
+   "load_kw": 1439.3030370935955,
+   "pv_kw": 16.13827360790416,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T06:45:00+05:30",
+   "load_kw": 978.1962774080877,
+   "pv_kw": 26.820326631566882,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T07:00:00+05:30",
+   "load_kw": 604.9278250403265,
+   "pv_kw": 37.38753089906173,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T07:15:00+05:30",
+   "load_kw": 1225.8254787428734,
+   "pv_kw": 47.79463601940883,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T07:30:00+05:30",
+   "load_kw": 1106.7441760448671,
+   "pv_kw": 57.99707717075479,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T07:45:00+05:30",
+   "load_kw": 1337.1808794394603,
+   "pv_kw": 67.9511659337819,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T08:00:00+05:30",
+   "load_kw": 738.0194508890975,
+   "pv_kw": 77.6142773722283,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T08:15:00+05:30",
+   "load_kw": 846.4331595564431,
+   "pv_kw": 86.9450325594061,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T08:30:00+05:30",
+   "load_kw": 1459.6785141846756,
+   "pv_kw": 95.90347576911999,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T08:45:00+05:30",
+   "load_kw": 1437.1008072462105,
+   "pv_kw": 104.45124557222125,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T09:00:00+05:30",
+   "load_kw": 1165.9228822685286,
+   "pv_kw": 112.5517391061351,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T09:15:00+05:30",
+   "load_kw": 424.0353898588243,
+   "pv_kw": 120.17026881393961,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T09:30:00+05:30",
+   "load_kw": 794.1370386546528,
+   "pv_kw": 127.27421098180695,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T09:45:00+05:30",
+   "load_kw": 1329.5839708166366,
+   "pv_kw": 133.83314543875784,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T10:00:00+05:30",
+   "load_kw": 1238.5613464193464,
+   "pv_kw": 139.81898582050252,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T10:15:00+05:30",
+   "load_kw": 1405.8732227033584,
+   "pv_kw": 145.20609983956223,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T10:30:00+05:30",
+   "load_kw": 620.6097489489725,
+   "pv_kw": 149.97141904666213,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T10:45:00+05:30",
+   "load_kw": 1371.2626375609643,
+   "pv_kw": 154.09453761337386,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T11:00:00+05:30",
+   "load_kw": 1282.4479769540646,
+   "pv_kw": 157.55779971300169,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T11:15:00+05:30",
+   "load_kw": 1217.437772774376,
+   "pv_kw": 160.34637512554383,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T11:30:00+05:30",
+   "load_kw": 790.0292193806788,
+   "pv_kw": 162.44832274297576,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T11:45:00+05:30",
+   "load_kw": 833.1714664671853,
+   "pv_kw": 163.8546417029019,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T12:00:00+05:30",
+   "load_kw": 1288.263228926132,
+   "pv_kw": 164.55930993163463,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T12:15:00+05:30",
+   "load_kw": 1483.756407826433,
+   "pv_kw": 164.55930993163457,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T12:30:00+05:30",
+   "load_kw": 1093.0568032574595,
+   "pv_kw": 163.85464170290192,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T12:45:00+05:30",
+   "load_kw": 181.43055458201982,
+   "pv_kw": 162.4483227429757,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T13:00:00+05:30",
+   "load_kw": 1043.091717101011,
+   "pv_kw": 160.34637512554394,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T13:15:00+05:30",
+   "load_kw": 1505.0467352668995,
+   "pv_kw": 157.55779971300169,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T13:30:00+05:30",
+   "load_kw": 1435.8372835741523,
+   "pv_kw": 154.0945376133733,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T13:45:00+05:30",
+   "load_kw": 834.3404405780544,
+   "pv_kw": 149.97141904666273,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T14:00:00+05:30",
+   "load_kw": 452.76049145917057,
+   "pv_kw": 145.2060998395617,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T14:15:00+05:30",
+   "load_kw": 983.4759514695162,
+   "pv_kw": 139.8189858205031,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T14:30:00+05:30",
+   "load_kw": 1340.0271139245608,
+   "pv_kw": 133.83314543875812,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T14:45:00+05:30",
+   "load_kw": 1077.7768627465537,
+   "pv_kw": 127.27421098180695,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T15:00:00+05:30",
+   "load_kw": 1367.5228097848671,
+   "pv_kw": 120.17026881393937,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T15:15:00+05:30",
+   "load_kw": 617.0820867485476,
+   "pv_kw": 112.5517391061351,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T15:30:00+05:30",
+   "load_kw": 1424.917432552011,
+   "pv_kw": 104.45124557222125,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T15:45:00+05:30",
+   "load_kw": 1537.4058310137095,
+   "pv_kw": 95.90347576911971,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T16:00:00+05:30",
+   "load_kw": 1446.2354238301916,
+   "pv_kw": 86.94503255940667,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T16:15:00+05:30",
+   "load_kw": 418.91407837478266,
+   "pv_kw": 77.61427737222773,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T16:30:00+05:30",
+   "load_kw": 1028.0391316695764,
+   "pv_kw": 67.95116593378246,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T16:45:00+05:30",
+   "load_kw": 1375.3644614913242,
+   "pv_kw": 57.99707717075451,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T17:00:00+05:30",
+   "load_kw": 1365.4954271764877,
+   "pv_kw": 47.79463601940883,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T17:15:00+05:30",
+   "load_kw": 1110.3389794515747,
+   "pv_kw": 37.387530899062014,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T17:30:00+05:30",
+   "load_kw": 330.64228700812043,
+   "pv_kw": 26.820326631566882,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T17:45:00+05:30",
+   "load_kw": 1158.1564721541313,
+   "pv_kw": 16.13827360790416,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T18:00:00+05:30",
+   "load_kw": 1431.5997598364668,
+   "pv_kw": 5.38711401905959,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T18:15:00+05:30",
+   "load_kw": 1437.4499466306322,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T18:30:00+05:30",
+   "load_kw": 982.9939412254747,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T18:45:00+05:30",
+   "load_kw": 724.6646680621974,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T19:00:00+05:30",
+   "load_kw": 1173.336495200146,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T19:15:00+05:30",
+   "load_kw": 1096.7829071681654,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T19:30:00+05:30",
+   "load_kw": 1260.4325575745536,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T19:45:00+05:30",
+   "load_kw": 910.7362595453337,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T20:00:00+05:30",
+   "load_kw": 841.9575900771531,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T20:15:00+05:30",
+   "load_kw": 1377.4702932324542,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T20:30:00+05:30",
+   "load_kw": 1210.203373380255,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T20:45:00+05:30",
+   "load_kw": 1165.5281713237684,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T21:00:00+05:30",
+   "load_kw": 449.3749146327576,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T21:15:00+05:30",
+   "load_kw": 282.859552314054,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T21:30:00+05:30",
+   "load_kw": 261.0257444664736,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T21:45:00+05:30",
+   "load_kw": 260.0134377471532,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T22:00:00+05:30",
+   "load_kw": 29.574067555094064,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T22:15:00+05:30",
+   "load_kw": 29.560048885874615,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T22:30:00+05:30",
+   "load_kw": 29.620516142422083,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T22:45:00+05:30",
+   "load_kw": 29.629530533428373,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T23:00:00+05:30",
+   "load_kw": 29.591426314613045,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T23:15:00+05:30",
+   "load_kw": 29.546647598930893,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T23:30:00+05:30",
+   "load_kw": 29.606954897598193,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  },
+  {
+   "ts": "2026-11-27T23:45:00+05:30",
+   "load_kw": 29.526522476990316,
+   "pv_kw": 0.0,
+   "provenance": "modelled"
+  }
+ ],
+ "schedule_with_solar": {
+  "saving_rs_day_extra": 0.0,
+  "optimised": [
+   "2026-11-30T06:00:00+05:30",
+   "2026-11-30T07:10:00+05:30",
+   "2026-11-30T08:20:00+05:30",
+   "2026-11-30T10:00:00+05:30",
+   "2026-11-30T11:10:00+05:30",
+   "2026-11-30T12:20:00+05:30",
+   "2026-11-30T13:30:00+05:30",
+   "2026-11-30T14:40:00+05:30",
+   "2026-11-30T15:50:00+05:30",
+   "2026-11-30T17:00:00+05:30",
+   "2026-11-30T18:20:00+05:30",
+   "2026-11-30T19:30:00+05:30"
+  ],
+  "solar_share": 0.08725453748316149,
+  "plan_id": "80a4e73804984f8a",
+  "status": "ok",
+  "note": "No extra scheduling value: the regular plan already runs heats from 06:00 to 20:40, so a solar-aware plan has nothing left to move. The 350 kWp system's own saving above is the full solar benefit.",
+  "provenance": "modelled"
+ },
+ "open_access": {
+  "provenance": "modelled",
+  "eligible": true,
+  "contract_demand_kw_proxy": 1871.5,
+  "eligible_using_kw_proxy": true,
+  "eligible_using_kva": true,
+  "threshold_kw": 100.0,
+  "supply": "solar",
+  "supply_hours": [
+   9.0,
+   17.0
+  ],
+  "coverage_share": 0.5366941918357752,
+  "annual_kwh": 4779933.333333333,
+  "covered_kwh_yr": 2565362.457362216,
+  "grid_rs_per_kwh": 7.734375,
+  "landed_rs_per_kwh": 6.4,
+  "landed_rs_per_kwh_note": "quote needed",
+  "charges": [
+   {
+    "name": "Solar generator tariff",
+    "rs_per_kwh": null,
+    "source": "Developer quote needed"
+   },
+   {
+    "name": "Transmission and wheeling charges",
+    "rs_per_kwh": null,
+    "source": "TNERC open-access order; quote needed"
+   },
+   {
+    "name": "Cross-subsidy surcharge",
+    "rs_per_kwh": null,
+    "source": "TNERC open-access order; quote needed"
+   },
+   {
+    "name": "Additional surcharge",
+    "rs_per_kwh": 0.63,
+    "source": "TNPDCL, Oct 2026-Mar 2027 (Times of India)",
+    "provenance": "modelled"
+   },
+   {
+    "name": "Banking charges",
+    "rs_per_kwh": null,
+    "source": "Not used: daytime-only supply, no banking assumed"
+   }
+  ],
+  "annual_saving_rs": 3423155.529042706,
+  "annual_delta_rs": -3423155.529042706,
+  "potential_saving_rs": 3423155.529042706,
+  "t_co2_avoided_yr": 1731.6196587194959,
+  "green_attributes_note": "CO2 is counted only if the green attributes (GEOA green certificate or RECs) are retired for the plant; otherwise the grid factor still applies.",
+  "assumptions": [
+   "Green Energy Open Access Rules 2022: 100 kW threshold; screened on contract kVA x PF as a kW proxy. Confirm sanctioned kW with the DISCOM.",
+   "Solar open access supplies 09:00-17:00 only (no banking or storage): 54% of plant kWh.",
+   "Grid rate is the mean ToD rate in those hours; landed Rs 6.4/kWh is a screening assumption - quote needed. Demand charges unchanged.",
+   "Itemised charges without a sourced value need a quote; the additional surcharge is TNPDCL's Oct 2026-Mar 2027 figure.",
+   "Zero operating EF applies only with retired green attributes."
+  ]
+ },
+ "fuel_switch": {
+  "provenance": "modelled",
+  "ladle_preheat": {
+   "lpg_cost_rs_yr": 1425000.0,
+   "lpg_t_co2_yr": 44.7,
+   "electric_kwh_yr": 126000.0,
+   "grid": {
+    "cost_rs_yr": 1009968.75,
+    "t_co2_yr": 85.05,
+    "saving_rs_yr": 415031.25,
+    "t_co2_saved_yr": -40.349999999999994,
+    "provenance": "modelled"
+   },
+   "solar_mix": {
+    "solar_share": 0.08725453748316149,
+    "solar_lcoe_rs_per_kwh": 3.6156406603222377,
+    "cost_rs_yr": 961595.0065900412,
+    "saving_rs_yr": 463404.9934099588,
+    "t_co2_yr": 77.62900158705712,
+    "t_co2_saved_yr": -32.929001587057115,
+    "provenance": "modelled"
+   },
+   "green_open_access": {
+    "cost_rs_yr": 806400.0,
+    "t_co2_yr": 0.0,
+    "saving_rs_yr": 618600.0,
+    "t_co2_saved_yr": 44.7,
+    "provenance": "modelled"
+   },
+   "provenance": "modelled"
+  },
+  "cupola_vs_induction": {
+   "cupola_t_co2_per_t": 0.395625,
+   "induction_grid_t_co2_per_t": 0.415125,
+   "induction_solar_mix_t_co2_per_t": 0.3789034601273026,
+   "induction_green_t_co2_per_t": 0.0,
+   "solar_share": 0.08725453748316149,
+   "break_even_grid_ef": 0.6413793103448275,
+   "break_even_grid_ef_unit": "t CO2/MWh",
+   "verdict": "Induction on the current grid is not lower-carbon than the cupola under these assumptions.",
+   "coke_ratio": 0.12,
+   "break_even_coke_ratio": 0.12629032258064515,
+   "break_even_coke_ratio_unit": "t coke / t liquid metal",
+   "break_even_coke_note": "A cupola running above 0.126 t coke/t emits more than induction on the 0.675 t/MWh grid; below it, induction on grid power is higher-carbon.",
+   "annual_t_co2_saved_grid": -105.3000000000001,
+   "cupola_cost_rs_per_t": 4840.546875,
+   "induction_grid_cost_rs_per_t": 4929.609375,
+   "induction_solar_mix_cost_rs_per_t": 4693.499436927582,
+   "induction_green_cost_rs_per_t": 3936.0,
+   "provenance": "modelled"
+  },
+  "assumptions": [
+   "Operating emissions only; solar and green power zero operating EF, not zero lifecycle carbon.",
+   "Solar cost is discounted PV capex + O&M divided by discounted degraded generation using configured PV economics; excludes tax, finance and replacements. Assumed solar share must be achievable; no storage or dispatch is modelled.",
+   "Flat daily kWh weighting at ToD/PF for electric cost; electric preheat timing must be measured.",
+   "LPG kg/day uses FuelSwitch, whose rounded EF total differs slightly from Carbon's daily Scope-1 input.",
+   "Melting comparison is per liquid tonne, excludes capital and precursor/yield differences."
+  ]
+ },
+ "water": {
+  "provenance": "modelled",
+  "water_m3_yr": 216.0,
+  "drift_blowdown_m3_yr": 216.0,
+  "evaporation_saved_m3_yr": 0.0,
+  "cooling_kwh_saved_yr": 54000.0,
+  "cooling_hours_saved_per_day": 6.0,
+  "production_days": 300,
+  "assumptions": [
+   "Same melting and heat rejection: evaporation unchanged; only idle drift/blowdown is avoided.",
+   "Configured idle L/m3 is an assumption; actual drift and blowdown require measurement.",
+   "Energy uses baseline combined pump/fan power, not an independently measured pump rating; safe after-run must be retained."
+  ]
+ }
+}

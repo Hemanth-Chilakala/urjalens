@@ -670,6 +670,8 @@ export interface RealData {
     share_below_0_95: N;
     kvah: N;
     kvah_penalty_rs_yr: N;
+    /** TN PF rule on each month's PF, annualised (absent on older APIs). */
+    pf_penalty_rs_yr?: N;
     reference_pf: N;
   };
   tod: {

@@ -1,0 +1,154 @@
+{
+ "provenance": "assumption",
+ "name": "Sri Murugan Castings",
+ "city": "Coimbatore",
+ "state": "Tamil Nadu",
+ "description": "Grey/SG-iron foundry, twin-track 1.5 t induction furnace, 2 shifts (06:00-22:00), exports cast fittings to the EU",
+ "timezone": "Asia/Kolkata",
+ "channels": [
+  {
+   "id": "furnace",
+   "label": "Induction furnace",
+   "rated_kw": 1200.0,
+   "provenance": "assumption"
+  },
+  {
+   "id": "sand_plant",
+   "label": "Sand plant & moulding",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "fettling",
+   "label": "Fettling & shot blast",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "dust_collector",
+   "label": "Dust collector",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "compressor",
+   "label": "Air compressor",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "cooling",
+   "label": "Cooling tower & pumps",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "lighting",
+   "label": "Lighting & fans",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "office",
+   "label": "Office & misc",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "incomer_kw",
+   "label": "Incomer Kw",
+   "rated_kw": null,
+   "provenance": "assumption"
+  },
+  {
+   "id": "incomer_kvar",
+   "label": "Incomer Kvar",
+   "rated_kw": null,
+   "provenance": "assumption"
+  }
+ ],
+ "tariff": {
+  "provenance": "assumption",
+  "name": "TN HT-I A (FY2025-26)",
+  "billing_unit": "kWh",
+  "energy_rs_per_unit": 7.5,
+  "energy_rs_per_kvah": 7.5,
+  "demand_rs_per_kva_month": 608.0,
+  "demand_floor_share": 0.9,
+  "demand_floor_kva": 1710.0,
+  "pf_penalty_below": 0.9,
+  "md_interval_min": 15,
+  "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)",
+  "note": "ToD bands 06-10 and 18-22 x1.25, 22-05 x0.95: confirm against the current TNERC order. PF penalty below 0.90 at 1% of the energy charge per 0.01 is an assumption; no PF incentive.",
+  "bands": [
+   {
+    "band": "night",
+    "start_hour": 0.0,
+    "end_hour": 5.0,
+    "multiplier": 0.95,
+    "label": "Night ×0.95",
+    "provenance": "assumption"
+   },
+   {
+    "band": "normal",
+    "start_hour": 5.0,
+    "end_hour": 6.0,
+    "multiplier": 1.0,
+    "label": "Normal",
+    "provenance": "assumption"
+   },
+   {
+    "band": "peak",
+    "start_hour": 6.0,
+    "end_hour": 10.0,
+    "multiplier": 1.25,
+    "label": "Peak ×1.25",
+    "provenance": "assumption"
+   },
+   {
+    "band": "normal",
+    "start_hour": 10.0,
+    "end_hour": 18.0,
+    "multiplier": 1.0,
+    "label": "Normal",
+    "provenance": "assumption"
+   },
+   {
+    "band": "peak",
+    "start_hour": 18.0,
+    "end_hour": 22.0,
+    "multiplier": 1.25,
+    "label": "Peak ×1.25",
+    "provenance": "assumption"
+   },
+   {
+    "band": "night",
+    "start_hour": 22.0,
+    "end_hour": 24.0,
+    "multiplier": 0.95,
+    "label": "Night ×0.95",
+    "provenance": "assumption"
+   }
+  ]
+ },
+ "contract_demand_kva": 1900.0,
+ "shift": {
+  "provenance": "assumption",
+  "start_hour": 6,
+  "end_hour": 22
+ },
+ "languages": [
+  "ta",
+  "en",
+  "hi",
+  "kn",
+  "te"
+ ],
+ "furnace": {
+  "provenance": "assumption",
+  "power_kw": 1200.0,
+  "power_supplies": 1,
+  "tonnes_per_heat": 1.5
+ },
+ "casting_yield": 0.65
+}
