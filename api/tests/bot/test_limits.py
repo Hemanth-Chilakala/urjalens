@@ -64,8 +64,12 @@ def detective_keys():
 
 
 def test_every_detective_key_has_all_translations():
+    """Every key the engine can emit today has copy in all five languages.
+
+    No exact count: the engine may add or rename keys (D3/D4). A new key without
+    a translation fails here; the bot itself falls back to the English title."""
     keys = detective_keys()
-    assert len(keys) == 12
+    assert len(keys) >= 10, sorted(keys)
     for key in keys:
         assert key in TEMPLATES, key
         assert set(TEMPLATES[key]) == set(LANGUAGES), key
@@ -73,14 +77,25 @@ def test_every_detective_key_has_all_translations():
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_composed_findings_and_alerts_fit(data, lang):
+@pytest.mark.parametrize("kind", ["opportunity", "risk"])
+def test_composed_findings_and_alerts_fit(data, lang, kind):
     for key in detective_keys():
-        data.findings[0]["key"] = key
-        data.findings[0]["params"] = SAMPLE_PARAMS
+        data.findings[0].update(key=key, kind=kind, severity="critical", params=SAMPLE_PARAMS)
+        brief = handle({"phone": "123", "text": "brief", "lang": lang}, data)
         message = handle({"phone": "123", "text": "actions", "lang": lang}, data)[0]
-        validate_message(message)
+        for item in brief + [message]:
+            validate_message(item)
         validate_message(render_alert(data.findings[0], lang)[0])
     assert all(len(name) <= 24 for name in NAMES.values())
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_longest_plan_and_bill_fit(data, lang):
+    data.saturday()
+    data.plan.update(n_heats=13, starts=[f"2026-11-30T{6 + i:02}:10:00+05:30" for i in range(13)], custom=True)
+    for inbound in ({"text": "plan"}, {"text": "bill"}, {"text": "menu"}):
+        for message in handle({"phone": "123", "lang": lang, **inbound}, data):
+            validate_message(message)
 
 
 @pytest.mark.parametrize("message", [

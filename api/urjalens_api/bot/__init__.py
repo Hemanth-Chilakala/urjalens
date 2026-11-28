@@ -7,8 +7,9 @@ or network access is involved in handling a conversation.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 import hashlib
+import inspect
 import json
 import math
 import re
@@ -18,10 +19,15 @@ from urllib.parse import urlsplit, urlunsplit
 
 import pandas as pd
 
-from .i18n import INTENTS, LANGUAGES, NAMES, TEMPLATES, tr
+from .i18n import INTENTS, LANGUAGES, NAMES, TEMPLATES, month_year, short_date, tr
 from .limits import validate_message, validate_templates
 
 __all__ = ["BotData", "handle", "parse_heat", "render_daily_brief", "render_alert", "render_plan", "validate_message", "validate_templates"]
+
+TIMEZONE = "Asia/Kolkata"
+MENU = ("brief", "actions", "log", "plan", "bill", "status", "language")
+OWNERS = ("maintenance", "production", "electrical")
+SEEN_PLANS = 20
 
 
 class BotData(Protocol):
@@ -30,7 +36,8 @@ class BotData(Protocol):
     def daily_brief(self, day: date | None = None) -> dict: ...
     def actions(self, k: int = 3) -> list[dict]: ...
     def set_action_status(self, action_id: str, status: str, assignee: str | None = None) -> dict | None: ...
-    def tomorrow_plan(self) -> dict: ...
+    def tomorrow_plan(self, plan_id: str | None = None) -> dict: ...
+    def bill(self, month: str | None = None) -> dict: ...
     def log_heat(self, heat_no: int, grade: str, tonnes: float) -> dict: ...
     def live_status(self) -> dict: ...
     def store(self) -> Any: ...
@@ -59,6 +66,22 @@ def rupees(value: object) -> str:
         groups.insert(0, head[-2:])
         head = head[:-2]
     return ("−" if number < 0 else "") + "₹" + ",".join(groups + [tail])
+
+
+def _timestamp(value: object) -> pd.Timestamp | None:
+    try:
+        timestamp = pd.Timestamp(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if pd.isna(timestamp):
+        return None
+    return timestamp.tz_convert(TIMEZONE) if timestamp.tzinfo is not None else timestamp
+
+
+def _day(value: object, lang: str) -> str:
+    """Local short date in the reader's language, e.g. 'Fri 27 Nov'."""
+    timestamp = _timestamp(value)
+    return short_date(timestamp.date(), lang) if timestamp is not None else "—"
 
 
 def _lang(data: BotData, phone: str, override: object = None) -> str:
@@ -105,7 +128,7 @@ def _source(text: str, block: dict, lang: str) -> str:
 
 
 def _menu(lang: str) -> dict:
-    return _msg(tr("menu_body", lang), listing={"title": tr("menu", lang), "rows": [{"id": intent, "title": tr(intent, lang)} for intent in ("brief", "actions", "log", "plan", "status", "language")]})
+    return _msg(tr("menu_body", lang), listing={"title": tr("menu", lang), "rows": [{"id": intent, "title": tr(intent, lang)} for intent in MENU]})
 
 
 def _home_message(key: str, lang: str, **params: object) -> dict:
@@ -131,30 +154,49 @@ def _finding(finding: dict, lang: str) -> str:
     return TEMPLATES[key][lang].format_map(Missing(values))
 
 
+def _is_risk(finding: dict) -> bool:
+    return finding.get("kind") == "risk"
+
+
 def _remember(data: BotData, phone: str, finding: dict) -> None:
     data.store().set_meta(f"bot.action.{phone}.{finding['id']}", finding)
 
 
-def _actions(data: BotData, phone: str, lang: str, findings: list[dict] | None = None, labelled: bool = True) -> list[dict]:
+def _actions(data: BotData, phone: str, lang: str, findings: list[dict] | None = None, labelled: bool = True, header: str = "") -> list[dict]:
     """Action bubbles. The provenance line appears once per reply, not per bubble:
-    on the first bubble, or not at all when the caller's own message carries it."""
+    on the first bubble, or not at all when the caller's own message carries it.
+    Risks (a past demand spike) cannot be 'done', so they get Noted/Assign."""
     findings = data.actions(k=3) if findings is None else findings[:3]
     messages = []
     for n, finding in enumerate(findings, 1):
         _remember(data, phone, finding)
         action_id = str(finding["id"])
-        text = tr("action_body", lang, n=n, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
+        risk = _is_risk(finding)
+        text = tr("risk_body" if risk else "action_body", lang, n=n, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
+        if n == 1 and header:
+            text = header + "\n" + text
         if labelled and n == 1:
             text = _source(text, finding, lang)
-        messages.append(_msg(text, buttons=_buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))))
+        if risk:
+            buttons = _buttons(lang, ("noted", f"noted:{action_id}"), ("assign", f"assign:{action_id}"))
+        else:
+            buttons = _buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))
+        messages.append(_msg(text, buttons=buttons))
     return messages or [_home_message("no_actions", lang)]
 
 
+def _now(data: BotData) -> pd.Timestamp:
+    now = pd.Timestamp(data.now())
+    return now.tz_convert(TIMEZONE) if now.tzinfo is not None else now
+
+
 def _brief(data: BotData, phone: str, lang: str) -> list[dict]:
-    yesterday = (pd.Timestamp(data.now()).normalize() - pd.Timedelta(days=1)).date()
+    # The adapter steps back from yesterday to the last complete production day.
+    yesterday = (_now(data).normalize() - pd.Timedelta(days=1)).date()
     block = data.daily_brief(day=yesterday)
-    text = tr("brief_body", lang, day=block.get("date", "—"), sec=_num(block.get("sec_kwh_per_t_good")), target=_num(block.get("target_sec")), baseline=_num(block.get("baseline_sec")), wasted=rupees(block.get("wasted_rs")), verified=rupees(block.get("verified_saving_rs_month")))
-    return [_msg(_source(text, block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [], labelled=False)
+    text = tr("brief_body", lang, day=_day(block.get("date"), lang), sec=_num(block.get("sec_kwh_per_t_good")), target=_num(block.get("target_sec")), baseline=_num(block.get("baseline_sec")), wasted=rupees(block.get("wasted_rs")), verified=rupees(block.get("verified_saving_rs_month")))
+    # Label current alerts so they are not read as the past day's metrics.
+    return [_msg(_source(text, block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [], labelled=False, header=tr("alerts_now", lang))
 
 
 def render_daily_brief(data: BotData, phone: str) -> list[dict]:
@@ -162,29 +204,109 @@ def render_daily_brief(data: BotData, phone: str) -> list[dict]:
     return _finish(_brief(data, phone, lang), phone, lang, data.now())
 
 
-def _plan_fingerprint(plan: dict) -> str:
-    return hashlib.sha256(json.dumps(plan, sort_keys=True, default=str).encode()).hexdigest()
+def _plan_id(plan: dict) -> str:
+    """The plan's fingerprint is its server-side plan_id. A content hash stands in
+    only for an adapter that predates plan ids."""
+    plan_id = plan.get("plan_id")
+    if isinstance(plan_id, str) and plan_id:
+        return plan_id
+    return "h" + hashlib.sha256(json.dumps(plan, sort_keys=True, default=str).encode()).hexdigest()[:32]
+
+
+def _accepts_plan_id(data: BotData) -> bool:
+    try:
+        return len(inspect.signature(data.tomorrow_plan).parameters) > 0
+    except (TypeError, ValueError):
+        return True
+
+
+def _fetch_plan(data: BotData, plan_id: str | None = None) -> dict:
+    if not plan_id:
+        plan = data.tomorrow_plan()
+    elif _accepts_plan_id(data):
+        plan = data.tomorrow_plan(plan_id)
+    else:
+        plan = data.tomorrow_plan()
+        if isinstance(plan, dict) and _plan_id(plan) != plan_id:
+            plan = {"status": "unknown_plan"}
+    return plan if isinstance(plan, dict) else {}
 
 
 def _valid_plan(plan: dict) -> bool:
-    return bool(plan.get("starts")) and plan.get("status") == "optimal"
+    return bool(plan.get("starts")) and plan.get("status") == "optimal" and plan.get("day") is not None
 
 
-def _plan(data: BotData, phone: str, lang: str) -> list[dict]:
-    plan = data.tomorrow_plan()
+def _plan_heading(plan: dict, data: BotData) -> str:
+    day = _timestamp(plan.get("day"))
+    tomorrow = (_now(data).normalize() + pd.Timedelta(days=1)).date()
+    if plan.get("rolled_from") or day is None or day.date() != tomorrow:
+        return "plan_next_day"
+    return "plan_tomorrow"
+
+
+def _mould_line(plan: dict, lang: str) -> str | None:
+    ready = plan.get("mould_ready")
+    if not isinstance(ready, dict):
+        return None
+    try:
+        initial = int(ready["initial_heats"])
+        per_hour = float(ready["per_hour"])
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+    if initial < 0 or not math.isfinite(per_hour) or per_hour <= 0:
+        return None
+    # Round the interval to 5 min: it is a pacing guide, not a schedule.
+    minutes = max(5, int(round(60 / per_hour / 5)) * 5)
+    return tr("plan_moulds", lang, initial=initial, first=_time(plan["starts"][0]), minutes=minutes)
+
+
+def _show_plan(data: BotData, phone: str, lang: str, plan: dict) -> list[dict]:
+    plan_id = _plan_id(plan)
+    store = data.store()
+    store.set_meta(f"bot.plan.{phone}", {"plan_id": plan_id, "day": str(plan["day"])})
+    seen = [p for p in (store.get_meta(f"bot.plans_seen.{phone}", None) or []) if p != plan_id]
+    store.set_meta(f"bot.plans_seen.{phone}", (seen + [plan_id])[-SEEN_PLANS:])
+    starts = plan["starts"]
+    lines = [tr("plan_body", lang, heading=tr(_plan_heading(plan, data), lang), day=_day(plan["day"], lang), n_heats=_num(plan.get("n_heats") or len(starts)), times=" ".join(_time(start) for start in starts), moved=_num(plan.get("heats_moved_out_of_peak")))]
+    if moulds := _mould_line(plan, lang):
+        lines.append(moulds)
+    saving = plan.get("saving_rs_day")
+    lines.append(tr("plan_saving", lang, saving=rupees(saving)) if saving is not None else tr("plan_saving_none", lang))
+    if plan.get("custom"):
+        lines.append(tr("plan_custom", lang))
+    return [_msg(_source("\n".join(lines), plan, lang), buttons=_buttons(lang, ("approve", f"approve:{plan_id}"), ("change", "change")))]
+
+
+def _plan(data: BotData, phone: str, lang: str, plan_id: str | None = None) -> list[dict]:
+    """Default plan for the text intent; `plan:<plan_id>` shows exactly the
+    Scheduler's plan (D9)."""
+    plan = _fetch_plan(data, plan_id)
+    if plan.get("status") == "unknown_plan":
+        return [_home_message("plan_stale", lang)]
     if not _valid_plan(plan):
-        data.store().set_meta(f"bot.plan.{phone}", None)
+        if not plan_id:
+            data.store().set_meta(f"bot.plan.{phone}", None)
         return [_home_message("plan_unavailable", lang)]
-    day = str(plan["day"])
-    data.store().set_meta(f"bot.plan.{phone}", {"day": day, "fingerprint": _plan_fingerprint(plan)})
-    times = " ".join(_time(start) for start in plan["starts"])
-    text = tr("plan_body", lang, day=day, times=times, moved=_num(plan.get("heats_moved_out_of_peak")), saving=rupees(plan.get("saving_rs_day")))
-    return [_msg(_source(text, plan, lang), buttons=_buttons(lang, ("approve", f"approve:{day}"), ("change", "change")))]
+    return _show_plan(data, phone, lang, plan)
 
 
-def render_plan(data: BotData, phone: str) -> list[dict]:
+def render_plan(data: BotData, phone: str, plan_id: str | None = None) -> list[dict]:
     lang = _lang(data, phone)
-    return _finish(_plan(data, phone, lang), phone, lang, data.now())
+    return _finish(_plan(data, phone, lang, plan_id), phone, lang, data.now())
+
+
+def _approve(data: BotData, phone: str, lang: str, requested: str) -> list[dict]:
+    store = data.store()
+    requested = requested or (store.get_meta(f"bot.plan.{phone}", None) or {}).get("plan_id") or ""
+    # Only a plan this phone was shown can be approved, and only as shown.
+    if not requested or requested not in (store.get_meta(f"bot.plans_seen.{phone}", None) or []):
+        return [_home_message("plan_stale", lang)]
+    plan = _fetch_plan(data, requested)
+    if plan.get("status") == "unknown_plan" or not _valid_plan(plan) or _plan_id(plan) != requested:
+        return [_home_message("plan_stale", lang)]
+    day = str(plan["day"])
+    store.set_meta(f"bot.plan_approved.{day}", {"phone": phone, "ts": pd.Timestamp(data.now()).isoformat(), "plan_id": requested})
+    return [_home_message("plan_approved", lang, day=_day(day, lang))]
 
 
 def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = None) -> list[dict]:
@@ -195,7 +317,8 @@ def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = Non
     findings. This keeps repeated renders deterministic without a wall clock.
     """
     lang = lang if lang in LANGUAGES else "en"
-    text = tr("alert_body", lang, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
+    risk = _is_risk(finding)
+    text = tr("risk_alert_body" if risk else "alert_body", lang, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
     params = finding.get("params") or {}
     hourly = params.get("rs_per_hour")
     if hourly is None:
@@ -203,44 +326,56 @@ def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = Non
             hourly = float(params["rs_per_occurrence"]) / float(params["hours"])
         except (KeyError, TypeError, ValueError, ZeroDivisionError):
             hourly = None
-    if hourly is not None:
+    # A demand spike is a monthly charge risk, not an hourly waste rate.
+    if hourly is not None and not risk:
         text += "\n" + tr("hourly", lang, saving=rupees(hourly))
     if finding.get("severity") == "critical":
         text = "⚠️ " + text
     action_id = str(finding.get("id", ""))
-    buttons = _buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}")) if action_id else _buttons(lang, ("menu", "menu"))
+    if not action_id:
+        buttons = _buttons(lang, ("menu", "menu"))
+    elif risk:
+        buttons = _buttons(lang, ("noted", f"noted:{action_id}"), ("assign", f"assign:{action_id}"))
+    else:
+        buttons = _buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}"))
     evidence = finding.get("evidence") or [{}]
     timestamp = now if now is not None else finding.get("ts") or evidence[-1].get("end") or "1970-01-01T00:00:00+00:00"
     return _finish([_msg(_source(text, finding, lang), buttons=buttons)], phone, lang, timestamp)
 
 
-HEAT_PATTERN = re.compile(r"^(?:(?:h|heat)\s*)?([0-9]+)\s+(FG(?:260)?|SG(?:500(?:-7)?)?)\s+([0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*t?$", re.I)
+_GRADE = r"(?P<grade>FG(?:260)?|SG(?:500(?:-7)?)?)"
+_WEIGHT = r"(?P<weight>[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*(?P<unit>kgs?|t)?"
+_NUMBER = r"(?:(?:h|heat)\s*)?(?P<number>[0-9]+)"
+# Grade then weight ('H 7 SG 1450'), or the Round-1 order ('H7 1480 SG500').
+HEAT_PATTERNS = (re.compile(rf"{_NUMBER}\s+{_GRADE}\s+{_WEIGHT}", re.I), re.compile(rf"{_NUMBER}\s+{_WEIGHT}\s+{_GRADE}", re.I))
+KG_THRESHOLD = 100
 
 
 def parse_heat(text: str) -> tuple[int, str, float] | None:
-    """Strict Latin heat entry; reject unsupported grades/tonnes before logging."""
-    match = HEAT_PATTERN.fullmatch(text.strip())
+    """Strict Latin heat entry; reject unsupported grades/weights before logging.
+
+    Melters log kilograms: a value above 100, or one marked kg, is kg ÷ 1,000.
+    Tonnes still work. Anything outside 0.5–3.0 t after conversion is a typo.
+    """
+    entry = text.strip()
+    match = next((m for pattern in HEAT_PATTERNS if (m := pattern.fullmatch(entry))), None)
     if not match:
         return None
     try:
-        number, grade, tonnes = int(match[1]), match[2].upper(), float(match[3])
+        number, grade, value = int(match["number"]), match["grade"].upper(), float(match["weight"].replace(",", ""))
     except (ValueError, OverflowError):
         return None
+    unit = (match["unit"] or "").lower()
+    tonnes = value / 1000 if unit.startswith("kg") or (not unit and value > KG_THRESHOLD) else value
+    tonnes = round(tonnes, 4)
     if number < 1 or not 0.5 <= tonnes <= 3.0:
         return None
     return number, "FG260" if grade.startswith("FG") else "SG500-7", tonnes
 
 
 def _time(value: object) -> str:
-    try:
-        timestamp = pd.Timestamp(value)
-        if pd.isna(timestamp):
-            return "—"
-        if timestamp.tzinfo is not None:
-            timestamp = timestamp.tz_convert("Asia/Kolkata")
-        return timestamp.strftime("%H:%M")
-    except (TypeError, ValueError):
-        return "—"
+    timestamp = _timestamp(value)
+    return timestamp.strftime("%H:%M") if timestamp is not None else "—"
 
 
 def _heat(data: BotData, parsed: tuple, lang: str) -> list[dict]:
@@ -248,7 +383,7 @@ def _heat(data: BotData, parsed: tuple, lang: str) -> list[dict]:
     result = data.log_heat(heat_no, grade, tonnes)
     if not result.get("ok"):
         return [_home_message("log_failed", lang)]
-    text = tr("log_ok", lang, heat_no=heat_no, grade=grade, tonnes=_num(tonnes, 2), kwh=_num(result.get("kwh")), sec=_num(result.get("sec_kwh_per_t")), hold=_num(result.get("hold_min")))
+    text = tr("log_ok", lang, heat_no=heat_no, grade=grade, tonnes=_num(tonnes, 3), kwh=_num(result.get("kwh")), sec=_num(result.get("sec_kwh_per_t")), hold=_num(result.get("hold_min")))
     try:
         long_hold = float(result.get("hold_min", 0)) > 15
     except (TypeError, ValueError):
@@ -256,6 +391,23 @@ def _heat(data: BotData, parsed: tuple, lang: str) -> list[dict]:
     if long_hold:
         text += "\n" + tr("hold_note", lang)
     return [_msg(_source(text, result, lang), buttons=_buttons(lang, ("log", "log"), ("menu", "menu")))]
+
+
+def _bill(data: BotData, lang: str) -> list[dict]:
+    method = getattr(data, "bill", None)
+    block = method() if callable(method) else None
+    if not isinstance(block, dict) or block.get("total_rs") is None:
+        return [_home_message("bill_unavailable", lang)]
+    month = _timestamp(f"{block.get('month')}-01") or _now(data)
+    floor = block.get("floor_kva")
+    text = tr("bill_body", lang, month=month_year(month.date(), lang), days=_num(block.get("days")), kwh=_num(block.get("kwh")), energy=rupees(block.get("energy_rs")), md=_num(block.get("md_kva")), billable=_num(block.get("billable_kva")), floor=_num(floor), demand=rupees(block.get("demand_rs")), pf=_num(block.get("pf"), 3), pf_penalty=rupees(block.get("pf_penalty_rs")), total=rupees(block.get("total_rs")), tariff=str(block.get("tariff_name") or "—")[:80])
+    try:
+        below_floor = float(block["md_kva"]) < float(floor)
+    except (KeyError, TypeError, ValueError):
+        below_floor = False
+    if below_floor:
+        text += "\n" + tr("bill_floor_note", lang, floor=_num(floor))
+    return [_msg(_source(text, block, lang), buttons=_buttons(lang, ("menu", "menu")))]
 
 
 def _resolve(data: BotData, phone: str, action_id: str) -> dict | None:
@@ -267,7 +419,7 @@ def _action_reply(command: str, data: BotData, phone: str, lang: str) -> list[di
     if operation == "owner":
         owner, _, action_id = action_id.partition(":")
         pending = data.store().get_meta(f"bot.assign.{phone}", None)
-        if owner not in ("maintenance", "production", "electrical") or action_id != pending:
+        if owner not in OWNERS or action_id != pending:
             return [_home_message("not_found", lang)]
         updated = data.set_action_status(action_id, "assigned", owner)
         if not updated:
@@ -286,8 +438,12 @@ def _action_reply(command: str, data: BotData, phone: str, lang: str) -> list[di
         return [_home_message("done_body", lang, saving=rupees(updated.get("rs_per_month")))]
     if operation == "later":
         return [_home_message("later_body", lang)]
+    if operation == "noted":
+        # An acknowledgement only: a risk stays open until the spike stops recurring.
+        data.store().set_meta(f"bot.noted.{phone}.{action_id}", {"ts": pd.Timestamp(data.now()).isoformat()})
+        return [_home_message("noted_body", lang)]
     data.store().set_meta(f"bot.assign.{phone}", action_id)
-    return [_msg(tr("owner_prompt", lang), listing={"title": tr("assign", lang), "rows": [{"id": f"owner:{owner}:{action_id}", "title": tr(owner, lang)} for owner in ("maintenance", "production", "electrical")]})]
+    return [_msg(tr("owner_prompt", lang), listing={"title": tr("assign", lang), "rows": [{"id": f"owner:{owner}:{action_id}", "title": tr(owner, lang)} for owner in OWNERS]})]
 
 
 def _scheduler_url(data: BotData) -> str:
@@ -304,36 +460,41 @@ def _scheduler_url(data: BotData) -> str:
     return ""
 
 
+def _fold(value: str) -> str:
+    return unicodedata.normalize("NFC", value).casefold()
+
+
+# Typed text is NFC-normalised, so compare against NFC keywords: precomposed
+# nukta letters such as U+095B 'ज़' decompose under NFC.
+_INTENT_WORDS = {intent: frozenset(_fold(word) for word in words) for intent, words in INTENTS.items()}
+_LABELS = {intent: frozenset(_fold(value) for value in TEMPLATES[intent].values()) for intent in ("approve", "change")}
+
+
 def _dispatch(command: str, text: str, data: BotData, phone: str, lang: str) -> list[dict]:
     # Also accept the human-visible labels when a supervisor types a reply.
     for name, label in NAMES.items():
-        if command == label.casefold():
+        if command == _fold(label):
             command = f"lang:{name}"
             break
-    for intent in ("approve", "change"):
-        if command in (value.casefold() for value in TEMPLATES[intent].values()):
+    for intent, labels in _LABELS.items():
+        if command in labels:
             command = intent
             break
-    if command.startswith(("done:", "assign:", "later:", "owner:")):
+    if command.startswith(("done:", "assign:", "later:", "noted:", "owner:")):
         return _action_reply(command, data, phone, lang)
     if command.startswith("lang:"):
         selected = command.partition(":")[2]
         if selected in LANGUAGES:
             _lang(data, phone, selected)
             return [_home_message("language_saved", selected)]
+    if command.startswith("plan:") and command.partition(":")[2]:
+        return _plan(data, phone, lang, command.partition(":")[2])
     if command == "approve" or command.startswith("approve:"):
-        plan = data.tomorrow_plan()
-        seen = data.store().get_meta(f"bot.plan.{phone}", None)
-        requested_day = command.partition(":")[2] or (seen or {}).get("day")
-        if not _valid_plan(plan) or not seen or requested_day != str(plan.get("day")) or seen.get("fingerprint") != _plan_fingerprint(plan):
-            return [_home_message("plan_stale", lang)]
-        day = str(plan["day"])
-        data.store().set_meta(f"bot.plan_approved.{day}", {"phone": phone, "ts": data.now().isoformat(), "fingerprint": seen["fingerprint"]})
-        return [_home_message("plan_approved", lang, day=day)]
+        return _approve(data, phone, lang, command.partition(":")[2])
     if command == "change":
         url = _scheduler_url(data)
         return [_msg(tr("change_body", lang) + ("\n" + url if url else ""), buttons=_buttons(lang, ("menu", "menu")))]
-    intent = next((key for key, words in INTENTS.items() if command in words), None)
+    intent = next((key for key, words in _INTENT_WORDS.items() if command in words), None)
     if intent == "menu":
         return [_msg(tr("welcome", lang, plant=str(data.plant().get("name", "UrjaLens"))[:150])), _menu(lang)]
     if intent == "brief":
@@ -344,6 +505,8 @@ def _dispatch(command: str, text: str, data: BotData, phone: str, lang: str) -> 
         return [_home_message("log_instructions", lang)]
     if intent == "plan":
         return _plan(data, phone, lang)
+    if intent == "bill":
+        return _bill(data, lang)
     if intent == "status":
         live = data.live_status()
         state = str(live.get("furnace_state", "unknown")).lower()
@@ -366,7 +529,7 @@ def handle(inbound: dict, data: BotData) -> list[dict]:
     text = str(inbound.get("text") or "").strip()[:4096]
     # IDs are case sensitive and may contain ':' inside an engine finding ID.
     button_id = inbound.get("button_id")
-    command = str(button_id).strip() if button_id else unicodedata.normalize("NFC", text).casefold().strip(" .!?।\n\t")
+    command = str(button_id).strip() if button_id else _fold(text).strip(" .!?।\n\t")
     messages = _dispatch(command, text, data, phone, lang)
     lang = _lang(data, phone)
     return _finish(messages, phone, lang, data.now())

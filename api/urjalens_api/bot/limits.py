@@ -2,20 +2,27 @@
 
 from string import Formatter
 
-from .i18n import LANGUAGES, NAMES, TEMPLATES, tr
+from .i18n import LANGUAGES, MONTHS, NAMES, TEMPLATES, WEEKDAYS, tr
 
-BUTTON_TITLES = {"menu", "done", "assign", "later", "approve", "change"}
-ROW_TITLES = {"brief", "actions", "log", "plan", "status", "language", "maintenance", "production", "electrical"}
+BUTTON_TITLES = {"menu", "done", "assign", "later", "noted", "approve", "change"}
+ROW_TITLES = {"brief", "actions", "log", "plan", "bill", "status", "language", "maintenance", "production", "electrical"}
+# Worst-case lengths: the longest localized date is about 25 codepoints and a
+# 13-heat plan lists 13 start times.
 SAMPLE_PARAMS = {
-    "plant": "Sri Murugan Castings", "day": "2026-11-04", "sec": "1,357",
+    "plant": "Sri Murugan Castings", "day": "வியாழன் 30 செப்டம்பர்", "sec": "1,357",
     "target": "1,350", "baseline": "1,510", "wasted": "₹12,345",
     "verified": "₹1,23,456", "n": "1", "finding": "Compressor · 40 kW · 8 h",
     "saving": "₹12,345", "owner": "Maintenance", "heat_no": "7", "grade": "SG500-7",
-    "tonnes": "1.45", "kwh": "906", "hold": "18", "times": "06:00 07:15 08:30 09:45 11:00 12:15 13:30 14:45 16:00 17:15",
+    "tonnes": "1.45", "kwh": "906", "hold": "18",
+    "times": "06:00 07:10 08:20 09:30 10:40 11:50 13:00 14:10 15:20 16:30 17:40 18:50 20:00",
+    "heading": "அடுத்த உற்பத்தி நாள்", "n_heats": "13", "initial": "4", "first": "06:00", "minutes": "80",
     "moved": "3", "time": "14:30", "state": "Melting", "furnace_kw": "1,150",
-    "kw": "40", "hours": "8", "heats": "7", "leak_pct": "24.5", "max_hold_min": "45",
+    "kw": "40", "hours": "8", "hours_after_last_heat": "3.5", "heats": "7", "leak_pct": "24.5", "max_hold_min": "45",
     "target_hold_min": "7", "heats_to_move": "3", "move_to": "09:00–16:00",
     "min_pf": "0.92", "pf_target": "0.99", "max_kva": "1,420", "channel": "Sand plant",
+    "month": "செப்டம்பர் 2026", "days": "30", "energy": "₹31,23,456", "md": "1,652", "billable": "1,710",
+    "floor": "1,710", "demand": "₹10,39,680", "pf": "0.95", "pf_penalty": "₹0", "total": "₹41,63,136",
+    "tariff": "TN HT-I A (FY2025-26)",
 }
 
 
@@ -63,6 +70,9 @@ def validate_templates() -> dict:
             if key in ROW_TITLES:
                 message["list"] = {"title": tr("menu", lang), "rows": [{"id": key, "title": body, "description": body}]}
             validate_message(message)
+    for table, size in ((WEEKDAYS, 7), (MONTHS, 12)):
+        if set(table) != set(LANGUAGES) or any(len(table[lang]) != size or not all(table[lang]) for lang in LANGUAGES):
+            raise ValueError("Incomplete weekday or month names")
     for name in NAMES.values():
         validate_message({"text": name, "list": {"title": "Menu", "rows": [{"id": name, "title": name}]}})
     return {"templates": len(TEMPLATES), "languages": len(LANGUAGES), "renderings": len(TEMPLATES) * len(LANGUAGES)}
