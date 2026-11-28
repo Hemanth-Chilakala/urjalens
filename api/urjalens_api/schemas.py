@@ -250,7 +250,8 @@ class ScheduleRequest(RequestBody):
 
 class RenewablesRequest(RequestBody):
     kwp: float | None = Field(default=None, ge=0)
-    solar_share: float = Field(default=0, ge=0, le=1)
+    # None: use the selected rooftop system's self-consumed share of plant electricity.
+    solar_share: float | None = Field(default=None, ge=0, le=1)
 
 
 class Reading(RootModel[dict[str, Any]]):

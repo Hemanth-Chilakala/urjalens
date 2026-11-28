@@ -1,5 +1,5 @@
 """Synchronous BotData protocol and live implementation shared by both transports."""
-from datetime import date
+from datetime import date, timedelta
 from typing import Protocol
 import pandas as pd
 from urjalens.store import Store
@@ -34,13 +34,27 @@ class DemoBotData:
         s, now = self.state, self.now()
         day = day or now.date()
         daily = services.daily_visible(s, now)
+        # Monday's brief covers Saturday: a Sunday without melting has no kWh/t.
+        for back in range(7):
+            candidate = daily.loc[daily.date == day - timedelta(days=back)]
+            if len(candidate) and bool(candidate.iloc[0].production_day):
+                day = day - timedelta(days=back)
+                break
         row = daily.loc[daily.date == day]
         row = row.iloc[0].to_dict() if len(row) else {}
         actions = self.actions()
+        # Waste on the brief's own day. A demand-charge finding prices a monthly
+        # charge risk, not energy wasted that day, so it is not added here.
+        # Two detectives can price the same energy (cooling idle and cooling
+        # after-run share a root cause), so count each root cause once.
+        by_root = {}
+        for f in services.findings(s, now, "7d"):
+            if f["id"].endswith(f":{day}") and f["detective"] != "max_demand":
+                by_root[f["root_cause"]] = max(by_root.get(f["root_cause"], 0), f["params"].get("rs_per_occurrence", 0))
         baseline = daily.loc[(daily.phase == "baseline") & daily.production_day].sec_kwh_per_t_good.mean()
         return jsonsafe(dict(date=str(day), heats=row.get("heats", 0), liquid_t=row.get("liquid_t", 0), sec_kwh_per_t_good=row.get("sec_kwh_per_t_good"), baseline_sec=baseline,
             target_sec=s.round1["urjalens"]["sec_site_kwh_per_t_good"],
-            wasted_rs=sum(f["params"].get("rs_per_occurrence", 0) for f in actions), verified_saving_rs_month=services.mv_response(s, now)["verified_saving_rs_month"], top_actions=actions, peak_share=row.get("peak_share"), pf=row.get("power_factor"), provenance="simulated"))
+            wasted_rs=sum(by_root.values()), verified_saving_rs_month=services.mv_response(s, now)["verified_saving_rs_month"], top_actions=actions, peak_share=row.get("peak_share"), pf=row.get("power_factor"), provenance="simulated"))
 
     def actions(self, k=3):
         return jsonsafe(services.ranked(self.state, self.now(), k))

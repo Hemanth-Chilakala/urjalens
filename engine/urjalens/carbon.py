@@ -8,6 +8,7 @@ CBAM obligation (Regulation (EU) 2023/956, Annex II). No certificate cost is mod
 from __future__ import annotations
 
 from datetime import date, datetime
+import hashlib
 from io import BytesIO
 import re
 from xml.sax.saxutils import escape
@@ -196,79 +197,344 @@ def period_summary(daily_or_readings: pd.DataFrame, cfg: PlantConfig = DEFAULT,
             "provenance": "simulated"}
 
 
-def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT) -> bytes:
-    """Return a branded A4 report using only built-in Helvetica fonts."""
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_PROVENANCE_LABEL = {"simulated": "SIMULATED DATA", "measured": "MEASURED DATA",
+                     "modelled": "MODELLED DATA", "assumption": "ASSUMED DATA"}
+
+
+def _pdf_text(value, markup: bool = True) -> str:
+    """Escape text for a Paragraph; Helvetica lacks the rupee and subscript glyphs."""
+    value = str(value).replace("₹", "Rs").replace("CO₂", "CO2")
+    value = escape(value.replace("–", "-").replace("—", "-"))
+    return re.sub(r"\bCO2\b", "CO<sub>2</sub>", value) if markup else value
+
+
+def _local(value, tz: str) -> pd.Timestamp:
+    ts = pd.Timestamp(value)
+    return ts.tz_localize(tz) if ts.tzinfo is None else ts.tz_convert(tz)
+
+
+def _day(ts: pd.Timestamp) -> str:
+    return f"{ts.day} {_MONTHS[ts.month - 1]} {ts.year}"
+
+
+def _period_text(start, end, tz: str) -> str:
+    """Human [start, end) period in plant local time; the end minute is exclusive."""
+    label = "IST" if tz == "Asia/Kolkata" else tz
+    lo, hi = _local(start, tz), _local(end, tz)
+    return f"{_day(lo)} {lo:%H:%M} to {_day(hi)} {hi:%H:%M} {label}"
+
+
+def _passport_id(p: CarbonPassport) -> str:
+    """Deterministic identifier over the passport's product, installation and period."""
+    key = "|".join((p.product, p.cn_code, p.installation, p.period_start, p.period_end))
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+
+
+def _change(now: float, before: float) -> str:
+    if not before:
+        return "n/a"
+    change = (now - before) / before
+    return "0.0%" if abs(change) < 0.0005 else f"{change:+.1%}"
+
+
+def _split_bar(p: CarbonPassport, width: float, colours: dict):
+    """Horizontal stacked bar of the total: direct, precursor, indirect, with shares."""
+    from reportlab.graphics.shapes import Drawing, Line, Rect, String
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    parts = (("Direct (site, LPG)", p.direct_t_co2_per_t, colours["green"]),
+             ("Precursors (metallic charge)", p.precursor_t_co2_per_t, colours["accent"]),
+             ("Indirect electricity", p.indirect_t_co2_per_t, colours["grey"]))
+    total = sum(max(v, 0.0) for _, v, _ in parts)
+    d = Drawing(width, 44)
+    if total <= 0:
+        return d
+    bar_y, bar_h, x = 15, 13, 0.0
+    spans = []
+    for _, value, colour in parts:
+        w = width * max(value, 0.0) / total
+        if w > 0:
+            d.add(Rect(x, bar_y, w, bar_h, fillColor=colour, strokeColor=None, strokeWidth=0))
+        spans.append((x, w))
+        x += w
+    # Hairline separators keep a thin direct segment visible next to the precursor one.
+    for sx, _ in spans[1:]:
+        if 0 < sx < width:
+            d.add(Line(sx, bar_y, sx, bar_y + bar_h, strokeColor=colours["white"], strokeWidth=0.75))
+
+    def bracket(x0, x1, text, align):
+        y = bar_y + bar_h + 5
+        if x1 - x0 < 2:
+            return
+        for line in ((x0, y, x1, y), (x0, y, x0, y - 3), (x1, y, x1, y - 3)):
+            d.add(Line(*line, strokeColor=colours["muted"], strokeWidth=0.6))
+        tw = stringWidth(text, "Helvetica-Bold", 7)
+        tx = x0 if align == "start" else x1 - tw
+        tx = min(max(tx, 0), width - tw)
+        d.add(String(tx, y + 4, text, fontName="Helvetica-Bold", fontSize=7, fillColor=colours["ink2"]))
+
+    cbam_end = spans[1][0] + spans[1][1]
+    cbam_share = (max(p.direct_t_co2_per_t, 0) + max(p.precursor_t_co2_per_t, 0)) / total
+    bracket(0, cbam_end, f"Counted under CBAM: {cbam_share:.1%}", "start")
+    bracket(cbam_end, width, f"Not in CBAM obligation: {1 - cbam_share:.1%}", "end")
+    lx = 0.0
+    for name, value, colour in parts:
+        text = f"{name}  {max(value, 0) / total:.1%}"
+        d.add(Rect(lx, 2.5, 7, 7, fillColor=colour, strokeColor=None, strokeWidth=0))
+        d.add(String(lx + 11, 3.5, text, fontName="Helvetica", fontSize=7.5, fillColor=colours["ink2"]))
+        lx += 11 + stringWidth(text, "Helvetica", 7.5) + 22
+    return d
+
+
+def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
+                 baseline: CarbonPassport | None = None) -> bytes:
+    """Return a deterministic one-page A4 supplier emissions declaration (Helvetica only).
+
+    ``baseline`` adds Baseline and Change columns; without it they are omitted.
+    The issue date comes from the period end, never the wall clock.
+    """
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_LEFT
+    from reportlab.lib.enums import TA_RIGHT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (BaseDocTemplate, Frame, KeepInFrame, PageTemplate,
+                                    Paragraph, Spacer, Table, TableStyle)
 
-    stream = BytesIO()
-    green, accent = colors.HexColor("#0b3d2e"), colors.HexColor("#3dcd58")
-    ink, line = colors.HexColor("#52514e"), colors.HexColor("#e1e0d9")
-    body = ParagraphStyle("Body", fontName="Helvetica", fontSize=9, leading=13,
-                          textColor=ink, alignment=TA_LEFT, spaceAfter=6)
-    label = ParagraphStyle("Label", parent=body, fontName="Helvetica-Bold", textColor=green)
+    page_w, page_h = A4
+    margin, band_h, ribbon_h, footer_y = 42, 76, 17, 34
+    width = page_w - 2 * margin
+    tz = cfg.plant.timezone
+    pid = _passport_id(p)
+    c = {k: colors.HexColor(v) for k, v in dict(
+        green="#0b3d2e", accent="#3dcd58", ink="#0b0b0b", ink2="#52514e", muted="#898781",
+        line="#e1e0d9", warning="#fab219", surface="#fcfcfb", tint="#e8f7eb",
+        grey="#b4b3ad").items()}
+    c["white"] = colors.white
 
-    def paragraph(value, style=body):
-        # Helvetica lacks the rupee glyph. Normalise user-provided text too.
-        value = str(value).replace("₹", "Rs").replace("CO₂", "CO2")
-        value = value.replace("–", "-").replace("—", "-")
-        return Paragraph(escape(value), style)
+    def style(name, size=8.5, leading=None, font="Helvetica", colour="ink", **kw):
+        return ParagraphStyle(name, fontName=font, fontSize=size, leading=leading or size * 1.3,
+                              textColor=c[colour], **kw)
+
+    s_body = style("Body")
+    s_key = style("Key", 7.5, 10, "Helvetica-Bold", "muted")
+    s_head = style("Head", 8, 10, "Helvetica-Bold", "green", spaceBefore=10, spaceAfter=4)
+    s_tile_key = style("TileKey", 7, 9, "Helvetica-Bold", "ink2")
+    s_tile_num = style("TileNum", 20, 23, "Helvetica-Bold", "ink")
+    s_tile_unit = style("TileUnit", 7.5, 9.5, colour="ink2")
+    s_tile_cap = style("TileCap", 7.3, 9.3, colour="muted")
+    s_th = style("Th", 7, 8.8, "Helvetica-Bold", "ink2")
+    s_th_r = style("ThR", 7, 8.8, "Helvetica-Bold", "ink2", alignment=TA_RIGHT)
+    s_td = style("Td", 8.5, 11)
+    s_num = style("Num", 8.5, 11, alignment=TA_RIGHT)
+    s_num_b = style("NumB", 8.5, 11, "Helvetica-Bold", alignment=TA_RIGHT)
+    s_small = style("Small", 7, 9, colour="muted")
+    s_note = style("Note", 7.5, 9.3, colour="ink2", leftIndent=11, bulletIndent=0,
+                   bulletFontName="Helvetica", bulletFontSize=7.5, spaceAfter=1.2)
+    s_box_title = style("BoxTitle", 8.5, 11, "Helvetica-Bold", "green", spaceAfter=2)
+    s_box = style("Box", 8, 10.8, colour="ink2")
+
+    def para(text, st=s_body, markup=True):
+        return Paragraph(_pdf_text(text, markup), st)
+
+    def heading(text):
+        return Paragraph(_pdf_text(text.upper()), s_head)
 
     def page(canvas, doc):
-        w, h = A4
         canvas.saveState()
-        canvas.setFillColor(green)
-        canvas.rect(0, h - 85, w, 85, stroke=0, fill=1)
-        canvas.setFillColor(colors.white)
+        canvas.setFillColor(c["green"])
+        canvas.rect(0, page_h - band_h, page_w, band_h, stroke=0, fill=1)
+        canvas.setFillColor(c["white"])
         canvas.setFont("Helvetica-Bold", 24)
-        canvas.drawString(42, h - 39, "UrjaLens")
+        canvas.drawString(margin, page_h - 36, "UrjaLens")
         canvas.setFont("Helvetica", 13)
-        canvas.drawRightString(w - 42, h - 39, "Carbon Passport")
-        canvas.setFillColor(accent)
+        canvas.drawRightString(page_w - margin, page_h - 36, "Carbon Passport")
+        canvas.setFont("Helvetica", 8)
+        canvas.drawRightString(page_w - margin, page_h - 57,
+                               "Supplier emissions declaration · iron & steel goods")
+        canvas.setFillColor(c["accent"])
         canvas.setFont("Helvetica-Bold", 9)
-        canvas.drawString(42, h - 62, "ENERGY INTELLIGENCE FOR SME FOUNDRIES")
-        canvas.setStrokeColor(line)
-        canvas.line(42, 48, w - 42, 48)
+        canvas.drawString(margin, page_h - 57, "ENERGY INTELLIGENCE FOR SME FOUNDRIES")
+        canvas.setFillColor(c["warning"])
+        canvas.rect(0, page_h - band_h - ribbon_h, page_w, ribbon_h, stroke=0, fill=1)
+        canvas.setFillColor(c["ink"])
+        canvas.setFont("Helvetica-Bold", 7.5)
+        label = _PROVENANCE_LABEL.get(p.provenance, f"{str(p.provenance).upper()} DATA")
+        canvas.drawString(margin, page_h - band_h - 11.5,
+                          f"{label} · UNVERIFIED · Prototype output, not a verified CBAM report")
+        canvas.setStrokeColor(c["line"])
+        canvas.setLineWidth(0.5)
+        canvas.line(margin, footer_y, page_w - margin, footer_y)
         canvas.setFont("Helvetica", 7)
-        canvas.setFillColor(ink)
-        canvas.drawString(42, 34, f"Generated by UrjaLens · provenance: {p.provenance} · not a verified CBAM report")
-        canvas.drawRightString(w - 42, 21, f"{doc.page}")
+        canvas.setFillColor(c["ink2"])
+        canvas.drawString(margin, footer_y - 12,
+                          f"Generated by UrjaLens · provenance: {p.provenance} · not a verified CBAM report")
+        canvas.drawRightString(page_w - margin, footer_y - 12, f"Passport {pid} · Page {doc.page} of 1")
         canvas.restoreState()
 
-    story = [paragraph(p.product, label), paragraph(f"CN {p.cn_code}  |  Heading check: {'covered' if p.cbam_covered else 'not covered'}"),
-             paragraph(p.installation), paragraph(f"Period [start, end): {p.period_start} to {p.period_end}"),
-             paragraph(f"Good castings: {p.good_t:,.3f} t  |  Grid EF: {p.grid_ef_t_per_mwh:.3f} t CO2/MWh"), Spacer(1, 8)]
-    rows = [[paragraph("Emissions on good-casting basis", label), paragraph("t CO2 / t", label)]]
-    for title, value in (
-        ("Direct - site Scope 1", p.direct_t_co2_per_t),
-        ("Precursors - metallic charge", p.precursor_t_co2_per_t),
-        ("CBAM embedded - direct + precursor", p.cbam_embedded_t_co2_per_t),
-        ("Indirect - electricity, reported separately", p.indirect_t_co2_per_t),
-        ("Total - direct + precursor + indirect", p.total_t_co2_per_t),
-    ):
-        rows.append([paragraph(title), paragraph(f"{value:,.4f}")])
-    table = Table(rows, colWidths=[385, A4[0] - 84 - 385], hAlign="LEFT")
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f0f5f1")),
-        ("BACKGROUND", (0, 3), (-1, 3), colors.HexColor("#e8f7eb")),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.5, line),
+    story = []
+    # 1. Identity: long values on the left, short identifiers on the right.
+    end = _local(p.period_end, tz)
+    covered = "covered" if p.cbam_covered else "not covered"
+    muted = "<font size=7.5 color='#898781'>{}</font>".format
+    period = (f"{_pdf_text(_period_text(p.period_start, p.period_end, tz))} "
+              f"{muted('(end exclusive)')}")
+    left = [("Product", _pdf_text(p.product)),
+            ("CN code", f"{_pdf_text(p.cn_code)} {muted('·')} CBAM heading check: {covered}"),
+            ("Installation", _pdf_text(p.installation)),
+            ("Reporting period", period)]
+    right = [("Passport ID", f"<b>{pid}</b>"),
+             ("Issued", f"{_day(end)} {muted('(period close)')}"),
+             ("Good castings", f"{p.good_t:,.1f} t"),
+             ("Declared unit", "1 t good castings")]
+    rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body),
+             Paragraph(k2, s_key), Paragraph(v2, s_body)]
+            for (k1, v1), (k2, v2) in zip(left, right)]
+    ident = Table(rows, colWidths=[72, 256, 72, width - 400], hAlign="LEFT")
+    ident.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (2, 0), (2, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (0, -1), 5), ("TOPPADDING", (2, 0), (2, -1), 5),
     ]))
-    story.extend([table, Spacer(1, 12), paragraph(f"Electricity: {p.electricity_kwh_per_t:,.1f} kWh / t good castings", label),
-                  paragraph(p.method), paragraph("DATA QUALITY", label)])
-    quality_text = []
-    for key, value in p.data_quality.items():
-        text = f"{value:.1%}" if key == "share_minutes_with_data" else str(value)
-        quality_text.append(f"{key.replace('_', ' ').capitalize()}: {text}")
-    story.append(paragraph(" | ".join(quality_text)))
-    story.extend([Spacer(1, 6), paragraph("BOUNDARIES AND NOTES", label)])
-    story.extend(paragraph(f"{i}. {note}") for i, note in enumerate(p.notes, 1))
-    SimpleDocTemplate(stream, pagesize=A4, rightMargin=42, leftMargin=42,
-                      topMargin=105, bottomMargin=65, title="UrjaLens Carbon Passport",
-                      author="UrjaLens").build(story, onFirstPage=page, onLaterPages=page)
+    story.append(ident)
+
+    # 2. Headline tiles.
+    unit = "t CO2 / t good casting"
+    tiles = (("CBAM embedded emissions", p.cbam_embedded_t_co2_per_t,
+              "Counted under CBAM for iron &amp; steel", "accent"),
+             ("Electricity, indirect", p.indirect_t_co2_per_t,
+              "Reported for the buyer's Scope 3; not in the CBAM obligation", "grey"),
+             ("Total", p.total_t_co2_per_t, "Direct + precursor + indirect", "green"))
+    gap = 10
+    tile_w = (width - 2 * gap) / 3
+    cells = []
+    for key, value, caption, _ in tiles:
+        cells.append([Paragraph(_pdf_text(key.upper()), s_tile_key), Spacer(1, 3),
+                      Paragraph(f"{value:,.3f}", s_tile_num), para(unit, s_tile_unit),
+                      Spacer(1, 3), Paragraph(caption, s_tile_cap)])
+        cells.append("")
+    tile_table = Table([cells[:-1]], colWidths=[tile_w, gap, tile_w, gap, tile_w])
+    tile_style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
+                  ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                  ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                  ("LEFTPADDING", (1, 0), (1, 0), 0), ("LEFTPADDING", (3, 0), (3, 0), 0),
+                  ("RIGHTPADDING", (1, 0), (1, 0), 0), ("RIGHTPADDING", (3, 0), (3, 0), 0)]
+    for i, (*_, colour) in enumerate(tiles):
+        col = 2 * i
+        tile_style += [("BOX", (col, 0), (col, 0), 0.6, c["line"]),
+                       ("LINEABOVE", (col, 0), (col, 0), 3, c[colour], 0)]  # butt cap
+    tile_style.append(("BACKGROUND", (0, 0), (0, 0), c["tint"]))
+    tile_table.setStyle(TableStyle(tile_style))
+    story += [heading("Emissions per tonne of good castings"), tile_table, Spacer(1, 9),
+              _split_bar(p, width, c)]
+
+    # 3. Breakdown, with an optional baseline comparison.
+    lines = (("<b>Direct</b> <font color='#898781'>· site Scope 1, LPG ladle preheat</font>",
+              "direct_t_co2_per_t", False),
+             ("<b>Precursors</b> <font color='#898781'>· metallic charge (pig iron, ferroalloys)</font>",
+              "precursor_t_co2_per_t", False),
+             ("<b>CBAM embedded</b> <font color='#52514e'>· direct + precursor (subtotal)</font>",
+              "cbam_embedded_t_co2_per_t", True),
+             ("<b>Indirect electricity</b> <font color='#898781'>· grid, Scope 2; buyer's Scope 3</font>",
+              "indirect_t_co2_per_t", False),
+             ("<b>Total</b> <font color='#898781'>· direct + precursor + indirect</font>",
+              "total_t_co2_per_t", True))
+    header = [para("t CO2 per t good casting", s_th), Paragraph("This period", s_th_r)]
+    widths = [width - 110, 110]
+    if baseline is not None:
+        header += [Paragraph("Baseline<br/>before UrjaLens", s_th_r), Paragraph("Change", s_th_r)]
+        widths = [width - 290, 100, 110, 80]
+    rows = [header]
+    for label, attr, bold in lines:
+        now = getattr(p, attr)
+        num = s_num_b if bold else s_num
+        row = [Paragraph(label, s_td), Paragraph(f"{now:,.3f}", num)]
+        if baseline is not None:
+            before = getattr(baseline, attr)
+            row += [Paragraph(f"{before:,.3f}", num), Paragraph(_change(now, before), num)]
+        rows.append(row)
+    breakdown = Table(rows, colWidths=widths)
+    breakdown.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("VALIGN", (0, 0), (-1, 0), "BOTTOM"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.8, c["ink2"]),
+        ("LINEBELOW", (0, 1), (-1, -2), 0.5, c["line"]),
+        ("BACKGROUND", (0, 3), (-1, 3), c["tint"]),
+        ("LINEABOVE", (0, 5), (-1, 5), 0.8, c["ink2"]),
+        ("LINEBELOW", (0, 5), (-1, 5), 0.8, c["ink2"]),
+    ]))
+    story += [heading("Breakdown"), breakdown]
+    if baseline is not None:
+        story += [Spacer(1, 3), para(
+            f"Baseline period {_period_text(baseline.period_start, baseline.period_end, tz)}, "
+            "before UrjaLens; same method and factors. Change = (this period - baseline) / baseline.",
+            s_small)]
+
+    # 4. Activity data and data quality.
+    q = p.data_quality or {}
+    share = q.get("share_minutes_with_data")
+    complete = (f"{share:.1%} ({q.get('missing_minutes', 0):,} missing minutes)"
+                if share is not None else "not reported")
+    pairs = [(("Electricity", f"{p.electricity_kwh_per_t:,.0f} kWh / t good casting"),
+              ("Data completeness", complete)),
+             (("Heats matched / detected",
+               f"{q.get('heats_matched', 0):,} / {q.get('heats_detected', 0):,}"),
+              ("Gaps filled", f"{q.get('gaps_filled', 0):,} {muted('(missing minutes are not filled)')}"))]
+    spans = [("Grid emission factor", f"{p.grid_ef_t_per_mwh:.3f} t {_pdf_text('CO2')}/MWh "
+                                      f"{muted('· ' + _pdf_text('CEA CO2 Baseline Database; configurable assumption'))}"),
+             ("Meter accuracy class", _pdf_text(q.get("meter_accuracy_class", "not reported")))]
+    rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body), Paragraph(k2, s_key), Paragraph(v2, s_body)]
+            for (k1, v1), (k2, v2) in pairs]
+    rows += [[Paragraph(k, s_key), Paragraph(v, s_body), "", ""] for k, v in spans]
+    activity = Table(rows, colWidths=[104, 152, 92, width - 348], hAlign="LEFT")
+    activity.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("SPAN", (1, 2), (3, 2)), ("SPAN", (1, 3), (3, 3)),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (2, 0), (2, 1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (0, -1), 5), ("TOPPADDING", (2, 0), (2, 1), 5),
+    ]))
+    story += [heading("Activity data and data quality"), activity, Spacer(1, 10)]
+
+    # 5. Why actual values matter.
+    why = Table([[[Paragraph("Why actual values matter", s_box_title), Paragraph(
+        "Without actual installation data, the EU importer must declare default values, which are "
+        "set conservatively. This passport replaces those defaults with metered actual values once "
+        "they have been verified.", s_box)]]], colWidths=[width])
+    why.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), c["surface"]),
+        ("BOX", (0, 0), (-1, -1), 0.6, c["line"]),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, c["green"]),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+        ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+    ]))
+    story.append(why)
+
+    # 6. Method and boundaries.
+    story += [heading("Method and boundaries"),
+              Paragraph(f"<b>Method.</b> {_pdf_text(p.method)}", s_note)]
+    story += [Paragraph(_pdf_text(note), s_note, bulletText=f"{i}.")
+              for i, note in enumerate(p.notes, 1)]
+
+    top = band_h + ribbon_h + 12
+    frame_h = page_h - top - (footer_y + 10)
+    frame = Frame(margin, footer_y + 10, width, frame_h, id="body",
+                  leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    stream = BytesIO()
+    doc = BaseDocTemplate(stream, pagesize=A4, title="UrjaLens Carbon Passport",
+                          author="UrjaLens", subject=f"Carbon Passport {pid}",
+                          creator="UrjaLens", invariant=1)
+    doc.addPageTemplates([PageTemplate(id="passport", frames=[frame], onPage=page)])
+    # Shrink-to-fit guarantees a single page even with longer notes.
+    doc.build([KeepInFrame(width, frame_h, story, mode="shrink")])
     return stream.getvalue()

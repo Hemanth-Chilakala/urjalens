@@ -6,7 +6,7 @@ router = APIRouter()
 
 
 @router.get("/actions", response_model=schemas.Actions)
-def actions(status: str = "open,assigned", window: Literal["today", "7d", "30d"] = "today", ctx=Depends(context)):
+def actions(status: str = "open,assigned", window: Literal["today", "24h", "7d", "30d"] = "today", ctx=Depends(context)):
     if set(status.split(",")) - {"open", "assigned", "done", "dismissed"}:
         raise HTTPException(422, "Unknown action status")
     return safe(services.actions(*ctx, status, window))

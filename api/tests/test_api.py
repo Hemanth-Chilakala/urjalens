@@ -343,3 +343,22 @@ def test_spa_security_and_docs(client, tmp_path):
         assert cors.headers["access-control-allow-origin"] == "http://localhost:5173"
     finally:
         settings.web_dist = previous
+
+
+def test_passport_pdf_one_page_with_baseline(client):
+    import base64
+    import re
+    import zlib
+
+    def text(pdf):
+        streams = re.findall(rb"stream\r?\n(.*?)endstream", pdf, re.S)
+        return b" ".join(zlib.decompress(base64.a85decode(raw.strip(), adobe=True)) for raw in streams)
+
+    current = client.get("/api/carbon/passport.pdf")
+    baseline = client.get("/api/carbon/passport.pdf", params={"period": "baseline"})
+    assert current.status_code == baseline.status_code == 200
+    for pdf in (current.content, baseline.content):
+        assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+        assert b"Passport ID" in text(pdf) and b"Why actual values matter" in text(pdf)
+    assert b"before UrjaLens" in text(current.content)
+    assert b"before UrjaLens" not in text(baseline.content)

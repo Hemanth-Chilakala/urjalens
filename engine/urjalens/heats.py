@@ -16,6 +16,9 @@ MAX_DROPOUT_MIN = 8.0
 MELT_ON_SHARE = 0.50
 HOLD_CEILING_SHARE = 0.35
 MATCH_TOLERANCE_MIN = 20.0
+# Assumption: after a charging pause the power supply is back near full power
+# within the first minute; a fresh heat's soft-start ramp is below this.
+RESUME_ON_SHARE = 0.75
 
 
 def detect_heats(furnace_kw: pd.Series, rated_kw: float) -> pd.DataFrame:
@@ -53,7 +56,11 @@ def detect_heats(furnace_kw: pd.Series, rated_kw: float) -> pd.DataFrame:
             high = np.flatnonzero(tail > rated_kw * MELT_ON_SHARE)
             terminal_hold = len(tail) - high[-1] - 1 if len(high) else len(tail)
             next_high = values[a:min(b, a + 3)].max() > rated_kw * MELT_ON_SHARE
-            merge = len(high) * step_min >= MIN_HEAT_MIN and np.isfinite(values[prev_b:a]).all() and (terminal_hold < 3 or not next_high)
+            # A charging pause on a hot bath resumes at full power at once; a new
+            # heat on a cold charge ramps up. Without this, a heat with almost no
+            # hold followed by a quick tap read as a pause and two heats merged.
+            resumes_hot = values[a] >= rated_kw * RESUME_ON_SHARE
+            merge = len(high) * step_min >= MIN_HEAT_MIN and np.isfinite(values[prev_b:a]).all() and ((terminal_hold < 3 and resumes_hot) or not next_high)
         if merge:
             merged[-1] = (merged[-1][0], b)
         else:
@@ -109,10 +116,12 @@ def match_heat_log(detected: pd.DataFrame, heat_log: pd.DataFrame) -> pd.DataFra
         ix = order[pos]
         result.at[ix, "heat_no"] = log.heat_no
         result.at[ix, "grade"] = log.grade
-        result.at[ix, "tonnes"] = log.tonnes_tapped
         plausible = pd.notna(log.tonnes_tapped) and .5 <= log.tonnes_tapped <= 3.0
         result.at[ix, "log_flag"] = "ok" if plausible else "implausible_tonnage"
+        # An implausible entry (e.g. 14.5 t typed for 1.45 t) must not reach any
+        # per-tonne figure: daily SEC, carbon allocation or the passport.
         if plausible:
+            result.at[ix, "tonnes"] = log.tonnes_tapped
             result.at[ix, "sec_kwh_per_t"] = result.at[ix, "kwh"] / log.tonnes_tapped
         cursor = pos + 1
     return result.loc[:, HEAT_COLUMNS + ("log_flag",)]

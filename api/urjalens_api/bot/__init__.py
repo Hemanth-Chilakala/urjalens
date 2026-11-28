@@ -135,14 +135,18 @@ def _remember(data: BotData, phone: str, finding: dict) -> None:
     data.store().set_meta(f"bot.action.{phone}.{finding['id']}", finding)
 
 
-def _actions(data: BotData, phone: str, lang: str, findings: list[dict] | None = None) -> list[dict]:
+def _actions(data: BotData, phone: str, lang: str, findings: list[dict] | None = None, labelled: bool = True) -> list[dict]:
+    """Action bubbles. The provenance line appears once per reply, not per bubble:
+    on the first bubble, or not at all when the caller's own message carries it."""
     findings = data.actions(k=3) if findings is None else findings[:3]
     messages = []
     for n, finding in enumerate(findings, 1):
         _remember(data, phone, finding)
         action_id = str(finding["id"])
         text = tr("action_body", lang, n=n, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
-        messages.append(_msg(_source(text, finding, lang), buttons=_buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))))
+        if labelled and n == 1:
+            text = _source(text, finding, lang)
+        messages.append(_msg(text, buttons=_buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))))
     return messages or [_home_message("no_actions", lang)]
 
 
@@ -150,7 +154,7 @@ def _brief(data: BotData, phone: str, lang: str) -> list[dict]:
     yesterday = (pd.Timestamp(data.now()).normalize() - pd.Timedelta(days=1)).date()
     block = data.daily_brief(day=yesterday)
     text = tr("brief_body", lang, day=block.get("date", "—"), sec=_num(block.get("sec_kwh_per_t_good")), target=_num(block.get("target_sec")), baseline=_num(block.get("baseline_sec")), wasted=rupees(block.get("wasted_rs")), verified=rupees(block.get("verified_saving_rs_month")))
-    return [_msg(_source(text, block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [])
+    return [_msg(_source(text, block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [], labelled=False)
 
 
 def render_daily_brief(data: BotData, phone: str) -> list[dict]:

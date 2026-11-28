@@ -257,4 +257,8 @@ def test_condition_health_ignores_tariff_and_supplies_grade_sec(twin, detected):
     assert furnace["status"] == "ok"
     assert set(furnace["metric"]["grade_sec_kwh_per_t"]) == {"FG260", "SG500-7"}
     assert all("tariff" not in h["note"] and "peak" not in h["note"] for h in result)
-    assert all(h["status"] == "ok" for h in result if h["channel"] not in ("dust_collector", "compressor"))
+    # Dust filter clogging, the developing air leak and the overnight cooling
+    # bypass (which runs into the final morning) are injected faults on this day.
+    assert all(h["status"] == "ok" for h in result if h["channel"] not in ("dust_collector", "compressor", "cooling"))
+    cooling = next(h for h in result if h["channel"] == "cooling")
+    assert cooling["status"] == "warning"

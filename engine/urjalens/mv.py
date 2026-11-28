@@ -17,6 +17,9 @@ from scipy.stats import t as student_t
 # Fractions, not percentage points. Daily is interpolated between the published
 # hourly and monthly guidance; it is a project acceptance criterion.
 ASHRAE_LIMITS = {"monthly": (0.15, 0.05), "hourly": (0.30, 0.10), "daily": (0.25, 0.10)}
+# Assumption: the common regression rule of thumb; an optional driver with a
+# higher variance inflation factor is too collinear to identify.
+VIF_MAX = 10.0
 
 
 @dataclass
@@ -52,6 +55,20 @@ def _numeric(df: pd.DataFrame, columns: Sequence[str]) -> np.ndarray:
     return values
 
 
+def _vif(df: pd.DataFrame, features: list[str], name: str) -> float:
+    """Variance inflation factor of one feature against the others (+ intercept)."""
+    others = [f for f in features if f != name]
+    x = np.column_stack([np.ones(len(df)), _numeric(df, others)])
+    y = _numeric(df, [name]).ravel()
+    coef, _, _, _ = np.linalg.lstsq(x, y, rcond=None)
+    residual = y - x @ coef
+    sst = float(np.sum((y - y.mean()) ** 2))
+    if sst == 0:
+        return float("inf")
+    r2 = 1 - float(residual @ residual) / sst
+    return float("inf") if r2 >= 1 - 1e-12 else 1 / (1 - r2)
+
+
 def _ols(df: pd.DataFrame, target: str, features: list[str]) -> tuple:
     x = np.column_stack([np.ones(len(df)), _numeric(df, features)])
     y = _numeric(df, [target]).ravel()
@@ -78,7 +95,8 @@ def fit_baseline(df: pd.DataFrame, target: str = "kwh",
                  features: Sequence[str] = ("liquid_t", "production_day"),
                  mask: pd.Series | None = None, resolution: str = "daily",
                  try_extra: Sequence[str] = ("heats",)) -> BaselineModel:
-    """OLS with an intercept; add optional features only if adjusted R² improves.
+    """OLS with an intercept; add an optional feature only if adjusted R² improves,
+    its VIF is below VIF_MAX and no existing coefficient changes sign.
 
     CV(RMSE)=sqrt(SSE/(n-p))/mean(y); NMBE=sum(y-yhat)/((n-p)mean(y)).
     Both are fractions. p counts all fitted coefficients including the intercept.
@@ -107,7 +125,12 @@ def fit_baseline(df: pd.DataFrame, target: str = "kwh",
         if x.shape[0] <= x.shape[1] or np.linalg.matrix_rank(x) < x.shape[1]:
             continue
         candidate = _ols(frame, target, [*chosen, extra])
-        if candidate[-1] > fit[-1] + 1e-12:
+        # Adjusted R² alone happily admits a near-duplicate driver (heats ≈ tonnes
+        # / 1.45) whose coefficients then trade off, e.g. a negative kWh per tonne.
+        # An auditor would reject that model, so require a well-identified driver
+        # and unchanged coefficient signs as well.
+        signs_kept = bool(np.all(np.sign(candidate[0][1:len(chosen) + 1]) == np.sign(fit[0][1:])))
+        if candidate[-1] > fit[-1] + 1e-12 and signs_kept and _vif(frame, [*chosen, extra], extra) < VIF_MAX:
             chosen.append(extra)
             fit = candidate
     coef, residual, y, p, r2, adjusted = fit

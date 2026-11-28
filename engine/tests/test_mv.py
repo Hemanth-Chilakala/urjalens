@@ -70,6 +70,19 @@ def test_extra_feature_only_if_adjusted_r2_improves():
     assert "uninformative" not in fit_baseline(df, try_extra=("uninformative",)).features
 
 
+def test_near_collinear_extra_feature_is_rejected():
+    # Heats ~ tonnes / 1.45 with small per-heat noise, as in a real foundry log.
+    # Adjusted R² rises slightly, but the pair is unidentifiable (VIF >> 10) and
+    # would flip kWh per tonne negative; the plausible two-driver model must win.
+    df, _ = synthetic()
+    rng = np.random.default_rng(7)
+    df["heats"] = np.where(df.production_day, df.liquid_t / 1.45 + rng.normal(0, 0.15, len(df)), 0)
+    df["kwh"] += 900 * df.heats - 600 * df.liquid_t
+    model = fit_baseline(df)
+    assert "heats" not in model.features
+    assert model.coef["liquid_t"] > 0
+
+
 @pytest.mark.parametrize("resolution,cv,nmbe", [("daily", .25, .10), ("hourly", .30, .10), ("monthly", .15, .05)])
 def test_acceptance_limits(resolution, cv, nmbe):
     df, _ = synthetic()

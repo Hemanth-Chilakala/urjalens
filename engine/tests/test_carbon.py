@@ -96,19 +96,35 @@ def test_plant_summary_counts_all_incomer_energy():
         assert summary[key] == (value if isinstance(value, str) else pytest.approx(value))
 
 
-def test_passport_pdf_and_sample():
-    heats, readings = synthetic_period()
-    p = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07")
-    pdf = passport_pdf(p)
-    assert pdf.startswith(b"%PDF") and len(pdf) > 2000
-    assert 1 <= len(re.findall(rb"/Type\s*/Page\b", pdf)) <= 2
+def _pdf_text(pdf):
     # Extract our ReportLab content streams without an extra PDF dependency.
     content = []
     for raw in re.findall(rb"stream\r?\n(.*?)endstream", pdf, re.S):
         content.append(zlib.decompress(base64.a85decode(raw.strip(), adobe=True)))
-    text = b" ".join(content)
-    for expected in (b"UrjaLens", b"CBAM embedded", b"not a verified CBAM report", b"simulated"):
+    return b" ".join(content)
+
+
+def test_passport_pdf_and_sample():
+    heats, readings = synthetic_period()
+    p = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07")
+    before = heats.copy()
+    before["kwh"] *= 1.1
+    base = passport(before, readings, DEFAULT, "2025-01-06", "2025-01-07")
+    pdf = passport_pdf(p)
+    assert pdf.startswith(b"%PDF") and len(pdf) > 2000
+    assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+    text = _pdf_text(pdf)
+    for expected in (b"UrjaLens", b"CBAM embedded", b"not a verified CBAM report", b"simulated",
+                     b"Passport ID", b"Why actual values matter", b"SIMULATED DATA"):
         assert expected in text
+    assert b"before UrjaLens" not in text and b"Change" not in text
+    compared = passport_pdf(p, baseline=base)
+    assert len(re.findall(rb"/Type\s*/Page\b", compared)) == 1
+    text = _pdf_text(compared)
+    for expected in (b"Passport ID", b"Baseline", b"before UrjaLens", b"Change", b"Why actual values matter"):
+        assert expected in text
+    # Deterministic: no wall clock, fixed document ID, stable passport ID.
+    assert passport_pdf(p, baseline=base) == compared and passport_pdf(p) == pdf
     folder = Path(__file__).parent / "fixtures"
     folder.mkdir(exist_ok=True)
-    (folder / "sample_passport.pdf").write_bytes(pdf)
+    (folder / "sample_passport.pdf").write_bytes(compared)

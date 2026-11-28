@@ -114,3 +114,5 @@ def test_implausible_operator_tonnes_are_not_sec(twin, detected):
     result = match_heat_log(heat, logs)
     assert result.log_flag.iloc[0] == "implausible_tonnage"
     assert pd.isna(result.sec_kwh_per_t.iloc[0])
+    # Nor may the typo reach carbon allocation, which weights by tonnes.
+    assert pd.isna(result.tonnes.iloc[0])

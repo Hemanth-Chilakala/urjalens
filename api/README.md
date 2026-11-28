@@ -60,12 +60,14 @@ publishes the replacement atomically. Replay preserves ingested overrides.
    numeric-only mapping types. Null numeric fields remain JSON `null`.
 4. `Kpi.value` for `id="peak_share"` uses percentage units, e.g. `8.2683` with
    `unit="%"` and `display="8.3"`; fields named `_pct` remain fractions. SEC uses
-   today's visible energy and completed, logged good tonnes, falling back to the
-   last seven complete production days below four completed heats. `context`
-   names that fallback. Baseline SEC is the baseline production-day mean.
-5. Daily M&V excludes the current incomplete calendar day. `savings_month` uses
-   verified daily reporting-period savings in the current month. Added M&V fields
-   are `verified_saving_rs_month`, `verification_cutoff`, and `note`. `verification_cutoff`
+   the last seven complete production days (a partial day swings with the
+   cold-crucible first heats). Baseline SEC is the baseline production-day mean.
+   The carbon and PF tiles carry a `was …` delta against the baseline phase.
+5. Daily M&V excludes the current incomplete calendar day. `savings_month` sums
+   verified daily reporting-period savings over the rolling last 30 complete days
+   (not the calendar month, which would read near zero on the 1st). Added M&V fields
+   are `verified_saving_rs_month` (that rolling sum), `verified_window`
+   (`start`, `end`, `days`), `verification_cutoff`, and `note`. `verification_cutoff`
    is an exclusive date. `series` includes complete baseline, adoption and reporting
    days; `cum_saving`, `cum_lo`, and `cum_hi` are null outside reporting. Early replay
    returns `model: null` and null verification metrics until a valid fit is possible.

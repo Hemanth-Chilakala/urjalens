@@ -37,6 +37,8 @@ APFC_BASELINE_DAY_OFFSETS = (19, 39, 56)
 APFC_EPISODE_DAYS = 2
 LONG_HOLD_PRODUCTION_OFFSET = 12
 LUNCH_STANDBY_SHARE = 0.20
+# Scenario: a bypassed cooling interlock runs until the 05:00 pre-shift round.
+COOLING_BYPASS_UNTIL_MIN = 5 * 60
 TRUTH_COLUMNS = ("heat_no", "date", "grade", "tonnes_tapped", "start", "melt_end",
                  "end", "kwh", "kwh_melt", "kwh_hold", "hold_min", "cold_start")
 EVENT_COLUMNS = ("event_id", "type", "detective", "start", "end", "channel", "extra_kw", "note")
@@ -109,6 +111,7 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
     apfc_episodes = [(a, min(t.days, a + APFC_EPISODE_DAYS), rng.uniform(*APFC_FAILURE_PF_RANGE)) for a in apfc_starts]
     schedule_cache = {}
     peak_event_recorded = False
+    cooling_carry_min = 0
     minute = np.arange(1440)
     hour = minute / 60
     lunch_start, lunch_end = [int(s.split(":")[0]) * 60 + int(s.split(":")[1]) for s in t.lunch_break]
@@ -239,11 +242,20 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
             a = int((day_heats[0][4] - day).total_seconds() / 60)
             b = min(1440, int((day_heats[-1][6] - day).total_seconds() / 60 + cfg.urjalens.cooling_after_run_h * 60))
             block[a:b, ci["cooling"]] = cfg.urjalens.cooling_kw
+        if cooling_carry_min:
+            block[:cooling_carry_min, ci["cooling"]] = cfg.urjalens.cooling_kw
+            cooling_carry_min = 0
         if di == t.days - 2:
-            # Deliberately on a non-production day when the default end date is used.
+            # The bypass begins where the legitimate after-run ends (shift end on a
+            # non-production day) and runs through the night to the pre-shift
+            # check, so it is real waste whatever weekday the demo clock lands on.
             a = p.shift_end_hour * 60
+            if day_heats:
+                a = max(a, int((day_heats[-1][6] - day).total_seconds() / 60 + cfg.urjalens.cooling_after_run_h * 60))
+            a = min(a, 1440)
             block[a:, ci["cooling"]] = cfg.urjalens.cooling_kw
-            event("cooling_overnight", "cooling_after_run", day + pd.Timedelta(minutes=a), day + pd.Timedelta(days=1), "cooling", cfg.urjalens.cooling_kw, "Cooling interlock bypassed overnight")
+            cooling_carry_min = COOLING_BYPASS_UNTIL_MIN if di + 1 < t.days else 0
+            event("cooling_overnight", "cooling_after_run", day + pd.Timedelta(minutes=a), day + pd.Timedelta(days=1, minutes=cooling_carry_min), "cooling", cfg.urjalens.cooling_kw, "Cooling interlock bypassed overnight")
         if di == t.days - 3:
             a, b = 2 * 60, 3 * 60
             block[a:b, ci["office"]] += ANOMALY_EXTRA_KW
