@@ -5,10 +5,10 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)
 ![React](https://img.shields.io/badge/React-dashboard-61DAFB)
-![Tests](https://img.shields.io/badge/tests-796%20passing-3dcd58)
+![Tests](https://img.shields.io/badge/tests-1085%20passing-3dcd58)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-UrjaLens links every kWh to every heat in an Indian SME foundry. It tells the shift supervisor on WhatsApp, in their own language, what to switch off, when to melt and what each fix is worth in rupees. It also produces verified savings and CBAM-ready carbon data from the same meter stream.
+UrjaLens links every kWh to every heat in an Indian SME foundry. It tells the shift supervisor on WhatsApp, in their own language, what to switch off, when to melt and what each fix is worth in rupees. It also estimates savings against a production-adjusted baseline and produces a supplier emissions worksheet with the CBAM boundary, from the same meter stream.
 
 It was built for the *Yuva Yodha Energy Tech Hackathon 2026* (Schneider Electric), Challenge 04: Smart Manufacturing, Industrial Energy & Process Efficiency. Round 1 was the simulation and wireframes below; the **Prototype Round** adds the working product.
 
@@ -16,13 +16,23 @@ It was built for the *Yuva Yodha Energy Tech Hackathon 2026* (Schneider Electric
 
 | Part | Where | What it is |
 |---|---|---|
-| Engines | `engine/urjalens/` | Digital twin, heat detection, eight waste detectives, MILP heat scheduler, IPMVP / ASHRAE G14 M&V, CBAM Carbon Passport, solar and fuel-switch planner, real-data (UCI steel plant) analysis. No AI or LLM calls: every number comes from an auditable algorithm. |
+| Engines | `engine/urjalens/` | Digital twin, heat detection, eight waste detectives, MILP heat scheduler, production-adjusted M&V (IPMVP Option C-style, ASHRAE G14 statistics), a supplier emissions worksheet with the CBAM boundary, solar and fuel-switch planner, real-data (UCI steel plant) analysis. No AI or LLM calls: every number comes from an auditable algorithm. |
 | API | `api/` | FastAPI with a live demo clock, gateway ingest, WhatsApp webhook and simulator. OpenAPI docs at `/api/docs`. |
 | Dashboard | `web/` | React + TypeScript, nine pages, works at phone width. |
 | WhatsApp bot | `api/urjalens_api/bot/` | Deterministic bot in English, Tamil, Hindi, Kannada and Telugu: daily brief, 1-tap actions, heat log, tomorrow's plan. |
 | Gateway | `gateway/` | Edge-gateway simulator that posts readings to `/api/ingest`. |
 
 Every figure is labelled **measured**, **simulated**, **modelled** or **assumption**. The foundry data comes from a digital twin; the analytics are also run on 35,040 real meter readings from a Korean steel plant. See [docs/VALIDATION.md](docs/VALIDATION.md) for every claim and its evidence, including the checks that fail.
+
+**Headline results.**
+
+| Result | Value | Provenance |
+|---|---|---|
+| Electricity saved on the twin, production-adjusted baseline | 9.1% (±14%, 90%, regression only), over 26 complete reporting days | simulated |
+| Annual bill saving on the Tamil Nadu HT-I A tariff | ₹46.9 lakh/yr (8.3%), payback 6.9 months on ₹26.5 lakh | modelled |
+| Round-1 figure (illustrative kVAh tariff, kept for reproducibility) | ₹83.1 lakh/yr (15.4%) | modelled |
+
+On a Tamil Nadu bill, power-factor tuning saves nothing while PF stays at or above 0.90, demand cuts below the 90% billing floor save nothing, and both ToD peaks fall inside a two-shift day. So the defensible saving comes from switching off idle loads, fixing air leaks, interlocking cooling pumps and shortening furnace holding. The Round-1 number is higher only because of its tariff assumptions.
 
 Run it with Docker (one container serves the API and the dashboard):
 
@@ -55,7 +65,7 @@ Industry uses roughly 35-40% of India's energy, and energy is 15-30% of producti
 - melting scheduled into the evening Time-of-Day (ToD) peak
 - power factor drifting under kVAh billing
 
-Three recent changes make this urgent: mandatory ToD tariffs for commercial and industrial consumers, the EU Carbon Border Adjustment Mechanism (definitive phase from January 2026, covering iron and steel castings), and buyers asking suppliers for Scope 1 and 2 data.
+Three recent changes make this urgent: mandatory ToD tariffs for commercial and industrial consumers, the EU Carbon Border Adjustment Mechanism (definitive phase from January 2026; for iron and steel articles it covers chapter-73 headings 7301-7311, 7318 and 7326, which include cast pipe fittings, 7307, but not most other castings), and buyers asking suppliers for Scope 1 and 2 data.
 
 ## How UrjaLens works
 
@@ -66,12 +76,14 @@ UrjaLens runs a **Measure -> Understand -> Act -> Verify -> Report** loop:
 | Measure | Clamp-on retrofit kit: one main-incomer meter, 8 wireless CT sensors on the largest loads, and a 4G edge gateway. |
 | Understand | Load disaggregation and heat-level specific energy consumption (kWh per tonne by grade, shift and crew). |
 | Act | Waste detectors priced in rupees, a constraint-aware ToD heat scheduler, and three ranked actions a day on WhatsApp. |
-| Verify | IPMVP Option C whole-facility baseline (Option B sub-meters per measure) with ASHRAE Guideline 14 statistics, so savings can be verified and used for pay-from-savings financing. |
-| Report | Carbon Passport: per-product Scope 1 + 2 emissions in CBAM and buyer formats. |
+| Verify | A production-adjusted whole-facility baseline (IPMVP Option C-style regression with ASHRAE Guideline 14 statistics) plus sub-meter engineering estimates per measure, so savings can be checked and, after third-party verification, used for pay-from-savings financing. |
+| Report | Supplier emissions worksheet per product: CBAM embedded emissions (direct + relevant precursors) with electricity reported separately for the buyer's Scope 3. |
 
 ![System architecture](diagrams/architecture.png)
 
-## Round 1: what the simulation shows
+## Round 1: what the simulation showed
+
+The figures in this section are the Round-1 submission's, on its illustrative kVAh tariff with a single evening peak. They are reproduced exactly by `engine/urjalens/annual.py`. The prototype's Tamil Nadu figures are above.
 
 `prototype/urjalens_sim.py` models a typical SG-iron export foundry at 15-minute resolution (the interval DISCOMs use for maximum demand) over a full year:
 
@@ -119,7 +131,7 @@ For each production day, the scheduler chooses the hour each heat starts in, to 
 - ready moulds waiting on the floor cannot exceed the buffer space
 - at most one heat at a time per furnace power supply
 
-It is solved exactly with dynamic programming over (hour, heats poured). A MILP formulation of the same model is the planned extension for plants with several furnaces or grade changeovers.
+Round 1 solved it exactly with dynamic programming over (hour, heats poured). The prototype uses a MILP on 10-minute slots with the measured heat cycle and per-slot furnace power, and checks it against this DP.
 
 ## Project structure
 
@@ -178,7 +190,7 @@ Every plant, tariff, carbon and cost parameter lives in the `ASSUMPTIONS` dictio
 ## Verification
 
 - The Round-1 script reproduces `results.json` exactly, and `engine/urjalens/annual.py` reproduces its headline numbers; a test enforces it.
-- The prototype has 796 automated tests (engine, API and WhatsApp bot); results are in `docs/test_report.json`.
+- The prototype has 1,085 automated tests (engine, API and WhatsApp bot); results are in `docs/test_report.json`.
 - The foundry data is simulated. Plant parameters and tariffs are illustrative of an HT industrial foundry consumer in Tamil Nadu, and state tariffs vary. The analytics were also run on real meter data (UCI steel plant), where the whole-facility M&V fit **does not** meet ASHRAE limits without a production driver; [docs/VALIDATION.md](docs/VALIDATION.md) explains why that is the case for collecting a heat log.
 
 ## Roadmap
