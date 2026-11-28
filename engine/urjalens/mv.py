@@ -20,6 +20,52 @@ ASHRAE_LIMITS = {"monthly": (0.15, 0.05), "hourly": (0.30, 0.10), "daily": (0.25
 # Assumption: the common regression rule of thumb; an optional driver with a
 # higher variance inflation factor is too collinear to identify.
 VIF_MAX = 10.0
+# Assumptions: a day enters the baseline fit or the reporting period only with at
+# least 95% of its incomer minutes; fewer usable days than this is insufficient data.
+COVERAGE_MIN = 0.95
+# Production days must also explain their furnace energy with detected heats
+# (a meter gap inside a heat drops that heat) and have tonnes for most heats.
+HEAT_ENERGY_MIN = 0.97
+HEAT_LOG_MIN = 0.90
+MIN_BASELINE_DAYS = 6
+MIN_REPORTING_DAYS = 1
+FIT_LABEL = "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)"
+FIT_FAIL_LABEL = "Does not meet prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)"
+
+
+def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tuple[pd.Series, list[dict]]:
+    """Mask of usable complete days and the excluded days with their reason.
+
+    A day is excluded when its incomer coverage is below ``min_coverage``; or,
+    on a production day, when no tonnage was matched, when detected heats explain
+    less than ``HEAT_ENERGY_MIN`` of furnace kWh (a gap dropped a heat), or when
+    fewer than ``HEAT_LOG_MIN`` of heats have a logged tonnage.
+    """
+    if daily.empty:
+        return pd.Series(dtype=bool), []
+    ones = pd.Series(1.0, index=daily.index)
+    num = lambda col, default: pd.to_numeric(daily[col], errors="coerce").astype(float) if col in daily else default
+    coverage = num("coverage", ones)
+    production = daily["production_day"].astype(bool) if "production_day" in daily else pd.Series(False, index=daily.index)
+    liquid = num("liquid_t", ones * 0)
+    reasons = pd.Series([None] * len(daily), index=daily.index, dtype=object)
+    low = ~(coverage >= min_coverage)
+    reasons[low] = [f"meter coverage {float(c):.1%} < {min_coverage:.0%}" for c in coverage[low]]
+    no_tonnes = production & ~np.isfinite(liquid) & reasons.isna()
+    reasons[no_tonnes] = "production day without matched tonnage"
+    if "heat_kwh" in daily and "kwh_furnace" in daily:
+        furnace = num("kwh_furnace", ones)
+        share = num("heat_kwh", ones) / furnace.where(furnace > 0)
+        gap = production & (share < HEAT_ENERGY_MIN) & reasons.isna()
+        reasons[gap] = [f"detected heats explain {float(v):.1%} of furnace kWh (meter gap inside a heat)" for v in share[gap]]
+    if "heats_matched" in daily and "heats" in daily:
+        heats = num("heats", ones)
+        logged = num("heats_matched", ones) / heats.where(heats > 0)
+        unlogged = production & (logged < HEAT_LOG_MIN) & reasons.isna()
+        reasons[unlogged] = [f"heat log covers {float(v):.0%} of heats" for v in logged[unlogged]]
+    excluded = [{"date": str(daily.at[i, "date"]) if "date" in daily else str(i), "reason": reasons[i]}
+                for i in daily.index[reasons.notna()]]
+    return reasons.isna(), excluded
 
 
 @dataclass
@@ -150,8 +196,12 @@ def fit_baseline(df: pd.DataFrame, target: str = "kwh",
     # effective sample is smaller than the model dimension; disclose n_effective.
     t90 = float(student_t.ppf(0.95, max(1.0, effective - p)))
     cv_limit, nmbe_limit = ASHRAE_LIMITS[resolution]
+    ok = bool(cv <= cv_limit) and bool(abs(nmbe) <= nmbe_limit)
+    label = (FIT_LABEL if ok else FIT_FAIL_LABEL) if resolution == "daily" else (
+        f"{'Meets' if ok else 'Does not meet'} prototype {resolution} fit criteria (CV(RMSE) ≤ {cv_limit:.0%}, NMBE ±{nmbe_limit:.0%})")
     ashrae = {"cv_rmse_ok": bool(cv <= cv_limit), "nmbe_ok": bool(abs(nmbe) <= nmbe_limit),
-              "limits": {"cv_rmse": cv_limit, "nmbe": nmbe_limit}, "resolution": resolution}
+              "limits": {"cv_rmse": cv_limit, "nmbe": nmbe_limit}, "resolution": resolution,
+              "label": label, "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"}
     return BaselineModel(target, chosen, dict(zip(chosen, map(float, coef[1:]))), float(coef[0]),
                          n, p, float(r2), float(adjusted), cv, nmbe, rmse, rho, effective, t90,
                          ashrae, resolution)
@@ -168,11 +218,11 @@ def verify_savings(model: BaselineModel, reporting: pd.DataFrame,
                    rate_rs_per_kwh: float | pd.Series, date_col: str = "date") -> dict:
     """Avoided energy and two-sided 90% regression uncertainty.
 
-    ASHRAE G14 fractional savings uncertainty:
-    ΔE/E = 1.26*t*CV*sqrt[(n/n′)*(1+2/n)*(1/m)] / |F|,
+    ASHRAE G14 fractional savings uncertainty, autocorrelated form:
+    ΔE/E = 1.26*t*CV*sqrt[(n/n′)*(1+2/n′)*(1/m)] / |F|,
     n′=n*(1-rho)/(1+rho), F=avoided energy / adjusted-baseline energy.
     For cumulative k points, absolute uncertainty is the reporting mean adjusted
-    baseline times 1.26*t*CV*sqrt[(n/n′)*(1+2/n)*k]. Thus bands grow as sqrt(k),
+    baseline times 1.26*t*CV*sqrt[(n/n′)*(1+2/n′)*k]. Thus bands grow as sqrt(k),
     rather than adding the final uncertainty at every point. This assumes a
     stationary residual variance, regular observations and no non-routine change.
     Rates are effective Rs/kWh (including PF/ToD if applicable), not Rs/kVAh.
@@ -201,7 +251,7 @@ def verify_savings(model: BaselineModel, reporting: pd.DataFrame,
     avoided = float(saving.sum())
     fraction = avoided / float(baseline.sum())
     coefficient = 1.26 * model.t_stat_90 * model.cv_rmse * np.sqrt(
-        model.n / model.n_effective * (1 + 2 / model.n))
+        model.n / model.n_effective * (1 + 2 / model.n_effective))
     cumulative_uncertainty = baseline.mean() * coefficient * np.sqrt(np.arange(1, len(frame) + 1))
     absolute = float(cumulative_uncertainty[-1])
     fractional = absolute / abs(avoided) if avoided != 0 else (0.0 if absolute == 0 else float("inf"))

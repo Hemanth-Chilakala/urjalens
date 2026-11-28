@@ -55,6 +55,8 @@ DAILY_COLUMNS = (
     "power_factor",       # kWh / kVAh for the day
     "sec_kwh_per_t_good", # kwh / good_t (NaN on non-production days)
     "coverage",           # share of the day's minutes with incomer data (0..1)
+    "heat_kwh",           # kWh of the day's detected heats (vs kwh_furnace: gaps inside heats)
+    "heats_matched",      # detected heats with a plausible logged tonnage
 )
 
 
@@ -87,6 +89,10 @@ class Finding:
     evidence: list[Evidence] = field(default_factory=list)
     status: ActionStatus = "open"
     provenance: Provenance = "simulated"
+    # "opportunity" (avoidable cost) or "risk" (a possible future charge, e.g. a
+    # demand spike that already set this month's MD). Risks are never summed
+    # into open-opportunity totals.
+    kind: str = "opportunity"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -106,6 +112,15 @@ class ScheduleResult:
     binding_constraints: list[str]
     solve_ms: float
     provenance: Provenance = "modelled"
+    # Reference ("Before") plan: tariff-blind, feasible, nearest the usual start hours.
+    reference_feasible: bool = False
+    reference_status: str = ""
+    reference_violations: list[str] = field(default_factory=list)
+    # The raw configured start hours mapped to slots, and why they are not a valid plan.
+    configured_starts: list[str] = field(default_factory=list)
+    configured_violations: list[str] = field(default_factory=list)
+    heat_slots: int = 0
+    peak_furnace_kwh: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -122,15 +137,21 @@ class CarbonPassport:
     good_t: float
     electricity_kwh_per_t: float
     direct_t_co2_per_t: float           # Scope 1 (site), CBAM "direct"
-    precursor_t_co2_per_t: float        # embedded in pig iron / ferroalloys
+    precursor_t_co2_per_t: float        # CBAM precursors only (pig iron)
     cbam_embedded_t_co2_per_t: float    # direct + precursor (what CBAM counts for iron & steel)
     indirect_t_co2_per_t: float         # Scope 2 electricity (reported for buyers' Scope 3)
-    total_t_co2_per_t: float            # direct + precursor + indirect
+    total_t_co2_per_t: float            # direct + precursor + other upstream + indirect
     grid_ef_t_per_mwh: float
     method: str
     data_quality: dict
     notes: list[str]
     provenance: Provenance = "simulated"
+    other_upstream_t_co2_per_t: float = 0.0   # non-CBAM charge inputs (FeSi/FeSiMg); in total only
+    product_key: str = ""
+    grade: str = ""
+    title: str = "Illustrative supplier emissions worksheet"
+    coverage: dict = field(default_factory=dict)
+    grid_ef_source: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)

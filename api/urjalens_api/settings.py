@@ -17,6 +17,8 @@ class Settings:
     demo_today: str | None = field(default_factory=lambda: os.getenv("DEMO_TODAY") or None)
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
     environment: str = field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
+    # Provenance of gateway ingest: the demo simulator posts twin rows, so "simulated".
+    ingest_provenance: str = field(default_factory=lambda: os.getenv("INGEST_PROVENANCE", "simulated"))
     web_dist: Path = field(default_factory=lambda: ROOT / "web" / "dist")
 
     def __getattr__(self, name):

@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends
-from .common import context, safe
+from .common import context, safe, session
 from .. import services, schemas
 router = APIRouter()
 
 
 @router.get("/overview", response_model=schemas.Overview)
-def overview(ctx=Depends(context)):
-    return safe(services.overview(*ctx))
+def overview(ctx=Depends(context), sid: str = Depends(session)):
+    return safe(services.overview(*ctx, session=sid))

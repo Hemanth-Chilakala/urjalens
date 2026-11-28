@@ -7,26 +7,43 @@ router = APIRouter()
 Period = Literal["last_30d", "reporting", "baseline"]
 
 
+def _product(s, product):
+    try:
+        return services._product_key(s, product)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/carbon/products", response_model=list[schemas.Product])
+def products(ctx=Depends(context)):
+    return safe(services.carbon_products(ctx[0]), "assumption")
+
+
 @router.get("/carbon/passport.pdf")
-def pdf(period: Period = "last_30d", product: str = "default", ctx=Depends(context)):
+def pdf(period: Period = "last_30d", product: str = "sg_fitting", ctx=Depends(context)):
     s, now = ctx
+    key = _product(s, product)
+
     def baseline_object():
         # The comparison is optional: an unavailable baseline never blocks the PDF.
         try:
-            return services.passport_object(s, now, "baseline", product)[0]
+            return services.passport_object(s, now, "baseline", key)[0]
         except ValueError:
             return None
-    baseline = None if period == "baseline" else s.cached(("passport_baseline_object", now, product), baseline_object)
+    baseline = None if period == "baseline" else s.cached(("passport_baseline_object", now, key), baseline_object)
+
     def build():
-        p, _, _, _ = services.passport_object(s, now, period, product)
+        p, _, _, _ = services.passport_object(s, now, period, key)
         if p is None:
-            raise HTTPException(422, "No complete matched heats in the requested period")
+            raise HTTPException(422, "No complete matched heats of this grade in the requested period")
         return passport_pdf(p, s.cfg, baseline)
-    key = ("passport_pdf", now, period, product, baseline is not None)
-    return Response(s.cached(key, build), media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="UrjaLens_Carbon_Passport_{period}.pdf"'})
+    cache_key = ("passport_pdf", now, period, key, baseline is not None)
+    return Response(s.cached(cache_key, build), media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="UrjaLens_Carbon_Passport_{"" if key == s.cfg.carbon.default_product else key + "_"}{period}.pdf"'})
 
 
 @router.get("/carbon/passport", response_model=schemas.CarbonPassport)
-def passport(period: Period = "last_30d", product: str = "default", ctx=Depends(context)):
+def passport(period: Period = "last_30d", product: str = "sg_fitting", ctx=Depends(context)):
     s, now = ctx
-    return safe(s.cached(("passport_response", now, period, product), lambda: services.passport(s, now, period, product)))
+    key = _product(s, product)
+    return safe(s.cached(("passport_response", now, period, key), lambda: services.passport(s, now, period, key)))

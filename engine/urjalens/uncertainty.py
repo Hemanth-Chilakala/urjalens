@@ -7,28 +7,23 @@ from typing import Callable
 
 import numpy as np
 
-from .annual import STEPS, STEPS_PER_HOUR, _heat_hours, _summary, build_day, evaluate
+from .annual import _heat_hours, _summary, baseline_heat_hours, bill_from_profiles, evaluate
 from .config import DEFAULT, PlantConfig
-from .tariff import tod_multiplier
 
 PARAM_LABELS = {
     "furnace_sec_after": "Furnace SEC after (kWh/t liquid metal)",
     "leak_share_after": "Compressed-air leak share after",
     "cooling_kw_after": "Cooling power after (kW)",
     "power_factor_after": "Power factor after",
-    "solar_multiplier": "Solar-hours tariff multiplier",
-    "peak_multiplier": "Peak-hours tariff multiplier",
-    "adoption_factor": "Sustained operational adoption",
+    "peak_multiplier": "Peak-band tariff multiplier",
+    "adoption_factor": "Share of furnace, leak, cooling and lighting gains sustained",
 }
 
 
 def _evaluator(cfg: PlantConfig) -> Callable[[dict[str, float]], dict]:
-    """Cache invariant baseline profiles, retaining the tariff-specific bill."""
-    baseline = evaluate(cfg.baseline, cfg.loads.baseline_heat_start_hours, cfg)
-    idle = sum(build_day(cfg.baseline, cfg.loads.baseline_heat_start_hours, cfg, production=False).values())
-    annual_profile = (baseline["_profile_prod"] * cfg.plant.production_days_per_year
-                      + idle * cfg.plant.non_production_days_per_year) / STEPS_PER_HOUR
-    hours = np.arange(STEPS) / STEPS_PER_HOUR
+    """Cache invariant baseline profiles, re-pricing them at each draw's tariff."""
+    baseline = evaluate(cfg.baseline, baseline_heat_hours(cfg), cfg)
+    prod, idle = baseline["_profile_prod"], baseline["_profile_idle"]
 
     def trial(values: dict[str, float]) -> dict:
         a = values["adoption_factor"]
@@ -45,14 +40,9 @@ def _evaluator(cfg: PlantConfig) -> Callable[[dict[str, float]], dict]:
             cooling_kw=adopted("cooling_kw", values["cooling_kw_after"]),
             night_lighting_kw=adopted("night_lighting_kw", cfg.urjalens.night_lighting_kw),
             power_factor=values["power_factor_after"])
-        varied = cfg.with_tariff(solar_multiplier=values["solar_multiplier"],
-                                 peak_multiplier=values["peak_multiplier"])
+        varied = cfg.with_tariff(peak_multiplier=values["peak_multiplier"])
         # PF, scheduling and switch-off/interlock booleans are one-off adopted fixes.
-        tod = np.array([tod_multiplier(h, varied.tariff) for h in hours])
-        energy_cost = float((annual_profile * tod).sum() / cfg.baseline.power_factor
-                            * varied.tariff.energy_rs_per_kvah)
-        before = {**baseline, "energy_cost_rs": energy_cost,
-                  "total_cost_rs": energy_cost + baseline["demand_cost_rs"]}
+        before = {**baseline, **bill_from_profiles(prod, idle, cfg.baseline.power_factor, varied)}
         final = evaluate(after, _heat_hours(varied, after), varied)
         return _summary(before, final, varied)
 
@@ -87,7 +77,11 @@ def monte_carlo(cfg: PlantConfig = DEFAULT, draws: int | None = None, seed: int 
         result = trial({param: float(sample[i]) for param, sample in samples.items()})
         for metric in metrics:
             values[metric][i] = result[metric]
-    output = {"draws": draws, "seed": seed, "inputs": inputs, "provenance": "modelled"}
+    output = {"draws": draws, "seed": seed, "inputs": inputs, "provenance": "modelled",
+              "tariff": cfg.tariff.name, "label": f"{draws:,} of {draws:,} assumed draws",
+              "basis": ("Independent triangular draws over the stated input ranges on the annual model; "
+                        "percentiles describe those assumptions, not a confidence interval. PF tuning, "
+                        "scheduling and switch-off/interlock are treated as adopted in every draw.")}
     for metric, sample in values.items():
         method = "linear" if np.isfinite(sample).all() else "inverted_cdf"
         quantiles = np.quantile(sample, [0.1, 0.5, 0.9], method=method)

@@ -7,23 +7,19 @@ from datetime import date
 
 import numpy as np
 import pandas as pd
-from scipy.signal import lfilter
 
 from .config import ALL_COLUMNS, CHANNELS, DEFAULT, PlantConfig
-from .dp import schedule_heats_dp
+from .cycle import RAMP_MIN_RANGE, THERMAL_LOSS_AFTER_KWH_PER_T, THERMAL_LOSS_BASE_KWH_PER_T
+from .cycle import melt_hold_profile as _profile
 from .model import HEAT_LOG_COLUMNS
-from .tariff import tod_multiplier
 
-# Assumptions: unmodelled charge/shell losses, calibrated against Round-1 liquid SEC.
-THERMAL_LOSS_BASE_KWH_PER_T = 22.0
-THERMAL_LOSS_AFTER_KWH_PER_T = 8.0
+# Thermal losses (calibrated against Round-1 liquid SEC) and the ramp live in cycle.py.
 # Assumptions: start jitter and operator tap-log uncertainty, in minutes.
 START_JITTER_SD_MIN = 8.0
 START_JITTER_CLIP_MIN = 15.0
 LOG_JITTER_SD_MIN = 3.0
 LOG_JITTER_CLIP_MIN = 5.0
-# Assumptions: ramp duration, loaded compressor duty and cycle length.
-RAMP_MIN_RANGE = (2, 3)
+# Assumptions: loaded compressor duty and cycle length.
 COMPRESSOR_SHIFT_DUTY = 0.96
 COMPRESSOR_CYCLE_MIN = 20
 # Assumptions: APFC episodes and demo faults are deliberate validation scenarios.
@@ -54,33 +50,27 @@ class TwinDataset:
     cfg: PlantConfig
 
 
-def _profile(rng, energy, power, ramp_n, hold, cfg):
-    """Conserve thermal melt energy while pauses lengthen the heat (assumptions)."""
-    ramp = power * np.arange(1, ramp_n + 1) / (ramp_n + 1)
-    pauses = []
-    for _ in range(int(rng.integers(2, 5))):
-        off = rng.random() < 0.30
-        length = int(rng.integers(2, 7 if off else 6))
-        pauses.append(np.full(length, rng.uniform(0, 25) if off else power * rng.uniform(.25, .60)))
-    remainder = energy * 60 - ramp.sum() - sum(v.sum() for v in pauses)
-    count = max(4, int(np.ceil(remainder / power)))
-    wander = lfilter([1], [1, -.88], rng.normal(0, .006, count))
-    full = power * np.clip(1 + wander + rng.normal(0, .006, count), .97, 1.03)
-    full *= remainder / full.sum()
-    cuts = np.linspace(5, count - 5, len(pauses)).astype(int)
-    parts, cursor = [ramp], 0
-    for cut, pause in zip(cuts, pauses):
-        parts.extend((full[cursor:cut], pause))
-        cursor = cut
-    parts.append(full[cursor:])
-    melt = np.concatenate(parts)
-    lo, hi = cfg.twin.hold_kw_range
-    holding = np.clip(rng.uniform(lo + 20, hi - 20) +
-                      lfilter([1], [1, -.8], rng.normal(0, 8, hold)), lo, hi)
-    if hold >= 5 and rng.random() < .35:
-        a = int(rng.integers(1, hold - 2))
-        holding[a:a + int(rng.integers(1, 4))] = rng.uniform(0, 20)
-    return melt, holding
+_PLAN_CACHE: dict = {}
+
+
+def scheduler_plan_minutes(cfg: PlantConfig, n_heats: int) -> list[int]:
+    """Start minutes of the scheduler's MILP plan for ``n_heats`` (cached per count).
+
+    Uses the static base-load forecast and the planning heat cycle, so the twin
+    follows the same plan the Scheduler page shows for a typical day.
+    """
+    from .scheduler import inputs_from_config, optimise
+    key = (repr(cfg), n_heats)
+    if key not in _PLAN_CACHE:
+        inp = inputs_from_config(cfg, date(2026, 11, 2), n_heats=n_heats)
+        inp.baseline_starts = []          # the twin needs the plan only, not a reference
+        result = optimise(inp, time_limit_s=5.0)
+        if result.status not in ("optimal", "time_limit") or len(result.starts) != n_heats:
+            raise ValueError(f"No feasible scheduler plan for {n_heats} heats")
+        _PLAN_CACHE[key] = [pd.Timestamp(s).hour * 60 + pd.Timestamp(s).minute for s in result.starts]
+        if len(_PLAN_CACHE) > 64:
+            _PLAN_CACHE.pop(next(iter(_PLAN_CACHE)))
+    return list(_PLAN_CACHE[key])
 
 
 def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDataset:
@@ -145,12 +135,11 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
         if production:
             counts, probs = zip(*t.heats_per_day_dist.items())
             n = int(rng.choice(counts, p=probs))
-            if day_no >= t.adopt_scheduler_day:
+            follows_plan = day_no >= t.adopt_scheduler_day
+            if follows_plan:
+                # After adoption the shop follows the scheduler's MILP plan.
                 if n not in schedule_cache:
-                    kwh_heat = cfg.urjalens.furnace_sec_kwh_per_t * p.tonnes_per_heat
-                    schedule_cache[n] = schedule_heats_dp(n, lambda h: kwh_heat * tod_multiplier(h, cfg.tariff),
-                        cfg.scheduler.moulds_initial_stock_heats, cfg.scheduler.mould_buffer_max_heats,
-                        p.shift_start_hour, p.shift_end_hour)
+                    schedule_cache[n] = [m / 60 for m in scheduler_plan_minutes(cfg, n)]
                 targets = schedule_cache[n]
             else:
                 targets = sorted(list(cfg.loads.baseline_heat_start_hours) + ([13] if n > len(cfg.loads.baseline_heat_start_hours) else []))[:n]
@@ -170,18 +159,33 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
                 ramp_n = int(rng.integers(*RAMP_MIN_RANGE))
                 melt, hold_values = _profile(rng, melt_energy, power, ramp_n, hold, cfg)
                 profiles.append((target, tonnes, grade, melt, hold_values, hold, hi))
-            # Pack backwards only where needed, so actual pause durations fit the
-            # operating day on one power supply. The scheduler still has work to do.
-            latest = min(1435, p.shift_end_hour * 60 + (90 if phase == "baseline" else 0))
             placements = []
-            for target, tonnes, grade, melt, hold_values, hold, hi in reversed(profiles):
-                values = np.r_[melt, hold_values]
-                jitter = np.clip(rng.normal(0, START_JITTER_SD_MIN), -START_JITTER_CLIP_MIN, START_JITTER_CLIP_MIN)
-                start = min(int(round(target * 60 + jitter)), latest - len(values))
-                placements.append((start, tonnes, grade, melt, hold_values, hold, hi))
-                latest = start - int(rng.integers(t.tap_off_min_range[0], t.tap_off_min_range[1] + 1))
-            if placements and placements[-1][0] < 0:
-                raise ValueError("Production cannot fit in the local day")
+            if follows_plan:
+                # Place forward from the plan starts: never before the shift
+                # starts; long heats push later heats back, and an overrun can
+                # spill past the shift end (about 22:30 at most in practice).
+                earliest = p.shift_start_hour * 60
+                for target, tonnes, grade, melt, hold_values, hold, hi in profiles:
+                    values = np.r_[melt, hold_values]
+                    jitter = np.clip(rng.normal(0, START_JITTER_SD_MIN / 2), 0, START_JITTER_CLIP_MIN / 2)
+                    start = max(int(round(target * 60 + jitter)), earliest)
+                    placements.append((start, tonnes, grade, melt, hold_values, hold, hi))
+                    earliest = start + len(values) + int(rng.integers(t.tap_off_min_range[0], t.tap_off_min_range[1] + 1))
+                if placements and placements[-1][0] + len(placements[-1][3]) + len(placements[-1][4]) > 1440:
+                    raise ValueError("Production cannot fit in the local day")
+                placements.reverse()
+            else:
+                # Baseline: pack backwards only where needed, so actual pause
+                # durations fit the operating day on one power supply.
+                latest = min(1435, p.shift_end_hour * 60 + (90 if phase == "baseline" else 0))
+                for target, tonnes, grade, melt, hold_values, hold, hi in reversed(profiles):
+                    values = np.r_[melt, hold_values]
+                    jitter = np.clip(rng.normal(0, START_JITTER_SD_MIN), -START_JITTER_CLIP_MIN, START_JITTER_CLIP_MIN)
+                    start = min(int(round(target * 60 + jitter)), latest - len(values))
+                    placements.append((start, tonnes, grade, melt, hold_values, hold, hi))
+                    latest = start - int(rng.integers(t.tap_off_min_range[0], t.tap_off_min_range[1] + 1))
+                if placements and placements[-1][0] < 0:
+                    raise ValueError("Production cannot fit in the local day")
             inject_dispatch_delay = phase == "baseline" and len(profiles) == 10 and not peak_event_recorded
             for start, tonnes, grade, melt, hold_values, hold, hi in reversed(placements):
                 if inject_dispatch_delay and hi >= len(profiles) - 3:
@@ -235,7 +239,12 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
         block[:, ci["dust_collector"]] *= 1 + .16 * clog_progress
         if di == sunday_fault:
             event("sunday_compressor", "off_shift_idle", day, day + pd.Timedelta(days=1), "compressor", leak_kw + unload_kw, "Compressor left on over Sunday")
-            event("air_leaks", "compressor_leak", day, day + pd.Timedelta(days=1), "compressor", leak_kw, "No useful air demand on Sunday")
+            # Leaks are priced during production shifts (night idle belongs to the
+            # off-shift finding), so the leak truth is the next production shift.
+            nxt = day + pd.Timedelta(days=1)
+            event("air_leaks", "compressor_leak", nxt + pd.Timedelta(hours=p.shift_start_hour),
+                  nxt + pd.Timedelta(hours=p.shift_end_hour), "compressor", leak_kw,
+                  "Baseline leaks waste air during the production shift")
         if day_no < t.adopt_cooling_interlock_day:
             block[:, ci["cooling"]] = cfg.baseline.cooling_kw
         elif day_heats:
@@ -270,7 +279,8 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
         block[:, ci["incomer_kw"]] = block[:, :len(CHANNELS)].sum(axis=1) * (1 + p.unmetered_share)
         if di == demo_hold_day and day_heats:
             a = int((day_heats[0][5] - day).total_seconds() / 60) - 20
-            a = max(0, (a // cfg.tariff.md_interval_min) * cfg.tariff.md_interval_min)
+            # Two loads started together: only after 06:00, when the sand plant runs.
+            a = max(p.shift_start_hour * 60, (a // cfg.tariff.md_interval_min) * cfg.tariff.md_interval_min)
             b = a + cfg.tariff.md_interval_min
             target_kw = DEMAND_EVENT_CD_SHARE * p.contract_demand_kva * pf[a:b]
             extra = np.maximum(0, target_kw - block[a:b, ci["incomer_kw"]])

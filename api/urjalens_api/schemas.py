@@ -53,13 +53,15 @@ class Finding(Numeric):
     evidence: list[Evidence]
     status: ActionStatus
     assignee: str | None
+    kind: Literal["opportunity", "risk"] = "opportunity"
 
 
 class Band(Numeric):
     start: str
     end: str
-    band: Literal["solar", "peak", "normal"]
+    band: Literal["peak", "night", "solar", "normal"]
     multiplier: float
+    label: str | None = None
 
 
 SeriesPoint = dict[str, str | int | float | None]
@@ -154,8 +156,12 @@ class ScheduleResult(Numeric):
 
 
 class Schedule(Numeric):
+    plan_id: str
     day: str
+    rolled_from: str | None = None
     inputs: Numeric
+    heat_cycle: Numeric
+    reference: Numeric
     result: ScheduleResult
     baseline_slots: list[dict[str, Any]]
     optimised_slots: list[dict[str, Any]]
@@ -165,6 +171,8 @@ class Schedule(Numeric):
 
 
 class MV(Numeric):
+    status: Literal["ok", "insufficient_data"]
+    excluded_days: list[dict[str, Any]]
     model: Numeric | None
     baseline_period: dict[str, Any]
     reporting_period: dict[str, Any]
@@ -211,10 +219,20 @@ class Renewables(Numeric):
 
 
 class Impact(Numeric):
+    scenarios: list[dict[str, Any]]
+    ladder: list[dict[str, Any]]
     round1: dict[str, Any]
     monte_carlo: Numeric
     tornado: list[dict[str, Any]]
     scale: Numeric
+
+
+class Product(Numeric):
+    key: Literal["sg_fitting", "grey_fitting"]
+    product: str
+    cn_code: str
+    grade: str
+    cbam_covered: bool
 
 
 class Validation(Contract):
@@ -246,6 +264,7 @@ class ScheduleRequest(RequestBody):
     power_supplies: int | None = Field(default=None, ge=1, le=4)
     peak_multiplier: float | None = Field(default=None, gt=0, le=5)
     solar_multiplier: float | None = Field(default=None, gt=0, le=5)
+    night_multiplier: float | None = Field(default=None, gt=0, le=5)
 
 
 class RenewablesRequest(RequestBody):

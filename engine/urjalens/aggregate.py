@@ -7,7 +7,7 @@ import pandas as pd
 
 from .config import PlantConfig
 from .model import DAILY_COLUMNS
-from .tariff import _step_hours, rate_rs_per_kvah
+from .tariff import _step_hours, band_mask, rate_rs_per_unit
 
 
 def interpolate_short_gaps(values: pd.Series | pd.DataFrame, max_minutes: float = 5):
@@ -52,11 +52,11 @@ def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFr
     readings = interpolate_short_gaps(readings)
     step = _step_hours(readings.index)
     kva = apparent_kva(readings)
-    hours = readings.index.hour + readings.index.minute / 60
-    peak = (hours >= cfg.tariff.peak_window[0]) & (hours < cfg.tariff.peak_window[1])
+    peak = band_mask(readings.index, cfg.tariff, "peak")
+    billed = readings.incomer_kw if cfg.tariff.billing_unit == "kWh" else kva
     energy = pd.DataFrame({"kwh": readings.incomer_kw * step, "kvah": kva * step,
         "kwh_furnace": readings.furnace * step,
-        "cost_rs": kva * step * rate_rs_per_kvah(readings.index, cfg.tariff),
+        "cost_rs": billed * step * rate_rs_per_unit(readings.index, cfg.tariff),
         "peak_kwh": readings.incomer_kw * step * peak}).resample("1D").sum()
     blocks = kva.resample(f"{cfg.tariff.md_interval_min}min")
     energy["max_demand_kva"] = blocks.mean().where(blocks.count() == cfg.tariff.md_interval_min).resample("1D").max()
@@ -66,10 +66,13 @@ def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFr
     if not h.empty:
         h["tonnes"] = h.tonnes.where(h.tonnes.between(.5, 3))
         h["date"] = pd.DatetimeIndex(h.start).tz_convert(cfg.plant.timezone).date
-        production = h.groupby("date").agg(heats=("heat_id", "count"), liquid_t=("tonnes", lambda x: x.sum(min_count=1)))
+        production = h.groupby("date").agg(heats=("heat_id", "count"), liquid_t=("tonnes", lambda x: x.sum(min_count=1)),
+                                           heat_kwh=("kwh", "sum"), heats_matched=("tonnes", "count"))
         energy = energy.join(production, on="date")
     else:
-        energy["heats"], energy["liquid_t"] = 0, 0.0
+        energy["heats"], energy["liquid_t"], energy["heat_kwh"], energy["heats_matched"] = 0, 0.0, 0.0, 0
+    energy["heat_kwh"] = energy.heat_kwh.fillna(0.0)
+    energy["heats_matched"] = energy.heats_matched.fillna(0).astype(int)
     energy["heats"] = energy.heats.fillna(0).astype(int)
     energy["production_day"] = energy.heats > 0
     energy.loc[~energy.production_day, "liquid_t"] = 0.0

@@ -38,7 +38,8 @@ def main(argv=None):
         if args.command == "build-demo":
             print(json.dumps(dict(db=state.settings.db_path, today=str(state.today), warm=state.warm, startup_ms=state.startup_ms), indent=2))
         else:
-            result = dict(round1=state.round1["summary"], conservative=state.round1["conservative"], monte_carlo={k: v for k, v in state.mc.items() if k not in ("histogram", "inputs")},
+            result = dict(tn_ht=state.tn["summary"], tn_ht_conservative={k: v for k, v in state.tn["conservative"].items() if k != "measures"},
+                round1=state.round1["summary"], conservative=state.round1["conservative"], monte_carlo={k: v for k, v in state.mc.items() if k not in ("histogram", "inputs")},
                 mv_verified={k: v for k, v in state.verified.items() if k not in ("series", "model")}, detection=state.detection, detectives=state.detective_scores,
                 uci=dict(dataset=state.uci["dataset"], mv={k: state.uci["mv"][k] for k in ("features", "n", "r2", "cv_rmse", "nmbe", "ashrae", "provenance", "note")}))
             print(json.dumps(jsonsafe(result), indent=2, ensure_ascii=True, allow_nan=False))

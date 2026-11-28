@@ -3,7 +3,7 @@ from dataclasses import asdict, replace
 import numpy as np
 import pytest
 
-from urjalens.annual import _heat_hours, _summary, evaluate, round1_results
+from urjalens.annual import _heat_hours, _summary, baseline_heat_hours, evaluate, round1_results, tn_results
 from urjalens.config import DEFAULT
 from urjalens.uncertainty import PARAM_LABELS, _evaluator, monte_carlo, tornado
 
@@ -18,6 +18,8 @@ def test_seed_and_probability_summary(distribution):
     assert distribution != monte_carlo(draws=400, seed=8)
     assert distribution["draws"] == 400
     assert distribution["provenance"] == "modelled"
+    assert distribution["label"] == "400 of 400 assumed draws"
+    assert distribution["tariff"].startswith("TN HT")
     assert sum(distribution["histogram"]["counts"]) == 400
     assert len(distribution["histogram"]["bin_edges"]) == len(distribution["histogram"]["counts"]) + 1
     assert 0 <= distribution["prob_payback_under_12_months"] <= 1
@@ -28,7 +30,8 @@ def test_seed_and_probability_summary(distribution):
 
 
 def test_p50_is_plausible(distribution):
-    results = round1_results()
+    # Monte Carlo runs on the TN config, so compare with the TN scenario.
+    results = tn_results()
     # Independent triangular assumptions include partial adoption and ToD spread.
     # ±5% of the endpoints allows sampling error without accepting a base-case
     # claim in excess of the fully adopted package or near-zero model savings.
@@ -46,14 +49,15 @@ def test_cached_baseline_matches_full_evaluation_and_adoption():
     cfg = DEFAULT
     before = asdict(cfg)
     values = {param: getattr(cfg.uncertainty, param)[1] for param in PARAM_LABELS}
-    values.update(adoption_factor=0.0, solar_multiplier=0.82, peak_multiplier=1.24)
-    varied = cfg.with_tariff(solar_multiplier=0.82, peak_multiplier=1.24)
+    values.update(adoption_factor=0.0, peak_multiplier=1.18)
+    varied = cfg.with_tariff(peak_multiplier=1.18)
+    assert varied.tariff.multiplier_of("peak") == 1.18
     # At zero operational adoption, continuous gains vanish while switch-offs,
     # interlock, PF and scheduling stay adopted.
     after = replace(cfg.urjalens, furnace_sec_kwh_per_t=cfg.baseline.furnace_sec_kwh_per_t,
                     compressor_leak_share=cfg.baseline.compressor_leak_share,
                     cooling_kw=cfg.baseline.cooling_kw, night_lighting_kw=cfg.baseline.night_lighting_kw)
-    expected = _summary(evaluate(cfg.baseline, cfg.loads.baseline_heat_start_hours, varied),
+    expected = _summary(evaluate(cfg.baseline, baseline_heat_hours(cfg), varied),
                         evaluate(after, _heat_hours(varied, after), varied), varied)
     actual = _evaluator(cfg)(values)
     for key in expected:

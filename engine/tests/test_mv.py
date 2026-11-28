@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from scipy.stats import t as student_t
 
-from urjalens.mv import fit_baseline, predict, verify_savings
+from urjalens.mv import FIT_LABEL, coverage_gate, fit_baseline, predict, verify_savings
 
 
 def synthetic(n=180, seed=42, serial=False):
@@ -89,6 +89,9 @@ def test_acceptance_limits(resolution, cv, nmbe):
     model = fit_baseline(df, resolution=resolution, try_extra=())
     assert model.ashrae["limits"] == {"cv_rmse": cv, "nmbe": nmbe}
     assert model.ashrae["cv_rmse_ok"] and model.ashrae["nmbe_ok"]
+    assert "prototype" in model.ashrae["label"] and "Guideline 14" not in model.ashrae["label"]
+    if resolution == "daily":
+        assert model.ashrae["label"] == FIT_LABEL
 
 
 def test_known_ten_percent_savings_and_uncertainty_formula():
@@ -100,8 +103,9 @@ def test_known_ten_percent_savings_and_uncertainty_formula():
     assert result["avoided_pct"] == pytest.approx(0.1)
     assert result["avoided_kwh"] == pytest.approx(predict(model, report).sum() * .1)
     assert result["avoided_rs"] == pytest.approx(result["avoided_kwh"] * 8)
+    # ASHRAE autocorrelated form: (n/n')(1 + 2/n').
     formula = (1.26 * model.t_stat_90 * model.cv_rmse * np.sqrt(
-        (model.n / model.n_effective) * (1 + 2 / model.n) / len(report)) / .1)
+        (model.n / model.n_effective) * (1 + 2 / model.n_effective) / len(report)) / .1)
     assert result["fractional_uncertainty_90"] == pytest.approx(formula)
     assert result["absolute_uncertainty_kwh_90"] == pytest.approx(formula * result["avoided_kwh"])
     assert result["meets_50pct_rule"]
@@ -181,3 +185,17 @@ def test_clear_validation_errors():
         verify_savings(model, df.iloc[:0], 8)
     with pytest.raises(ValueError, match="aligned"):
         verify_savings(model, reporting(model), pd.Series([8.]))
+
+
+def test_coverage_gate_lists_exclusions():
+    df, _ = synthetic(n=20)
+    df["coverage"] = 1.0
+    df.loc[3, "coverage"] = 0.94
+    df.loc[5, "coverage"] = 0.95
+    df.loc[8, "liquid_t"] = np.nan                    # production day without matched tonnage
+    mask, excluded = coverage_gate(df)
+    assert not mask[3] and mask[5] and not mask[8] and mask.sum() == 18
+    assert [e["date"] for e in excluded] == [str(df.date[3]), str(df.date[8])]
+    assert "94.0%" in excluded[0]["reason"] and "tonnage" in excluded[1]["reason"]
+    empty_mask, none = coverage_gate(df.iloc[:0])
+    assert len(empty_mask) == 0 and none == []

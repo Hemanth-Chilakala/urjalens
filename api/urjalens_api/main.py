@@ -73,7 +73,7 @@ def create_app(settings: Settings | None = None):
         return JSONResponse({"detail": jsonsafe(jsonable_encoder(exc.errors()))}, status_code=422)
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     if settings.environment.lower() == "development":
-        app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Api-Key"])
+        app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Api-Key", "X-Demo-Session"])
     for module in (health, plant, overview, timeseries, heats, actions, schedule, mv, carbon, renewables, impact, validation, ingest, whatsapp, demo):
         app.include_router(module.router, prefix="/api", tags=[module.__name__.rsplit(".", 1)[-1]])
 

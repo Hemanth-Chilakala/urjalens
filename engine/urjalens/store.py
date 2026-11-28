@@ -21,6 +21,15 @@ ACTION_STATUSES = frozenset(("open", "assigned", "done", "dismissed"))
 WRITE_CHUNK_ROWS = 10_000
 
 
+def session_key(session: str | None, key: str) -> str:
+    """Prefix a store key with its demo session: ``"{session}|{key}"``."""
+    if session is None:
+        return key
+    if not isinstance(session, str) or not session or "|" in session:
+        raise ValueError("Invalid session id")
+    return f"{session}|{key}"
+
+
 def _identifier(name: str) -> str:
     if not isinstance(name, str) or not name or "\x00" in name:
         raise ValueError("Invalid SQL identifier")
@@ -75,7 +84,8 @@ class Store:
             "CREATE TABLE IF NOT EXISTS entity_schema (name TEXT PRIMARY KEY, schema_json TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS actions (action_id TEXT PRIMARY KEY, status TEXT NOT NULL, assignee TEXT, note TEXT, updated_at TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, direction TEXT NOT NULL, phone TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, payload TEXT, created_at TEXT NOT NULL)",
-            "CREATE INDEX IF NOT EXISTS messages_phone_id ON messages(phone, id)"]
+            "CREATE INDEX IF NOT EXISTS messages_phone_id ON messages(phone, id)",
+            "CREATE TABLE IF NOT EXISTS processed_messages (message_id TEXT PRIMARY KEY, seen_at TEXT NOT NULL)"]
         with self._lock, self._conn:
             for sql in statements:
                 self._conn.execute(sql)
@@ -217,21 +227,48 @@ class Store:
         return json.loads(row[0]) if row else default
 
     def upsert_action(self, action_id: str, status: str, assignee: str | None = None,
-                      note: str | None = None) -> None:
-        """Update workflow state; omitted assignee/note preserve previous values."""
+                      note: str | None = None, session: str | None = None) -> None:
+        """Update workflow state; omitted assignee/note preserve previous values.
+
+        With ``session`` the state is stored under ``"{session}|{action_id}"``.
+        """
         if status not in ACTION_STATUSES:
             raise ValueError(f"Invalid action status: {status}")
+        key = session_key(session, action_id)
         with self._lock, self._conn:
             self._conn.execute("""INSERT INTO actions VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(action_id) DO UPDATE SET status=excluded.status,
                 assignee=COALESCE(excluded.assignee, actions.assignee),
                 note=COALESCE(excluded.note, actions.note), updated_at=excluded.updated_at""",
-                (action_id, status, assignee, note, pd.Timestamp.now(tz="UTC").isoformat()))
+                (key, status, assignee, note, pd.Timestamp.now(tz="UTC").isoformat()))
 
-    def action_states(self) -> dict[str, dict]:
+    def action_states(self, session: str | None = None) -> dict[str, dict]:
+        """All states (raw keys), or one session's states keyed by action id."""
         with self._lock:
             rows = self._conn.execute("SELECT action_id, status, assignee, note, updated_at FROM actions ORDER BY action_id").fetchall()
-        return {row[0]: dict(zip(("status", "assignee", "note", "updated_at"), row[1:])) for row in rows}
+        states = {row[0]: dict(zip(("status", "assignee", "note", "updated_at"), row[1:])) for row in rows}
+        if session is None:
+            return states
+        prefix = session_key(session, "")
+        return {k[len(prefix):]: v for k, v in states.items() if k.startswith(prefix)}
+
+    def claim_message_id(self, message_id: str) -> bool:
+        """Record a provider message ID; False when it was already processed."""
+        if not isinstance(message_id, str) or not message_id:
+            return True
+        with self._lock, self._conn:
+            cursor = self._conn.execute("INSERT OR IGNORE INTO processed_messages VALUES (?, ?)",
+                                        (message_id, pd.Timestamp.now(tz="UTC").isoformat()))
+            return cursor.rowcount == 1
+
+    def reset_session(self, session: str) -> None:
+        """Delete one session's action states, messages and bot memory."""
+        prefix = session_key(session, "")
+        n = len(prefix)
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM actions WHERE substr(action_id, 1, ?) = ?", (n, prefix))
+            self._conn.execute("DELETE FROM messages WHERE substr(phone, 1, ?) = ?", (n, prefix))
+            self._conn.execute("DELETE FROM meta WHERE substr(key, 1, ?) = ?", (n, prefix))
 
     def log_message(self, direction: str, phone: str, lang: str, text: str,
                     payload: dict | None = None) -> int:

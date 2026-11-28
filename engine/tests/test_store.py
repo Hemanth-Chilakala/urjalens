@@ -115,3 +115,29 @@ def test_nan_is_sql_null_and_returns_nan(tmp_path, twin):
         store.write_table("heats", entity)
         assert store._conn.execute("SELECT kwh FROM heats WHERE log_flag='missing_log'").fetchone()[0] is None
         pd.testing.assert_frame_equal(store.read_table("heats"), entity)
+
+
+def test_session_scoped_actions_reset_and_message_dedup(tmp_path):
+    with Store(tmp_path / "s.db") as store:
+        store.upsert_action("a:1", "done", "Ravi", session="demo-aaaaaaaaaaaa")
+        store.upsert_action("a:1", "assigned", "Mani", session="demo-bbbbbbbbbbbb")
+        store.upsert_action("a:2", "open")
+        assert store.action_states("demo-aaaaaaaaaaaa") == {"a:1": store.action_states()["demo-aaaaaaaaaaaa|a:1"]}
+        assert store.action_states("demo-aaaaaaaaaaaa")["a:1"]["status"] == "done"
+        assert store.action_states("demo-bbbbbbbbbbbb")["a:1"]["assignee"] == "Mani"
+        store.set_meta("demo-aaaaaaaaaaaa|bot.lang.x", "ta")
+        store.set_meta("demo-bbbbbbbbbbbb|bot.lang.x", "hi")
+        store.log_message("in", "demo-aaaaaaaaaaaa|p", "en", "hi")
+        store.log_message("in", "demo-bbbbbbbbbbbb|p", "en", "hello")
+        store.reset_session("demo-aaaaaaaaaaaa")
+        assert store.action_states("demo-aaaaaaaaaaaa") == {}
+        assert store.action_states("demo-bbbbbbbbbbbb")["a:1"]["status"] == "assigned"
+        assert "a:2" in store.action_states()
+        assert store.get_meta("demo-aaaaaaaaaaaa|bot.lang.x") is None
+        assert store.get_meta("demo-bbbbbbbbbbbb|bot.lang.x") == "hi"
+        assert not store.messages("demo-aaaaaaaaaaaa|p") and store.messages("demo-bbbbbbbbbbbb|p")
+        with pytest.raises(ValueError):
+            store.upsert_action("x", "open", session="bad|session")
+        assert store.claim_message_id("wamid.1") is True
+        assert store.claim_message_id("wamid.1") is False
+        assert store.claim_message_id("wamid.2") is True

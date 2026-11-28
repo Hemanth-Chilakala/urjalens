@@ -9,7 +9,9 @@ from .aggregate import apparent_kva, interpolate_short_gaps
 from .config import CHANNELS, CHANNEL_LABELS, PlantConfig
 from .heats import HOLD_CEILING_SHARE, MELT_ON_SHARE, OFF_KW
 from .model import Evidence, Finding
-from .tariff import _step_hours, demand_charge_rs, rate_rs_per_kvah
+from .tariff import _step_hours, band_mask, rate_rs_per_unit, tod_band
+
+rate_rs_per_kvah = rate_rs_per_unit  # older name; the unit follows the tariff
 
 # Assumptions: operational alert thresholds; these are rules, not measured plant facts.
 REFERENCE_DAYS = 28
@@ -20,8 +22,7 @@ IDLE_MARGIN_KW = 2.0
 MIN_IDLE_MIN = 30
 LEAK_SHARE_ALERT = 0.18
 PF_ALERT = 0.96
-PF_TARGET = 0.99
-PF_MIN_MIN = 15
+PF_MIN_MIN = 15  # The PF target is the configured after-practice PF (one target).
 DEMAND_ALERT_SHARE = 0.90
 ANOMALY_Z = 4.0
 ANOMALY_MIN_MIN = 30
@@ -107,6 +108,7 @@ def _peak_plan(cfg, day, heats, frame):
             return None
         inp.base_load_kw = base.to_numpy()
         inp.power_factor = float(frame.incomer_kw.sum() / apparent_kva(frame).sum())
+        inp.baseline_starts = []          # the observed day is the comparator, not a reference plan
         result = optimise(inp, time_limit_s=.5)
         # A time-limit incumbent is not an optimum; suppress unsupported savings.
         _PLAN_CACHE[key] = (inp, result)
@@ -117,21 +119,24 @@ def _peak_plan(cfg, day, heats, frame):
         return None
     kva = apparent_kva(frame)
     pf = frame.incomer_kw / kva
-    actual = float((frame.furnace / pf * rate_rs_per_kvah(frame.index, cfg.tariff)).sum() / 60)
+    actual = float((frame.furnace * cfg.tariff.unit_factor(pf) * rate_rs_per_unit(frame.index, cfg.tariff)).sum() / 60)
     origin = day + pd.Timedelta(hours=inp.horizon_start_hour)
     slots = pd.date_range(origin, periods=len(inp.base_load_kw), freq=f"{inp.slot_minutes}min")
-    base_cost = float(np.dot(inp.base_load_kw, rate_rs_per_kvah(slots, cfg.tariff)) * inp.slot_minutes / 60 / inp.power_factor)
+    base_cost = float(np.dot(inp.base_load_kw, rate_rs_per_unit(slots, cfg.tariff)) * inp.slot_minutes / 60
+                      * cfg.tariff.unit_factor(inp.power_factor))
     optimum = result.cost_rs - base_cost
     optimal_starts = pd.DatetimeIndex(result.starts)
+    in_peak = lambda ts: tod_band(ts.hour + ts.minute / 60, cfg.tariff) == "peak"
     # Match sorted starts: which peak heats can actually move to a cheaper band?
     actual_starts = pd.DatetimeIndex(heats.sort_values("start").start)
-    moved = [(a, b) for a, b in zip(actual_starts, optimal_starts)
-             if a.hour >= cfg.tariff.peak_window[0] and b.hour < cfg.tariff.peak_window[0]]
+    moved = [(a, b) for a, b in zip(actual_starts, optimal_starts) if in_peak(a) and not in_peak(b)]
     # A partial-peak heat can save money without moving its start out of peak.
     changed = moved or [(a, b) for a, b in zip(actual_starts, optimal_starts) if abs((a-b).total_seconds()) >= 900]
     destinations = [b.strftime("%H:%M") for _, b in changed]
     move_to = (f"{min(destinations)}\u2013{max(destinations)}" if destinations else "the solver's start slots")
-    peak_required = any(b.hour + b.minute / 60 + inp.heat_slots * inp.slot_minutes / 60 > cfg.tariff.peak_window[0] for b in optimal_starts)
+    heat_span = pd.Timedelta(minutes=inp.heat_slots * inp.slot_minutes)
+    peak_required = any(band_mask(pd.date_range(b, b + heat_span, freq="5min", inclusive="left"), cfg.tariff).any()
+                        for b in optimal_starts)
     return {"avoidable_rs": max(0, actual - optimum), "actual_furnace_cost_rs": actual,
             "optimal_furnace_cost_rs": optimum, "heats_to_move": len(changed), "move_to": move_to,
             "n_heats": len(heats), "mean_heat_kwh": energy, "cycle_min": cycle_min,
@@ -159,7 +164,12 @@ def run_detectives(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig
     # Include history for profiles, MD and interlock context; interpolation can
     # cross a reporting boundary, but cannot bridge a long outage.
     source = interpolate_short_gaps(readings.loc[(readings.index >= lo - pd.Timedelta(days=29)) & (readings.index < end)])
-    visible = _rules(source, heats, cfg, start, end, reference=interpolate_short_gaps(reference) if reference is not None else None)
+    # Price each daily occurrence once over its full evidence: a window that
+    # starts mid-day still evaluates that whole day, then keeps the findings
+    # whose evidence reaches into the window.
+    day_start = max(start.normalize(), source.index[0]) if len(source) else start
+    visible = _rules(source, heats, cfg, day_start, end, reference=interpolate_short_gaps(reference) if reference is not None else None)
+    visible = [f for f in visible if max(pd.Timestamp(e.end) for e in f.evidence) > start]
     if not visible:
         return []
     occurrences = (visible if lo <= source.index[0].normalize() else
@@ -208,7 +218,10 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
     kva = apparent_kva(frame).to_numpy()
     kw = frame.incomer_kw.to_numpy()
     pf = np.divide(kw, kva, out=np.full(n, np.nan), where=kva > 0)
-    rates = rate_rs_per_kvah(idx, cfg.tariff)
+    rates = rate_rs_per_unit(idx, cfg.tariff)
+    # Billed units per kWh at each minute: 1/PF on kVAh billing, 1 on kWh billing.
+    unit = cfg.tariff.unit_factor(pf) * np.ones(n)
+    tariff = cfg.tariff
     day_labels = idx.normalize()
     hours = idx.hour + idx.minute / 60
     shift = (idx.day_of_week != 6) & (hours >= cfg.plant.shift_start_hour) & (hours < cfg.plant.shift_end_hour)
@@ -239,7 +252,7 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
                 evidence.append(Evidence(idx[a].isoformat(), finish.isoformat(), channel,
                     None if billing_only else float(waste[a:b].sum() * step), detail))
             energy = float(waste[accepted].sum() * step)
-            cost_day = float((waste[accepted] / pf[accepted] * rates[accepted]).sum() * step)
+            cost_day = float((waste[accepted] * unit[accepted] * rates[accepted]).sum() * step)
             if direct_cost is not None:
                 cost_day = float(direct_cost)
             monthly = cost_day
@@ -262,10 +275,21 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
             elif detective == "power_factor":
                 values["min_pf"] = float(np.nanmin(pf[accepted]))
                 fact_title = f"Power factor fell to {values['min_pf']:.2f}"
+            elif detective == "cooling_after_run":
+                after = cooling_elapsed[accepted]
+                hours_after = float(np.nanmax(after)) if np.isfinite(after).any() else None
+                values["hours_after_last_heat"] = hours_after
+                values["hours_beyond_after_run"] = duration
+                allowed = cfg.urjalens.cooling_after_run_h
+                # Continuous run from the last heat: count the allowed after-run too.
+                continuous = hours_after is not None and hours_after <= duration + allowed + 0.1
+                ran = duration + allowed if continuous else duration
+                values["hours_run"] = ran
+                fact_title = f"Cooling ran {ran:.1f} h after the last heat"
             actions = {
                 "off_shift_idle": f"Isolate {channel.replace('_', ' ')} at shift end.",
-                "compressor_leak": "Check air leaks and isolate unused lines.",
-                "cooling_after_run": "Restore the pump after-run interlock.",
+                "compressor_leak": "Find and fix air leaks; isolate unused lines.",
+                "cooling_after_run": "Ask maintenance to check the after-run interlock against the furnace OEM's coil-cooling requirement.",
                 "furnace_holding": "Have moulds ready before the next heat.",
                 "power_factor": "Check APFC stages and capacitor fuses.",
                 "max_demand": "Stagger sand-plant and furnace starts.",
@@ -275,32 +299,34 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
             action = actions[detective]
             values["action"] = action
             text = f"{energy / duration:.0f} kW for {duration:.1f} h \u00b7 {rupees(cost_day)} today \u00b7 {action}"
+            if detective == "cooling_after_run":
+                text = f"{energy / duration:.0f} kW \u00b7 {rupees(cost_day)} today \u00b7 {action}"
             if detective in ("power_factor", "peak_melting", "max_demand"):
-                period = "per month avoidable" if detective == "max_demand" else "today"
-                text = f"{rupees(monthly if detective == 'max_demand' else cost_day)} {period} \u00b7 {action}"
+                text = f"{rupees(cost_day)} today \u00b7 {action}"
+                if detective == "max_demand":
+                    text = f"{rupees(monthly)}/month demand-charge risk if repeated \u00b7 {action}"
+                elif detective == "power_factor" and tariff.billing_unit == "kWh":
+                    text = (f"{rupees(cost_day)} today; no TN charge until PF < {tariff.pf_penalty_below:.2f}; raises kVA and losses \u00b7 {action}"
+                            if tariff.pf_penalty_below else f"{rupees(cost_day)} today \u00b7 {action}")
+            kind = "risk" if detective == "max_demand" else "opportunity"
+            values["kind"] = kind
             findings.append(Finding(id=f"{detective}:{root}:{first.date()}", detective=detective,
                 severity="critical" if monthly >= CRITICAL_RS else ("warning" if monthly >= WARNING_RS else "info"),
                 title=fact_title.format(start=first.strftime("%H:%M"), end=last.strftime("%H:%M")), body=text,
                 key=f"finding.{root}", params=values, root_cause=root, channel=channel,
                 rs_per_month=monthly, kwh_per_month=0.0 if billing_only else energy,
-                confidence=confidence, owner_role=owner, evidence=evidence, provenance="simulated"))
+                confidence=confidence, owner_role=owner, evidence=evidence, provenance="simulated", kind=kind))
 
     # A learned floor cannot legitimise a continuously running motor: cap it by
     # the configured safe standby (zero for isolated motors; night lighting after).
-    for channel in ("compressor", "cooling", "lighting"):
+    # Cooling is not an idle-isolation candidate: furnace-coil cooling has one
+    # finding only (cooling_after_run), which never advises isolating it.
+    for channel in ("compressor", "lighting"):
         safe = cfg.urjalens.night_lighting_kw if channel == "lighting" else 0.0
         learned = float(ref[channel].quantile(STANDBY_FLOOR_QUANTILE)) if len(ref) else safe
         floor = min(safe, learned)
         waste = np.maximum(0, frame[channel].to_numpy() - floor)
         mask = no_demand & ~shift & (waste > IDLE_MARGIN_KW)
-        if channel == "cooling":
-            # Cooling is allowed through the configured after-run, including a
-            # furnace cycle on the preceding day or preceding the selected window.
-            source = readings.loc[(readings.index >= pd.Timestamp(start) - pd.Timedelta(days=1)) & (readings.index < end), "furnace"]
-            active = pd.Series(np.where(source.to_numpy() >= OFF_KW, source.index.as_unit("ns").asi8, np.nan), index=source.index).ffill()
-            last_active = active.reindex(idx).to_numpy()
-            elapsed = (idx.as_unit("ns").asi8 - last_active) / 3.6e12
-            mask &= np.isnan(elapsed) | (elapsed > cfg.urjalens.cooling_after_run_h)
         emit("off_shift_idle", f"{channel}_night", channel, waste, mask,
              f"{CHANNEL_LABELS[channel]} ran {{start}}–{{end}} without production",
              f"Isolate {CHANNEL_LABELS[channel].lower()} outside production")
@@ -318,19 +344,27 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
         shift_mean = float(comp[daily_shift].mean()) if daily_shift.any() else cfg.loads.compressor_prod_air_kw
         index = night_mean / max(1, shift_mean)
         if leak_share > LEAK_SHARE_ALERT:
-            # Averaging whole load/unload cycles estimates the persistent leak.
+            # Averaging whole load/unload cycles at no demand estimates the
+            # persistent leak (an idle electrical-load estimate). It is priced
+            # only over production-shift minutes: night idle running is already
+            # priced by off_shift_idle, so the two never overlap.
+            priced = daily & shift & ~no_demand & (comp > 0)
             emit("compressor_leak", "compressor_leaks", "compressor", np.full(n, leak_kw),
-                 daily & no_demand & (comp > 0), f"Air leaks use about {leak_share:.0%} of compressor output",
-                 f"Night/shift energy index {index:.2f}; estimated leaks {leak_share:.0%}, excluding {cfg.loads.compressor_unload_kw:g} kW unload",
-                 params={"leak_index": round(index, 3), "leak_pct": round(leak_share * 100, 1)})
+                 priced, f"Air leaks: about {leak_share:.0%} of compressor load",
+                 f"No-demand/shift index {index:.2f}; leaks about {leak_share:.0%} (idle electrical-load estimate), priced in shift only",
+                 params={"leak_index": round(index, 3), "leak_pct": round(leak_share * 100, 1), "leak_kw": leak_kw,
+                         "basis": "Leak kW = mean no-demand compressor kW minus unload kW, priced at the observed ToD rate during production-shift minutes only; night idle running belongs to the off-shift finding."})
 
     cooling_mask = (furnace < OFF_KW) & (frame.cooling.to_numpy() > IDLE_MARGIN_KW)
     source = readings.loc[(readings.index >= pd.Timestamp(start) - pd.Timedelta(days=1)) & (readings.index < end), "furnace"]
     last_active = pd.Series(np.where(source.to_numpy() >= OFF_KW, source.index.as_unit("ns").asi8, np.nan), index=source.index).ffill().reindex(idx).to_numpy()
-    elapsed = (idx.as_unit("ns").asi8 - last_active) / 3.6e12
-    cooling_mask &= np.isnan(elapsed) | (elapsed > cfg.urjalens.cooling_after_run_h)
+    cooling_elapsed = (idx.as_unit("ns").asi8 - last_active) / 3.6e12
+    cooling_mask &= np.isnan(cooling_elapsed) | (cooling_elapsed > cfg.urjalens.cooling_after_run_h)
     emit("cooling_after_run", "cooling_night", "cooling", frame.cooling.to_numpy(), cooling_mask,
-         "Cooling stayed on beyond its allowed after-run", f"Stop cooling {cfg.urjalens.cooling_after_run_h:g} h after the final heat")
+         "Cooling ran after the last heat",
+         "Ask maintenance to check the after-run interlock against the furnace OEM's coil-cooling requirement",
+         params={"allowed_after_run_h": cfg.urjalens.cooling_after_run_h,
+                 "basis": f"Cooling minutes more than {cfg.urjalens.cooling_after_run_h:g} h after the last furnace activity, priced at the observed ToD rate. The OEM coil-cooling requirement decides what is safe to stop; this is not advice to isolate cooling."})
 
     selected = heats.loc[(heats.end > pd.Timestamp(start)) & (heats.start < pd.Timestamp(end))] if len(heats) else heats
     target_hold = cfg.twin.hold_median_min_after
@@ -365,7 +399,7 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
         plan = _peak_plan(cfg, day, daily_heats, frame.loc[daily])
         if plan is None or plan["avoidable_rs"] < 500:
             continue
-        peak_mask = daily & (hours >= cfg.tariff.peak_window[0]) & (hours < cfg.tariff.peak_window[1]) & (furnace > cfg.plant.furnace_power_kw * MELT_ON_SHARE)
+        peak_mask = daily & band_mask(idx, tariff, "peak") & (furnace > cfg.plant.furnace_power_kw * MELT_ON_SHARE)
         if not peak_mask.any():
             continue
         detail = f"Move {plan['heats_to_move']} heats to {plan['move_to']}; follow the mould-ready plan."
@@ -374,16 +408,39 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
              owner="production", minimum=1, billing_only=True,
              params={**plan, "cost_override": plan["avoidable_rs"]})
 
-    penalty_kw = kw * np.maximum(0, 1 / pf - 1 / PF_TARGET) * pf
+    pf_target = cfg.urjalens.power_factor
+    penalty_kw = kw * np.maximum(0, 1 / pf - 1 / pf_target) * pf
     kvar_step = float(frame.incomer_kvar.diff().abs().max())
-    emit("power_factor", "apfc_stage", "incomer_kvar", penalty_kw, (pf < PF_ALERT) & (kw > 1),
-         f"Power factor fell to {np.nanmin(pf):.2f}", f"PF below {PF_ALERT:.2f}; compare with {PF_TARGET:.2f}; largest kvar step {kvar_step:.0f}",
-         owner="electrical", minimum=PF_MIN_MIN, billing_only=True,
-         params={"pf_target": PF_TARGET, "min_pf": round(float(np.nanmin(pf)), 3), "kvar_step": round(kvar_step, 1)})
+    pf_mask = (pf < PF_ALERT) & (kw > 1)
+    pf_params = {"pf_target": pf_target, "min_pf": round(float(np.nanmin(pf)), 3) if np.isfinite(pf).any() else None,
+                 "kvar_step": round(kvar_step, 1), "billing_unit": tariff.billing_unit,
+                 "pf_penalty_below": tariff.pf_penalty_below}
+    if tariff.billing_unit == "kWh":
+        # kWh billing: low PF costs nothing on the bill until the monthly PF is
+        # below the tariff threshold; it still raises kVA, losses and heating.
+        for day in day_labels[pf_mask].unique():
+            today = day_labels == day
+            day_pf = float(np.nansum(kw[today]) / np.nansum(kva[today])) if np.nansum(kva[today]) else np.nan
+            energy_rs = float(np.nansum(kw[today] * rates[today]) * step)
+            day_mask = pf_mask & today
+            emit("power_factor", "apfc_stage", "incomer_kvar", penalty_kw, day_mask,
+                 f"Power factor fell to {np.nanmin(pf[day_mask]):.2f}",
+                 f"PF below {PF_ALERT:.2f}; target {pf_target:.3f}; largest kvar step {kvar_step:.0f}",
+                 owner="electrical", minimum=PF_MIN_MIN, billing_only=True,
+                 direct_cost=tariff.pf_penalty_rs(energy_rs, day_pf),
+                 params={**pf_params, "day_pf": day_pf,
+                         "basis": (f"kWh billing: PF has no charge until the monthly PF is below {tariff.pf_penalty_below:.2f}"
+                                   " (then 1% of the energy charge per 0.01 below, an assumption); low PF still raises kVA and losses."
+                                   if tariff.pf_penalty_below else "kWh billing without a PF rule.")})
+    else:
+        emit("power_factor", "apfc_stage", "incomer_kvar", penalty_kw, pf_mask,
+             f"Power factor fell to {np.nanmin(pf):.2f}", f"PF below {PF_ALERT:.2f}; compare with {pf_target:.3f}; largest kvar step {kvar_step:.0f}",
+             owner="electrical", minimum=PF_MIN_MIN, billing_only=True, params=pf_params)
 
     block_groups = pd.Series(kva, index=idx).resample(f"{cfg.tariff.md_interval_min}min")
     blocks = block_groups.mean().where(block_groups.count() == cfg.tariff.md_interval_min)
     limit = cfg.plant.contract_demand_kva * DEMAND_ALERT_SHARE
+    floor = tariff.floor_kva(cfg.plant.contract_demand_kva)
     for day, values in blocks.groupby(blocks.index.normalize()):
         highest = float(values.max())
         if not np.isfinite(highest) or highest <= limit:
@@ -402,15 +459,21 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
             continue
         if day.day <= 7 and np.isfinite(fallback):
             other = max(other, float(fallback))
-        excess = max(0, highest - other)
+        # The bill uses max(MD, floor): kVA below the billing floor is free.
+        comparator = max(other, floor)
+        excess = max(0, highest - comparator)
         if excess <= 0:
             continue
         emit("max_demand", "coincident_starts", "incomer_kw", np.full(n, excess) * pf, mask,
              f"15-min demand reached {highest:.0f} kVA", f"Stagger starts to stay below {limit:.0f} kVA (90% of contract)",
              owner="electrical", minimum=1, billing_only=True,
-             direct_cost=demand_charge_rs({str(day): excess}, cfg.tariff),
-             params={"max_kva": highest, "other_day_md_kva": other, "avoidable_kva": excess,
-                     "basis": "Monthly demand cost is spike-block kVA minus the highest other day's MD in this billing month to date; in the first week use at least reference daily MD's 95th percentile, times the monthly demand rate."})
+             direct_cost=excess * tariff.demand_rs_per_kva_month,
+             params={"max_kva": highest, "other_day_md_kva": other, "billable_floor_kva": floor,
+                     "floor_share": tariff.demand_floor_share, "comparator_kva": comparator,
+                     "avoidable_kva": excess, "risk_kva": excess, "label": "demand-charge risk if repeated",
+                     "basis": ("Risk, not a saving: this block already set this month's recorded MD. Priced as (spike kVA - "
+                               "max(highest other day's MD this billing month, billing floor)) x the monthly demand rate; "
+                               "in the first week the other-day MD is at least the reference daily MD's 95th percentile.")})
 
     for day in (day_labels.unique() if _history_types is None or "anomaly" in _history_types else []):
         daily_idx = np.flatnonzero(day_labels == day)
@@ -446,6 +509,42 @@ def rank_actions(findings: list[Finding], k: int = 3) -> list[Finding]:
         if len(result) == k:
             break
     return result
+
+
+def group_findings(findings: list[dict]) -> list[dict]:
+    """One card per root cause, ranked by value x confidence.
+
+    The card shows the latest occurrence (title, evidence, status) with
+    ``occurrences``, ``first_seen``, ``last_seen`` and ``group_ids``. Its
+    ``rs_per_month`` is the largest member's estimate, never the sum: every
+    occurrence already prices the same recurring cause.
+    """
+    groups: dict[str, list[dict]] = {}
+    for f in findings:
+        groups.setdefault(f.get("root_cause") or f["id"], []).append(f)
+    cards = []
+    for members in groups.values():
+        members = sorted(members, key=lambda f: (f["evidence"][0]["start"] if f.get("evidence") else "", f["id"]))
+        latest = members[-1]
+        card = dict(latest)
+        rs = max(float(f.get("rs_per_month") or 0) for f in members)
+        days = [str(pd.Timestamp(f["evidence"][0]["start"]).date()) for f in members if f.get("evidence")]
+        card.update(rs_per_month=rs, kwh_per_month=max(float(f.get("kwh_per_month") or 0) for f in members),
+                    occurrences=len(members), first_seen=min(days) if days else None,
+                    last_seen=max(days) if days else None, group_ids=[f["id"] for f in members],
+                    occurrences_28d=(latest.get("params") or {}).get("occurrences_28d"),
+                    kind=latest.get("kind", "opportunity"),
+                    severity="critical" if rs >= CRITICAL_RS else ("warning" if rs >= WARNING_RS else "info"))
+        cards.append(card)
+    return sorted(cards, key=lambda c: (-c["rs_per_month"] * c.get("confidence", 1), c["id"]))
+
+
+def group_totals(cards: list[dict], statuses=("open", "assigned")) -> dict:
+    """Totals over distinct root causes: opportunities and risks kept apart."""
+    selected = [c for c in cards if c.get("status", "open") in statuses]
+    return {"opportunity_rs_per_month": sum(c["rs_per_month"] for c in selected if c.get("kind", "opportunity") == "opportunity"),
+            "risk_rs_per_month": sum(c["rs_per_month"] for c in selected if c.get("kind") == "risk"),
+            "root_causes": len(selected)}
 
 
 def machine_health(readings: pd.DataFrame, cfg: PlantConfig, start: pd.Timestamp,

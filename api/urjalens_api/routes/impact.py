@@ -6,4 +6,5 @@ router = APIRouter()
 
 @router.get("/impact", response_model=schemas.Impact)
 def impact(ctx=Depends(context)):
-    return safe(services.impact(ctx[0]), "modelled")
+    s, now = ctx
+    return safe(s.cached(("impact", now), lambda: services.impact(s, now)), "modelled")

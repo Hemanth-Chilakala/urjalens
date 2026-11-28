@@ -116,3 +116,22 @@ def test_implausible_operator_tonnes_are_not_sec(twin, detected):
     assert pd.isna(result.sec_kwh_per_t.iloc[0])
     # Nor may the typo reach carbon allocation, which weights by tonnes.
     assert pd.isna(result.tonnes.iloc[0])
+
+
+def test_heat_flags_match_the_inbox_rules():
+    from urjalens.config import DEFAULT
+    from urjalens.heats import heat_flags
+    base = {"grade": "FG260", "sec_kwh_per_t": 610.0, "hold_min": 9.0, "log_flag": "ok"}
+    assert heat_flags(base, DEFAULT) == []
+    # long_hold: holding above 15 min (the bot's hold note uses the same rule).
+    assert heat_flags({**base, "hold_min": 36.0}, DEFAULT) == ["long_hold"]
+    assert heat_flags({**base, "hold_min": 15.0}, DEFAULT) == []
+    # high_sec: above 1.05 x the practice target (FG260 600, SG500-7 625 kWh/t).
+    assert heat_flags({**base, "sec_kwh_per_t": 631.0}, DEFAULT) == ["high_sec"]
+    assert heat_flags({**base, "grade": "SG500-7", "sec_kwh_per_t": 650.0}, DEFAULT) == []
+    assert heat_flags({**base, "grade": "SG500-7", "sec_kwh_per_t": 660.0}, DEFAULT) == ["high_sec"]
+    # possible_merged: above 1.6 x the melt benchmark (560 / 585), replaces high_sec.
+    assert heat_flags({**base, "sec_kwh_per_t": 1200.0, "hold_min": 20.0}, DEFAULT) == ["possible_merged", "long_hold"]
+    assert heat_flags({"grade": None, "sec_kwh_per_t": None, "hold_min": 5.0, "log_flag": "missing_log"}, DEFAULT) == ["missing_log"]
+    assert DEFAULT.heat_targets.practice_sec_kwh_per_t == {"FG260": 600.0, "SG500-7": 625.0}
+    assert DEFAULT.twin.melt_kwh_per_t == {"FG260": 560.0, "SG500-7": 585.0}

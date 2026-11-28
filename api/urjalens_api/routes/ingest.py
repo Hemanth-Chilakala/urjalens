@@ -15,7 +15,7 @@ def authorize(request: Request, x_api_key: str | None = Header(default=None)):
 
 
 @router.post("/ingest", response_model=schemas.IngestResponse, dependencies=[Depends(authorize)])
-def ingest(body: schemas.IngestRequest, ctx=Depends(context)):
+def ingest(body: schemas.IngestRequest, request: Request, ctx=Depends(context)):
     s, now = ctx
     rows = [r.root for r in body.readings]
     if any(pd.Timestamp(r["ts"]) > now or pd.Timestamp(r["ts"]) < s.dataset.readings.index[0] for r in rows):
@@ -36,4 +36,9 @@ def ingest(body: schemas.IngestRequest, ctx=Depends(context)):
     s.dataset.readings = updated
     s.refresh()
     s.store.set_meta("ingest_key", s.key)
-    return safe(dict(accepted=len(rows), rejected=0, latest_ts=max(merged).isoformat()), "measured")
+    # Demo ingest replays twin rows from the simulator, so it is not "measured"
+    # unless a pilot deployment sets INGEST_PROVENANCE=measured.
+    provenance = request.app.state.settings.ingest_provenance
+    provenance = provenance if provenance in ("simulated", "measured") else "simulated"
+    return safe(dict(accepted=len(rows), rejected=0, latest_ts=max(merged).isoformat(), gateway_id=body.gateway_id,
+                     provenance=provenance), provenance)

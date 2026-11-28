@@ -97,9 +97,13 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
     rates = rate_rs_per_kvah(df.index, cfg.tariff)
     bands = np.array([tod_band(h + m / 60, cfg.tariff) for h, m in zip(df.index.hour, df.index.minute)])
     peak = bands == "peak"
-    solar_index = pd.DatetimeIndex([pd.Timestamp("2025-01-01") + pd.Timedelta(hours=cfg.tariff.solar_window[0])])
-    solar_rate = float(rate_rs_per_kvah(solar_index, cfg.tariff)[0])
-    shift_value = float((kvah[peak] * (rates[peak] - solar_rate)).sum() * annual)
+    # Shift target: the solar band when the tariff has one, else the normal band.
+    target_band = "solar" if cfg.tariff.multiplier_of("solar") is not None else "normal"
+    target_rate = cfg.tariff.energy_rs_per_unit * (cfg.tariff.multiplier_of(target_band) or 1.0)
+    billed = kvah if cfg.tariff.billing_unit == "kVAh" else p
+    shift_value = float((billed[peak] * (rates[peak] - target_rate)).sum() * annual)
+    pf_month = pd.DataFrame({"kwh": p, "kvah": kvah, "rs": billed * rates}, index=df.index.strftime("%Y-%m")).groupby(level=0).sum()
+    pf_penalty = float(sum(cfg.tariff.pf_penalty_rs(r.rs, r.kwh / r.kvah if r.kvah else np.nan) for r in pf_month.itertuples()))
     month = df.index.strftime("%Y-%m")
     monthly = pd.DataFrame({"kw": kw, "kva": kva, "kwh": p}, index=month).groupby(level=0).agg(
         max_kw=("kw", "max"), max_kva=("kva", "max"), kwh=("kwh", "sum"))
@@ -136,6 +140,9 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
                          "share_below_0_95": float((pf < .95).mean()),
                          "kvah": float(kvah.sum()),
                          "kvah_penalty_rs_yr": float(np.dot(kvah - p / .99, rates) * annual),
+                         "kvah_penalty_basis": "What kVAh billing would add versus PF 0.99 at the configured rates (illustrative).",
+                         "pf_penalty_rs_yr": pf_penalty * annual,
+                         "pf_penalty_basis": f"{cfg.tariff.name} PF rule on each month's PF; observed months, annualised.",
                          "reference_pf": .99},
         "tod": {"peak_kwh_share": float(p[peak].sum() / total) if total else 0.0,
                 "shift_10pct_saving_rs_yr": .1 * shift_value,
@@ -155,7 +162,7 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
             "Measured Korean steel-plant data; Indian ToD/kVAh/demand costs are illustrative tariff counterfactuals, not actual bills.",
             "Net reactive block energy = lag minus lead. Apparent energy = hypot(kWh, net kvarh); sub-block timing is unavailable.",
             "Energy-weighted billing PF is total kWh / total kVAh; arithmetic kWh-weighted interval PF is reported separately.",
-            "Shifting retains each source block's PF, uses the configured solar-window rate and assumes feasible rescheduling; no demand or production effect claimed.",
+            f"Shifting moves peak-band energy to the {target_band}-band rate of {cfg.tariff.name} and assumes feasible rescheduling; no demand or production effect claimed.",
             "Demand charge uses observed monthly maximum kVA; no DISCOM contract minimum, ratchet or taxes are modelled.",
             "Night [00,05), weekends and configured off-shift hours are heuristic non-production periods; always-on above global p10 is not verified avoidable waste.",
             "Partial-sample energy/costs annualised by 8760/observed block-hours. Monthly demand charges are for observed months, not annualised.",

@@ -127,6 +127,39 @@ def match_heat_log(detected: pd.DataFrame, heat_log: pd.DataFrame) -> pd.DataFra
     return result.loc[:, HEAT_COLUMNS + ("log_flag",)]
 
 
+FLAG_ORDER = ("possible_merged", "implausible_tonnage", "missing_log", "long_hold", "high_sec")
+
+
+def heat_flags(heat, cfg) -> list[str]:
+    """Quality and practice flags for one matched heat, most important first.
+
+    ``possible_merged``: SEC above ``merged_sec_ratio`` x the grade melt benchmark
+    (two furnace cycles detected as one). ``long_hold``: holding above
+    ``long_hold_min``. ``high_sec``: SEC above ``high_sec_ratio`` x the grade
+    practice target. Log problems come from ``match_heat_log``.
+    """
+    get = heat.get if hasattr(heat, "get") else lambda k, d=None: getattr(heat, k, d)
+    targets = cfg.heat_targets
+    flags = set()
+    grade = get("grade")
+    sec = get("sec_kwh_per_t")
+    sec = float(sec) if sec is not None and pd.notna(sec) else None
+    melt = cfg.twin.melt_kwh_per_t.get(grade) if isinstance(grade, str) else None
+    target = targets.practice_sec_kwh_per_t.get(grade) if isinstance(grade, str) else None
+    log_flag = get("log_flag")
+    if isinstance(log_flag, str) and log_flag in ("missing_log", "implausible_tonnage"):
+        flags.add(log_flag)
+    merged = bool(melt and sec is not None and sec > targets.merged_sec_ratio * melt)
+    if merged:
+        flags.add("possible_merged")
+    hold = get("hold_min")
+    if hold is not None and pd.notna(hold) and float(hold) > targets.long_hold_min:
+        flags.add("long_hold")
+    if not merged and target and sec is not None and sec > targets.high_sec_ratio * target:
+        flags.add("high_sec")
+    return [f for f in FLAG_ORDER if f in flags]
+
+
 def score_detection(detected: pd.DataFrame, truth_heats: pd.DataFrame) -> dict:
     """Score one-to-one temporal overlaps; errors use matched truth only."""
     truth = list(truth_heats.sort_values("start").itertuples(index=False))

@@ -25,21 +25,41 @@ MELT_LOSS_SHARE = 0.03
 METER_ACCURACY_CLASS = "Class 0.5S incomer, Class 1 CTs (assumed kit spec)"
 EMISSION_COLUMNS = (
     "heat_id", "start", "grade", "tonnes", "good_t", "kwh_furnace",
-    "kwh_aux_alloc", "scope2_t", "scope1_t", "precursor_t",
-    "cbam_embedded_t", "total_t", "t_co2_per_t_good",
+    "kwh_aux_alloc", "scope2_t", "scope1_t", "precursor_t", "other_upstream_t",
+    "cbam_embedded_t", "total_t", "t_co2_per_t_good", "month",
 )
+# Chapter-72 headings excluded from the prototype heading screen: 7204 is ferrous
+# waste and scrap, which CBAM Annex I does not cover.
+EXCLUDED_72_HEADINGS = ("7204",)
+WORKSHEET_TITLE = "Illustrative supplier emissions worksheet"
 
 
 def is_cbam_covered(cn_code: str, cfg: PlantConfig = DEFAULT) -> bool:
     """Prototype heading check, not a customs classification or Annex-I legal opinion.
 
-    All chapter-72 headings are treated as covered per the prototype contract;
-    actual Annex-I exclusions and the complete CN subheading require verification.
+    Chapter-72 headings except 7204 (scrap) and the configured chapter-73
+    headings are treated as covered; the complete CN subheading and current
+    Annex I require verification.
     """
     digits = re.sub(r"[\s.]", "", str(cn_code))
     if not digits.isdigit() or len(digits) < 4:
         return False
+    if digits[:4] in EXCLUDED_72_HEADINGS:
+        return False
     return digits.startswith("72") or digits[:4] in cfg.carbon.cbam_covered_73_headings
+
+
+def products(cfg: PlantConfig = DEFAULT) -> list[dict]:
+    """The illustrative product per grade, with its CN code and heading screen."""
+    return [{"key": key, "product": p["product"], "cn_code": p["cn_code"], "grade": p["grade"],
+             "cbam_covered": is_cbam_covered(p["cn_code"], cfg)} for key, p in cfg.carbon.products.items()]
+
+
+def product_info(cfg: PlantConfig, product_key: str | None = None) -> dict:
+    key = product_key or cfg.carbon.default_product
+    if key not in cfg.carbon.products:
+        raise ValueError(f"Unknown product {key!r}; use one of {sorted(cfg.carbon.products)}")
+    return {"key": key, **cfg.carbon.products[key]}
 
 
 def _validate_readings(readings: pd.DataFrame) -> None:
@@ -90,19 +110,33 @@ def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
     h = _matched(heats)
     if h.empty:
         return pd.DataFrame(columns=EMISSION_COLUMNS)
-    aux = float((readings.incomer_kw - readings.furnace).clip(lower=0).sum() / 60)
-    days = pd.DatetimeIndex(heats.start).normalize().nunique()
-    shares = h.tonnes / h.tonnes.sum()
+    tz = readings.index.tz
+    starts = pd.DatetimeIndex(h.start)
+    h["month"] = (starts.tz_convert(tz) if tz is not None and starts.tz is not None else starts).strftime("%Y-%m")
+    aux_kw = (readings.incomer_kw - readings.furnace).clip(lower=0)
+    aux_by_month = (aux_kw.groupby(readings.index.strftime("%Y-%m")).sum() / 60) if len(readings) else pd.Series(dtype=float)
+    all_starts = pd.DatetimeIndex(heats.start)
+    all_starts = all_starts.tz_convert(tz) if tz is not None and all_starts.tz is not None else all_starts
+    days_by_month = pd.Series(all_starts.normalize()).groupby(all_starts.strftime("%Y-%m")).nunique()
+    # Allocate within each month: that month's auxiliary kWh and LPG days are
+    # shared by that month's matched tonnes only.
+    month_tonnes = h.groupby("month").tonnes.transform("sum")
+    shares = h.tonnes / month_tonnes
     h["good_t"] = h.tonnes * cfg.plant.casting_yield
     h["kwh_furnace"] = h.kwh
-    h["kwh_aux_alloc"] = shares * aux
+    h["kwh_aux_alloc"] = shares * h.month.map(aux_by_month).fillna(0.0)
     h["scope2_t"] = (h.kwh_furnace + h.kwh_aux_alloc) * cfg.carbon.grid_ef_t_per_mwh / 1000
-    h["scope1_t"] = shares * days * cfg.carbon.lpg_ladle_preheat_t_co2_per_day
+    h["scope1_t"] = shares * h.month.map(days_by_month).fillna(0) * cfg.carbon.lpg_ladle_preheat_t_co2_per_day
+    precursors = set(cfg.carbon.cbam_precursors)
     precursor_ef = sum(share * ef for name, (share, ef) in mix.items()
-                       if name != "foundry_returns")
-    h["precursor_t"] = h.tonnes / (1 - MELT_LOSS_SHARE) * precursor_ef
+                       if name != "foundry_returns" and name in precursors)
+    other_ef = sum(share * ef for name, (share, ef) in mix.items()
+                   if name != "foundry_returns" and name not in precursors)
+    charge = h.tonnes / (1 - MELT_LOSS_SHARE)
+    h["precursor_t"] = charge * precursor_ef
+    h["other_upstream_t"] = charge * other_ef
     h["cbam_embedded_t"] = h.scope1_t + h.precursor_t
-    h["total_t"] = h.cbam_embedded_t + h.scope2_t
+    h["total_t"] = h.cbam_embedded_t + h.other_upstream_t + h.scope2_t
     h["t_co2_per_t_good"] = h.total_t / h.good_t
     return h.loc[:, EMISSION_COLUMNS].reset_index(drop=True)
 
@@ -116,16 +150,29 @@ def _bound(value, index: pd.DatetimeIndex) -> pd.Timestamp:
     return ts
 
 
+def coverage(heats: pd.DataFrame, readings: pd.DataFrame, emissions: pd.DataFrame) -> dict:
+    """How much furnace energy the matched heats explain (all grades)."""
+    furnace_kwh = float(readings.furnace.sum() / 60) if len(readings) else 0.0
+    matched_kwh = float(emissions.kwh_furnace.sum()) if len(emissions) else 0.0
+    return {"heats_matched": int(len(emissions)), "heats_detected": int(len(heats)),
+            "furnace_kwh": furnace_kwh, "furnace_kwh_matched": matched_kwh,
+            "furnace_kwh_unmatched": max(0.0, furnace_kwh - matched_kwh),
+            "share_furnace_kwh_matched": matched_kwh / furnace_kwh if furnace_kwh > 0 else None}
+
+
 def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
              start: str | date | datetime | pd.Timestamp,
-             end: str | date | datetime | pd.Timestamp) -> CarbonPassport:
-    """Build a simulated passport for [start, end); only whole heats are accepted.
+             end: str | date | datetime | pd.Timestamp, product_key: str | None = None) -> CarbonPassport:
+    """Build a simulated worksheet for one product (grade) over [start, end).
 
-    Direct + precursor are CBAM embedded emissions; indirect electricity is
-    separately reported for buyers' Scope 3, not the iron-and-steel obligation.
-    This allocation is a prototype, not a verified installation emissions report.
+    Auxiliary energy and LPG are allocated within each month across all matched
+    heats by tonnes, then the product's grade is selected. Direct + CBAM
+    precursors (pig iron only) are CBAM embedded emissions; FeSi/FeSiMg are other
+    upstream emissions, in the total only; indirect electricity is reported
+    separately for buyers' Scope 3. A prototype allocation, not a verified report.
     """
     _validate_readings(readings)
+    info = product_info(cfg, product_key)
     lo, hi = _bound(start, readings.index), _bound(end, readings.index)
     if hi <= lo or lo != lo.floor("min") or hi != hi.floor("min"):
         raise ValueError("period must have positive whole-minute duration")
@@ -133,30 +180,37 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
     h = heats.loc[(heats.start >= lo) & (heats.start < hi)].copy()
     if ((h.end > hi).any() or ((heats.start < lo) & (heats.end > lo)).any()):
         raise ValueError("passport boundaries must not split a heat")
-    emissions = heat_emissions(h, r, cfg)
-    good_t = float(emissions.good_t.sum())
+    every = heat_emissions(h, r, cfg)
+    emissions = every.loc[every.grade == info["grade"]] if len(every) else every
+    good_t = float(emissions.good_t.sum()) if len(emissions) else 0.0
     if good_t <= 0:
         raise ValueError("passport requires at least one matched heat with good tonnes")
     expected = int((hi - lo).total_seconds() / 60)
     observed = int(r[["incomer_kw", "furnace"]].notna().all(axis=1).sum())
+    cover = coverage(h, r, every)
     quality = {
         "share_minutes_with_data": observed / expected,
         "expected_minutes": expected, "minutes_with_data": observed,
         "missing_minutes": expected - observed, "gaps_filled": 0,
         "heats_matched": len(emissions), "heats_detected": len(h),
+        "heats_matched_all_grades": cover["heats_matched"],
         "meter_accuracy_class": METER_ACCURACY_CLASS,
     }
     notes = [
         "Provenance: simulated period data; not a verified CBAM report.",
-        "For iron and steel, CBAM embedded = direct + precursor emissions. Indirect electricity is reported separately for buyers' Scope 3, not counted in the CBAM obligation.",
-        "Actual verified values matter: otherwise the EU importer must use default values, which are set conservatively. No EU default-value numbers are assumed here.",
-        f"Assumed melt loss {MELT_LOSS_SHARE:.0%}; casting yield {cfg.plant.casting_yield:.0%}. Precursor factors and the grid EF are configurable assumptions; returns carry zero to avoid double counting.",
-        "Auxiliary energy for the whole period and LPG per detected production day are allocated by matched tonnes. Unmatched heat furnace energy is excluded; incomplete matching can bias intensities.",
-        "Missing minutes are not filled; check completeness before interpreting intensities. The heading-only coverage check needs current Annex-I and CN verification (including chapter-72 exclusions).",
+        "For iron and steel, CBAM embedded = direct + precursor emissions. Only CBAM goods count as precursors (pig iron here). "
+        "FeSi/FeSiMg are other upstream emissions, in the total footprint only. Indirect electricity is reported separately for buyers' Scope 3.",
+        "Without actual values the EU importer declares default values. Actual values need determination under the CBAM methodology and "
+        "third-party verification; this worksheet is neither. No EU default-value numbers are assumed here.",
+        f"Charge mix, precursor factors, melt loss {MELT_LOSS_SHARE:.0%} and casting yield {cfg.plant.casting_yield:.0%} are assumptions, not a logged charge sheet; returns carry zero.",
+        f"Heats are filtered to grade {info['grade']}. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. "
+        f"Matched heats explain {cover['share_furnace_kwh_matched'] or 0:.1%} of furnace kWh; {cover['furnace_kwh_unmatched']:,.0f} kWh is unmatched and excluded.",
+        f"Grid EF {cfg.carbon.grid_ef_t_per_mwh:.3f} t/MWh: {cfg.carbon.grid_ef_source}. Missing minutes are not filled. "
+        "The heading screen needs current Annex-I and 8-digit CN verification (7204 scrap excluded).",
     ]
     return CarbonPassport(
-        product=cfg.carbon.cbam_product, cn_code=cfg.carbon.cbam_cn_code,
-        cbam_covered=is_cbam_covered(cfg.carbon.cbam_cn_code, cfg),
+        product=f"{info['product']}, CN {info['cn_code']}", cn_code=info["cn_code"],
+        cbam_covered=is_cbam_covered(info["cn_code"], cfg),
         installation=f"{cfg.plant.name}, {cfg.plant.city}, {cfg.plant.state}",
         period_start=lo.isoformat(), period_end=hi.isoformat(), good_t=good_t,
         electricity_kwh_per_t=float((emissions.kwh_furnace + emissions.kwh_aux_alloc).sum() / good_t),
@@ -166,8 +220,12 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
         indirect_t_co2_per_t=float(emissions.scope2_t.sum() / good_t),
         total_t_co2_per_t=float(emissions.total_t.sum() / good_t),
         grid_ef_t_per_mwh=cfg.carbon.grid_ef_t_per_mwh,
-        method="Metered furnace energy + mass-allocated auxiliary energy and LPG; charge-mix precursor mass balance; good-casting yield basis.",
+        method=("Metered furnace energy per matched heat + auxiliary energy and LPG allocated by tonnes within each month; "
+                "assumed charge-mix precursor mass balance; good-casting yield basis."),
         data_quality=quality, notes=notes, provenance="simulated",
+        other_upstream_t_co2_per_t=float(emissions.other_upstream_t.sum() / good_t),
+        product_key=info["key"], grade=info["grade"], title=WORKSHEET_TITLE,
+        coverage=cover, grid_ef_source=cfg.carbon.grid_ef_source,
     )
 
 
@@ -244,8 +302,9 @@ def _split_bar(p: CarbonPassport, width: float, colours: dict):
     from reportlab.graphics.shapes import Drawing, Line, Rect, String
     from reportlab.pdfbase.pdfmetrics import stringWidth
 
-    parts = (("Direct (site, LPG)", p.direct_t_co2_per_t, colours["green"]),
-             ("Precursors (metallic charge)", p.precursor_t_co2_per_t, colours["accent"]),
+    parts = (("Direct (LPG)", p.direct_t_co2_per_t, colours["green"]),
+             ("Precursors (pig iron)", p.precursor_t_co2_per_t, colours["accent"]),
+             ("Other upstream", p.other_upstream_t_co2_per_t, colours["warning"]),
              ("Indirect electricity", p.indirect_t_co2_per_t, colours["grey"]))
     total = sum(max(v, 0.0) for _, v, _ in parts)
     d = Drawing(width, 44)
@@ -284,7 +343,7 @@ def _split_bar(p: CarbonPassport, width: float, colours: dict):
         text = f"{name}  {max(value, 0) / total:.1%}"
         d.add(Rect(lx, 2.5, 7, 7, fillColor=colour, strokeColor=None, strokeWidth=0))
         d.add(String(lx + 11, 3.5, text, fontName="Helvetica", fontSize=7.5, fillColor=colours["ink2"]))
-        lx += 11 + stringWidth(text, "Helvetica", 7.5) + 22
+        lx += 11 + stringWidth(text, "Helvetica", 7.5) + 16
     return d
 
 
@@ -349,10 +408,10 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
         canvas.setFont("Helvetica-Bold", 24)
         canvas.drawString(margin, page_h - 36, "UrjaLens")
         canvas.setFont("Helvetica", 13)
-        canvas.drawRightString(page_w - margin, page_h - 36, "Carbon Passport")
+        canvas.drawRightString(page_w - margin, page_h - 36, WORKSHEET_TITLE)
         canvas.setFont("Helvetica", 8)
         canvas.drawRightString(page_w - margin, page_h - 57,
-                               "Supplier emissions declaration · iron & steel goods")
+                               "Carbon Passport prototype · iron & steel goods · not a CBAM declaration")
         canvas.setFillColor(c["accent"])
         canvas.setFont("Helvetica-Bold", 9)
         canvas.drawString(margin, page_h - 57, "ENERGY INTELLIGENCE FOR SME FOUNDRIES")
@@ -380,7 +439,8 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
     muted = "<font size=7.5 color='#898781'>{}</font>".format
     period = (f"{_pdf_text(_period_text(p.period_start, p.period_end, tz))} "
               f"{muted('(end exclusive)')}")
-    left = [("Product", _pdf_text(p.product)),
+    product = _pdf_text(p.product) + (f" {muted('· grade ' + _pdf_text(p.grade) + ' heats only')}" if p.grade else "")
+    left = [("Product", product),
             ("CN code", f"{_pdf_text(p.cn_code)} {muted('·')} CBAM heading check: {covered}"),
             ("Installation", _pdf_text(p.installation)),
             ("Reporting period", period)]
@@ -409,7 +469,7 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
               "Counted under CBAM for iron &amp; steel", "accent"),
              ("Electricity, indirect", p.indirect_t_co2_per_t,
               "Reported for the buyer's Scope 3; not in the CBAM obligation", "grey"),
-             ("Total", p.total_t_co2_per_t, "Direct + precursor + indirect", "green"))
+             ("Total", p.total_t_co2_per_t, "Direct + precursor + other upstream + indirect", "green"))
     gap = 10
     tile_w = (width - 2 * gap) / 3
     cells = []
@@ -436,13 +496,15 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
     # 3. Breakdown, with an optional baseline comparison.
     lines = (("<b>Direct</b> <font color='#898781'>· site Scope 1, LPG ladle preheat</font>",
               "direct_t_co2_per_t", False),
-             ("<b>Precursors</b> <font color='#898781'>· metallic charge (pig iron, ferroalloys)</font>",
+             ("<b>Precursors</b> <font color='#898781'>· CBAM precursor goods only (pig iron, assumed share)</font>",
               "precursor_t_co2_per_t", False),
              ("<b>CBAM embedded</b> <font color='#52514e'>· direct + precursor (subtotal)</font>",
               "cbam_embedded_t_co2_per_t", True),
+             ("<b>Other upstream</b> <font color='#898781'>· FeSi / FeSiMg, not CBAM goods; total only</font>",
+              "other_upstream_t_co2_per_t", False),
              ("<b>Indirect electricity</b> <font color='#898781'>· grid, Scope 2; buyer's Scope 3</font>",
               "indirect_t_co2_per_t", False),
-             ("<b>Total</b> <font color='#898781'>· direct + precursor + indirect</font>",
+             ("<b>Total</b> <font color='#898781'>· direct + precursor + other upstream + indirect</font>",
               "total_t_co2_per_t", True))
     header = [para("t CO2 per t good casting", s_th), Paragraph("This period", s_th_r)]
     widths = [width - 110, 110]
@@ -467,8 +529,8 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
         ("LINEBELOW", (0, 0), (-1, 0), 0.8, c["ink2"]),
         ("LINEBELOW", (0, 1), (-1, -2), 0.5, c["line"]),
         ("BACKGROUND", (0, 3), (-1, 3), c["tint"]),
-        ("LINEABOVE", (0, 5), (-1, 5), 0.8, c["ink2"]),
-        ("LINEBELOW", (0, 5), (-1, 5), 0.8, c["ink2"]),
+        ("LINEABOVE", (0, 6), (-1, 6), 0.8, c["ink2"]),
+        ("LINEBELOW", (0, 6), (-1, 6), 0.8, c["ink2"]),
     ]))
     story += [heading("Breakdown"), breakdown]
     if baseline is not None:
@@ -482,13 +544,19 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
     share = q.get("share_minutes_with_data")
     complete = (f"{share:.1%} ({q.get('missing_minutes', 0):,} missing minutes)"
                 if share is not None else "not reported")
+    cov = p.coverage or {}
+    share_matched = cov.get("share_furnace_kwh_matched")
+    matched_text = (f"{share_matched:.1%} of furnace kWh {muted('(' + format(cov.get('furnace_kwh_unmatched', 0), ',.0f') + ' kWh unmatched, excluded)')}"
+                    if share_matched is not None else "not reported")
     pairs = [(("Electricity", f"{p.electricity_kwh_per_t:,.0f} kWh / t good casting"),
               ("Data completeness", complete)),
-             (("Heats matched / detected",
-               f"{q.get('heats_matched', 0):,} / {q.get('heats_detected', 0):,}"),
+             (("Heats in this worksheet",
+               f"{q.get('heats_matched', 0):,} {_pdf_text(p.grade)} of {q.get('heats_detected', 0):,} detected"),
               ("Gaps filled", f"{q.get('gaps_filled', 0):,} {muted('(missing minutes are not filled)')}"))]
-    spans = [("Grid emission factor", f"{p.grid_ef_t_per_mwh:.3f} t {_pdf_text('CO2')}/MWh "
-                                      f"{muted('· ' + _pdf_text('CEA CO2 Baseline Database; configurable assumption'))}"),
+    source = p.grid_ef_source or "configurable assumption"
+    spans = [("Matched heats explain", matched_text),
+             ("Grid emission factor", f"{p.grid_ef_t_per_mwh:.3f} t {_pdf_text('CO2')}/MWh "
+                                      f"{muted('· ' + _pdf_text(source))}"),
              ("Meter accuracy class", _pdf_text(q.get("meter_accuracy_class", "not reported")))]
     rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body), Paragraph(k2, s_key), Paragraph(v2, s_body)]
             for (k1, v1), (k2, v2) in pairs]
@@ -496,7 +564,7 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
     activity = Table(rows, colWidths=[104, 152, 92, width - 348], hAlign="LEFT")
     activity.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("SPAN", (1, 2), (3, 2)), ("SPAN", (1, 3), (3, 3)),
+        ("SPAN", (1, 2), (3, 2)), ("SPAN", (1, 3), (3, 3)), ("SPAN", (1, 4), (3, 4)),
         ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
         ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
         ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
@@ -508,9 +576,10 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
 
     # 5. Why actual values matter.
     why = Table([[[Paragraph("Why actual values matter", s_box_title), Paragraph(
-        "Without actual installation data, the EU importer must declare default values, which are "
-        "set conservatively. This passport replaces those defaults with metered actual values once "
-        "they have been verified.", s_box)]]], colWidths=[width])
+        "Without actual installation data, the EU importer declares default values, which are set "
+        "conservatively. Actual values need determination under the CBAM methodology (including "
+        "precursor data from suppliers) and third-party verification. This worksheet is an "
+        "illustrative starting point for that work, not a substitute for it.", s_box)]]], colWidths=[width])
     why.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), c["surface"]),
         ("BOX", (0, 0), (-1, -1), 0.6, c["line"]),
@@ -531,8 +600,8 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
     frame = Frame(margin, footer_y + 10, width, frame_h, id="body",
                   leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
     stream = BytesIO()
-    doc = BaseDocTemplate(stream, pagesize=A4, title="UrjaLens Carbon Passport",
-                          author="UrjaLens", subject=f"Carbon Passport {pid}",
+    doc = BaseDocTemplate(stream, pagesize=A4, title=f"UrjaLens {WORKSHEET_TITLE}",
+                          author="UrjaLens", subject=f"{WORKSHEET_TITLE} {pid}",
                           creator="UrjaLens", invariant=1)
     doc.addPageTemplates([PageTemplate(id="passport", frames=[frame], onPage=page)])
     # Shrink-to-fit guarantees a single page even with longer notes.

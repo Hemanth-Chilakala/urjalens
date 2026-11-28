@@ -1,7 +1,23 @@
+import re
 from fastapi import HTTPException, Request
 import pandas as pd
 from ..jsonsafe import numeric_blocks
 from ..demo import TZ
+
+# Browser sessions are "demo-<id>" (the web app uses demo-<12 hex> from
+# localStorage). Other names (e.g. "whatsapp" for real webhook users) are
+# reserved for the server, so a browser cannot read them.
+SESSION_RE = re.compile(r"^demo-[A-Za-z0-9_-]{1,40}$")
+DEFAULT_SESSION = "demo-public"
+
+
+def session(request: Request) -> str:
+    value = request.headers.get("X-Demo-Session")
+    if value is None or value == "":
+        return DEFAULT_SESSION
+    if not SESSION_RE.fullmatch(value):
+        raise HTTPException(422, "X-Demo-Session must look like demo-<id> (letters, digits, - or _)")
+    return value
 
 
 async def context(request: Request):

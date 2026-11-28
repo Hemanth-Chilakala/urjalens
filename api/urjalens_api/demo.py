@@ -11,14 +11,15 @@ import threading
 from time import perf_counter
 import numpy as np
 import pandas as pd
-from urjalens import aggregate, annual, carbon, detectives, heats, mv, realdata, renewables, scheduler, twin, uncertainty
-from urjalens.config import DEFAULT
+from urjalens import (aggregate, annual, carbon, cycle, detectives, heats, mv, realdata, renewables, scheduler,
+                      store as store_module, tariff, twin, uncertainty)
+from urjalens.config import DEFAULT, ROUND1_TARIFF
 from urjalens.store import Store
 from .settings import ROOT, Settings
 
 log = logging.getLogger(__name__)
 TZ = "Asia/Kolkata"
-CACHE_VERSION = 3
+CACHE_VERSION = 4
 
 
 class DemoStore(Store):
@@ -40,7 +41,7 @@ class DemoState:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.store = DemoStore(path)
         # Include source hashes so a deployment cannot reuse obsolete calculations.
-        source = b"".join(Path(m.__file__).read_bytes() for m in (aggregate, annual, carbon, detectives, heats, mv, realdata, renewables, scheduler, twin, uncertainty))
+        source = b"".join(Path(m.__file__).read_bytes() for m in (aggregate, annual, carbon, cycle, detectives, heats, mv, realdata, renewables, scheduler, store_module, tariff, twin, uncertainty))
         key = sha256((str(self.today) + json.dumps(asdict(cfg), sort_keys=True) + str(CACHE_VERSION)).encode() + source).hexdigest()
         cache_path = path.with_name(path.name + f".{key[:16]}.cache")
         self.warm = False
@@ -104,22 +105,31 @@ class DemoState:
         solar = renewables.solar_sweep(load, self.cfg)
         solar["assumptions"].append(f"Representative modelled load: {missing_slots} missing 15-minute slots filled with reporting time-of-day means; meter/M&V data are not filled this way.")
         round1 = annual.round1_results(self.cfg)
+        tn = annual.tn_results(self.cfg)
         mc = uncertainty.monte_carlo(self.cfg, draws=5000)
         tor = uncertainty.tornado(self.cfg)
         inp = scheduler.inputs_from_config(self.cfg, self.today)
         result = scheduler.optimise(inp)
         from urjalens.dp import schedule_heats_dp
         from urjalens.tariff import tod_multiplier
-        hi = scheduler.inputs_from_config(self.cfg, self.today, slot_minutes=60, heat_slots=1, furnace_kw=922.5, power_factor=1, base_load_kw=np.zeros(16), contract_demand_kva=5000)
-        hr = scheduler.optimise(hi)
-        cost = lambda h: hi.furnace_kw * hi.tariff.energy_rs_per_kvah * tod_multiplier(h, hi.tariff)
-        dp = schedule_heats_dp(12, cost, 4, 5, 6, 22)
+        # MILP = DP on the flat hourly Round-1 case, for both the live and Round-1 tariffs.
+        checks = []
+        for tariff in (self.cfg.tariff, ROUND1_TARIFF):
+            hi = scheduler.inputs_from_config(self.cfg, self.today, slot_minutes=60, heat_slots=1, furnace_kw=922.5, power_factor=1,
+                                              base_load_kw=np.zeros(16), contract_demand_kva=5000, tariff=tariff, baseline_starts=[])
+            hr = scheduler.optimise(hi)
+            cost = lambda h, hi=hi: hi.furnace_kw * hi.tariff.energy_rs_per_unit * tod_multiplier(h, hi.tariff)
+            dp = schedule_heats_dp(12, cost, 4, 5, 6, 22)
+            checks.append(bool(abs(hr.cost_rs - sum(map(cost, dp))) < 1e-6))
         payload = dict(dataset=ds, heats=matched, daily=daily, model=model, verified=verified,
-            full_findings=findings, uci=uci_result, solar=solar, round1=round1, mc=mc, tornado=tor,
+            full_findings=findings, uci=uci_result, solar=solar, round1=round1, tn=tn, mc=mc, tornado=tor,
             detection=heats.score_detection(matched, ds.truth_heats),
             detective_scores=detectives.score_detectives(findings, ds.events),
-            scheduler_validation=dict(milp_equals_dp=bool(abs(hr.cost_rs - sum(map(cost, dp))) < 1e-6), cases_checked=1, production_solve_ms=result.solve_ms),
-            open_access=renewables.open_access(round1["urjalens"]["annual_kwh"], self.cfg.plant.contract_demand_kva, self.cfg),
+            scheduler_validation=dict(milp_equals_dp=all(checks), cases_checked=len(checks), production_solve_ms=result.solve_ms,
+                                      production_status=result.status, reference_feasible=result.reference_feasible,
+                                      heat_cycle_minutes=inp.heat_slots * inp.slot_minutes, slot_minutes=inp.slot_minutes),
+            open_access=renewables.open_access(tn["urjalens"]["annual_kwh"], self.cfg.plant.contract_demand_kva, self.cfg,
+                                               coverage_share=renewables.daytime_share(load, self.cfg)),
             fuel_switch=renewables.fuel_switch(self.cfg.plant.production_days_per_year * self.cfg.plant.heats_per_day * self.cfg.plant.tonnes_per_heat, self.cfg),
             water=renewables.water_savings(max(0, 24 - (self.cfg.plant.shift_end_hour - self.cfg.plant.shift_start_hour) - self.cfg.urjalens.cooling_after_run_h), self.cfg))
         log.info("Engine build %.1f ms", (perf_counter() - began) * 1000)

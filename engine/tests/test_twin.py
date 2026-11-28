@@ -11,6 +11,7 @@ import pytest
 from urjalens.aggregate import apparent_kva
 from urjalens.config import ALL_COLUMNS, CHANNELS
 from urjalens.model import HEAT_LOG_COLUMNS
+from urjalens.tariff import band_mask
 from urjalens.twin import generate
 
 
@@ -43,8 +44,10 @@ def test_determinism_and_seed(twin):
 
 
 @pytest.mark.parametrize("phase,target,site,pf_bounds,peak_bounds", [
-    ("baseline", 650, 1510, (0.94, 0.955), (0.22, 0.34)),
-    ("reporting", 615, 1357, (0.98, 1), (0, 0.10)),
+    # TN peaks 06-10 and 18-22 both fall inside the two-shift day.
+    # Baseline ~48%, reporting ~42%: the plan avoids peaks only as far as 12 cycles allow.
+    ("baseline", 650, 1510, (0.94, 0.955), (0.44, 0.52)),
+    ("reporting", 615, 1357, (0.98, 1), (0.38, 0.46)),
 ])
 def test_calibration(twin, phase, target, site, pf_bounds, peak_bounds):
     dates = set(twin.phases.loc[twin.phases.phase == phase, "date"])
@@ -55,7 +58,7 @@ def test_calibration(twin, phase, target, site, pf_bounds, peak_bounds):
     assert r.incomer_kw.sum() / 60 / (tonnes * twin.cfg.plant.casting_yield) == pytest.approx(site, rel=0.05)
     pf = r.incomer_kw.sum() / apparent_kva(r).sum()
     assert pf_bounds[0] <= pf <= pf_bounds[1]
-    peak = (r.index.hour >= twin.cfg.tariff.peak_window[0]) & (r.index.hour < twin.cfg.tariff.peak_window[1])
+    peak = band_mask(r.index, twin.cfg.tariff, "peak")
     share = r.loc[peak, "incomer_kw"].sum() / r.incomer_kw.sum()
     assert peak_bounds[0] <= share < peak_bounds[1]
 
@@ -116,3 +119,20 @@ def test_imperfections_and_degradation_have_meter_evidence(twin):
     assert {"filter_clogging", "leak_development"} <= set(twin.events.type)
     daily_fan = r.dust_collector.where(r.dust_collector > 5).resample("1D").median()
     assert .12 < daily_fan.iloc[-1] / daily_fan.iloc[-22] - 1 < .18
+
+
+def test_reporting_heats_follow_the_plan_and_never_start_before_six(twin):
+    from urjalens.twin import scheduler_plan_minutes
+    dates = set(twin.phases.loc[twin.phases.phase == "reporting", "date"])
+    h = twin.truth_heats[twin.truth_heats.date.isin(dates)]
+    minutes = h.start.dt.hour * 60 + h.start.dt.minute
+    assert len(h) and (minutes >= 6 * 60).all()
+    ends = h.end.dt.hour * 60 + h.end.dt.minute
+    assert ends.max() <= 22 * 60 + 45                 # overruns spill at most to about 22:30
+    # Each day's first heat starts at (or a few minutes after) the plan's first start.
+    for day, g in h.groupby("date"):
+        plan = scheduler_plan_minutes(twin.cfg, len(g))
+        first = g.start.min()
+        assert 0 <= first.hour * 60 + first.minute - plan[0] <= 8
+    spike = twin.events.loc[twin.events.type == "demand_spike"]
+    assert (spike.start.dt.hour >= 6).all()
