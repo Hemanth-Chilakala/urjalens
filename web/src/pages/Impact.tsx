@@ -7,8 +7,8 @@ export default function Impact() {
   return (
     <>
       <PageTitle
-        title="The upside, with the uncertainty."
-        description="Annual engineering scenarios, Monte Carlo sensitivity and the scale of a repeatable retrofit."
+        title="Impact"
+        description="Annual savings scenarios, Monte Carlo range, sensitivity and 1,000-plant scale-up"
         provenance="modelled"
       />
       <QueryView query={q}>

@@ -15,7 +15,7 @@ import {
   PageTitle,
   QueryView,
 } from "../components/ui";
-import { hour, num, rs } from "../lib/format";
+import { dayLabel, hour, num, rs, sentence } from "../lib/format";
 import { phone } from "../components/WhatsApp";
 function Workbench({
   initial,
@@ -68,13 +68,16 @@ function Workbench({
     ["peak_multiplier", "Peak tariff multiplier", 1, 1.6, 0.05, "×"],
   ];
   const r = result.result;
+  const rolledFrom =
+    result.rolled_from ??
+    (result.day === initial.day ? initial.rolled_from : null);
   return (
     <>
       <div className="scheduler-layout">
         <Card
           id="schedule-controls"
-          title="Production constraints"
-          sub="Changes are solved automatically."
+          title="Constraints"
+          sub="Production limits · changes re-solve automatically"
           provenance="assumption"
         >
           <div className="range-controls">
@@ -114,10 +117,16 @@ function Workbench({
             sub={
               solve.isPending
                 ? "Solving updated constraints…"
-                : `Plan for ${result.day}`
+                : `Plan for ${dayLabel(result.day, true)}`
             }
             provenance={result.provenance}
           >
+            {rolledFrom && (
+              <p className="muted-note">
+                {dayLabel(rolledFrom)} is a non-production day; showing the next
+                production day.
+              </p>
+            )}
             <Gantt
               baseline={result.baseline_slots.map((s) => s.start)}
               optimised={result.optimised_slots.map((s) => s.start)}
@@ -208,7 +217,7 @@ function Workbench({
         />
         <Metric
           label="Solver status"
-          value={r.status}
+          value={sentence(r.status)}
           note={`${num(r.solve_ms)} ms · MILP / HiGHS`}
         />
       </div>
@@ -272,8 +281,8 @@ export default function Scheduler() {
   return (
     <>
       <PageTitle
-        title="Move the heat. Keep the output."
-        description="A mould-aware melting plan that works around peak tariffs, contract demand and rooftop solar."
+        title="Scheduler"
+        description="Next production day’s melting plan against ToD tariff, mould capacity and contract demand"
         provenance="modelled"
       />
       <QueryView query={q}>

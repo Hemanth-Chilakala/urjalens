@@ -161,8 +161,8 @@ function Planner({ initial }: { initial: Renewables }) {
             generation.
           </p>
           <div className="info-note">
-            Evaluate this with the energy model. Do not add it to the full solar
-            saving without checking overlap.
+            {d.schedule_with_solar.note ??
+              "Evaluate this with the energy model. Do not add it to the full solar saving without checking overlap."}
           </div>
         </Card>
       </div>
@@ -293,8 +293,8 @@ export default function Decarbonise() {
   return (
     <>
       <PageTitle
-        title="Plan the next step down."
-        description="Solar, green power and fuel-switch options assessed against your plant’s actual operating shape."
+        title="Decarbonise"
+        description="Rooftop solar, green open access, fuel switching and cooling-water options for this plant"
         provenance="modelled"
       />
       <QueryView query={q}>{(d) => <Planner initial={d} />}</QueryView>

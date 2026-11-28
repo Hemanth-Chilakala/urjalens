@@ -74,7 +74,7 @@ await page
   .locator(".action-controls select")
   .first()
   .selectOption("maintenance");
-await expect(page.locator(".action-status").first()).toHaveText("assigned");
+await expect(page.locator(".action-status").first()).toHaveText("Assigned");
 await page.getByRole("button", { name: "View evidence" }).first().click();
 await expect(
   page.locator(".evidence-window .recharts-surface").first(),
@@ -93,6 +93,32 @@ await expect(
 await page.screenshot({ path: "screenshots/heat-drilldown-1440x900.png" });
 await page.getByRole("button", { name: "Close drawer" }).click();
 checks.push({ interaction: "Heat sort and phase trace drawer", passed: true });
+const heatRows = page.locator(".clickable-row");
+await expect(heatRows).toHaveCount(25);
+await expect(page.locator(".table-footer")).toContainText(/Showing 25 of \d+/);
+await page.getByRole("button", { name: /^Show \d+ more$/ }).click();
+expect(await heatRows.count()).toBeGreaterThan(25);
+checks.push({
+  interaction: "Heats table paging (25 rows + show more)",
+  passed: true,
+});
+await page.goto(`${base}/evidence`);
+await ready();
+const register = page.locator(".card", { hasText: "Assumptions register" });
+await expect(register.locator("tbody tr")).toHaveCount(12);
+await page.getByLabel("Search assumptions").fill("solar");
+await expect(register.locator(".table-footer")).toContainText("match");
+const matches = await register.locator("tbody tr").count();
+expect(matches).toBeGreaterThan(0);
+await page.getByLabel("Search assumptions").fill("");
+await register
+  .getByRole("button", { name: /^Show all \d+ assumptions$/ })
+  .click();
+expect(await register.locator("tbody tr").count()).toBeGreaterThan(12);
+checks.push({
+  interaction: "Assumptions collapsed to 12, search across all, show all",
+  passed: true,
+});
 await page.goto(`${base}/scheduler`);
 await ready();
 await page.locator("#n_heats").focus();

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ChevronDown, Check, X } from "lucide-react";
 import { useTimeseries, useUpdateAction } from "../api/client";
 import type { Finding } from "../api/types";
-import { num, pct, rs, time } from "../lib/format";
+import { humanise, num, pct, rs, sentence, time } from "../lib/format";
 import { Empty, ProvenanceTag, QueryView } from "./ui";
 import { Plot } from "./charts";
 function Evidence({ finding }: { finding: Finding }) {
@@ -13,7 +13,7 @@ function Evidence({ finding }: { finding: Finding }) {
       <p>
         {typeof finding.params.basis === "string"
           ? finding.params.basis
-          : finding.root_cause.replaceAll("_", " ")}
+          : humanise(finding.root_cause)}
       </p>
       {finding.evidence.map((e, i) => (
         <p key={i}>
@@ -81,9 +81,11 @@ export function ActionList({
             <div className="action-rank">{i + 1}</div>
             <div className="action-content">
               <div className="action-line">
-                <span className={`chip ${a.severity}`}>{a.severity}</span>
+                <span className={`chip ${a.severity}`}>
+                  {sentence(a.severity)}
+                </span>
                 <ProvenanceTag value={a.provenance} />
-                <span className="action-status">{a.status}</span>
+                <span className="action-status">{sentence(a.status)}</span>
               </div>
               <div className="action-title-row">
                 <h3>{a.title}</h3>

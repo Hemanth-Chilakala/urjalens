@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import { FlaskConical, Search, ShieldCheck, Terminal } from "lucide-react";
 import { fixtureMode, useValidation } from "../api/client";
+import type { Validation } from "../api/types";
 import {
   Card,
   Metric,
@@ -9,15 +10,97 @@ import {
   QueryView,
 } from "../components/ui";
 import { Plot } from "../components/charts";
-import { num, pct, rs } from "../lib/format";
+import { humanise, num, pct, rs } from "../lib/format";
+const COLLAPSED = 12;
+const commands = [
+  "docker build -t urjalens .",
+  "docker run --rm -p 7860:7860 urjalens",
+  "",
+  "pip install -e engine && python -m pytest -q engine/tests",
+].join("\n");
+function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
+  const [search, setSearch] = useState("");
+  const [all, setAll] = useState(false);
+  const needle = search.trim().toLowerCase();
+  const matches = needle
+    ? rows.filter((a) =>
+        `${a.group} ${a.name} ${a.source}`.toLowerCase().includes(needle),
+      )
+    : rows;
+  // Searching always shows every match; otherwise the register is collapsed.
+  const shown = needle || all ? matches : matches.slice(0, COLLAPSED);
+  return (
+    <>
+      <label className="search-field">
+        <Search size={16} />
+        <input
+          aria-label="Search assumptions"
+          placeholder="Search by name, group or source"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </label>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Group</th>
+              <th>Input</th>
+              <th>Value</th>
+              <th>Unit</th>
+              <th>Provenance</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((a, i) => (
+              <tr key={i}>
+                <td>{a.group}</td>
+                <td>{a.name}</td>
+                <td>
+                  {a.value == null
+                    ? "—"
+                    : typeof a.value === "number"
+                      ? num(a.value, Number.isInteger(a.value) ? 0 : 3)
+                      : typeof a.value === "string"
+                        ? a.value
+                        : JSON.stringify(a.value)}
+                </td>
+                <td>{a.unit}</td>
+                <td>
+                  <ProvenanceTag value={a.provenance} />
+                </td>
+                <td>{a.source}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!matches.length && (
+          <p className="empty">No assumptions match “{search}”.</p>
+        )}
+      </div>
+      <div className="table-footer">
+        <span>
+          {needle
+            ? `${num(matches.length)} of ${num(rows.length)} assumptions match`
+            : `Showing ${num(shown.length)} of ${num(rows.length)}`}
+        </span>
+        {!needle && rows.length > COLLAPSED && (
+          <button aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? "Show fewer" : `Show all ${num(rows.length)} assumptions`}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
 export default function Evidence() {
   const q = useValidation();
-  const [search, setSearch] = useState("");
   return (
     <>
       <PageTitle
-        title="Open the evidence. Audit the claim."
-        description="Measured validation, twin ground truth and every assumption behind the product."
+        title="Evidence"
+        description="Real-data validation, twin ground truth and the assumptions register"
         provenance="measured"
       />
       <div className="info-note evidence-intro">
@@ -216,7 +299,7 @@ export default function Evidence() {
                   <tbody>
                     {Object.entries(d.detectives.by_type).map(([key, r]) => (
                       <tr key={key}>
-                        <td>{key.replaceAll("_", " ")}</td>
+                        <td>{humanise(key)}</td>
                         <td>{num(r.total)}</td>
                         <td>{num(r.detected)}</td>
                         <td>{pct(r.rate)}</td>
@@ -232,62 +315,7 @@ export default function Evidence() {
               provenance="assumption"
               className="section-gap"
             >
-              <label className="search-field">
-                <Search size={16} />
-                <input
-                  aria-label="Search assumptions"
-                  placeholder="Search by name, group or source"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Group</th>
-                      <th>Input</th>
-                      <th>Value</th>
-                      <th>Unit</th>
-                      <th>Provenance</th>
-                      <th>Source</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.assumptions
-                      .filter((a) =>
-                        `${a.group} ${a.name} ${a.source}`
-                          .toLowerCase()
-                          .includes(search.toLowerCase()),
-                      )
-                      .map((a, i) => (
-                        <tr key={i}>
-                          <td>{a.group}</td>
-                          <td>{a.name}</td>
-                          <td>
-                            {a.value == null
-                              ? "—"
-                              : typeof a.value === "number"
-                                ? num(a.value, 3)
-                                : typeof a.value === "string"
-                                  ? a.value
-                                  : JSON.stringify(a.value)}
-                          </td>
-                          <td>{a.unit}</td>
-                          <td>
-                            <ProvenanceTag value={a.provenance} />
-                          </td>
-                          <td>{a.source}</td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-                {!d.assumptions.some((a) =>
-                  `${a.group} ${a.name} ${a.source}`
-                    .toLowerCase()
-                    .includes(search.toLowerCase()),
-                ) && <p className="empty">No assumptions match “{search}”.</p>}
-              </div>
+              <Assumptions rows={d.assumptions} />
             </Card>
             <Card
               title="Run it yourself"
@@ -301,12 +329,12 @@ export default function Evidence() {
                 run the engine checks locally.
               </p>
               <pre>
-                <code>
-                  docker build -t urjalens .{"\n"}docker run --rm -p 8000:8000
-                  urjalens{"\n\n"}pip install -e engine &amp;&amp; pytest
-                  engine/tests
-                </code>
+                <code>{commands}</code>
               </pre>
+              <p className="small">
+                The container serves the dashboard and API on
+                http://localhost:7860.
+              </p>
               <p className="small">
                 The frontend does not execute these commands. Dataset
                 attribution and analysis boundaries are recorded alongside the

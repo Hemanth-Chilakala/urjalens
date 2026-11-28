@@ -69,14 +69,13 @@ export function Card({
     </section>
   );
 }
+/** Compact page header: page name, one factual line, provenance, tools. */
 export function PageTitle({
-  eyebrow,
   title,
   description,
   provenance,
   children,
 }: {
-  eyebrow?: string;
   title: string;
   description: string;
   provenance?: Provenance;
@@ -84,15 +83,14 @@ export function PageTitle({
 }) {
   return (
     <div className="page-heading">
-      <div>
-        <div className="eyebrow">
-          {eyebrow ?? "Plant intelligence"}
+      <div className="page-heading-text">
+        <div className="page-title-row">
+          <h1>{title}</h1>
           {provenance && <ProvenanceTag value={provenance} />}
         </div>
-        <h1>{title}</h1>
         <p>{description}</p>
       </div>
-      <div className="page-tools">{children}</div>
+      {children && <div className="page-tools">{children}</div>}
     </div>
   );
 }

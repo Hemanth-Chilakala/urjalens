@@ -63,7 +63,12 @@ export function Plot({
   xDomain,
   markers = [],
   phases = false,
+  yDomain,
+  yTickDigits,
 }: {
+  yDomain?: [number, number];
+  /** Fixed decimals for left-axis ticks; 0 also disables fractional ticks. */
+  yTickDigits?: number;
   data: Row[];
   series: ChartSeries[];
   x?: string;
@@ -85,6 +90,28 @@ export function Plot({
   phases?: boolean;
 }) {
   if (!data.length) return <Empty />;
+  // Left-axis extent (ranges count both ends; stacked series count their sum)
+  // so the axis gets round ticks such as 0 / 10,000 / 20,000, never -270 / 8,730.
+  const leftValues: number[] = [];
+  const left = series.filter((s) => s.axis !== "right");
+  for (const row of data) {
+    const stacks: Record<string, number> = {};
+    for (const s of left) {
+      const v = row[s.key];
+      if (Array.isArray(v)) leftValues.push(...v.filter(Number.isFinite));
+      else if (typeof v === "number" && Number.isFinite(v)) {
+        if (s.stack) stacks[s.stack] = (stacks[s.stack] ?? 0) + v;
+        else leftValues.push(v);
+      }
+    }
+    leftValues.push(...Object.values(stacks));
+  }
+  const axis = yDomain
+    ? niceAxis(yDomain[0], yDomain[1])
+    : niceAxis(
+        Math.min(0, ...leftValues),
+        Math.max(0, reference?.value ?? 0, ...leftValues),
+      );
   const phaseBands = phases
     ? (["baseline", "adoption", "reporting"] as const)
         .map((p, i) => {
@@ -99,6 +126,8 @@ export function Plot({
             : null;
         })
         .filter((r) => r !== null)
+        // Close the gap between adjacent categories so bands meet.
+        .map((b, i, all) => (all[i + 1] ? { ...b, end: all[i + 1].start } : b))
     : [];
   return (
     <figure className="chart">
@@ -141,12 +170,14 @@ export function Plot({
               axisLine={false}
               width={57}
               tick={{ fontSize: 11, fill: "#77756e" }}
-              domain={[
-                0,
-                (max: number) => Math.max(max, reference?.value ?? 0),
-              ]}
+              domain={axis.domain}
+              ticks={axis.ticks}
+              allowDecimals={yTickDigits !== 0}
               tickFormatter={(v) =>
-                num(Number(v), Number(v) > 0 && Number(v) < 10 ? 2 : 0)
+                num(
+                  Number(v),
+                  yTickDigits ?? (Number(v) > 0 && Number(v) < 10 ? 2 : 0),
+                )
               }
               label={{
                 value: unit,
@@ -300,6 +331,43 @@ export function Plot({
     </figure>
   );
 }
+/** Round axis: a 1/2/2.5/5 × 10^n step giving about `count` intervals. */
+export function niceAxis(
+  lo: number,
+  hi: number,
+  count = 4,
+): { domain: [number, number]; ticks: number[] } {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { domain: [0, 1], ticks: [0, 1] };
+  if (hi <= lo) hi = lo + (Math.abs(lo) || 1);
+  const raw = (hi - lo) / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  const a = Math.floor(lo / step + 1e-9) * step,
+    b = Math.ceil(hi / step - 1e-9) * step;
+  const ticks: number[] = [];
+  for (let t = a; t <= b + step / 2; t += step) ticks.push(Number(t.toPrecision(12)));
+  return { domain: [a, b], ticks };
+}
+/** Y domain around the data, rounded to `step`, with headroom at the top so
+ * band labels drawn inside the top of the plot never sit on the line. */
+export function paddedDomain(
+  values: (N | undefined)[],
+  pad: number,
+  step: number,
+  headroom = 0.25,
+): [number, number] | undefined {
+  const v = values.filter((x): x is number => x != null && Number.isFinite(x));
+  if (!v.length) return undefined;
+  const lo = Math.min(...v),
+    hi = Math.max(...v);
+  const range = Math.max(hi - lo, step);
+  const round = (x: number) => Math.round(x / step) * step;
+  return [
+    Math.max(0, round(Math.floor((lo - pad) / step) * step)),
+    round(Math.ceil((hi + Math.max(pad, range * headroom)) / step) * step),
+  ];
+}
 export const todBands = (bands: Band[]) =>
   bands
     .filter((b) => b.band !== "normal")
@@ -322,8 +390,19 @@ export function LoadChart({
   bands: Band[];
   now?: string;
   cd?: N;
-  annotations?: { label: string }[];
+  annotations?: { ts?: string; label: string }[];
 }) {
+  // Earliest occurrence per label, in time order, at most four.
+  const seen = new Set<string>();
+  const notes = [...annotations]
+    .sort((a, b) => (a.ts ?? "").localeCompare(b.ts ?? ""))
+    .filter((a) => {
+      const key = a.label.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 4);
   const rows = new Map<number, Row>();
   points.forEach((p) => rows.set(hour(p.ts), { ...p, hour: hour(p.ts) }));
   plan.forEach((p) =>
@@ -370,12 +449,18 @@ export function LoadChart({
         }
         summary="15-minute incomer demand; actual readings end at the live clock, followed by the proposed plan. Solar 09–17; peak 18–22."
       />
-      {annotations.map((a, i) => (
-        <div key={i} className="annotation">
-          <span className="dot amber" />
-          {a.label}
-        </div>
-      ))}
+      {notes.length > 0 && (
+        <ul className="annotations" aria-label="Detected events today">
+          {notes.map((a) => (
+            <li key={a.label}>
+              <span className="dot amber" />
+              {a.ts && <time dateTime={a.ts}>{time(a.ts)}</time>}
+              {a.ts && <span aria-hidden="true">·</span>}
+              <span>{a.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

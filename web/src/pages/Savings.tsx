@@ -1,15 +1,107 @@
 ﻿import { ShieldCheck } from "lucide-react";
 import { useMV } from "../api/client";
+import type { MV, Reconciliation } from "../api/types";
 import { Card, Metric, PageTitle, QueryView } from "../components/ui";
-import { Plot } from "../components/charts";
-import { num, pct, rs } from "../lib/format";
+import { paddedDomain, Plot } from "../components/charts";
+import { date, humanise, num, pct, rs } from "../lib/format";
+const measureLabel: Record<string, string> = {
+  furnace: "Furnace practice",
+  compressor: "Compressed air",
+  cooling: "Cooling interlock + VFD",
+  lighting: "Lighting",
+};
+const range = (start?: string | null, end?: string | null) =>
+  start && end ? `${date(start)} – ${date(end)}` : "—";
+function ReconciliationCard({
+  r,
+  window,
+}: {
+  r: Reconciliation;
+  window: MV["verified_window"];
+}) {
+  const share =
+    r.verified_share == null
+      ? null
+      : Math.max(0, Math.min(1, r.verified_share));
+  return (
+    <Card
+      title="Reconciliation with the annual model"
+      sub="Energy measures per month: annual engineering model vs IPMVP-verified"
+      provenance={r.provenance}
+      className="section-gap"
+    >
+      <div className="grid-two reconciliation">
+        <div>
+          <div className="stat-list">
+            <div>
+              <span>
+                Modelled energy saving
+                <small>Annual model, energy measures only</small>
+              </span>
+              <strong className="stat-pair">
+                {num(r.modelled_kwh_month)} kWh
+                <small>{rs(r.energy_measures_rs_month_modelled)}/month</small>
+              </strong>
+            </div>
+            <div>
+              <span>
+                Verified energy saving
+                <small>
+                  {window?.days
+                    ? `IPMVP Option C · last ${window.days} reporting days, ${range(window.start, window.end)}`
+                    : "IPMVP Option C · reporting period"}
+                </small>
+              </span>
+              <strong className="stat-pair">
+                {num(r.verified_kwh_month)} kWh
+                <small>{rs(r.verified_rs_month)}/month</small>
+              </strong>
+            </div>
+          </div>
+          <div className="share-bar" aria-hidden="true">
+            <span style={{ width: `${(share ?? 0) * 100}%` }} />
+          </div>
+          <p className="small">
+            Verified is {pct(r.verified_share, 0)} of the modelled kWh saving.
+          </p>
+        </div>
+        <div>
+          <h3 className="sub-heading">
+            Tariff measures that kWh-based M&V cannot see
+          </h3>
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Measure</th>
+                  <th>Modelled ₹/month</th>
+                  <th>How it is verified</th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.tariff_measures.map((t) => (
+                  <tr key={t.measure}>
+                    <td>{t.measure}</td>
+                    <td>{rs(t.rs_month_modelled, false)}</td>
+                    <td className="wrap-cell">{t.verified_by}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p className="small reconciliation-note">{r.note}</p>
+    </Card>
+  );
+}
 export default function Savings() {
   const q = useMV();
   return (
     <>
       <PageTitle
-        title="Savings you can stand behind."
-        description="IPMVP verification adjusts the baseline for production, grade and operating conditions."
+        title="Savings (M&V)"
+        description="IPMVP Option C verification against a production-adjusted baseline"
         provenance="simulated"
       />
       <QueryView query={q}>
@@ -27,7 +119,7 @@ export default function Savings() {
                 label="Verified avoided cost"
                 value={rs(d.verified.avoided_rs)}
                 provenance={d.provenance}
-                note={`${d.reporting_period.start} – ${d.reporting_period.end}`}
+                note={`Reporting period ${range(d.reporting_period.start, d.reporting_period.end)}`}
               />
               <Metric
                 label="Uncertainty · 90% confidence"
@@ -43,7 +135,16 @@ export default function Savings() {
                     : "Outside limits"
                 }
                 provenance={d.provenance}
-                note={`CV(RMSE) ${pct(d.model.cv_rmse)} ≤25% · NMBE ${pct(d.model.nmbe)} within ±10%`}
+                note={
+                  <>
+                    CV(RMSE) {pct(d.model.cv_rmse)} ≤25% · NMBE{" "}
+                    {pct(d.model.nmbe)} within ±10%
+                    <span className="metric-aside">
+                      Twin data is less noisy than a real plant; expect a wider
+                      band on site (see the real-data check below).
+                    </span>
+                  </>
+                }
               />
             </div>
             <Card
@@ -54,6 +155,11 @@ export default function Savings() {
             >
               <Plot
                 data={d.series}
+                yDomain={paddedDomain(
+                  d.series.flatMap((r) => [r.baseline, r.actual]),
+                  500,
+                  1000,
+                )}
                 series={[
                   {
                     key: "baseline",
@@ -109,12 +215,16 @@ export default function Savings() {
                       baseline: r.phase === "baseline" ? r.kwh : null,
                       adoption: r.phase === "adoption" ? r.kwh : null,
                       reporting: r.phase === "reporting" ? r.kwh : null,
+                      // Fitted line on production days only (it includes the
+                      // production-day term); Sundays sit at the intercept.
                       fit:
                         r.liquid_t == null ||
+                        r.liquid_t <= 0 ||
                         d.model.intercept == null ||
                         d.model.coef.liquid_t == null
                           ? null
                           : d.model.intercept +
+                            (d.model.coef.production_day ?? 0) +
                             d.model.coef.liquid_t * r.liquid_t,
                     }))
                     .sort((a, b) => (a.liquid_t ?? 0) - (b.liquid_t ?? 0))}
@@ -137,12 +247,12 @@ export default function Savings() {
                     { key: "reporting", label: "Reporting", type: "scatter" },
                     {
                       key: "fit",
-                      label: "Liquid-tonnes term + intercept",
+                      label: "Baseline fit, production days",
                       color: "#52514e",
                       dash: true,
                     },
                   ]}
-                  summary="X axis: liquid tonnes/day. Regression slice holds other feature contributions at zero; the full adjusted baseline is shown above."
+                  summary="X axis: liquid tonnes/day. The dashed line is the baseline model on a production day (intercept + production-day term + kWh per tonne); points below it in adoption and reporting are avoided energy."
                 />
               </Card>
             </div>
@@ -165,7 +275,9 @@ export default function Savings() {
                   <tbody>
                     {d.by_measure.map((r) => (
                       <tr key={r.measure}>
-                        <td>{r.measure}</td>
+                        <td>
+                          {measureLabel[r.measure] ?? humanise(r.measure)}
+                        </td>
                         <td>{num(r.kwh_month)}</td>
                         <td>{rs(r.rs_month, false)}</td>
                         <td>{r.method}</td>
@@ -175,6 +287,12 @@ export default function Savings() {
                 </table>
               </div>
             </Card>
+            {d.reconciliation && (
+              <ReconciliationCard
+                r={d.reconciliation}
+                window={d.verified_window}
+              />
+            )}
             <div className="grid-two section-gap">
               <Card
                 title="UrjaLens Zero"

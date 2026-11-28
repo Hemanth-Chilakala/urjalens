@@ -116,6 +116,10 @@ export interface Overview {
     saving_rs_day: N;
     heats_moved_out_of_peak: number;
     heat_minutes: number;
+    /** Plan date, YYYY-MM-DD. Optional until the backend adds it. */
+    day?: string;
+    /** False when today is a non-production day and the plan is for a later day. */
+    is_today?: boolean;
   };
   passport: {
     actual_t_co2_per_t: N;
@@ -240,6 +244,8 @@ export interface Schedule {
   load: SeriesPoint[];
   bands: Band[];
   annual_saving_rs: N;
+  /** Requested day (YYYY-MM-DD) when it was a non-production day and the plan rolled forward. */
+  rolled_from?: string | null;
   provenance: "modelled";
 }
 export interface AshraeChecks {
@@ -293,7 +299,35 @@ export interface MV {
   }[];
   zero_capex: { share: number; invoice_rs_month: N; plant_keeps_rs_month: N };
   real_data: FitStats & { dataset: string; provenance: "measured" };
+  /** Rolling window behind the monthly verified figure. */
+  verified_window?: { start: string | null; end: string | null; days: number };
+  verified_saving_rs_month?: N;
+  reconciliation?: Reconciliation;
   provenance: "simulated";
+}
+export interface Reconciliation {
+  modelled_kwh_month: N;
+  verified_kwh_month: N;
+  /** Verified kWh as a fraction of modelled kWh, 0-1. */
+  verified_share: N;
+  verified_rs_month: N;
+  energy_measures_rs_month_modelled: N;
+  tariff_measures: {
+    measure: string;
+    rs_month_modelled: N;
+    verified_by: string;
+  }[];
+  note: string;
+  provenance: Provenance;
+}
+export interface PassportWeek {
+  week_start: string;
+  phase: Phase;
+  t_co2_per_t_good: N;
+  cbam_embedded_t_co2_per_t: N;
+  kwh_per_t: N;
+  heats: number;
+  provenance?: Provenance;
 }
 export interface CarbonPassport {
   product: string;
@@ -316,6 +350,8 @@ export interface CarbonPassport {
   provenance: Provenance;
   heats: { heat_id: string; grade: string; t_co2_per_t_good: N }[];
   monthly: { month: string; t_co2_per_t_good: N; kwh_per_t: N }[];
+  /** Weekly intensity across the whole dataset. Optional until the backend adds it. */
+  trend?: PassportWeek[];
   cbam: { covered: boolean; cn_code: string; note: string };
   buyer_scope3_t_co2_per_t: N;
 }
@@ -347,7 +383,11 @@ export interface Renewables {
   };
   selected: SolarRow;
   day_profile: SeriesPoint[];
-  schedule_with_solar: { saving_rs_day_extra: N; optimised: string[] };
+  schedule_with_solar: {
+    saving_rs_day_extra: N;
+    optimised: string[];
+    note?: string;
+  };
   open_access: {
     eligible: boolean;
     contract_demand_kw_proxy: N;

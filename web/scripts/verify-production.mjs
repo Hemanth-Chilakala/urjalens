@@ -43,7 +43,7 @@ await expect(page.locator(".fixture-badge")).toHaveCount(0);
 fail = false;
 await page.getByRole("button", { name: "Try again" }).click();
 await expect(
-  page.getByRole("heading", { name: "A clearer view of your energy." }),
+  page.getByRole("heading", { name: "Overview", level: 1 }),
 ).toBeVisible();
 await expect(page.locator(".kpi-value").first()).toContainText("—");
 expect(requests).toContain("/api/overview");

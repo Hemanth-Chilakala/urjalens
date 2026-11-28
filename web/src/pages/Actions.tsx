@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useActions } from "../api/client";
 import { ActionList } from "../components/ActionList";
@@ -6,16 +6,23 @@ import { Card, Metric, PageTitle, QueryView } from "../components/ui";
 import { num, rs } from "../lib/format";
 export default function Actions() {
   const [status, setStatus] = useState("open,assigned");
-  const [window, setWindow] = useState("today");
+  // Same window as the Overview inbox (services.findings default).
+  const [window, setWindow] = useState("24h");
   const [severity, setSeverity] = useState("all");
   const [owner, setOwner] = useState("all");
   const [params] = useSearchParams();
   const q = useActions({ status, window });
+  // An API build that predates `window=24h` answers 422; switch the visible
+  // selector to Today rather than showing an error or relabelling data.
+  useEffect(() => {
+    if (window === "24h" && q.isError && q.error.message.startsWith("422"))
+      setWindow("today");
+  }, [window, q.isError, q.error]);
   return (
     <>
       <PageTitle
-        title="Make every action count."
-        description="Prioritise avoidable energy costs, assign an owner and inspect the evidence."
+        title="Actions"
+        description="Waste findings with an owner, an evidence window and a monthly ₹ estimate"
         provenance="simulated"
       />
       <QueryView query={q}>
@@ -51,6 +58,7 @@ export default function Actions() {
               title="Action inbox"
               id="action-inbox"
               provenance={d.provenance}
+              className="section-gap"
             >
               <div className="filters">
                 {[
@@ -70,9 +78,10 @@ export default function Actions() {
                     window,
                     setWindow,
                     [
+                      ["24h", "Last 24 hours"],
                       ["today", "Today"],
-                      ["7d", "7 days"],
-                      ["30d", "30 days"],
+                      ["7d", "Last 7 days"],
+                      ["30d", "Last 30 days"],
                     ],
                   ],
                   [

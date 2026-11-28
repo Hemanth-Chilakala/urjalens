@@ -9,8 +9,57 @@ import {
   PassportButtons,
   QueryView,
 } from "../components/ui";
-import { Plot } from "../components/charts";
+import { paddedDomain, Plot } from "../components/charts";
+import type { CarbonPassport } from "../api/types";
 import { date, num } from "../lib/format";
+const BIN = 0.05;
+/** Heats per 0.05 tCO₂/t bin, contiguous from the lowest to highest value. */
+function histogram(heats: CarbonPassport["heats"]) {
+  const v = heats
+    .map((h) => h.t_co2_per_t_good)
+    .filter((x): x is number => x != null && Number.isFinite(x));
+  if (!v.length) return [];
+  // Integer bin indices avoid floating-point edge drift.
+  const idx = (x: number) => Math.floor(x / BIN + 1e-9);
+  const lo = idx(Math.min(...v)),
+    hi = idx(Math.max(...v));
+  const counts = new Map<number, number>();
+  v.forEach((x) => counts.set(idx(x), (counts.get(idx(x)) ?? 0) + 1));
+  return Array.from({ length: hi - lo + 1 }, (_, i) => ({
+    bin: `${((lo + i) * BIN).toFixed(2)}–${((lo + i + 1) * BIN).toFixed(2)}`,
+    heats: counts.get(lo + i) ?? 0,
+  }));
+}
+function WeeklyTrend({
+  trend,
+}: {
+  trend: NonNullable<CarbonPassport["trend"]>;
+}) {
+  return (
+    <Plot
+      data={trend.map((w) => ({ ...w }))}
+      x="week_start"
+      unit="t CO₂/t good"
+      phases
+      yDomain={paddedDomain(
+        trend.flatMap((w) => [w.t_co2_per_t_good, w.cbam_embedded_t_co2_per_t]),
+        0.05,
+        0.05,
+        0.15,
+      )}
+      series={[
+        { key: "t_co2_per_t_good", label: "Total product footprint" },
+        {
+          key: "cbam_embedded_t_co2_per_t",
+          label: "CBAM embedded",
+          color: "#52514e",
+          dash: true,
+        },
+      ]}
+      summary="Weekly intensity across the 120-day dataset, by week start. Total includes indirect electricity; CBAM embedded is direct + precursor only."
+    />
+  );
+}
 export default function Carbon() {
   const [params] = useSearchParams();
   const [period, setPeriod] = useState(params.get("period") ?? "last_30d");
@@ -18,8 +67,8 @@ export default function Carbon() {
   return (
     <>
       <PageTitle
-        title="A carbon passport for your buyer."
-        description="Product-level emissions with the correct CBAM boundary and transparent electricity disclosure."
+        title="Carbon"
+        description="Product carbon passport with the CBAM boundary; electricity disclosed separately"
         provenance="simulated"
       >
         <label className="inline-label">
@@ -103,11 +152,16 @@ export default function Carbon() {
                 </div>
               </div>
               <div className="info-note">{d.cbam.note}</div>
-              {d.notes.map((n) => (
-                <p className="small" key={n}>
-                  {n}
-                </p>
-              ))}
+              {d.notes.length > 0 && (
+                <details className="notes-details">
+                  <summary>Boundaries and notes ({d.notes.length})</summary>
+                  <ul>
+                    {d.notes.map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               <PassportButtons period={period} />
             </Card>
             <div className="metric-grid three section-gap">
@@ -131,36 +185,51 @@ export default function Carbon() {
               />
             </div>
             <div className="grid-two section-gap">
-              <Card title="Monthly product intensity" provenance={d.provenance}>
-                <Plot
-                  data={d.monthly}
-                  x="month"
-                  unit="t CO₂/t good"
-                  series={[
-                    {
-                      key: "t_co2_per_t_good",
-                      label: "Total product footprint",
-                    },
-                  ]}
-                  summary="Monthly total product emissions include direct, precursor and indirect electricity emissions."
-                />
-              </Card>
+              {d.trend?.length ? (
+                <Card
+                  title="Weekly product intensity"
+                  sub="Baseline, adoption and reporting phases shaded"
+                  provenance={d.trend[0].provenance ?? d.provenance}
+                >
+                  <WeeklyTrend trend={d.trend} />
+                </Card>
+              ) : (
+                <Card
+                  title="Monthly product intensity"
+                  provenance={d.provenance}
+                >
+                  <Plot
+                    data={d.monthly}
+                    x="month"
+                    unit="t CO₂/t good"
+                    series={[
+                      {
+                        key: "t_co2_per_t_good",
+                        label: "Total product footprint",
+                      },
+                    ]}
+                    summary="Monthly total product emissions include direct, precursor and indirect electricity emissions."
+                  />
+                </Card>
+              )}
               <Card
                 title="Per-heat intensity distribution"
+                sub={`${num(d.heats.length)} heats in the selected period`}
                 provenance={d.provenance}
               >
                 <Plot
-                  data={d.heats.map((h, i) => ({ ...h, heat: i + 1 }))}
-                  x="heat"
-                  unit="t CO₂/t good"
+                  data={histogram(d.heats)}
+                  x="bin"
+                  unit="Heats"
+                  yTickDigits={0}
                   series={[
                     {
-                      key: "t_co2_per_t_good",
-                      label: "Total footprint",
+                      key: "heats",
+                      label: "Heats per 0.05 t CO₂/t bin",
                       type: "bar",
                     },
                   ]}
-                  summary="Product footprint allocated to each heat, including electricity; this is a different boundary from CBAM embedded emissions."
+                  summary="Total product footprint allocated to each heat, including electricity; this is a different boundary from CBAM embedded emissions."
                 />
               </Card>
             </div>

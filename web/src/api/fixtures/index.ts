@@ -11,6 +11,13 @@ const pastDate = (i: number) =>
   new Date(new Date(`${day}T12:00:00Z`).getTime() - (119 - i) * 86400000)
     .toISOString()
     .slice(0, 10);
+const addDays = (d: string, n: number) =>
+  new Date(new Date(`${d}T12:00:00Z`).getTime() + n * 86400000)
+    .toISOString()
+    .slice(0, 10);
+// Production runs Monday to Saturday; Sunday is a non-production day.
+const isSunday = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay() === 0;
+const nextProductionDay = (d: string) => (isSunday(d) ? addDays(d, 1) : d);
 const bands: T.Band[] = [
   { start: ts(9), end: ts(17), band: "solar", multiplier: 0.9 },
   { start: ts(18), end: ts(22), band: "peak", multiplier: 1.2 },
@@ -167,40 +174,42 @@ export function overview(): T.Overview {
         unit: "kWh/t",
         delta_label: "8.8% better",
         delta_good: true,
-        context: "Baseline 1,538 kWh/t · last 30 days",
+        context:
+          "Last 7 full production days. Baseline-phase mean 1,538 kWh/t.",
         provenance: "simulated",
       },
       {
         id: "savings_month",
-        label: "Verified savings this month",
-        value: 3.825,
-        display: "₹3.8",
-        unit: "lakh",
-        delta_label: "IPMVP verified",
-        delta_good: true,
-        context: "Adjusted for production & grade",
+        label: "Verified savings, last 30 days",
+        value: 2.925,
+        display: "2.9",
+        unit: "₹ lakh",
+        delta_label: "±8% at 90% confidence",
+        delta_good: null,
+        context: `IPMVP Option C on 29 reporting days to ${addDays(day, -1)}; today excluded.`,
         provenance: "simulated",
       },
       {
         id: "peak_share",
-        label: "Evening-peak energy share",
-        value: 9,
+        label: "Peak energy share",
+        value: 9.0,
         display: "9.0",
         unit: "%",
-        delta_label: "16 pp lower",
+        delta_label: "16.0 pp lower",
         delta_good: true,
-        context: "Was 25% · 18:00–22:00",
+        context: "Last 7 days; baseline 25.0%",
         provenance: "simulated",
       },
       {
         id: "carbon",
-        label: "Electricity carbon intensity",
-        value: 1.009,
-        display: "1.009",
+        label: "Carbon intensity",
+        value: 1.589,
+        display: "1.589",
         unit: "tCO₂/t",
-        delta_label: "8.8% lower",
+        delta_label: "was 1.687",
         delta_good: true,
-        context: "Indirect · CEA EF 0.72 t/MWh",
+        context:
+          "Last 30 days: CBAM embedded 0.580 + electricity (indirect) 1.009.",
         provenance: "simulated",
       },
       {
@@ -209,9 +218,9 @@ export function overview(): T.Overview {
         value: 0.982,
         display: "0.982",
         unit: "",
-        delta_label: "Within target",
+        delta_label: "was 0.947",
         delta_good: true,
-        context: "Was 0.947 · APFC operating",
+        context: "Energy-weighted billing PF, last 7 days.",
         provenance: "simulated",
       },
     ],
@@ -232,12 +241,31 @@ export function overview(): T.Overview {
       contract_demand_kw: 1865.8,
       provenance: "simulated",
     },
+    // Deliberately unsorted with repeats, as the pre-dedupe API sent them.
     annotations: [
       {
-        ts: ts(3),
-        label: "Compressor on 00:00–06:00, no production",
+        ts: ts(10.25),
+        label: "15-min demand reached 1,821 kVA",
         kind: "waste",
       },
+      { ts: ts(12.7), label: "Furnace holding reached 18 min", kind: "heat" },
+      { ts: ts(13.9), label: "Furnace holding reached 18 min", kind: "heat" },
+      {
+        ts: ts(0),
+        label: "Compressor ran 00:00–04:32 without production",
+        kind: "waste",
+      },
+      {
+        ts: ts(6.5),
+        label: "Air leaks use about 30% of compressor output",
+        kind: "waste",
+      },
+      {
+        ts: ts(15),
+        label: "Air leaks use about 30% of compressor output",
+        kind: "waste",
+      },
+      { ts: ts(16.5), label: "Cooling pump after-run 45 min", kind: "waste" },
     ],
     heats_today: {
       done: Math.floor(
@@ -248,31 +276,74 @@ export function overview(): T.Overview {
     },
     actions: findings.slice(0, 3),
     machine_health: [
-      {
-        channel: "furnace",
-        label: "Furnace power supply",
-        status: "ok",
-        note: "Stable melting signature",
-      },
-      {
-        channel: "sand_plant",
-        label: "Sand muller motor",
-        status: "warning",
-        note: "Inspect current imbalance within 7 days",
-      },
-      {
-        channel: "compressor",
-        label: "Compressor",
-        status: "warning",
-        note: "Off-shift running detected",
-      },
-    ],
+      [
+        "furnace",
+        "Induction furnace",
+        "ok",
+        "Melt 1,148/1,200 kW; same-grade SEC trend −2.1%",
+      ],
+      [
+        "sand_plant",
+        "Sand plant & moulding",
+        "ok",
+        "109.8 kW vs 109.8; 0 unusual weekly-profile min",
+      ],
+      [
+        "fettling",
+        "Fettling & shot blast",
+        "ok",
+        "60.0 kW vs 59.9; 0 unusual weekly-profile min",
+      ],
+      [
+        "dust_collector",
+        "Dust collector",
+        "warning",
+        "Fan power +11% vs 4-week normal; check filter bags",
+      ],
+      [
+        "compressor",
+        "Air compressor",
+        "warning",
+        "No-demand duty 47% vs 21%; 3.0 cycles/h; check leaks",
+      ],
+      [
+        "cooling",
+        "Cooling tower & pumps",
+        "warning",
+        "Pump 19.4 h; furnace 12.5 h; excess 0.9 h",
+      ],
+      [
+        "lighting",
+        "Lighting & fans",
+        "ok",
+        "24.4 kW vs 24.1; 0 unusual weekly-profile min",
+      ],
+      [
+        "office",
+        "Office & misc",
+        "ok",
+        "10.0 kW vs 10.0; 0 unusual weekly-profile min",
+      ],
+      [
+        "incomer",
+        "Incomer / APFC",
+        "ok",
+        "PF 0.982 vs 0.980; normalised kvar step 108",
+      ],
+    ].map(([channel, label, status, note]) => ({
+      channel,
+      label,
+      status: status as "ok" | "warning",
+      note,
+    })),
     schedule: {
       baseline,
       optimised,
       saving_rs_day: 7900,
       heats_moved_out_of_peak: 4,
       heat_minutes: 60,
+      day: nextProductionDay(day),
+      is_today: !isSunday(day),
     },
     passport: {
       actual_t_co2_per_t: 1.589,
@@ -284,9 +355,24 @@ export function overview(): T.Overview {
   };
 }
 export const heats: T.Heats = {
-  heats: Array.from({ length: 36 }, (_, i) => {
+  // Seven full days of 12 heats plus three today: 87, newest last.
+  heats: Array.from({ length: 87 }, (_, i) => {
     const n = i % 12;
-    const fixtureDay = pastDate(117 + Math.floor(i / 12));
+    const fixtureDay = pastDate(112 + Math.floor(i / 12));
+    const flag =
+      i % 29 === 11
+        ? "possible_merged"
+        : i % 23 === 5
+          ? "missing_log"
+          : i === 52
+            ? "implausible_tonnage"
+            : null;
+    const tonnes =
+      flag === "missing_log"
+        ? null
+        : flag === "implausible_tonnage"
+          ? 2.6
+          : 1.5;
     const hold = n === 6 ? 18 : 8;
     const power = n % 2 ? 1180 : 1150;
     const kwhMelt = (power * (46 + 2.3)) / 60;
@@ -304,12 +390,12 @@ export const heats: T.Heats = {
       kwh_hold: kwhHold,
       hold_min: hold,
       peak_kw: power,
-      grade: n % 2 ? "SG iron" : "Grey iron",
-      tonnes: 1.5,
-      sec_kwh_per_t: kwh / 1.5,
+      grade: flag === "missing_log" ? null : n % 2 ? "SG iron" : "Grey iron",
+      tonnes,
+      sec_kwh_per_t: tonnes == null ? null : kwh / tonnes,
       in_peak: startHour + (52 + hold) / 60 > 18,
       shift: n < 8 ? "A" : "B",
-      flag: n === 6 ? "Excess hold" : null,
+      flag,
     };
   }),
   by_grade: [
@@ -359,12 +445,12 @@ heats.by_grade = heats.by_grade.map((row) => {
 });
 heats.by_shift = heats.by_shift.map((row) => {
   const matching = heats.heats.filter((h) => h.shift === row.shift);
+  const withSec = matching.filter((h) => h.sec_kwh_per_t != null);
   return {
     ...row,
     heats: matching.length,
     mean_sec_kwh_per_t:
-      matching.reduce((s, h) => s + (h.sec_kwh_per_t ?? 0), 0) /
-      matching.length,
+      withSec.reduce((s, h) => s + (h.sec_kwh_per_t ?? 0), 0) / withSec.length,
     mean_hold_min:
       matching.reduce((s, h) => s + (h.hold_min ?? 0), 0) / matching.length,
   };
@@ -424,10 +510,13 @@ export function actions(): T.Actions {
   };
 }
 export function schedule(p: T.OptimiseRequest = {}): T.Schedule {
+  // "Tomorrow" rolls forward over a Sunday, as the API does.
+  const requested = addDays(day, 1);
+  const planDay = nextProductionDay(requested);
   const n = p.n_heats ?? 12;
-  const starts = Array.from({ length: n }, (_, i) => ts(6 + i));
+  const starts = Array.from({ length: n }, (_, i) => ts(6 + i, planDay));
   const before = Array.from({ length: n }, (_, i) =>
-    ts(i < n - 4 ? 8 + i : 18 + i - (n - 4)),
+    ts(i < n - 4 ? 8 + i : 18 + i - (n - 4), planDay),
   );
   const solar = p.solar_kwp ?? 0;
   const saving = Math.round(
@@ -436,7 +525,8 @@ export function schedule(p: T.OptimiseRequest = {}): T.Schedule {
   const feasible =
     (p.contract_demand_kva ?? 1900) >= 1600 && (p.buffer_max ?? 3) >= 1;
   return {
-    day,
+    day: planDay,
+    rolled_from: planDay === requested ? null : requested,
     inputs: {
       n_heats: n,
       heat_minutes: 60,
@@ -487,7 +577,20 @@ export function schedule(p: T.OptimiseRequest = {}): T.Schedule {
         pv_kw: Math.max(0, solar * 0.85 * Math.sin(((h - 6) / 12) * Math.PI)),
       };
     }),
-    bands,
+    bands: [
+      {
+        start: ts(9, planDay),
+        end: ts(17, planDay),
+        band: "solar",
+        multiplier: 0.9,
+      },
+      {
+        start: ts(18, planDay),
+        end: ts(22, planDay),
+        band: "peak",
+        multiplier: 1.2,
+      },
+    ],
     annual_saving_rs: feasible ? saving * 300 : null,
     provenance: "modelled",
   };
@@ -498,9 +601,9 @@ const mvSeries: T.MV["series"] = Array.from({ length: 120 }, (_, i) => {
   const phase = i < 60 ? "baseline" : i < 90 ? "adoption" : "reporting";
   const saving =
     phase === "reporting"
-      ? 1700
+      ? 1300
       : phase === "adoption"
-        ? ((i - 60) / 30) * 1700
+        ? ((i - 60) / 30) * 1300
         : 0;
   if (phase === "reporting") cum += saving;
   return {
@@ -536,12 +639,37 @@ export const mv: T.MV = {
   baseline_period: { start: pastDate(0), end: pastDate(59) },
   reporting_period: { start: pastDate(90), end: day },
   verified: {
-    avoided_kwh: 51000,
-    avoided_pct: 0.0934,
-    avoided_rs: 382500,
+    avoided_kwh: 39000,
+    avoided_pct: 0.0714,
+    avoided_rs: 292500,
     fractional_uncertainty_90: 0.08,
-    absolute_uncertainty_kwh_90: 4080,
+    absolute_uncertainty_kwh_90: 3120,
     meets_50pct_rule: true,
+  },
+  verified_window: { start: pastDate(90), end: pastDate(118), days: 29 },
+  verified_saving_rs_month: 292500,
+  reconciliation: {
+    modelled_kwh_month: 44917,
+    verified_kwh_month: 39000,
+    verified_share: 39000 / 44917,
+    verified_rs_month: 292500,
+    energy_measures_rs_month_modelled: 336900,
+    tariff_measures: [
+      {
+        measure: "ToD scheduling",
+        rs_month_modelled: 140000,
+        verified_by:
+          "Monthly bill: peak-window kWh share against the baseline at the same production",
+      },
+      {
+        measure: "Power factor (APFC tuning)",
+        rs_month_modelled: 56667,
+        verified_by:
+          "Monthly bill: billed kVAh vs metered kWh and the billing power factor",
+      },
+    ],
+    note: "Option C verifies kWh. ToD scheduling moves energy between tariff bands and PF correction lowers billed kVAh, so neither changes kWh. They are checked on the electricity bill and are not added to the verified figure.",
+    provenance: "modelled",
   },
   series: mvSeries,
   scatter: mvSeries.map((r, i) => ({
@@ -550,30 +678,23 @@ export const mv: T.MV = {
     kwh: r.actual,
     phase: r.phase,
   })),
-  by_measure: [
-    {
-      measure: "Idle-load shutdown",
-      kwh_month: 17000,
-      rs_month: 127500,
-      method: "Option B sub-meter",
-    },
-    {
-      measure: "Furnace holding control",
-      kwh_month: 22000,
-      rs_month: 165000,
-      method: "Option B sub-meter",
-    },
-    {
-      measure: "Cooling interlock",
-      kwh_month: 12000,
-      rs_month: 90000,
-      method: "Option B sub-meter",
-    },
-  ],
+  by_measure: (
+    [
+      ["furnace", 23400],
+      ["compressor", 7100],
+      ["cooling", 7900],
+      ["lighting", 1300],
+    ] as const
+  ).map(([measure, kwh]) => ({
+    measure,
+    kwh_month: kwh,
+    rs_month: Math.round((kwh * 7.5) / 0.982),
+    method: "Option B sub-meter" as const,
+  })),
   zero_capex: {
     share: 0.3,
-    invoice_rs_month: 114750,
-    plant_keeps_rs_month: 267750,
+    invoice_rs_month: 87750,
+    plant_keeps_rs_month: 204750,
   },
   real_data: {
     dataset: "UCI Steel Industry Energy Consumption",
@@ -610,14 +731,41 @@ export const carbon: T.CarbonPassport = {
   data_quality: { meter_coverage: 1 },
   notes: [
     "For iron & steel, CBAM counts direct + precursor emissions; electricity is reported for your buyer’s Scope 3.",
+    "Direct emissions: LPG ladle preheat and site diesel, allocated by tapped tonnes.",
+    "Precursor emissions use default values for pig iron and ferro-alloys in the charge mix.",
+    "Indirect electricity uses the configured CEA grid factor of 0.72 t CO₂/MWh.",
+    "Per tonne of good castings: rejected castings and returns are excluded from the denominator.",
     "Digital twin demonstration. Not an independently verified CBAM declaration.",
   ],
   provenance: "simulated",
-  heats: heats.heats.map((h, i) => ({
-    heat_id: h.heat_id,
-    grade: h.grade ?? "Unknown",
-    t_co2_per_t_good: 1.589 + Math.sin(i) * 0.09,
+  // About 12 heats a production day over the 30-day period.
+  heats: Array.from({ length: 300 }, (_, i) => ({
+    heat_id: `heat-c${i + 1}`,
+    grade: i % 2 ? "SG iron" : "Grey iron",
+    t_co2_per_t_good:
+      1.589 +
+      Math.sin(i * 0.7) * 0.06 +
+      Math.sin(i * 2.3) * 0.04 +
+      (i % 37 === 0 ? 0.16 : 0),
   })),
+  trend: Array.from({ length: 17 }, (_, w) => {
+    const d = w * 7;
+    const phase: T.Phase =
+      d < 60 ? "baseline" : d < 90 ? "adoption" : "reporting";
+    const progress =
+      phase === "baseline" ? 0 : phase === "adoption" ? (d - 60) / 30 : 1;
+    const kwh = 1538 - 136 * progress + Math.sin(w * 1.9) * 12;
+    const cbam = 0.58 + Math.sin(w * 1.3) * 0.006;
+    return {
+      week_start: pastDate(d),
+      phase,
+      t_co2_per_t_good: cbam + (kwh * 0.72) / 1000,
+      cbam_embedded_t_co2_per_t: cbam,
+      kwh_per_t: kwh,
+      heats: 72,
+      provenance: "simulated" as const,
+    };
+  }),
   monthly: [
     { month: "Jul", t_co2_per_t_good: 1.687, kwh_per_t: 1538 },
     { month: "Aug", t_co2_per_t_good: 1.65, kwh_per_t: 1486 },
@@ -678,7 +826,11 @@ export function renewables(kwp = 350): T.Renewables {
       load_kw: p.load_kw,
       pv_kw: (Number(p.pv_kw) * selected.kwp) / 180,
     })),
-    schedule_with_solar: { saving_rs_day_extra: selected.kwp * 2, optimised },
+    schedule_with_solar: {
+      saving_rs_day_extra: Math.round(selected.kwp * 0.9),
+      optimised,
+      note: "Scheduling synergy only: the extra saving from moving heats into solar hours, beyond the solar saving already counted in the sizing above. It can be added to the solar saving without double counting.",
+    },
     open_access: {
       eligible: true,
       contract_demand_kw_proxy: 1865.8,
@@ -943,12 +1095,25 @@ export const validation: T.Validation = {
     n_true: 1224,
   },
   detectives: {
-    by_type: {
-      off_shift_idle: { total: 45, detected: 44, rate: 44 / 45 },
-      excess_hold: { total: 80, detected: 76, rate: 0.95 },
-      cooling_after_run: { total: 32, detected: 31, rate: 31 / 32 },
-    },
-    overall: 151 / 157,
+    by_type: Object.fromEntries(
+      (
+        [
+          ["sunday_compressor", 17, 17],
+          ["air_leaks", 12, 11],
+          ["long_holding", 80, 76],
+          ["peak_melting", 41, 41],
+          ["apfc_failure", 6, 6],
+          ["compressor_slippage", 9, 8],
+          ["office_anomaly", 10, 9],
+          ["cooling_overnight", 32, 31],
+          ["demand_spike", 14, 13],
+        ] as const
+      ).map(([k, total, detected]) => [
+        k,
+        { total, detected, rate: detected / total },
+      ]),
+    ),
+    overall: 212 / 221,
   },
   scheduler: {
     milp_equals_dp: true,
@@ -990,6 +1155,51 @@ export const validation: T.Validation = {
       provenance: "simulated",
       source: "Digital twin reporting period",
     },
+    ...(
+      [
+        ["Plant", "Furnace power supplies", 1, ""],
+        ["Plant", "Tonnes per heat", 1.5, "t"],
+        ["Plant", "Heats per production day", 12, "heats"],
+        ["Plant", "Shift start", 6, "h"],
+        ["Plant", "Shift end", 22, "h"],
+        ["Plant", "Production days per year", 300, "days"],
+        ["Plant", "Casting yield", 0.78, ""],
+        ["Plant", "Contract demand", 1900, "kVA"],
+        ["Tariff", "Energy charge", 7.5, "₹/kVAh"],
+        ["Tariff", "Demand charge", 550, "₹/kVA·month"],
+        ["Tariff", "Solar-hours multiplier", 0.9, "×"],
+        ["Tariff", "Peak window start", 18, "h"],
+        ["Tariff", "Peak window end", 22, "h"],
+        ["Tariff", "Solar window start", 9, "h"],
+        ["Tariff", "Solar window end", 17, "h"],
+        ["Furnace", "Holding power", 320, "kW"],
+        ["Furnace", "Grey iron SEC benchmark", 650, "kWh/t liquid"],
+        ["Furnace", "SG iron SEC benchmark", 670, "kWh/t liquid"],
+        ["Furnace", "Excess hold threshold", 5, "min"],
+        ["Compressor", "Rated power", 75, "kW"],
+        ["Compressor", "Leak share before repair", 0.3, ""],
+        ["Cooling", "Pump power", 45, "kW"],
+        ["Cooling", "Safe after-run", 30, "min"],
+        ["Carbon", "LPG emission factor", 2.983, "t CO₂/t"],
+        ["Carbon", "Precursor default · pig iron", 1.9, "t CO₂/t"],
+        ["Solar", "Specific yield", 1500, "kWh/kWp·yr"],
+        ["Solar", "Capital cost", 45000, "₹/kWp"],
+        ["Solar", "Export value", 2.5, "₹/kWh"],
+        ["Solar", "Roof limit", 500, "kWp"],
+        ["Finance", "Discount rate", 0.1, ""],
+        ["Finance", "UrjaLens Zero share of savings", 0.3, ""],
+        ["M&V", "ASHRAE CV(RMSE) limit, daily", 0.25, ""],
+        ["M&V", "ASHRAE NMBE limit, daily", 0.1, ""],
+        ["M&V", "Confidence level", 0.9, ""],
+      ] as const
+    ).map(([group, name, value, unit]) => ({
+      group,
+      name,
+      value,
+      unit,
+      provenance: "assumption" as const,
+      source: `engine/urjalens/config.py · ${group.toLowerCase()}`,
+    })),
   ],
 };
 let messages: T.BotMessage[] = [

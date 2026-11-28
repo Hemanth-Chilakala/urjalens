@@ -3,8 +3,8 @@ import { ArrowUpDown } from "lucide-react";
 import { useHeat, useHeats, useMV } from "../api/client";
 import type { Heat, Heats as HeatsResponse } from "../api/types";
 import { Card, Drawer, Metric, PageTitle, QueryView } from "../components/ui";
-import { Plot } from "../components/charts";
-import { date, duration, num, pct, rs, time } from "../lib/format";
+import { paddedDomain, Plot } from "../components/charts";
+import { date, duration, humanise, num, pct, rs, time } from "../lib/format";
 function Detail({ id, onClose }: { id: string; onClose: () => void }) {
   const q = useHeat(id);
   return (
@@ -64,12 +64,30 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
     </Drawer>
   );
 }
+const PAGE = 25;
+const withUnit = (v: number | null, unit: string, digits = 0) =>
+  v == null || !Number.isFinite(v) ? "—" : `${num(v, digits)} ${unit}`;
+const flagChip: Record<string, [string, string]> = {
+  possible_merged: ["warning", "Check: possible merged heats"],
+  missing_log: ["neutral", "No log entry"],
+  implausible_tonnage: ["warning", "Implausible tonnage"],
+};
+function FlagChip({ flag }: { flag: string | null }) {
+  if (!flag) return <span className="muted-cell">Clear</span>;
+  const [tone, label] = flagChip[flag] ?? ["warning", humanise(flag)];
+  return <span className={`chip ${tone}`}>{label}</span>;
+}
 function Trend({ data }: { data: HeatsResponse["trend"] }) {
   const q = useMV();
   return (
     <QueryView query={q}>
       {(mv) => (
         <Plot
+          yDomain={paddedDomain(
+            data.map((r) => r.mean_sec_kwh_per_t),
+            20,
+            10,
+          )}
           data={data.map((r) => ({
             ...r,
             phase:
@@ -95,6 +113,7 @@ export default function Heats() {
   const [sort, setSort] = useState<keyof Heat>("start");
   const [asc, setAsc] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [limit, setLimit] = useState(PAGE);
   const rows = useMemo(
     () =>
       [...(q.data?.heats ?? [])].sort((a, b) => {
@@ -125,8 +144,8 @@ export default function Heats() {
   return (
     <>
       <PageTitle
-        title="Every heat tells a story."
-        description="Follow specific energy, identify long holds and trace each heat back to its power signature."
+        title="Heats"
+        description="Heats detected from furnace power, with specific energy, hold time and log matching"
         provenance="simulated"
       />
       <QueryView query={q}>
@@ -224,7 +243,7 @@ export default function Heats() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((h) => (
+                    {rows.slice(0, limit).map((h) => (
                       <tr
                         key={h.heat_id}
                         onClick={() => setSelected(h.heat_id)}
@@ -241,23 +260,19 @@ export default function Heats() {
                         <td>
                           {date(h.start)} · {time(h.start)}
                         </td>
-                        <td>{num(duration(h.start, h.end))} min</td>
-                        <td>{num(h.kwh)} kWh</td>
-                        <td>{num(h.hold_min)} min</td>
-                        <td>{num(h.tonnes, 2)} t</td>
-                        <td>{num(h.sec_kwh_per_t)} kWh/t</td>
+                        <td>{withUnit(duration(h.start, h.end), "min")}</td>
+                        <td>{withUnit(h.kwh, "kWh")}</td>
+                        <td>{withUnit(h.hold_min, "min")}</td>
+                        <td>{withUnit(h.tonnes, "t", 2)}</td>
+                        <td>{withUnit(h.sec_kwh_per_t, "kWh/t")}</td>
                         <td>
-                          {h.flag ? (
-                            <span className="chip warning">{h.flag}</span>
-                          ) : (
-                            "Clear"
-                          )}
+                          <FlagChip flag={h.flag} />
                         </td>
                         <td>
                           {h.in_peak ? (
                             <span className="chip critical">In peak</span>
                           ) : (
-                            "No"
+                            <span className="muted-cell">No</span>
                           )}
                         </td>
                       </tr>
@@ -268,6 +283,21 @@ export default function Heats() {
                   <p className="empty">No detected heats in this period.</p>
                 )}
               </div>
+              {rows.length > PAGE && (
+                <div className="table-footer">
+                  <span>
+                    Showing {num(Math.min(limit, rows.length))} of{" "}
+                    {num(rows.length)}
+                  </span>
+                  {limit < rows.length ? (
+                    <button onClick={() => setLimit(limit + PAGE)}>
+                      Show {Math.min(PAGE, rows.length - limit)} more
+                    </button>
+                  ) : (
+                    <button onClick={() => setLimit(PAGE)}>Show fewer</button>
+                  )}
+                </div>
+              )}
             </Card>
             <p className="page-note">
               Detection against twin ground truth: precision{" "}
