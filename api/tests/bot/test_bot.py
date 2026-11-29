@@ -59,7 +59,7 @@ def test_every_intent_in_every_language(data, lang, intent):
         assert [row["id"] for row in replies[1]["list"]["rows"]] == ["brief", "actions", "log", "plan", "bill", "status", "language"]
     elif intent == "brief":
         assert len(replies) == 4
-        assert "1,357" in replies[0]["text"] and "1,510" in replies[0]["text"]
+        assert "1,367" in replies[0]["text"] and "1,510" in replies[0]["text"]
         assert "₹1,23,456" in replies[0]["text"]
         assert str(data.daily_calls[-1]) == "2026-11-02"
         assert short_date(date(2026, 11, 2), lang) in replies[0]["text"]
@@ -274,8 +274,9 @@ def test_adapter_without_plan_ids_still_approves_unchanged_plan(data):
 def test_brief_wording_and_alerts_header(data):
     replies = send(data, "brief", lang="en")
     assert replies[0]["text"].splitlines()[:2] == ["*Daily brief*", "Last production day · Mon 2 Nov"]
-    assert "Target (Round-1 practice): 1,357 · Baseline: 1,510 kWh/t" in replies[0]["text"]
-    assert "Savings estimated on demo data (M&V), last 30 days: ₹1,23,456" in replies[0]["text"]
+    assert replies[0]["text"].splitlines()[2:4] == ["Furnace: 612 kWh/t liquid (grade targets FG 600, SG 625)", "Plant: 1,367 kWh/t good · Baseline: 1,510 kWh/t"]
+    assert "Round-1" not in replies[0]["text"]
+    assert "Savings estimated on demo data (M&V), 26 usable days: ₹1,23,456" in replies[0]["text"]
     assert "Verified" not in replies[0]["text"]
     assert replies[1]["text"].startswith("*Alerts now*\n*1. ")
     assert not any(r["text"].startswith("*Alerts now*") for r in replies[2:])
@@ -365,7 +366,7 @@ def test_done_assign_later(data, lang):
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_risk_actions_show_noted_and_assign(lang):
-    data = FakeBotData(risk_first=True)
+    data = FakeBotData(risk_first=True).opt_in(PHONE)
     first = send(data, "actions", lang=lang)[0]
     risk_id = data.findings[0]["id"]
     assert first["text"] == tr("risk_body", lang, n=1, finding=_finding(data.findings[0], lang), saving="₹67,000") + "\n" + tr("source_simulated", lang)
@@ -452,7 +453,7 @@ def test_pf_copy_is_tn_information(data, lang):
 
 def test_compressor_leak_copy_is_in_shift(data):
     data.findings[0].update(key="finding.compressor_leaks", params={"leak_pct": 24.5, "kw": 6.2})
-    assert "Air leaks: about 24.5% of compressor output, ~6.2 kW during shift hours." in send(data, "actions", lang="en")[0]["text"]
+    assert "Air leaks: about 24.5% of compressor power (electrical proxy, no airflow measured), ~6.2 kW during shift hours." in send(data, "actions", lang="en")[0]["text"]
 
 
 # --- Bill ---------------------------------------------------------------------
@@ -487,7 +488,7 @@ def test_bill_unavailable(data, bill):
 
 # --- Live status (F33) --------------------------------------------------------
 
-@pytest.mark.parametrize("state, key", [("melting", "state_melt"), ("holding", "state_hold"), ("off", "state_off"), ("idle", "state_off"), ("MELTING", "state_melt")])
+@pytest.mark.parametrize("state, key", [("melting", "state_melt"), ("holding", "state_hold"), ("off", "state_off"), ("idle", "state_idle"), ("MELTING", "state_melt")])
 def test_furnace_states_render(data, state, key):
     original = data.live_status
     data.live_status = lambda: {**original(), "furnace_state": state, "furnace_kw": 182.0}

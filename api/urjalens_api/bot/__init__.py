@@ -1,7 +1,9 @@
 """Deterministic, five-language supervisor bot, independent of FastAPI.
 
 Integration: supply the BotData protocol below. For Scheduler links the adapter
-may expose ``data.settings.public_url`` (or ``data.public_url``). No global state
+may expose ``data.settings.public_url`` (or ``data.public_url``). Optional
+opt-in hooks, used when present: ``record_opt_in(phone, ts)``,
+``record_opt_out(phone, ts)`` and ``opted_in(phone) -> bool``. No global state
 or network access is involved in handling a conversation.
 """
 
@@ -19,15 +21,28 @@ from urllib.parse import urlsplit, urlunsplit
 
 import pandas as pd
 
-from .i18n import INTENTS, LANGUAGES, NAMES, TEMPLATES, month_year, short_date, tr
+from .i18n import CONSENT_WORDS, INTENTS, LANGUAGES, NAMES, TEMPLATES, month_year, short_date, tr
 from .limits import validate_message, validate_templates
 
-__all__ = ["BotData", "handle", "parse_heat", "render_daily_brief", "render_alert", "render_plan", "validate_message", "validate_templates"]
+__all__ = ["BotData", "handle", "opted_in", "parse_heat", "render_daily_brief", "render_alert", "render_plan", "validate_message", "validate_templates"]
 
 TIMEZONE = "Asia/Kolkata"
 MENU = ("brief", "actions", "log", "plan", "bill", "status", "language")
 OWNERS = ("maintenance", "production", "electrical")
 SEEN_PLANS = 20
+# Short grade labels for the brief's furnace targets ('FG 600, SG 625').
+GRADE_SHORT = {"FG260": "FG", "SG500-7": "SG"}
+# TN HT-I A ToD multipliers, used when the adapter exposes no tariff bands.
+DEFAULT_BAND_PCT = {"peak": "+25%", "night": "-5%"}
+# Furnace states from live_status, normalised (lower case, '_' for spaces and
+# hyphens). Anything else renders as 'Not available', never as Holding.
+FURNACE_STATES = {
+    "melting": "melt", "melt": "melt",
+    "melt_tail": "melt_tail", "melting_tail": "melt_tail", "melt_end": "melt_tail", "melting_final": "melt_tail", "finishing": "melt_tail",
+    "holding": "hold", "hold": "hold",
+    "tapping": "tap", "tap": "tap", "pouring": "tap",
+    "idle": "idle", "off": "off",
+}
 
 
 class BotData(Protocol):
@@ -43,14 +58,27 @@ class BotData(Protocol):
     def store(self) -> Any: ...
 
 
+def _group(digits: str) -> str:
+    """Indian digit grouping of a whole-number string: '377683' -> '3,77,683'."""
+    head, tail, groups = digits[:-3], digits[-3:], []
+    while head:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    return ",".join(groups + [tail])
+
+
 def _num(value: object, places: int = 0) -> str:
+    """Western digits with Indian grouping, like rupees (R2K23): 3,77,683 kWh."""
     try:
         number = float(value)
         if not math.isfinite(number):
             return "—"
-        return f"{number:,.{places}f}".rstrip("0").rstrip(".") if places else f"{number:,.0f}"
+        whole, _, fraction = f"{abs(number):.{places}f}".partition(".")
     except (TypeError, ValueError, OverflowError):
         return "—"
+    fraction = fraction.rstrip("0")
+    text = _group(whole) + ("." + fraction if fraction else "")
+    return ("-" if number < 0 and text.strip("0.,") else "") + text
 
 
 def rupees(value: object) -> str:
@@ -61,11 +89,7 @@ def rupees(value: object) -> str:
         digits = str(int(round(abs(number))))
     except (TypeError, ValueError, OverflowError):
         return "—"
-    head, tail, groups = digits[:-3], digits[-3:], []
-    while head:
-        groups.insert(0, head[-2:])
-        head = head[:-2]
-    return ("−" if number < 0 else "") + "₹" + ",".join(groups + [tail])
+    return ("−" if number < 0 else "") + "₹" + _group(digits)
 
 
 def _timestamp(value: object) -> pd.Timestamp | None:
@@ -190,16 +214,89 @@ def _now(data: BotData) -> pd.Timestamp:
     return now.tz_convert(TIMEZONE) if now.tzinfo is not None else now
 
 
+def _furnace_targets(block: dict) -> str | None:
+    """'FG 600, SG 625' from furnace_targets_kwh_per_t (P3 contract), or None."""
+    targets = block.get("furnace_targets_kwh_per_t")
+    if not isinstance(targets, dict):
+        return None
+    parts = [f"{GRADE_SHORT.get(grade, str(grade)[:12])} {_num(value)}" for grade, value in targets.items() if _num(value) != "—"]
+    return ", ".join(parts[:4]) or None
+
+
+def _furnace_line(block: dict, lang: str) -> str | None:
+    """R2K14: the furnace kWh per liquid tonne the supervisor controls, beside
+    the grade targets. Targets only if the day's furnace figure is missing;
+    nothing (the pre-contract brief) if the targets are missing."""
+    targets = _furnace_targets(block)
+    if targets is None:
+        return None
+    furnace = _num(block.get("furnace_kwh_per_t_liquid"))
+    if furnace == "—":
+        return tr("brief_furnace_targets", lang, targets=targets)
+    return tr("brief_furnace", lang, furnace=furnace, targets=targets)
+
+
 def _brief(data: BotData, phone: str, lang: str) -> list[dict]:
     # The adapter steps back from yesterday to the last complete production day.
     yesterday = (_now(data).normalize() - pd.Timedelta(days=1)).date()
     block = data.daily_brief(day=yesterday)
-    text = tr("brief_body", lang, day=_day(block.get("date"), lang), sec=_num(block.get("sec_kwh_per_t_good")), target=_num(block.get("target_sec")), baseline=_num(block.get("baseline_sec")), wasted=rupees(block.get("wasted_rs")), verified=rupees(block.get("verified_saving_rs_month")))
+    lines = [tr("brief_head", lang, day=_day(block.get("date"), lang))]
+    if furnace := _furnace_line(block, lang):
+        lines.append(furnace)
+    # The M&V value is the sum over the usable reporting days, so the brief names the day count.
+    lines.append(tr("brief_body", lang, sec=_num(block.get("sec_kwh_per_t_good")), baseline=_num(block.get("baseline_sec")), wasted=rupees(block.get("wasted_rs")), verified=rupees(block.get("verified_saving_rs_month")), days=_num(block.get("verified_days"))))
     # Label current alerts so they are not read as the past day's metrics.
-    return [_msg(_source(text, block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [], labelled=False, header=tr("alerts_now", lang))
+    return [_msg(_source("\n".join(lines), block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [], labelled=False, header=tr("alerts_now", lang))
+
+
+# --- Opt-in (R2K15) -------------------------------------------------------------
+# The bot keeps its own record per phone under store meta 'bot.optin.<phone>'
+# = {opted_in, ts, source}, and also reports to the data layer when it offers
+# record_opt_in(phone, ts) / record_opt_out(phone, ts). A phone with no bot
+# record defers to data.opted_in(phone) (e.g. a signed onboarding line).
+
+def _consent_record(data: BotData, phone: str) -> dict | None:
+    record = data.store().get_meta(f"bot.optin.{phone}", None)
+    return record if isinstance(record, dict) and "opted_in" in record else None
+
+
+def opted_in(data: BotData, phone: str) -> bool:
+    """May business-initiated messages (scheduled brief, plan, alerts) go to
+    this phone? Replies to the phone's own messages never need this."""
+    record = _consent_record(data, phone)
+    if record is not None:
+        return bool(record["opted_in"])
+    check = getattr(data, "opted_in", None)
+    return bool(check(phone)) if callable(check) else False
+
+
+def _set_consent(data: BotData, phone: str, value: bool, source: str) -> None:
+    ts = pd.Timestamp(data.now()).isoformat()
+    data.store().set_meta(f"bot.optin.{phone}", {"opted_in": value, "ts": ts, "source": source})
+    method = getattr(data, "record_opt_in" if value else "record_opt_out", None)
+    if callable(method):
+        method(phone, ts)
+
+
+def _optin_message(data: BotData, lang: str) -> dict:
+    return _msg(tr("optin_confirm", lang, plant=str(data.plant().get("name", "UrjaLens"))[:150]))
+
+
+def _with_confirmation(messages: list[dict], confirmation: str) -> list[dict]:
+    """Attach the one-time opt-in confirmation to the first reply, so a first
+    message still gets one reply per answer; a separate bubble only if the
+    combined text would exceed WhatsApp's body limit."""
+    if messages and len(messages[0]["text"]) + 2 + len(confirmation) <= 1024:
+        first = {**messages[0], "text": messages[0]["text"] + "\n\n" + confirmation}
+        validate_message(first)
+        return [first] + messages[1:]
+    return messages + [_msg(confirmation)]
 
 
 def render_daily_brief(data: BotData, phone: str) -> list[dict]:
+    """Scheduled brief: nothing for a phone that has not opted in."""
+    if not opted_in(data, phone):
+        return []
     lang = _lang(data, phone)
     return _finish(_brief(data, phone, lang), phone, lang, data.now())
 
@@ -291,6 +388,9 @@ def _plan(data: BotData, phone: str, lang: str, plan_id: str | None = None) -> l
 
 
 def render_plan(data: BotData, phone: str, plan_id: str | None = None) -> list[dict]:
+    """Business-initiated plan: nothing for a phone that has not opted in."""
+    if not opted_in(data, phone):
+        return []
     lang = _lang(data, phone)
     return _finish(_plan(data, phone, lang, plan_id), phone, lang, data.now())
 
@@ -304,18 +404,28 @@ def _approve(data: BotData, phone: str, lang: str, requested: str) -> list[dict]
     plan = _fetch_plan(data, requested)
     if plan.get("status") == "unknown_plan" or not _valid_plan(plan) or _plan_id(plan) != requested:
         return [_home_message("plan_stale", lang)]
+    # Server-side approval when the adapter offers it: idempotent, and it refuses
+    # a plan that has expired, gone stale or been superseded since it was shown.
+    server_approve = getattr(data, "approve_plan", None)
+    if callable(server_approve):
+        result = server_approve(requested, phone) or {}
+        if not result.get("approved"):
+            return [_home_message("plan_stale", lang)]
     day = str(plan["day"])
     store.set_meta(f"bot.plan_approved.{day}", {"phone": phone, "ts": pd.Timestamp(data.now()).isoformat(), "plan_id": requested})
     return [_home_message("plan_approved", lang, day=_day(day, lang))]
 
 
-def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = None) -> list[dict]:
+def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = None, data: BotData | None = None) -> list[dict]:
     """Render an alert without needing BotData.
 
-    Scheduled callers should pass ``phone=phone, now=data.now()``. Otherwise the
-    event's last evidence timestamp is used, with the Unix epoch for undated
-    findings. This keeps repeated renders deterministic without a wall clock.
+    Scheduled callers should pass ``phone=phone, now=data.now(), data=data``:
+    with ``data`` the alert is empty for a phone that has not opted in. Without
+    ``now`` the event's last evidence timestamp is used, with the Unix epoch for
+    undated findings, so repeated renders stay deterministic.
     """
+    if data is not None and not opted_in(data, phone):
+        return []
     lang = lang if lang in LANGUAGES else "en"
     risk = _is_risk(finding)
     text = tr("risk_alert_body" if risk else "alert_body", lang, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
@@ -345,9 +455,12 @@ def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = Non
 
 _GRADE = r"(?P<grade>FG(?:260)?|SG(?:500(?:-7)?)?)"
 _WEIGHT = r"(?P<weight>[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+(?:\.[0-9]+)?|\.[0-9]+)\s*(?P<unit>kgs?|t)?"
-_NUMBER = r"(?:(?:h|heat)\s*)?(?P<number>[0-9]+)"
-# Grade then weight ('H 7 SG 1450'), or the Round-1 order ('H7 1480 SG500').
+# An optional 'log heat' prefix, so the simulator label 'Log heat H 7 SG 1450'
+# also works when typed.
+_NUMBER = r"(?:log(?:\s+a)?(?:\s+heat)?\s+)?(?:(?:h|heat)\s*)?(?P<number>[0-9]+)"
+# Grade then weight ('H 7 SG 1450'), or the older order ('H7 1480 SG500').
 HEAT_PATTERNS = (re.compile(rf"{_NUMBER}\s+{_GRADE}\s+{_WEIGHT}", re.I), re.compile(rf"{_NUMBER}\s+{_WEIGHT}\s+{_GRADE}", re.I))
+HEAT_LIKE = re.compile(r"^(?:log(?:\s+a)?(?:\s+heat)?\s+)?(?:(?:h|heat)\s*)?[0-9]", re.I)
 KG_THRESHOLD = 100
 
 
@@ -383,7 +496,9 @@ def _heat(data: BotData, parsed: tuple, lang: str) -> list[dict]:
     result = data.log_heat(heat_no, grade, tonnes)
     if not result.get("ok"):
         return [_home_message("log_failed", lang)]
-    text = tr("log_ok", lang, heat_no=heat_no, grade=grade, tonnes=_num(tonnes, 3), kwh=_num(result.get("kwh")), sec=_num(result.get("sec_kwh_per_t")), hold=_num(result.get("hold_min")))
+    # P3 contract: a receipt not saved to the shared plant log is a preview.
+    preview = result.get("saved_to_plant_log") is False or result.get("preview") is True
+    text = tr("log_preview" if preview else "log_ok", lang, heat_no=heat_no, grade=grade, tonnes=_num(tonnes, 3), kwh=_num(result.get("kwh")), sec=_num(result.get("sec_kwh_per_t")), hold=_num(result.get("hold_min")))
     try:
         long_hold = float(result.get("hold_min", 0)) > 15
     except (TypeError, ValueError):
@@ -400,14 +515,38 @@ def _bill(data: BotData, lang: str) -> list[dict]:
         return [_home_message("bill_unavailable", lang)]
     month = _timestamp(f"{block.get('month')}-01") or _now(data)
     floor = block.get("floor_kva")
-    text = tr("bill_body", lang, month=month_year(month.date(), lang), days=_num(block.get("days")), kwh=_num(block.get("kwh")), energy=rupees(block.get("energy_rs")), md=_num(block.get("md_kva")), billable=_num(block.get("billable_kva")), floor=_num(floor), demand=rupees(block.get("demand_rs")), pf=_num(block.get("pf"), 3), pf_penalty=rupees(block.get("pf_penalty_rs")), total=rupees(block.get("total_rs")), tariff=str(block.get("tariff_name") or "—")[:80])
+    lines = [tr("bill_head", lang, month=month_year(month.date(), lang), days=_num(block.get("days")), kwh=_num(block.get("kwh")), energy=rupees(block.get("energy_rs")))]
+    # P3 contract: kwh_by_band {peak, normal, night}. TN HT bills show the ToD split.
+    bands = block.get("kwh_by_band")
+    if isinstance(bands, dict):
+        for band in ("peak", "night"):
+            if _num(bands.get(band)) != "—":
+                lines.append(tr(f"bill_{band}", lang, **{f"{band}_kwh": _num(bands.get(band)), f"{band}_pct": _band_pct(data, band)}))
+    lines.append(tr("bill_body", lang, md=_num(block.get("md_kva")), billable=_num(block.get("billable_kva")), floor=_num(floor), demand=rupees(block.get("demand_rs")), pf=_num(block.get("pf"), 3), pf_penalty=rupees(block.get("pf_penalty_rs")), total=rupees(block.get("total_rs"))))
+    if block.get("electricity_tax_included") is False:
+        lines.append(tr("bill_tax_excluded", lang))
+    lines.append(tr("bill_tariff", lang, tariff=str(block.get("tariff_name") or "—")[:80]))
     try:
         below_floor = float(block["md_kva"]) < float(floor)
     except (KeyError, TypeError, ValueError):
         below_floor = False
     if below_floor:
-        text += "\n" + tr("bill_floor_note", lang, floor=_num(floor))
-    return [_msg(_source(text, block, lang), buttons=_buttons(lang, ("menu", "menu")))]
+        lines.append(tr("bill_floor_note", lang, floor=_num(floor)))
+    return [_msg(_source("\n".join(lines), block, lang), buttons=_buttons(lang, ("menu", "menu")))]
+
+
+def _band_pct(data: BotData, band: str) -> str:
+    """'+25%' / '-5%' from the plant's tariff bands when the adapter exposes
+    them (services.plant does), else the TN HT-I A defaults."""
+    try:
+        bands = data.plant().get("tariff", {}).get("bands") or []
+        multiplier = next(float(b["multiplier"]) for b in bands if isinstance(b, dict) and b.get("band") == band)
+        if not math.isfinite(multiplier):
+            raise ValueError
+    except (AttributeError, StopIteration, KeyError, TypeError, ValueError):
+        return DEFAULT_BAND_PCT[band]
+    pct = round((multiplier - 1) * 100)
+    return f"{'+' if pct >= 0 else '-'}{abs(pct)}%"
 
 
 def _resolve(data: BotData, phone: str, action_id: str) -> dict | None:
@@ -509,27 +648,51 @@ def _dispatch(command: str, text: str, data: BotData, phone: str, lang: str) -> 
         return _bill(data, lang)
     if intent == "status":
         live = data.live_status()
-        state = str(live.get("furnace_state", "unknown")).lower()
-        state = {"melting": "melt", "holding": "hold", "idle": "off"}.get(state, state)
-        state_key = f"state_{state}" if f"state_{state}" in TEMPLATES else "state_unknown"
-        body = tr("live_body", lang, time=_time(live.get("ts")), state=tr(state_key, lang), furnace_kw=_num(live.get("furnace_kw")), kw=_num(live.get("incomer_kw")), kwh=_num(live.get("today_kwh")), heats=_num(live.get("heats_today")))
+        body = tr("live_body", lang, time=_time(live.get("ts")), state=tr(_state_key(live.get("furnace_state")), lang), furnace_kw=_num(live.get("furnace_kw")), kw=_num(live.get("incomer_kw")), kwh=_num(live.get("today_kwh")), heats=_num(live.get("heats_today")))
         return [_msg(_source(body, live, lang), buttons=_buttons(lang, ("menu", "menu")))]
     if intent == "language":
         return [_msg(tr("choose_language", lang), listing={"title": tr("language", lang), "rows": [{"id": f"lang:{code}", "title": NAMES[code]} for code in ("ta", "en", "hi", "kn", "te")]})]
     if parsed := parse_heat(text):
         return _heat(data, parsed, lang)
-    if re.match(r"^(?:(?:h|heat)\s*)?[0-9]", text, re.I):
+    if HEAT_LIKE.match(text):
         return [_home_message("log_invalid", lang)]
     return [_home_message("help", lang)]
 
 
+def _state_key(value: object) -> str:
+    state = FURNACE_STATES.get(re.sub(r"[\s\-]+", "_", str(value or "").strip().lower()))
+    return f"state_{state}" if state else "state_unknown"
+
+
+_CONSENT = {_fold(word): action for action, words in CONSENT_WORDS.items() for word in words}
+
+
 def handle(inbound: dict, data: BotData) -> list[dict]:
+    """Reply to one inbound message. Replies never depend on opt-in.
+
+    Opt-in (R2K15): the phone's own first message (e.g. 'Hi' from the panel's
+    click-to-chat QR) or START records consent with a timestamp and gets a
+    one-time confirmation naming UrjaLens. STOP withdraws it; only START turns
+    it back on.
+    """
     phone = str(inbound.get("phone") or inbound.get("from") or "")
     lang = _lang(data, phone, inbound.get("lang"))
     text = str(inbound.get("text") or "").strip()[:4096]
     # IDs are case sensitive and may contain ':' inside an engine finding ID.
     button_id = inbound.get("button_id")
     command = str(button_id).strip() if button_id else _fold(text).strip(" .!?।\n\t")
-    messages = _dispatch(command, text, data, phone, lang)
+    consent = _CONSENT.get(_fold(command))
+    if consent == "stop":
+        _set_consent(data, phone, False, "stop")
+        messages = [_msg(tr("optout_confirm", lang))]
+    elif consent == "start":
+        _set_consent(data, phone, True, "start")
+        messages = [_optin_message(data, lang), _menu(lang)]
+    else:
+        messages = _dispatch(command, text, data, phone, lang)
+        lang = _lang(data, phone)
+        if _consent_record(data, phone) is None and not opted_in(data, phone):
+            _set_consent(data, phone, True, "first_message")
+            messages = _with_confirmation(messages, _optin_message(data, lang)["text"])
     lang = _lang(data, phone)
     return _finish(messages, phone, lang, data.now())

@@ -11,7 +11,7 @@ ROW_TITLES = {"brief", "actions", "log", "plan", "bill", "status", "language", "
 SAMPLE_PARAMS = {
     "plant": "Sri Murugan Castings", "day": "வியாழன் 30 செப்டம்பர்", "sec": "1,357",
     "target": "1,350", "baseline": "1,510", "wasted": "₹12,345",
-    "verified": "₹1,23,456", "n": "1", "finding": "Compressor · 40 kW · 8 h",
+    "verified": "₹1,23,456", "days": "26", "n": "1", "finding": "Compressor · 40 kW · 8 h",
     "saving": "₹12,345", "owner": "Maintenance", "heat_no": "7", "grade": "SG500-7",
     "tonnes": "1.45", "kwh": "906", "hold": "18",
     "times": "06:00 07:10 08:20 09:30 10:40 11:50 13:00 14:10 15:20 16:30 17:40 18:50 20:00",
@@ -23,6 +23,8 @@ SAMPLE_PARAMS = {
     "month": "செப்டம்பர் 2026", "days": "30", "energy": "₹31,23,456", "md": "1,652", "billable": "1,710",
     "floor": "1,710", "demand": "₹10,39,680", "pf": "0.95", "pf_penalty": "₹0", "total": "₹41,63,136",
     "tariff": "TN HT-I A (FY2025-26)",
+    "furnace": "1,612", "targets": "FG 600, SG 625", "peak_kwh": "1,02,34,567", "night_kwh": "1,02,34,567",
+    "peak_pct": "+25%", "night_pct": "-5%",
 }
 
 

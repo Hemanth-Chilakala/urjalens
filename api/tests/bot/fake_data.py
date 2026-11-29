@@ -38,7 +38,11 @@ class FakeBotData:
         self.heat_calls = []
         self.plan_calls = []
         self.heat_ok = True
+        self.heat_saved = True  # P3: saved_to_plant_log; False = demo preview
         self.hold_min = 18
+        # Opt-in hooks (R2K15 contract): phone -> opt-in timestamp.
+        self.opt_ins = {}
+        self.consent_calls = []
         self.languages = ["ta", "en", "hi", "kn", "te"]
         self.findings = []
         facts = [
@@ -54,7 +58,8 @@ class FakeBotData:
         self.plan = dict(day="2026-11-04", rolled_from=None, starts=_starts("2026-11-04", ("06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00")), baseline_starts=_starts("2026-11-04", [f"{h:02}:00" for h in range(8, 19)]), saving_rs_day=1620.0, heats_moved_out_of_peak=3, status="optimal", n_heats=11, custom=False, mould_ready=dict(initial_heats=4, per_hour=.75), provenance="modelled")
         # Server-side store of immutable plans, keyed by plan_id.
         self.plans = {}
-        self.month_bill = dict(month="2026-11", days=3, kwh=41230.0, kvah=43400.0, md_kva=1652.0, billable_kva=1710.0, floor_kva=1710.0, pf=.95, energy_rs=309225.0, demand_rs=1039680.0, pf_penalty_rs=0.0, total_rs=1348905.0, tariff_name="TN HT-I A (FY2025-26)", provenance="simulated")
+        # kwh_by_band and electricity_tax_included follow the R2 P3 contract.
+        self.month_bill = dict(month="2026-11", days=3, kwh=41230.0, kvah=43400.0, md_kva=1652.0, billable_kva=1710.0, floor_kva=1710.0, pf=.95, energy_rs=309225.0, demand_rs=1039680.0, pf_penalty_rs=0.0, total_rs=1348905.0, tariff_name="TN HT-I A (FY2025-26)", kwh_by_band=dict(peak=9100.0, normal=22630.0, night=9500.0), electricity_tax_included=False, provenance="simulated")
 
     # Scenario helpers -----------------------------------------------------
     def saturday(self):
@@ -62,7 +67,13 @@ class FakeBotData:
         self.clock = pd.Timestamp("2026-11-28T17:49:00+05:30")
         times = ("06:00", "07:10", "08:20", "09:30", "10:40", "11:50", "13:00", "14:10", "15:20", "16:30", "17:40", "18:50")
         self.plan.update(day="2026-11-30", rolled_from="2026-11-29", starts=_starts("2026-11-30", times), baseline_starts=_starts("2026-11-30", [f"{h:02}:00" for h in range(6, 18)]), saving_rs_day=7024.0, heats_moved_out_of_peak=4, n_heats=12)
-        self.month_bill.update(days=28, kwh=398400.0, kvah=419400.0, md_kva=1821.3, billable_kva=1821.3, energy_rs=2988000.0, demand_rs=1107350.0, total_rs=4095350.0)
+        self.month_bill.update(days=28, kwh=398400.0, kvah=419400.0, md_kva=1821.3, billable_kva=1821.3, energy_rs=2988000.0, demand_rs=1107350.0, total_rs=4095350.0, kwh_by_band=dict(peak=88000.0, normal=220400.0, night=90000.0))
+        return self
+
+    def opt_in(self, *phones):
+        """Phones that opted in before this conversation (e.g. a signed line)."""
+        for phone in phones:
+            self.opt_ins[phone] = "2026-11-01T09:00:00+05:30"
         return self
 
     def optimise(self, **changes):
@@ -108,7 +119,9 @@ class FakeBotData:
         # Like the adapter: a Sunday has no melting, so report the last production day.
         while day.weekday() == 6:
             day -= timedelta(days=1)
-        return dict(date=str(day), heats=12, liquid_t=17.4, sec_kwh_per_t_good=1367.0, baseline_sec=1510.0, target_sec=1357.0, target_basis="Round-1 furnace-practice target applied to the twin baseline", wasted_rs=4270.0, verified_saving_rs_month=123456.0, top_actions=self.actions(), peak_share=.14, pf=.985, provenance="simulated")
+        # furnace_targets_kwh_per_t: P3 contract. furnace_kwh_per_t_liquid: the
+        # data-layer field B3 asks for (see reviews/wp_reports/B3.md).
+        return dict(date=str(day), heats=12, liquid_t=17.4, sec_kwh_per_t_good=1367.0, baseline_sec=1510.0, target_sec=1357.0, target_basis="Round-1 furnace-practice target applied to the twin baseline", wasted_rs=4270.0, verified_saving_rs_month=123456.0, verified_days=26, top_actions=self.actions(), peak_share=.14, pf=.985, furnace_kwh_per_t_liquid=612.2, furnace_targets_kwh_per_t={"FG260": 600.0, "SG500-7": 625.0}, provenance="simulated")
 
     def tomorrow_plan(self, plan_id=None):
         self.plan_calls.append(plan_id)
@@ -122,7 +135,18 @@ class FakeBotData:
 
     def log_heat(self, heat_no, grade, tonnes):
         self.heat_calls.append((heat_no, grade, tonnes))
-        return dict(ok=self.heat_ok, heat_id="20261103-07", kwh=906.25, sec_kwh_per_t=906.25 / tonnes, hold_min=self.hold_min, message="Heat logged.", provenance="simulated")
+        return dict(ok=self.heat_ok, heat_id="20261103-07", kwh=906.25, sec_kwh_per_t=906.25 / tonnes, hold_min=self.hold_min, message="Heat logged.", saved_to_plant_log=self.heat_saved, preview=not self.heat_saved, provenance="simulated")
 
     def live_status(self):
         return dict(ts=self.now().isoformat(), incomer_kw=1325.0, furnace_kw=1150.0, furnace_state="melting", today_kwh=14230.0, heats_today=10, provenance="simulated")
+
+    def record_opt_in(self, phone, ts):
+        self.consent_calls.append(("in", phone, ts))
+        self.opt_ins[phone] = ts
+
+    def record_opt_out(self, phone, ts):
+        self.consent_calls.append(("out", phone, ts))
+        self.opt_ins.pop(phone, None)
+
+    def opted_in(self, phone):
+        return phone in self.opt_ins

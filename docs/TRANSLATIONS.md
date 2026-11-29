@@ -4,11 +4,21 @@
 
 All five languages use Western digits and Indian rupee grouping. Placeholders in braces are filled from BotData; do not translate their names. WhatsApp *bold* markers are intentional. Lengths count Unicode codepoints, including vowel marks and combining characters.
 
-Limits validation: **PASS — 81 message IDs × 5 languages = 405 template renderings**. Body ≤ 1,024; reply buttons ≤ 3 with titles ≤ 20; list button title ≤ 20; rows ≤ 10 with titles ≤ 24 and descriptions ≤ 72. Tests also validate fully composed brief, action, risk, alert, 13-heat plan and bill messages for every detective key in every language.
+Limits validation: **PASS — 95 message IDs × 5 languages = 475 template renderings**. Body ≤ 1,024; reply buttons ≤ 3 with titles ≤ 20; list button title ≤ 20; rows ≤ 10 with titles ≤ 24 and descriptions ≤ 72. Tests also validate fully composed brief, action, risk, alert, 13-heat plan and bill messages for every detective key in every language.
 
 Business-initiated messages (scheduled brief, plan, alerts) need approved Meta templates outside the 24-hour service window. Drafts: [WHATSAPP_TEMPLATES.md](WHATSAPP_TEMPLATES.md).
 
 ## Changelog
+
+### 29 Nov 2026 (round 2, WP-B3)
+
+- Brief (R2K14): *Round-1* removed from every language. `brief_body` is split into `brief_head`, the furnace line `brief_furnace` (*Furnace: 612 kWh/t liquid (grade targets FG 600, SG 625)*, from `furnace_kwh_per_t_liquid` and `furnace_targets_kwh_per_t`), `brief_furnace_targets` (targets only, when the day's furnace figure is missing) and `brief_body` (*Plant: … kWh/t good · Baseline: … kWh/t*). The twin-derived site target is no longer in the supervisor brief. Without targets the furnace line is omitted. The M&V line names its basis: *Savings estimated on demo data (M&V), 26 usable days* (was *last 30 days*; the value is the sum over the usable reporting days, `verified_days`).
+- Opt-in (R2K15): new `optin_confirm` and `optout_confirm`, both naming UrjaLens. A phone's own first message, or START, records consent with a timestamp; the first reply carries the one-time confirmation (START replies with it and the menu). STOP withdraws consent; only START turns it back on. `start` is no longer a menu alias.
+- Bill (R2K23): `bill_body` is split into `bill_head`, `bill_peak` (*Peak kWh (+25%)*), `bill_night` (*Night kWh (-5%)*), `bill_body`, `bill_tax_excluded` (*Electricity tax: not included*) and `bill_tariff`. All numbers, kWh included, now use Indian grouping (3,77,683).
+- Translations (R2K24): KN `source_modelled` *ಮಾಡೆಲ್ ಅಂದಾಜು* (ಮಾದರಿ also means sample). `finding.compressor_night` keeps the condition: TA *பாதுகாப்பாக இருந்தால் ஆஃப் செய்யுங்கள்*, KN *ಸುರಕ್ಷಿತವಾಗಿದ್ದರೆ ಆಫ್ ಮಾಡಿ*, TE *సురక్షితమైతే ఆఫ్ చేయండి*; HI *सुरक्षित हो तो बंद करें* was already conditional. Typed *Log heat H 7 SG 1450*, *Tomorrow’s plan* and *Next production day* are accepted.
+- Wording (R2-D18, R2A12, R2SOL22): `log_instructions` and `log_failed` say heats are detected from furnace power. `finding.furnace_holding` and `hold_note` ask the supervisor to check the cause (e.g. moulds not ready) instead of implying it. `finding.compressor_leaks` gives the share of compressor *power* as an electrical proxy with no airflow measured, not a share of *output*.
+- Heat-log preview (P3 contract): `log_preview` when the receipt has `saved_to_plant_log: false` (or `preview: true`): *Demo preview only: not written to the shared plant log.*
+- Live status: new `state_melt_tail` (*Melting (final stage)*), `state_tap` (*Tapping*) and `state_idle` (*Idle*, previously shown as Off). Unknown states show *Not available*, never Holding.
 
 ### 28 Nov 2026
 
@@ -30,9 +40,10 @@ Business-initiated messages (scheduled brief, plan, alerts) need approved Meta t
 1. Confirm spoken shop-floor wording for furnace, heat, mould readiness, holding, after-run interlock, coil cooling, capacitor fuses and compressor leaks. Check Kannada/Telugu loanwords especially.
 2. Preserve the cooling safety meaning: the message asks maintenance for an interlock check against the furnace maker's requirement. It must never read as an instruction to switch cooling off.
 3. Keep three kinds of money apart: a potential saving, a demand-charge *risk* (a past spike that may recur) and a saving *estimated on demo data*. None of them is a meter-verified saving, and a Done tap is not a measurement.
-4. Check the new date names (table below), *Next production day* / *Last production day*, *Round-1 practice* (furnace operating practice, not rehearsal) and the bill terms (billing floor, demand charge, PF penalty).
+4. Check the new date names (table below), *Next production day* / *Last production day* and the bill terms (billing floor, demand charge, PF penalty, peak and night kWh, electricity tax).
 5. Read every button title on a cheap phone. Keep codepoint limits after any edits; do not add emoji or bold to titles.
 6. Review help text, language confirmations and natural tone with a shift supervisor; commands and grade codes stay in Latin script.
+7. Round-2 strings needing a native check first: the opt-in and STOP replies (`optin_confirm`, `optout_confirm`: must read as consent to messages from UrjaLens), *kWh/t liquid* and *kWh/t good* in the brief (TA உருகிய உலோகம் / நல்ல காஸ்டிங், HI लिक्विड मेटल / अच्छी कास्टिंग, KN ಕರಗಿದ ಲೋಹ / ಉತ್ತಮ ಕಾಸ್ಟಿಂಗ್, TE కరిగిన లోహం / మంచి కాస్టింగ్), the *electrical proxy, no airflow measured* phrase, the loanwords *Idle* (ஐடில், आइडल, ಐಡಲ್, ఐడిల్) and *Tapping*, the preview receipt, and the vernacular STOP/START keywords (நிறுத்து, बंद करो, ನಿಲ್ಲಿಸಿ, ఆపండి / தொடங்கு, शुरू करो, ಆರಂಭಿಸಿ, ప్రారంభించండి).
 
 ## Dates
 
@@ -134,11 +145,29 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 | --- | --- | --- | --- | --- |
 | English selected. Type menu anytime. | தமிழ் தேர்வு செய்யப்பட்டது. எப்போது வேண்டுமானாலும் menu என அனுப்புங்கள். | हिन्दी चुनी गई। कभी भी menu भेजें। | ಕನ್ನಡ ಆಯ್ಕೆಯಾಗಿದೆ. ಯಾವಾಗ ಬೇಕಾದರೂ menu ಕಳುಹಿಸಿ. | తెలుగు ఎంచుకున్నారు. ఎప్పుడైనా menu పంపండి. |
 
+### `brief_head`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| *Daily brief*<br>Last production day · {day} | *தின அறிக்கை*<br>கடைசி உற்பத்தி நாள் · {day} | *रोज़ की रिपोर्ट*<br>पिछला प्रोडक्शन दिन · {day} | *ದಿನದ ವರದಿ*<br>ಕೊನೆಯ ಪ್ರೊಡಕ್ಷನ್ ದಿನ · {day} | *రోజు రిపోర్ట్*<br>చివరి ప్రొడక్షన్ రోజు · {day} |
+
+### `brief_furnace`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Furnace: {furnace} kWh/t liquid (grade targets {targets}) | ஃபர்னஸ்: {furnace} kWh/t உருகிய உலோகம் (கிரேடு இலக்குகள் {targets}) | फर्नेस: {furnace} kWh/t लिक्विड मेटल (ग्रेड लक्ष्य {targets}) | ಫರ್ನೇಸ್: {furnace} kWh/t ಕರಗಿದ ಲೋಹ (ಗ್ರೇಡ್ ಗುರಿ {targets}) | ఫర్నేస్: {furnace} kWh/t కరిగిన లోహం (గ్రేడ్ లక్ష్యాలు {targets}) |
+
+### `brief_furnace_targets`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Furnace grade targets: {targets} kWh/t liquid | ஃபர்னஸ் கிரேடு இலக்குகள்: {targets} kWh/t உருகிய உலோகம் | फर्नेस ग्रेड लक्ष्य: {targets} kWh/t लिक्विड मेटल | ಫರ್ನೇಸ್ ಗ್ರೇಡ್ ಗುರಿ: {targets} kWh/t ಕರಗಿದ ಲೋಹ | ఫర్నేస్ గ్రేడ్ లక్ష్యాలు: {targets} kWh/t కరిగిన లోహం |
+
 ### `brief_body`
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| *Daily brief*<br>Last production day · {day}<br>Energy: {sec} kWh/t<br>Target (Round-1 practice): {target} · Baseline: {baseline} kWh/t<br>Wasted: {wasted}<br>Savings estimated on demo data (M&V), last 30 days: {verified} | *தின அறிக்கை*<br>கடைசி உற்பத்தி நாள் · {day}<br>மின்சாரம்: {sec} kWh/t<br>இலக்கு (Round-1 நடைமுறை): {target} · பழைய அளவு: {baseline} kWh/t<br>வீணான தொகை: {wasted}<br>டெமோ தரவில் கணித்த சேமிப்பு (M&V), கடந்த 30 நாள்: {verified} | *रोज़ की रिपोर्ट*<br>पिछला प्रोडक्शन दिन · {day}<br>बिजली: {sec} kWh/t<br>लक्ष्य (Round-1 कार्यपद्धति): {target} · बेसलाइन: {baseline} kWh/t<br>बर्बादी: {wasted}<br>डेमो डेटा पर अनुमानित बचत (M&V), पिछले 30 दिन: {verified} | *ದಿನದ ವರದಿ*<br>ಕೊನೆಯ ಪ್ರೊಡಕ್ಷನ್ ದಿನ · {day}<br>ವಿದ್ಯುತ್: {sec} kWh/t<br>ಗುರಿ (Round-1 ಕಾರ್ಯವಿಧಾನ): {target} · ಹಿಂದಿನ ಮಟ್ಟ: {baseline} kWh/t<br>ವ್ಯರ್ಥ: {wasted}<br>ಡೆಮೊ ಡೇಟಾದಲ್ಲಿ ಅಂದಾಜಿಸಿದ ಉಳಿತಾಯ (M&V), ಕಳೆದ 30 ದಿನ: {verified} | *రోజు రిపోర్ట్*<br>చివరి ప్రొడక్షన్ రోజు · {day}<br>కరెంట్: {sec} kWh/t<br>లక్ష్యం (Round-1 పద్ధతి): {target} · బేస్‌లైన్: {baseline} kWh/t<br>వృథా: {wasted}<br>డెమో డేటాపై అంచనా వేసిన ఆదా (M&V), గత 30 రోజులు: {verified} |
+| Plant: {sec} kWh/t good · Baseline: {baseline} kWh/t<br>Wasted: {wasted}<br>Savings estimated on demo data (M&V), {days} usable days: {verified} | ஆலை: {sec} kWh/t நல்ல காஸ்டிங் · பழைய அளவு: {baseline} kWh/t<br>வீணான தொகை: {wasted}<br>டெமோ தரவில் கணித்த சேமிப்பு (M&V), பயன்படுத்தக்கூடிய {days} நாள்: {verified} | प्लांट: {sec} kWh/t अच्छी कास्टिंग · बेसलाइन: {baseline} kWh/t<br>बर्बादी: {wasted}<br>डेमो डेटा पर अनुमानित बचत (M&V), {days} उपयोगी दिन: {verified} | ಪ್ಲಾಂಟ್: {sec} kWh/t ಉತ್ತಮ ಕಾಸ್ಟಿಂಗ್ · ಹಿಂದಿನ ಮಟ್ಟ: {baseline} kWh/t<br>ವ್ಯರ್ಥ: {wasted}<br>ಡೆಮೊ ಡೇಟಾದಲ್ಲಿ ಅಂದಾಜಿಸಿದ ಉಳಿತಾಯ (M&V), ಬಳಸಬಹುದಾದ {days} ದಿನ: {verified} | ప్లాంట్: {sec} kWh/t మంచి కాస్టింగ్ · బేస్‌లైన్: {baseline} kWh/t<br>వృథా: {wasted}<br>డెమో డేటాపై అంచనా వేసిన ఆదా (M&V), ఉపయోగపడే {days} రోజులు: {verified} |
 
 ### `alerts_now`
 
@@ -246,7 +275,7 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Send heat number, grade and weight:<br>*H 7 SG 1450* (kg)<br>*H 7 SG 1.45* (tonnes)<br>FG = FG260 · SG = SG500-7<br>Weight: 500–3,000 kg | ஹீட் எண், கிரேடு, எடை அனுப்புங்கள்:<br>*H 7 SG 1450* (கிலோ)<br>*H 7 SG 1.45* (டன்)<br>FG = FG260 · SG = SG500-7<br>எடை: 500–3,000 கிலோ | हीट नंबर, ग्रेड और वज़न भेजें:<br>*H 7 SG 1450* (किलो)<br>*H 7 SG 1.45* (टन)<br>FG = FG260 · SG = SG500-7<br>वज़न: 500–3,000 किलो | ಹೀಟ್ ಸಂಖ್ಯೆ, ಗ್ರೇಡ್, ತೂಕ ಕಳುಹಿಸಿ:<br>*H 7 SG 1450* (ಕೆಜಿ)<br>*H 7 SG 1.45* (ಟನ್)<br>FG = FG260 · SG = SG500-7<br>ತೂಕ: 500–3,000 ಕೆಜಿ | హీట్ నంబర్, గ్రేడ్, బరువు పంపండి:<br>*H 7 SG 1450* (కిలో)<br>*H 7 SG 1.45* (టన్నులు)<br>FG = FG260 · SG = SG500-7<br>బరువు: 500–3,000 కిలో |
+| Heats are detected from furnace power. After tapping, send heat number, grade and weight:<br>*H 7 SG 1450* (kg)<br>*H 7 SG 1.45* (tonnes)<br>FG = FG260 · SG = SG500-7<br>Weight: 500–3,000 kg | ஹீட்களை ஃபர்னஸ் மின்சாரத்திலிருந்து கண்டறிகிறோம். டேப்பிங் முடிந்ததும் ஹீட் எண், கிரேடு, எடை அனுப்புங்கள்:<br>*H 7 SG 1450* (கிலோ)<br>*H 7 SG 1.45* (டன்)<br>FG = FG260 · SG = SG500-7<br>எடை: 500–3,000 கிலோ | हीट फर्नेस की बिजली से पहचानी जाती हैं। टैपिंग के बाद हीट नंबर, ग्रेड और वज़न भेजें:<br>*H 7 SG 1450* (किलो)<br>*H 7 SG 1.45* (टन)<br>FG = FG260 · SG = SG500-7<br>वज़न: 500–3,000 किलो | ಹೀಟ್‌ಗಳನ್ನು ಫರ್ನೇಸ್ ವಿದ್ಯುತ್‌ನಿಂದ ಗುರುತಿಸುತ್ತೇವೆ. ಟ್ಯಾಪಿಂಗ್ ಆದಮೇಲೆ ಹೀಟ್ ಸಂಖ್ಯೆ, ಗ್ರೇಡ್, ತೂಕ ಕಳುಹಿಸಿ:<br>*H 7 SG 1450* (ಕೆಜಿ)<br>*H 7 SG 1.45* (ಟನ್)<br>FG = FG260 · SG = SG500-7<br>ತೂಕ: 500–3,000 ಕೆಜಿ | హీట్‌లను ఫర్నేస్ కరెంట్ నుంచి గుర్తిస్తాం. ట్యాపింగ్ తర్వాత హీట్ నంబర్, గ్రేడ్, బరువు పంపండి:<br>*H 7 SG 1450* (కిలో)<br>*H 7 SG 1.45* (టన్నులు)<br>FG = FG260 · SG = SG500-7<br>బరువు: 500–3,000 కిలో |
 
 ### `log_invalid`
 
@@ -260,17 +289,23 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 | --- | --- | --- | --- | --- |
 | *Heat {heat_no} logged* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>Hold: {hold} min | *ஹீட் {heat_no} பதிவு செய்தோம்* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>ஹோல்டிங்: {hold} நிமி | *हीट {heat_no} दर्ज हुई* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>होल्ड: {hold} मिनट | *ಹೀಟ್ {heat_no} ದಾಖಲಿಸಿದೆವು* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>ಹೋಲ್ಡ್: {hold} ನಿಮಿಷ | *హీట్ {heat_no} నమోదైంది* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>హోల్డ్: {hold} నిమి |
 
+### `log_preview`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| *Heat {heat_no} matched (preview)* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>Hold: {hold} min<br>Demo preview only: not written to the shared plant log. | *ஹீட் {heat_no} பொருத்தப்பட்டது (முன்னோட்டம்)* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>ஹோல்டிங்: {hold} நிமி<br>டெமோ முன்னோட்டம் மட்டும்: பொது ஆலைப் பதிவேட்டில் சேமிக்கவில்லை. | *हीट {heat_no} मैच हुई (प्रीव्यू)* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>होल्ड: {hold} मिनट<br>सिर्फ़ डेमो प्रीव्यू: साझा प्लांट लॉग में दर्ज नहीं किया गया। | *ಹೀಟ್ {heat_no} ಹೊಂದಿಕೆಯಾಯಿತು (ಮುನ್ನೋಟ)* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>ಹೋಲ್ಡ್: {hold} ನಿಮಿಷ<br>ಡೆಮೊ ಮುನ್ನೋಟ ಮಾತ್ರ: ಹಂಚಿದ ಪ್ಲಾಂಟ್ ಲಾಗ್‌ನಲ್ಲಿ ದಾಖಲಿಸಿಲ್ಲ. | *హీట్ {heat_no} మ్యాచ్ అయింది (ప్రివ్యూ)* · {grade} · {tonnes} t<br>{kwh} kWh · {sec} kWh/t<br>హోల్డ్: {hold} నిమి<br>డెమో ప్రివ్యూ మాత్రమే: షేర్డ్ ప్లాంట్ లాగ్‌లో నమోదు చేయలేదు. |
+
 ### `log_failed`
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Heat could not be matched yet. Check the number and try again after tapping. | ஹீட்டை இன்னும் பொருத்த முடியவில்லை. எண்ணைப் பார்த்து, டேப்பிங் முடிந்ததும் மீண்டும் அனுப்புங்கள். | हीट अभी मैच नहीं हुई। नंबर जाँचें और टैपिंग के बाद फिर भेजें। | ಹೀಟ್ ಇನ್ನೂ ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ. ಸಂಖ್ಯೆ ನೋಡಿ, ಟ್ಯಾಪಿಂಗ್ ಆದಮೇಲೆ ಮತ್ತೆ ಕಳುಹಿಸಿ. | హీట్ ఇంకా మ్యాచ్ కాలేదు. నంబర్ చూసి, ట్యాపింగ్ తర్వాత మళ్లీ పంపండి. |
+| No detected heat to match yet. Heats are detected from furnace power: check the number and send it again after tapping. | பொருத்த ஹீட் இன்னும் கண்டறியப்படவில்லை. ஹீட்களை ஃபர்னஸ் மின்சாரத்திலிருந்து கண்டறிகிறோம்: எண்ணைப் பார்த்து, டேப்பிங் முடிந்ததும் மீண்டும் அனுப்புங்கள். | मैच करने के लिए अभी कोई हीट नहीं मिली। हीट फर्नेस की बिजली से पहचानी जाती है: नंबर जाँचें और टैपिंग के बाद फिर भेजें। | ಹೊಂದಿಸಲು ಇನ್ನೂ ಹೀಟ್ ಪತ್ತೆಯಾಗಿಲ್ಲ. ಹೀಟ್‌ಗಳನ್ನು ಫರ್ನೇಸ್ ವಿದ್ಯುತ್‌ನಿಂದ ಗುರುತಿಸುತ್ತೇವೆ: ಸಂಖ್ಯೆ ನೋಡಿ, ಟ್ಯಾಪಿಂಗ್ ಆದಮೇಲೆ ಮತ್ತೆ ಕಳುಹಿಸಿ. | మ్యాచ్ చేయడానికి ఇంకా హీట్ గుర్తించలేదు. హీట్‌లను ఫర్నేస్ కరెంట్ నుంచి గుర్తిస్తాం: నంబర్ చూసి, ట్యాపింగ్ తర్వాత మళ్లీ పంపండి. |
 
 ### `hold_note`
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Hold was over 15 min. Please have moulds ready before the next heat. | ஹோல்டிங் 15 நிமிடத்துக்கு மேல். அடுத்த ஹீட்டுக்கு முன் மோல்டுகளைத் தயாராக வைத்துக்கொள்ளுங்கள். | होल्ड 15 मिनट से ज़्यादा था। अगली हीट से पहले मोल्ड तैयार रखें। | ಹೋಲ್ಡ್ 15 ನಿಮಿಷ ಮೀರಿದೆ. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿ. | హోల్డ్ 15 నిమిషాలు దాటింది. తర్వాతి హీట్‌కు ముందే మోల్డ్‌లు సిద్ధం చేయండి. |
+| Hold was over 15 min. Please check the cause (e.g. moulds not ready) before the next heat. | ஹோல்டிங் 15 நிமிடத்துக்கு மேல். அடுத்த ஹீட்டுக்கு முன் காரணத்தைப் பாருங்கள் (உதா: மோல்டுகள் தயாராக இல்லை). | होल्ड 15 मिनट से ज़्यादा था। अगली हीट से पहले कारण जाँचें (जैसे मोल्ड तैयार नहीं थे)। | ಹೋಲ್ಡ್ 15 ನಿಮಿಷ ಮೀರಿದೆ. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಕಾರಣ ಪರಿಶೀಲಿಸಿ (ಉದಾ: ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿಲ್ಲ). | హోల్డ్ 15 నిమిషాలు దాటింది. తర్వాతి హీట్‌కు ముందే కారణం చూడండి (ఉదా: మోల్డ్‌లు సిద్ధంగా లేవు). |
 
 ### `plan_tomorrow`
 
@@ -288,7 +323,7 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| *{heading} · {day}*<br>Heat starts ({n_heats}): {times}<br>{moved} heats moved out of peak | *{heading} · {day}*<br>ஹீட் தொடக்கம் ({n_heats}): {times}<br>பீக் நேரத்திலிருந்து மாற்றிய ஹீட்கள்: {moved} | *{heading} · {day}*<br>हीट शुरू ({n_heats}): {times}<br>पीक से हटाई गई हीट: {moved} | *{heading} · {day}*<br>ಹೀಟ್ ಆರಂಭ ({n_heats}): {times}<br>ಪೀಕ್‌ನಿಂದ ಸರಿಸಿದ ಹೀಟ್‌ಗಳು: {moved} | *{heading} · {day}*<br>హీట్ ప్రారంభం ({n_heats}): {times}<br>పీక్ నుంచి మార్చిన హీట్‌లు: {moved} |
+| *{heading} · {day}*<br>Heat starts ({n_heats}): {times}<br>Heats moved out of peak: {moved} | *{heading} · {day}*<br>ஹீட் தொடக்கம் ({n_heats}): {times}<br>பீக் நேரத்திலிருந்து மாற்றிய ஹீட்கள்: {moved} | *{heading} · {day}*<br>हीट शुरू ({n_heats}): {times}<br>पीक से हटाई गई हीट: {moved} | *{heading} · {day}*<br>ಹೀಟ್ ಆರಂಭ ({n_heats}): {times}<br>ಪೀಕ್‌ನಿಂದ ಸರಿಸಿದ ಹೀಟ್‌ಗಳು: {moved} | *{heading} · {day}*<br>హీట్ ప్రారంభం ({n_heats}): {times}<br>పీక్ నుంచి మార్చిన హీట్‌లు: {moved} |
 
 ### `plan_moulds`
 
@@ -350,11 +385,41 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 | --- | --- | --- | --- | --- |
 | Open the Scheduler on the dashboard to change the plan. | திட்டத்தை மாற்ற டாஷ்போர்டில் Scheduler திறக்கவும். | प्लान बदलने के लिए डैशबोर्ड पर Scheduler खोलें। | ಪ್ಲಾನ್ ಬದಲಿಸಲು ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ Scheduler ತೆರೆಯಿರಿ. | ప్లాన్ మార్చడానికి డ్యాష్‌బోర్డ్‌లో Scheduler తెరవండి. |
 
+### `bill_head`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| *Bill so far · {month}* ({days} days)<br>Energy: {kwh} kWh · {energy} | *இதுவரை பில் · {month}* ({days} நாள்)<br>மின்சாரம்: {kwh} kWh · {energy} | *अब तक का बिल · {month}* ({days} दिन)<br>बिजली: {kwh} kWh · {energy} | *ಇಲ್ಲಿಯವರೆಗಿನ ಬಿಲ್ · {month}* ({days} ದಿನ)<br>ವಿದ್ಯುತ್: {kwh} kWh · {energy} | *ఇప్పటి వరకు బిల్ · {month}* ({days} రోజులు)<br>కరెంట్: {kwh} kWh · {energy} |
+
+### `bill_peak`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Peak kWh ({peak_pct}): {peak_kwh} | பீக் kWh ({peak_pct}): {peak_kwh} | पीक kWh ({peak_pct}): {peak_kwh} | ಪೀಕ್ kWh ({peak_pct}): {peak_kwh} | పీక్ kWh ({peak_pct}): {peak_kwh} |
+
+### `bill_night`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Night kWh ({night_pct}): {night_kwh} | இரவு kWh ({night_pct}): {night_kwh} | रात kWh ({night_pct}): {night_kwh} | ರಾತ್ರಿ kWh ({night_pct}): {night_kwh} | రాత్రి kWh ({night_pct}): {night_kwh} |
+
 ### `bill_body`
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| *Bill so far · {month}* ({days} days)<br>Energy: {kwh} kWh · {energy}<br>Max demand: {md} kVA · billed on {billable} kVA (floor {floor} kVA)<br>Demand charge: {demand}<br>PF: {pf} · PF penalty: {pf_penalty}<br>*Total: {total}*<br>Tariff: {tariff} | *இதுவரை பில் · {month}* ({days} நாள்)<br>மின்சாரம்: {kwh} kWh · {energy}<br>அதிகபட்ச டிமாண்ட்: {md} kVA · பில் {billable} kVA-க்கு (குறைந்தபட்சம் {floor} kVA)<br>டிமாண்ட் கட்டணம்: {demand}<br>PF: {pf} · PF அபராதம்: {pf_penalty}<br>*மொத்தம்: {total}*<br>கட்டண விகிதம்: {tariff} | *अब तक का बिल · {month}* ({days} दिन)<br>बिजली: {kwh} kWh · {energy}<br>मैक्स डिमांड: {md} kVA · बिल {billable} kVA पर (न्यूनतम {floor} kVA)<br>डिमांड चार्ज: {demand}<br>PF: {pf} · PF पेनल्टी: {pf_penalty}<br>*कुल: {total}*<br>टैरिफ: {tariff} | *ಇಲ್ಲಿಯವರೆಗಿನ ಬಿಲ್ · {month}* ({days} ದಿನ)<br>ವಿದ್ಯುತ್: {kwh} kWh · {energy}<br>ಗರಿಷ್ಠ ಡಿಮಾಂಡ್: {md} kVA · ಬಿಲ್ {billable} kVAಗೆ (ಕನಿಷ್ಠ {floor} kVA)<br>ಡಿಮಾಂಡ್ ಶುಲ್ಕ: {demand}<br>PF: {pf} · PF ದಂಡ: {pf_penalty}<br>*ಒಟ್ಟು: {total}*<br>ಟ್ಯಾರಿಫ್: {tariff} | *ఇప్పటి వరకు బిల్ · {month}* ({days} రోజులు)<br>కరెంట్: {kwh} kWh · {energy}<br>గరిష్ఠ డిమాండ్: {md} kVA · బిల్ {billable} kVAకు (కనీసం {floor} kVA)<br>డిమాండ్ చార్జ్: {demand}<br>PF: {pf} · PF జరిమానా: {pf_penalty}<br>*మొత్తం: {total}*<br>టారిఫ్: {tariff} |
+| Max demand: {md} kVA · billed on {billable} kVA (floor {floor} kVA)<br>Demand charge: {demand}<br>PF: {pf} · PF penalty: {pf_penalty}<br>*Total: {total}* | அதிகபட்ச டிமாண்ட்: {md} kVA · பில் {billable} kVA-க்கு (குறைந்தபட்சம் {floor} kVA)<br>டிமாண்ட் கட்டணம்: {demand}<br>PF: {pf} · PF அபராதம்: {pf_penalty}<br>*மொத்தம்: {total}* | मैक्स डिमांड: {md} kVA · बिल {billable} kVA पर (न्यूनतम {floor} kVA)<br>डिमांड चार्ज: {demand}<br>PF: {pf} · PF पेनल्टी: {pf_penalty}<br>*कुल: {total}* | ಗರಿಷ್ಠ ಡಿಮಾಂಡ್: {md} kVA · ಬಿಲ್ {billable} kVAಗೆ (ಕನಿಷ್ಠ {floor} kVA)<br>ಡಿಮಾಂಡ್ ಶುಲ್ಕ: {demand}<br>PF: {pf} · PF ದಂಡ: {pf_penalty}<br>*ಒಟ್ಟು: {total}* | గరిష్ఠ డిమాండ్: {md} kVA · బిల్ {billable} kVAకు (కనీసం {floor} kVA)<br>డిమాండ్ చార్జ్: {demand}<br>PF: {pf} · PF జరిమానా: {pf_penalty}<br>*మొత్తం: {total}* |
+
+### `bill_tax_excluded`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Electricity tax: not included | மின்சார வரி: சேர்க்கப்படவில்லை | बिजली टैक्स: शामिल नहीं | ವಿದ್ಯುತ್ ತೆರಿಗೆ: ಸೇರಿಸಿಲ್ಲ | విద్యుత్ పన్ను: చేర్చలేదు |
+
+### `bill_tariff`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Tariff: {tariff} | கட்டண விகிதம்: {tariff} | टैरिफ: {tariff} | ಟ್ಯಾರಿಫ್: {tariff} | టారిఫ్: {tariff} |
 
 ### `bill_floor_note`
 
@@ -380,11 +445,29 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 | --- | --- | --- | --- | --- |
 | Melting | உருகுகிறது | मेल्टिंग | ಕರಗುತ್ತಿದೆ | కరుగుతోంది |
 
+### `state_melt_tail`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Melting (final stage) | உருகுகிறது (கடைசி கட்டம்) | मेल्टिंग (आखिरी चरण) | ಕರಗುತ್ತಿದೆ (ಕೊನೆಯ ಹಂತ) | కరుగుతోంది (చివరి దశ) |
+
 ### `state_hold`
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
 | Holding | ஹோல்டிங் | होल्डिंग | ಹೋಲ್ಡಿಂಗ್ | హోల్డింగ్ |
+
+### `state_tap`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Tapping | டேப்பிங் | टैपिंग | ಟ್ಯಾಪಿಂಗ್ | ట్యాపింగ్ |
+
+### `state_idle`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Idle | ஐடில் | आइडल | ಐಡಲ್ | ఐడిల్ |
 
 ### `state_off`
 
@@ -403,6 +486,18 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
 | Type brief, actions, plan, bill or status. To log a heat: *H 7 SG 1450* (kg). Type language to switch. | brief, actions, plan, bill அல்லது status அனுப்புங்கள். ஹீட் பதிவு: *H 7 SG 1450* (கிலோ). மொழி மாற்ற language அனுப்புங்கள். | brief, actions, plan, bill या status भेजें। हीट दर्ज करें: *H 7 SG 1450* (किलो)। भाषा बदलने के लिए language भेजें। | brief, actions, plan, bill ಅಥವಾ status ಕಳುಹಿಸಿ. ಹೀಟ್ ದಾಖಲೆ: *H 7 SG 1450* (ಕೆಜಿ). ಭಾಷೆ ಬದಲಿಸಲು language ಕಳುಹಿಸಿ. | brief, actions, plan, bill లేదా status పంపండి. హీట్ నమోదు: *H 7 SG 1450* (కిలో). భాష మార్చడానికి language పంపండి. |
+
+### `optin_confirm`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| UrjaLens messages for {plant} are now on for this number: daily brief, alerts and plan approvals. Reply STOP anytime to stop them. | இந்த எண்ணுக்கு {plant} ஆலையின் UrjaLens செய்திகள் இனி வரும்: தின அறிக்கை, எச்சரிக்கைகள், திட்ட ஒப்புதல். நிறுத்த எப்போது வேண்டுமானாலும் STOP அனுப்புங்கள். | इस नंबर पर अब {plant} के UrjaLens मैसेज आएँगे: रोज़ की रिपोर्ट, अलर्ट और प्लान मंज़ूरी। बंद करने के लिए कभी भी STOP भेजें। | ಈ ನಂಬರ್‌ಗೆ ಇನ್ನು {plant} ನ UrjaLens ಸಂದೇಶಗಳು ಬರುತ್ತವೆ: ದಿನದ ವರದಿ, ಎಚ್ಚರಿಕೆಗಳು, ಪ್ಲಾನ್ ಒಪ್ಪಿಗೆ. ನಿಲ್ಲಿಸಲು ಯಾವಾಗ ಬೇಕಾದರೂ STOP ಕಳುಹಿಸಿ. | ఈ నంబర్‌కు ఇకపై {plant} UrjaLens మెసేజ్‌లు వస్తాయి: రోజు రిపోర్ట్, అలర్ట్‌లు, ప్లాన్ ఆమోదం. ఆపడానికి ఎప్పుడైనా STOP పంపండి. |
+
+### `optout_confirm`
+
+| EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
+| --- | --- | --- | --- | --- |
+| Done. UrjaLens will not send you scheduled messages (daily brief, alerts, plans) any more. You can still message us anytime. Send START to turn them back on. | சரி. UrjaLens இனி உங்களுக்குத் தானாகச் செய்திகள் (தின அறிக்கை, எச்சரிக்கைகள், திட்டம்) அனுப்பாது. நீங்கள் எப்போது வேண்டுமானாலும் செய்தி அனுப்பலாம். மீண்டும் தொடங்க START அனுப்புங்கள். | ठीक है। UrjaLens अब आपको अपने-आप मैसेज (रोज़ की रिपोर्ट, अलर्ट, प्लान) नहीं भेजेगा। आप कभी भी मैसेज कर सकते हैं। फिर से चालू करने के लिए START भेजें। | ಸರಿ. UrjaLens ಇನ್ನು ನಿಮಗೆ ತಾನಾಗಿ ಸಂದೇಶಗಳನ್ನು (ದಿನದ ವರದಿ, ಎಚ್ಚರಿಕೆಗಳು, ಪ್ಲಾನ್) ಕಳುಹಿಸುವುದಿಲ್ಲ. ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಸಂದೇಶ ಕಳುಹಿಸಬಹುದು. ಮತ್ತೆ ಆರಂಭಿಸಲು START ಕಳುಹಿಸಿ. | సరే. UrjaLens ఇకపై మీకు ఆటోమేటిక్‌గా మెసేజ్‌లు (రోజు రిపోర్ట్, అలర్ట్‌లు, ప్లాన్) పంపదు. మీరు ఎప్పుడైనా మెసేజ్ చేయవచ్చు. మళ్లీ మొదలుపెట్టడానికి START పంపండి. |
 
 ### `alert_body`
 
@@ -438,7 +533,7 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Model estimate | மாடல் கணிப்பு | मॉडल का अनुमान | ಮಾದರಿ ಅಂದಾಜು | మోడల్ అంచనా |
+| Model estimate | மாடல் கணிப்பு | मॉडल का अनुमान | ಮಾಡೆಲ್ ಅಂದಾಜು | మోడల్ అంచనా |
 
 ### `source_assumption`
 
@@ -450,7 +545,7 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Compressor on without production: {kw} kW for {hours} h. Switch off when safe. | உற்பத்தி இல்லாமல் கம்ப்ரசர் ஓடுகிறது: {kw} kW, {hours} மணி. பாதுகாப்பாக ஆஃப் செய்யுங்கள். | प्रोडक्शन बंद, कंप्रेसर चालू: {kw} kW, {hours} घंटे। सुरक्षित हो तो बंद करें। | ಪ್ರೊಡಕ್ಷನ್ ಇಲ್ಲದೆ ಕಂಪ್ರೆಸರ್ ಆನ್: {kw} kW, {hours} ಗಂಟೆ. ಸುರಕ್ಷಿತವಾಗಿ ಆಫ್ ಮಾಡಿ. | ప్రొడక్షన్ లేకుండా కంప్రెసర్ ఆన్: {kw} kW, {hours} గంటలు. సురక్షితంగా ఆఫ్ చేయండి. |
+| Compressor on without production: {kw} kW for {hours} h. Switch off when safe. | உற்பத்தி இல்லாமல் கம்ப்ரசர் ஓடுகிறது: {kw} kW, {hours} மணி. பாதுகாப்பாக இருந்தால் ஆஃப் செய்யுங்கள். | प्रोडक्शन बंद, कंप्रेसर चालू: {kw} kW, {hours} घंटे। सुरक्षित हो तो बंद करें। | ಪ್ರೊಡಕ್ಷನ್ ಇಲ್ಲದೆ ಕಂಪ್ರೆಸರ್ ಆನ್: {kw} kW, {hours} ಗಂಟೆ. ಸುರಕ್ಷಿತವಾಗಿದ್ದರೆ ಆಫ್ ಮಾಡಿ. | ప్రొడక్షన్ లేకుండా కంప్రెసర్ ఆన్: {kw} kW, {hours} గంటలు. సురక్షితమైతే ఆఫ్ చేయండి. |
 
 ### `finding.cooling_night`
 
@@ -468,13 +563,13 @@ Format: weekday, day number, month (`short_date`). The bill uses month and year.
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Air leaks: about {leak_pct}% of compressor output, ~{kw} kW during shift hours. Fix leaks and close unused air lines. | காற்றுக் கசிவு: கம்ப்ரசர் காற்றில் சுமார் {leak_pct}%, ஷிஃப்ட் நேரத்தில் ~{kw} kW. கசிவுகளைச் சரிசெய்து, பயன்படுத்தாத ஏர் லைன்களை மூடுங்கள். | हवा का लीकेज: कंप्रेसर की हवा का करीब {leak_pct}%, शिफ्ट में ~{kw} kW। लीक ठीक करें और बेकार एयर लाइनें बंद करें। | ಗಾಳಿ ಲೀಕ್: ಕಂಪ್ರೆಸರ್ ಗಾಳಿಯ ಸುಮಾರು {leak_pct}%, ಶಿಫ್ಟ್ ವೇಳೆ ~{kw} kW. ಲೀಕ್ ಸರಿಪಡಿಸಿ, ಬಳಸದ ಏರ್ ಲೈನ್ ಮುಚ್ಚಿ. | గాలి లీక్: కంప్రెసర్ గాలిలో సుమారు {leak_pct}%, షిఫ్ట్‌లో ~{kw} kW. లీకులు సరిచేసి, వాడని ఎయిర్ లైన్లు మూసేయండి. |
+| Air leaks: about {leak_pct}% of compressor power (electrical proxy, no airflow measured), ~{kw} kW during shift hours. Fix leaks and close unused air lines. | காற்றுக் கசிவு: கம்ப்ரசர் மின்சாரத்தில் சுமார் {leak_pct}% (மின் அளவிலிருந்து மதிப்பீடு, காற்றோட்டம் அளக்கவில்லை), ஷிஃப்ட் நேரத்தில் ~{kw} kW. கசிவுகளைச் சரிசெய்து, பயன்படுத்தாத ஏர் லைன்களை மூடுங்கள். | हवा का लीकेज: कंप्रेसर की बिजली का करीब {leak_pct}% (बिजली से अनुमान, हवा का फ्लो नहीं मापा), शिफ्ट में ~{kw} kW। लीक ठीक करें और बेकार एयर लाइनें बंद करें। | ಗಾಳಿ ಲೀಕ್: ಕಂಪ್ರೆಸರ್ ವಿದ್ಯುತ್‌ನ ಸುಮಾರು {leak_pct}% (ವಿದ್ಯುತ್ ಆಧಾರಿತ ಅಂದಾಜು, ಗಾಳಿಯ ಹರಿವು ಅಳೆದಿಲ್ಲ), ಶಿಫ್ಟ್ ವೇಳೆ ~{kw} kW. ಲೀಕ್ ಸರಿಪಡಿಸಿ, ಬಳಸದ ಏರ್ ಲೈನ್ ಮುಚ್ಚಿ. | గాలి లీక్: కంప్రెసర్ కరెంట్‌లో సుమారు {leak_pct}% (కరెంట్ ఆధారిత అంచనా, గాలి ప్రవాహం కొలవలేదు), షిఫ్ట్‌లో ~{kw} kW. లీకులు సరిచేసి, వాడని ఎయిర్ లైన్లు మూసేయండి. |
 
 ### `finding.furnace_holding`
 
 | EN | TA · தமிழ் | HI · हिन्दी | KN · ಕನ್ನಡ | TE · తెలుగు |
 | --- | --- | --- | --- | --- |
-| Hold reached {max_hold_min} min; target {target_hold_min}. Have moulds ready before the heat. | ஹோல்டிங் {max_hold_min} நிமி; இலக்கு {target_hold_min}. ஹீட்டுக்கு முன் மோல்டுகள் தயாராக இருக்கட்டும். | होल्ड {max_hold_min} मिनट; लक्ष्य {target_hold_min}। हीट से पहले मोल्ड तैयार रखें। | ಹೋಲ್ಡ್ {max_hold_min} ನಿಮಿಷ; ಗುರಿ {target_hold_min}. ಹೀಟ್‌ಗೆ ಮೊದಲು ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿ. | హోల్డ్ {max_hold_min} నిమి; లక్ష్యం {target_hold_min}. హీట్‌కు ముందే మోల్డ్‌లు సిద్ధం చేయండి. |
+| Hold reached {max_hold_min} min; target {target_hold_min}. Please check the cause (e.g. moulds not ready) before the next heat. | ஹோல்டிங் {max_hold_min} நிமி; இலக்கு {target_hold_min}. அடுத்த ஹீட்டுக்கு முன் காரணத்தைப் பாருங்கள் (உதா: மோல்டுகள் தயாராக இல்லை). | होल्ड {max_hold_min} मिनट; लक्ष्य {target_hold_min}। अगली हीट से पहले कारण जाँचें (जैसे मोल्ड तैयार नहीं थे)। | ಹೋಲ್ಡ್ {max_hold_min} ನಿಮಿಷ; ಗುರಿ {target_hold_min}. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಕಾರಣ ಪರಿಶೀಲಿಸಿ (ಉದಾ: ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿಲ್ಲ). | హోల్డ్ {max_hold_min} నిమి; లక్ష్యం {target_hold_min}. తర్వాతి హీట్‌కు ముందే కారణం చూడండి (ఉదా: మోల్డ్‌లు సిద్ధంగా లేవు). |
 
 ### `finding.peak_melting`
 
@@ -560,6 +655,8 @@ Supervisor: hi
 UrjaLens:
 Hello! *Sri Murugan Castings* · UrjaLens here. Let's save energy today.
 
+UrjaLens messages for Sri Murugan Castings are now on for this number: daily brief, alerts and plan approvals. Reply STOP anytime to stop them.
+
 UrjaLens:
 What would you like to check?
 [Menu] → Daily brief | Today's actions | Log a heat | Next day plan | Bill so far | Live status | Language
@@ -569,10 +666,10 @@ Supervisor: [brief]
 UrjaLens:
 *Daily brief*
 Last production day · Fri 27 Nov
-Energy: 1,367 kWh/t
-Target (Round-1 practice): 1,357 · Baseline: 1,510 kWh/t
+Furnace: 612 kWh/t liquid (grade targets FG 600, SG 625)
+Plant: 1,367 kWh/t good · Baseline: 1,510 kWh/t
 Wasted: ₹4,270
-Savings estimated on demo data (M&V), last 30 days: ₹1,23,456
+Savings estimated on demo data (M&V), 26 usable days: ₹1,23,456
 Demo · simulated data
 
 UrjaLens:
@@ -587,7 +684,7 @@ Potential: ₹12,345/month
 [Done] [Assign] [Later]
 
 UrjaLens:
-*3. Hold reached 32 min; target 7. Have moulds ready before the heat.*
+*3. Hold reached 32 min; target 7. Please check the cause (e.g. moulds not ready) before the next heat.*
 Potential: ₹7,000/month
 [Done] [Assign] [Later]
 
@@ -603,7 +700,7 @@ UrjaLens:
 *Heat 7 logged* · SG500-7 · 1.45 t
 906 kWh · 625 kWh/t
 Hold: 18 min
-Hold was over 15 min. Please have moulds ready before the next heat.
+Hold was over 15 min. Please check the cause (e.g. moulds not ready) before the next heat.
 Demo · simulated data
 [Log a heat] [Menu]
 
@@ -612,7 +709,7 @@ Supervisor: [plan:p23417ed0231d5d7]
 UrjaLens:
 *Next production day · Mon 30 Nov*
 Heat starts (10): 07:30 08:30 09:30 10:30 11:30 12:30 13:30 14:30 15:30 16:30
-3 heats moved out of peak
+Heats moved out of peak: 3
 Moulds: 4 heats ready by 07:30, then 1 every ~80 min
 Potential saving: ₹5,180/day
 Custom plan sent from the Scheduler
@@ -629,14 +726,22 @@ Supervisor: [bill]
 
 UrjaLens:
 *Bill so far · Nov 2026* (28 days)
-Energy: 398,400 kWh · ₹29,88,000
+Energy: 3,98,400 kWh · ₹29,88,000
+Peak kWh (+25%): 88,000
+Night kWh (-5%): 90,000
 Max demand: 1,821 kVA · billed on 1,821 kVA (floor 1,710 kVA)
 Demand charge: ₹11,07,350
 PF: 0.95 · PF penalty: ₹0
 *Total: ₹40,95,350*
+Electricity tax: not included
 Tariff: TN HT-I A (FY2025-26)
 Demo · simulated data
 [Menu]
+
+Supervisor: STOP
+
+UrjaLens:
+Done. UrjaLens will not send you scheduled messages (daily brief, alerts, plans) any more. You can still message us anytime. Send START to turn them back on.
 ```
 
 ### Tamil
@@ -647,6 +752,8 @@ Supervisor: வணக்கம்
 UrjaLens:
 வணக்கம்! *Sri Murugan Castings* · UrjaLens. இன்று மின்சாரத்தை மிச்சப்படுத்தலாம்.
 
+இந்த எண்ணுக்கு Sri Murugan Castings ஆலையின் UrjaLens செய்திகள் இனி வரும்: தின அறிக்கை, எச்சரிக்கைகள், திட்ட ஒப்புதல். நிறுத்த எப்போது வேண்டுமானாலும் STOP அனுப்புங்கள்.
+
 UrjaLens:
 எதைப் பார்க்கலாம்?
 [மெனு] → தின அறிக்கை | இன்றைய வேலை | ஹீட் பதிவு | அடுத்த நாள் திட்டம் | இதுவரை பில் | இப்போதைய நிலை | மொழி
@@ -656,10 +763,10 @@ Supervisor: [brief]
 UrjaLens:
 *தின அறிக்கை*
 கடைசி உற்பத்தி நாள் · வெள்ளி 27 நவம்பர்
-மின்சாரம்: 1,367 kWh/t
-இலக்கு (Round-1 நடைமுறை): 1,357 · பழைய அளவு: 1,510 kWh/t
+ஃபர்னஸ்: 612 kWh/t உருகிய உலோகம் (கிரேடு இலக்குகள் FG 600, SG 625)
+ஆலை: 1,367 kWh/t நல்ல காஸ்டிங் · பழைய அளவு: 1,510 kWh/t
 வீணான தொகை: ₹4,270
-டெமோ தரவில் கணித்த சேமிப்பு (M&V), கடந்த 30 நாள்: ₹1,23,456
+டெமோ தரவில் கணித்த சேமிப்பு (M&V), பயன்படுத்தக்கூடிய 26 நாள்: ₹1,23,456
 டெமோ · சிமுலேஷன் தரவு
 
 UrjaLens:
@@ -669,12 +776,12 @@ UrjaLens:
 [கவனித்தேன்] [ஒப்படை]
 
 UrjaLens:
-*2. உற்பத்தி இல்லாமல் கம்ப்ரசர் ஓடுகிறது: 40 kW, 8 மணி. பாதுகாப்பாக ஆஃப் செய்யுங்கள்.*
+*2. உற்பத்தி இல்லாமல் கம்ப்ரசர் ஓடுகிறது: 40 kW, 8 மணி. பாதுகாப்பாக இருந்தால் ஆஃப் செய்யுங்கள்.*
 சேமிக்கலாம்: ₹12,345/மாதம்
 [முடிந்தது] [ஒப்படை] [பிறகு]
 
 UrjaLens:
-*3. ஹோல்டிங் 32 நிமி; இலக்கு 7. ஹீட்டுக்கு முன் மோல்டுகள் தயாராக இருக்கட்டும்.*
+*3. ஹோல்டிங் 32 நிமி; இலக்கு 7. அடுத்த ஹீட்டுக்கு முன் காரணத்தைப் பாருங்கள் (உதா: மோல்டுகள் தயாராக இல்லை).*
 சேமிக்கலாம்: ₹7,000/மாதம்
 [முடிந்தது] [ஒப்படை] [பிறகு]
 
@@ -690,7 +797,7 @@ UrjaLens:
 *ஹீட் 7 பதிவு செய்தோம்* · SG500-7 · 1.45 t
 906 kWh · 625 kWh/t
 ஹோல்டிங்: 18 நிமி
-ஹோல்டிங் 15 நிமிடத்துக்கு மேல். அடுத்த ஹீட்டுக்கு முன் மோல்டுகளைத் தயாராக வைத்துக்கொள்ளுங்கள்.
+ஹோல்டிங் 15 நிமிடத்துக்கு மேல். அடுத்த ஹீட்டுக்கு முன் காரணத்தைப் பாருங்கள் (உதா: மோல்டுகள் தயாராக இல்லை).
 டெமோ · சிமுலேஷன் தரவு
 [ஹீட் பதிவு] [மெனு]
 
@@ -716,14 +823,22 @@ Supervisor: [bill]
 
 UrjaLens:
 *இதுவரை பில் · நவம்பர் 2026* (28 நாள்)
-மின்சாரம்: 398,400 kWh · ₹29,88,000
+மின்சாரம்: 3,98,400 kWh · ₹29,88,000
+பீக் kWh (+25%): 88,000
+இரவு kWh (-5%): 90,000
 அதிகபட்ச டிமாண்ட்: 1,821 kVA · பில் 1,821 kVA-க்கு (குறைந்தபட்சம் 1,710 kVA)
 டிமாண்ட் கட்டணம்: ₹11,07,350
 PF: 0.95 · PF அபராதம்: ₹0
 *மொத்தம்: ₹40,95,350*
+மின்சார வரி: சேர்க்கப்படவில்லை
 கட்டண விகிதம்: TN HT-I A (FY2025-26)
 டெமோ · சிமுலேஷன் தரவு
 [மெனு]
+
+Supervisor: STOP
+
+UrjaLens:
+சரி. UrjaLens இனி உங்களுக்குத் தானாகச் செய்திகள் (தின அறிக்கை, எச்சரிக்கைகள், திட்டம்) அனுப்பாது. நீங்கள் எப்போது வேண்டுமானாலும் செய்தி அனுப்பலாம். மீண்டும் தொடங்க START அனுப்புங்கள்.
 ```
 
 ### Hindi
@@ -734,6 +849,8 @@ Supervisor: नमस्ते
 UrjaLens:
 नमस्ते! *Sri Murugan Castings* · UrjaLens. आइए, आज बिजली बचाएँ।
 
+इस नंबर पर अब Sri Murugan Castings के UrjaLens मैसेज आएँगे: रोज़ की रिपोर्ट, अलर्ट और प्लान मंज़ूरी। बंद करने के लिए कभी भी STOP भेजें।
+
 UrjaLens:
 क्या देखना है?
 [मेन्यू] → रोज़ की रिपोर्ट | आज के काम | हीट दर्ज करें | अगले दिन का प्लान | अब तक का बिल | अभी की स्थिति | भाषा
@@ -743,10 +860,10 @@ Supervisor: [brief]
 UrjaLens:
 *रोज़ की रिपोर्ट*
 पिछला प्रोडक्शन दिन · शुक्र 27 नवंबर
-बिजली: 1,367 kWh/t
-लक्ष्य (Round-1 कार्यपद्धति): 1,357 · बेसलाइन: 1,510 kWh/t
+फर्नेस: 612 kWh/t लिक्विड मेटल (ग्रेड लक्ष्य FG 600, SG 625)
+प्लांट: 1,367 kWh/t अच्छी कास्टिंग · बेसलाइन: 1,510 kWh/t
 बर्बादी: ₹4,270
-डेमो डेटा पर अनुमानित बचत (M&V), पिछले 30 दिन: ₹1,23,456
+डेमो डेटा पर अनुमानित बचत (M&V), 26 उपयोगी दिन: ₹1,23,456
 डेमो · सिमुलेटेड डेटा
 
 UrjaLens:
@@ -761,7 +878,7 @@ UrjaLens:
 [हो गया] [सौंपें] [बाद में]
 
 UrjaLens:
-*3. होल्ड 32 मिनट; लक्ष्य 7। हीट से पहले मोल्ड तैयार रखें।*
+*3. होल्ड 32 मिनट; लक्ष्य 7। अगली हीट से पहले कारण जाँचें (जैसे मोल्ड तैयार नहीं थे)।*
 संभावित बचत: ₹7,000/महीना
 [हो गया] [सौंपें] [बाद में]
 
@@ -777,7 +894,7 @@ UrjaLens:
 *हीट 7 दर्ज हुई* · SG500-7 · 1.45 t
 906 kWh · 625 kWh/t
 होल्ड: 18 मिनट
-होल्ड 15 मिनट से ज़्यादा था। अगली हीट से पहले मोल्ड तैयार रखें।
+होल्ड 15 मिनट से ज़्यादा था। अगली हीट से पहले कारण जाँचें (जैसे मोल्ड तैयार नहीं थे)।
 डेमो · सिमुलेटेड डेटा
 [हीट दर्ज करें] [मेन्यू]
 
@@ -803,14 +920,22 @@ Supervisor: [bill]
 
 UrjaLens:
 *अब तक का बिल · नवंबर 2026* (28 दिन)
-बिजली: 398,400 kWh · ₹29,88,000
+बिजली: 3,98,400 kWh · ₹29,88,000
+पीक kWh (+25%): 88,000
+रात kWh (-5%): 90,000
 मैक्स डिमांड: 1,821 kVA · बिल 1,821 kVA पर (न्यूनतम 1,710 kVA)
 डिमांड चार्ज: ₹11,07,350
 PF: 0.95 · PF पेनल्टी: ₹0
 *कुल: ₹40,95,350*
+बिजली टैक्स: शामिल नहीं
 टैरिफ: TN HT-I A (FY2025-26)
 डेमो · सिमुलेटेड डेटा
 [मेन्यू]
+
+Supervisor: STOP
+
+UrjaLens:
+ठीक है। UrjaLens अब आपको अपने-आप मैसेज (रोज़ की रिपोर्ट, अलर्ट, प्लान) नहीं भेजेगा। आप कभी भी मैसेज कर सकते हैं। फिर से चालू करने के लिए START भेजें।
 ```
 
 ### Kannada
@@ -821,6 +946,8 @@ Supervisor: ನಮಸ್ಕಾರ
 UrjaLens:
 ನಮಸ್ಕಾರ! *Sri Murugan Castings* · UrjaLens. ಇಂದು ವಿದ್ಯುತ್ ಉಳಿಸೋಣ.
 
+ಈ ನಂಬರ್‌ಗೆ ಇನ್ನು Sri Murugan Castings ನ UrjaLens ಸಂದೇಶಗಳು ಬರುತ್ತವೆ: ದಿನದ ವರದಿ, ಎಚ್ಚರಿಕೆಗಳು, ಪ್ಲಾನ್ ಒಪ್ಪಿಗೆ. ನಿಲ್ಲಿಸಲು ಯಾವಾಗ ಬೇಕಾದರೂ STOP ಕಳುಹಿಸಿ.
+
 UrjaLens:
 ಏನು ನೋಡೋಣ?
 [ಮೆನು] → ದಿನದ ವರದಿ | ಇಂದಿನ ಕೆಲಸ | ಹೀಟ್ ದಾಖಲಿಸಿ | ಮುಂದಿನ ದಿನದ ಪ್ಲಾನ್ | ಇಲ್ಲಿಯವರೆಗಿನ ಬಿಲ್ | ಈಗಿನ ಸ್ಥಿತಿ | ಭಾಷೆ
@@ -830,10 +957,10 @@ Supervisor: [brief]
 UrjaLens:
 *ದಿನದ ವರದಿ*
 ಕೊನೆಯ ಪ್ರೊಡಕ್ಷನ್ ದಿನ · ಶುಕ್ರ 27 ನವೆಂಬರ್
-ವಿದ್ಯುತ್: 1,367 kWh/t
-ಗುರಿ (Round-1 ಕಾರ್ಯವಿಧಾನ): 1,357 · ಹಿಂದಿನ ಮಟ್ಟ: 1,510 kWh/t
+ಫರ್ನೇಸ್: 612 kWh/t ಕರಗಿದ ಲೋಹ (ಗ್ರೇಡ್ ಗುರಿ FG 600, SG 625)
+ಪ್ಲಾಂಟ್: 1,367 kWh/t ಉತ್ತಮ ಕಾಸ್ಟಿಂಗ್ · ಹಿಂದಿನ ಮಟ್ಟ: 1,510 kWh/t
 ವ್ಯರ್ಥ: ₹4,270
-ಡೆಮೊ ಡೇಟಾದಲ್ಲಿ ಅಂದಾಜಿಸಿದ ಉಳಿತಾಯ (M&V), ಕಳೆದ 30 ದಿನ: ₹1,23,456
+ಡೆಮೊ ಡೇಟಾದಲ್ಲಿ ಅಂದಾಜಿಸಿದ ಉಳಿತಾಯ (M&V), ಬಳಸಬಹುದಾದ 26 ದಿನ: ₹1,23,456
 ಡೆಮೊ · ಸಿಮ್ಯುಲೇಟೆಡ್ ಡೇಟಾ
 
 UrjaLens:
@@ -843,12 +970,12 @@ UrjaLens:
 [ಗಮನಿಸಿದೆ] [ವಹಿಸಿ]
 
 UrjaLens:
-*2. ಪ್ರೊಡಕ್ಷನ್ ಇಲ್ಲದೆ ಕಂಪ್ರೆಸರ್ ಆನ್: 40 kW, 8 ಗಂಟೆ. ಸುರಕ್ಷಿತವಾಗಿ ಆಫ್ ಮಾಡಿ.*
+*2. ಪ್ರೊಡಕ್ಷನ್ ಇಲ್ಲದೆ ಕಂಪ್ರೆಸರ್ ಆನ್: 40 kW, 8 ಗಂಟೆ. ಸುರಕ್ಷಿತವಾಗಿದ್ದರೆ ಆಫ್ ಮಾಡಿ.*
 ಉಳಿಸಬಹುದು: ₹12,345/ತಿಂಗಳು
 [ಆಯಿತು] [ವಹಿಸಿ] [ನಂತರ]
 
 UrjaLens:
-*3. ಹೋಲ್ಡ್ 32 ನಿಮಿಷ; ಗುರಿ 7. ಹೀಟ್‌ಗೆ ಮೊದಲು ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿ.*
+*3. ಹೋಲ್ಡ್ 32 ನಿಮಿಷ; ಗುರಿ 7. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಕಾರಣ ಪರಿಶೀಲಿಸಿ (ಉದಾ: ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿಲ್ಲ).*
 ಉಳಿಸಬಹುದು: ₹7,000/ತಿಂಗಳು
 [ಆಯಿತು] [ವಹಿಸಿ] [ನಂತರ]
 
@@ -864,7 +991,7 @@ UrjaLens:
 *ಹೀಟ್ 7 ದಾಖಲಿಸಿದೆವು* · SG500-7 · 1.45 t
 906 kWh · 625 kWh/t
 ಹೋಲ್ಡ್: 18 ನಿಮಿಷ
-ಹೋಲ್ಡ್ 15 ನಿಮಿಷ ಮೀರಿದೆ. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿ.
+ಹೋಲ್ಡ್ 15 ನಿಮಿಷ ಮೀರಿದೆ. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಕಾರಣ ಪರಿಶೀಲಿಸಿ (ಉದಾ: ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿಲ್ಲ).
 ಡೆಮೊ · ಸಿಮ್ಯುಲೇಟೆಡ್ ಡೇಟಾ
 [ಹೀಟ್ ದಾಖಲಿಸಿ] [ಮೆನು]
 
@@ -877,7 +1004,7 @@ UrjaLens:
 ಮೋಲ್ಡ್: 07:30ರೊಳಗೆ 4 ಹೀಟ್‌ಗೆ ಸಿದ್ಧ, ನಂತರ ಪ್ರತಿ ~80 ನಿಮಿಷಕ್ಕೆ 1
 ಉಳಿಸಬಹುದು: ₹5,180/ದಿನ
 Schedulerನಿಂದ ಕಳುಹಿಸಿದ ಪ್ರತ್ಯೇಕ ಪ್ಲಾನ್
-ಮಾದರಿ ಅಂದಾಜು
+ಮಾಡೆಲ್ ಅಂದಾಜು
 [ಒಪ್ಪಿಗೆ] [ಬದಲಿಸಿ]
 
 Supervisor: [approve:p23417ed0231d5d7]
@@ -890,14 +1017,22 @@ Supervisor: [bill]
 
 UrjaLens:
 *ಇಲ್ಲಿಯವರೆಗಿನ ಬಿಲ್ · ನವೆಂಬರ್ 2026* (28 ದಿನ)
-ವಿದ್ಯುತ್: 398,400 kWh · ₹29,88,000
+ವಿದ್ಯುತ್: 3,98,400 kWh · ₹29,88,000
+ಪೀಕ್ kWh (+25%): 88,000
+ರಾತ್ರಿ kWh (-5%): 90,000
 ಗರಿಷ್ಠ ಡಿಮಾಂಡ್: 1,821 kVA · ಬಿಲ್ 1,821 kVAಗೆ (ಕನಿಷ್ಠ 1,710 kVA)
 ಡಿಮಾಂಡ್ ಶುಲ್ಕ: ₹11,07,350
 PF: 0.95 · PF ದಂಡ: ₹0
 *ಒಟ್ಟು: ₹40,95,350*
+ವಿದ್ಯುತ್ ತೆರಿಗೆ: ಸೇರಿಸಿಲ್ಲ
 ಟ್ಯಾರಿಫ್: TN HT-I A (FY2025-26)
 ಡೆಮೊ · ಸಿಮ್ಯುಲೇಟೆಡ್ ಡೇಟಾ
 [ಮೆನು]
+
+Supervisor: STOP
+
+UrjaLens:
+ಸರಿ. UrjaLens ಇನ್ನು ನಿಮಗೆ ತಾನಾಗಿ ಸಂದೇಶಗಳನ್ನು (ದಿನದ ವರದಿ, ಎಚ್ಚರಿಕೆಗಳು, ಪ್ಲಾನ್) ಕಳುಹಿಸುವುದಿಲ್ಲ. ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಸಂದೇಶ ಕಳುಹಿಸಬಹುದು. ಮತ್ತೆ ಆರಂಭಿಸಲು START ಕಳುಹಿಸಿ.
 ```
 
 ### Telugu
@@ -908,6 +1043,8 @@ Supervisor: నమస్కారం
 UrjaLens:
 నమస్కారం! *Sri Murugan Castings* · UrjaLens. ఈరోజు కరెంట్ ఆదా చేద్దాం.
 
+ఈ నంబర్‌కు ఇకపై Sri Murugan Castings UrjaLens మెసేజ్‌లు వస్తాయి: రోజు రిపోర్ట్, అలర్ట్‌లు, ప్లాన్ ఆమోదం. ఆపడానికి ఎప్పుడైనా STOP పంపండి.
+
 UrjaLens:
 ఏం చూడాలి?
 [మెనూ] → రోజు రిపోర్ట్ | ఈరోజు పనులు | హీట్ నమోదు | తదుపరి రోజు ప్లాన్ | ఇప్పటి వరకు బిల్ | ఇప్పటి స్థితి | భాష
@@ -917,10 +1054,10 @@ Supervisor: [brief]
 UrjaLens:
 *రోజు రిపోర్ట్*
 చివరి ప్రొడక్షన్ రోజు · శుక్ర 27 నవంబర్
-కరెంట్: 1,367 kWh/t
-లక్ష్యం (Round-1 పద్ధతి): 1,357 · బేస్‌లైన్: 1,510 kWh/t
+ఫర్నేస్: 612 kWh/t కరిగిన లోహం (గ్రేడ్ లక్ష్యాలు FG 600, SG 625)
+ప్లాంట్: 1,367 kWh/t మంచి కాస్టింగ్ · బేస్‌లైన్: 1,510 kWh/t
 వృథా: ₹4,270
-డెమో డేటాపై అంచనా వేసిన ఆదా (M&V), గత 30 రోజులు: ₹1,23,456
+డెమో డేటాపై అంచనా వేసిన ఆదా (M&V), ఉపయోగపడే 26 రోజులు: ₹1,23,456
 డెమో · సిమ్యులేటెడ్ డేటా
 
 UrjaLens:
@@ -930,12 +1067,12 @@ UrjaLens:
 [గమనించాను] [అప్పగించండి]
 
 UrjaLens:
-*2. ప్రొడక్షన్ లేకుండా కంప్రెసర్ ఆన్: 40 kW, 8 గంటలు. సురక్షితంగా ఆఫ్ చేయండి.*
+*2. ప్రొడక్షన్ లేకుండా కంప్రెసర్ ఆన్: 40 kW, 8 గంటలు. సురక్షితమైతే ఆఫ్ చేయండి.*
 ఆదా అవకాశం: ₹12,345/నెల
 [అయింది] [అప్పగించండి] [తర్వాత]
 
 UrjaLens:
-*3. హోల్డ్ 32 నిమి; లక్ష్యం 7. హీట్‌కు ముందే మోల్డ్‌లు సిద్ధం చేయండి.*
+*3. హోల్డ్ 32 నిమి; లక్ష్యం 7. తర్వాతి హీట్‌కు ముందే కారణం చూడండి (ఉదా: మోల్డ్‌లు సిద్ధంగా లేవు).*
 ఆదా అవకాశం: ₹7,000/నెల
 [అయింది] [అప్పగించండి] [తర్వాత]
 
@@ -951,7 +1088,7 @@ UrjaLens:
 *హీట్ 7 నమోదైంది* · SG500-7 · 1.45 t
 906 kWh · 625 kWh/t
 హోల్డ్: 18 నిమి
-హోల్డ్ 15 నిమిషాలు దాటింది. తర్వాతి హీట్‌కు ముందే మోల్డ్‌లు సిద్ధం చేయండి.
+హోల్డ్ 15 నిమిషాలు దాటింది. తర్వాతి హీట్‌కు ముందే కారణం చూడండి (ఉదా: మోల్డ్‌లు సిద్ధంగా లేవు).
 డెమో · సిమ్యులేటెడ్ డేటా
 [హీట్ నమోదు] [మెనూ]
 
@@ -977,20 +1114,32 @@ Supervisor: [bill]
 
 UrjaLens:
 *ఇప్పటి వరకు బిల్ · నవంబర్ 2026* (28 రోజులు)
-కరెంట్: 398,400 kWh · ₹29,88,000
+కరెంట్: 3,98,400 kWh · ₹29,88,000
+పీక్ kWh (+25%): 88,000
+రాత్రి kWh (-5%): 90,000
 గరిష్ఠ డిమాండ్: 1,821 kVA · బిల్ 1,821 kVAకు (కనీసం 1,710 kVA)
 డిమాండ్ చార్జ్: ₹11,07,350
 PF: 0.95 · PF జరిమానా: ₹0
 *మొత్తం: ₹40,95,350*
+విద్యుత్ పన్ను: చేర్చలేదు
 టారిఫ్: TN HT-I A (FY2025-26)
 డెమో · సిమ్యులేటెడ్ డేటా
 [మెనూ]
+
+Supervisor: STOP
+
+UrjaLens:
+సరే. UrjaLens ఇకపై మీకు ఆటోమేటిక్‌గా మెసేజ్‌లు (రోజు రిపోర్ట్, అలర్ట్‌లు, ప్లాన్) పంపదు. మీరు ఎప్పుడైనా మెసేజ్ చేయవచ్చు. మళ్లీ మొదలుపెట్టడానికి START పంపండి.
 ```
 
 ## Integration and limits
 
 - `handle(inbound, data)`, `render_daily_brief(data, phone)` and `render_plan(data, phone, plan_id=None)` return BotMessage lists. Each reply has a deterministic content-aware ID, `data.now()` timestamp and the phone's language. The brief requests yesterday; the adapter steps back to the last complete production day.
-- `render_alert(finding, lang, *, phone='', now=None)` also returns a list. Scheduled callers should pass `phone=phone, now=data.now()`. Without `now`, the final evidence timestamp is used (Unix epoch only if the finding has no date). Findings with `kind == 'risk'` get Noted / Assign and no hourly waste line.
+- Opt-in: `opted_in(data, phone)` decides whether business-initiated messages may go to a phone. `render_daily_brief` and `render_plan` return `[]` for a phone that has not opted in; so does `render_alert(..., data=data)`. Replies from `handle` never depend on opt-in. The bot keeps `bot.optin.<phone>` = opted_in, ts, source (`first_message`, `start`, `stop`) and calls `data.record_opt_in(phone, ts)` / `data.record_opt_out(phone, ts)` when they exist; without a bot record it defers to `data.opted_in(phone)`.
+- `render_alert(finding, lang, *, phone='', now=None, data=None)` also returns a list. Scheduled callers should pass `phone=phone, now=data.now(), data=data`. Without `now`, the final evidence timestamp is used (Unix epoch only if the finding has no date). Findings with `kind == 'risk'` get Noted / Assign and no hourly waste line.
+- Brief: `furnace_targets_kwh_per_t` (dict grade → kWh/t) and `furnace_kwh_per_t_liquid` (the day's furnace kWh per liquid tonne) feed the furnace line; both are optional.
+- Bill: optional `kwh_by_band` {peak, normal, night} adds the peak and night lines, with percentages from `plant().tariff.bands` (TN HT-I A +25% / -5% if absent); `electricity_tax_included: false` adds the tax line.
+- Heat log: a receipt with `saved_to_plant_log: false` or `preview: true` renders `log_preview`.
 - Plans: the text intent `plan` calls `data.tomorrow_plan()`; button `plan:<plan_id>` calls `data.tomorrow_plan(plan_id)`. Both record the id under `bot.plans_seen.<phone>` (last 20) and `bot.plan.<phone>`. `approve:<plan_id>` (or a typed Approve, meaning the last plan shown) re-fetches the plan by id and stores `bot.plan_approved.<day>` = phone, timestamp, plan_id. `{status: 'unknown_plan'}` or an id the phone was not shown gives `plan_stale`. For an adapter whose `tomorrow_plan` takes no argument, a content hash stands in for the id.
 - Bill: `data.bill()` month-to-date. A missing method or a block without `total_rs` gives `bill_unavailable`. The floor note appears when MD is below the billable floor.
 - Heat log: a weight above 100, or one marked kg, is kg ÷ 1,000. `log_heat` always receives tonnes; 0.5–3.0 t after conversion, otherwise `log_invalid`.

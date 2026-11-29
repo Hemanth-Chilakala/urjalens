@@ -13,4 +13,7 @@ from fake_data import FakeBotData
 
 @pytest.fixture
 def data():
-    return FakeBotData()
+    # Most flows model supervisors who already opted in (e.g. a signed
+    # onboarding line), so their first message gets no opt-in confirmation.
+    # Opt-in tests use FakeBotData() or fresh phones.
+    return FakeBotData().opt_in("919876543210", "other", "123", "9191")
