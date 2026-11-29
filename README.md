@@ -1,6 +1,6 @@
 # UrjaLens
 
-**An energy copilot for Indian SME induction foundries.** UrjaLens detects each heat from furnace power, matches it to a one-message WhatsApp heat log, prices each loss on the Tamil Nadu tariff with a named owner, plans the next production day's heats, estimates savings against a production-adjusted baseline, and prints a per-grade emissions worksheet with the CBAM boundary.
+**An energy copilot for Indian SME induction foundries.** UrjaLens detects heats from furnace power, matches it to a one-message WhatsApp heat log, prices each loss on the Tamil Nadu tariff with a named owner, plans the next production day's heats, estimates savings against a production-adjusted baseline, and prints a per-grade emissions worksheet with the CBAM boundary.
 
 > **Simulated data.** The prototype runs on a digital twin of a fictional Coimbatore foundry (Sri Murugan Castings: grey and SG iron, one 1.5 t crucible on a 1,200 kW medium-frequency supply, two shifts). No Indian plant has run UrjaLens, and there is no customer, pilot, letter of intent or lender. The only measured data is the public UCI Korean steel-plant dataset.
 
@@ -10,7 +10,7 @@ Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challe
 |---|---|
 | ▶ Demo video (3:35) | https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing |
 | Live demo (no login; clock frozen at 28 Nov 2026 20:05 IST) | https://urjalens-516836776248.asia-south1.run.app |
-| Submission documents (write-up, deck, judge guide, BOM, tariff sheet) | [`docs/submission/`](docs/submission/) |
+| Supporting documents (judge guide, BOM, tariff sheet, X-Ray sample, pilot plan) | [`docs/submission/`](docs/submission/) |
 | Evidence pack (static fallback) | [`docs/evidence/`](docs/evidence/) |
 | Every number and its basis | [`docs/VALIDATION.md`](docs/VALIDATION.md) |
 

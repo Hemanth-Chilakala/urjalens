@@ -925,6 +925,19 @@ def overview(s, now, session=DEFAULT_SESSION):
 HOLD_SCENARIO_NOTE = "In this scenario the twin injected a mould delay; the supervisor checks the cause."
 
 
+def baseline_site_sec(s, now):
+    """Baseline-phase site kWh per good tonne: complete production days that pass the
+    M&V data gate, ratio of sums. The same basis as the Overview tile, so the bot's
+    brief and the dashboard show one baseline."""
+    d = daily_visible(s, now)
+    complete = d.loc[d.date < now.date()].reset_index(drop=True)
+    if not len(complete):
+        return None
+    usable_mask, _ = mv.coverage_gate(complete)
+    usable = complete.loc[usable_mask]
+    return _ratio(usable.loc[(usable.phase == "baseline") & usable.production_day], "kwh", "good_t")
+
+
 def lead_heat(s, now, site_sec=None, baseline_sec=None):
     """The Overview lead card (R2-D19): the scripted long-hold heat as the app sees it.
 

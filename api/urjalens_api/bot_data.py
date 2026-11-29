@@ -141,8 +141,8 @@ class DemoBotData:
         for f in services.findings(s, now, "7d", self.session):
             if f["id"].endswith(f":{day}") and f.get("kind", "opportunity") != "risk":
                 by_root[f["root_cause"]] = max(by_root.get(f["root_cause"], 0), f["params"].get("rs_per_occurrence", 0))
-        base = daily.loc[(daily.phase == "baseline") & daily.production_day]
-        baseline = float(base.kwh.sum() / base.good_t.sum()) if len(base) and base.good_t.sum() else None
+        # Same baseline as the Overview tile (complete, gated production days).
+        baseline = services.baseline_site_sec(s, now)
         r1 = s.round1
         ratio = r1["urjalens"]["sec_site_kwh_per_t_good"] / r1["baseline"]["sec_site_kwh_per_t_good"]
         mv = services.mv_response(s, now)

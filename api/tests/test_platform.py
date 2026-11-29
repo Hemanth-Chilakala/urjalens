@@ -541,3 +541,13 @@ def test_approval_state_shows_a_bot_approval_to_the_scheduler(public):
     other, _ = session(public)
     assert ok(public.get("/api/schedule/approval", params={"plan_id": pid}, headers=other))["status"] == "unknown_plan"
     assert public.get("/api/schedule/approval", params={"plan_id": "not-a-plan"}, headers=h).status_code == 422
+
+
+def test_bot_brief_baseline_equals_overview_baseline(public):
+    """One baseline everywhere: the bot's daily brief and the Overview tile."""
+    from urjalens_api.bot_data import DemoBotData
+    overview = ok(public.get("/api/overview"))
+    brief = DemoBotData(public.app.state.demo, AT).daily_brief()
+    assert brief["baseline_sec"] == pytest.approx(overview["lead_heat"]["baseline_site_sec_kwh_per_t_good"])
+    sec_tile = next(k for k in overview["kpis"] if k["id"] == "sec")
+    assert f"{brief['baseline_sec']:,.0f}" in sec_tile["context"]
