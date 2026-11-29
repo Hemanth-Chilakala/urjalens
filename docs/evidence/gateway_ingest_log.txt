@@ -1,4 +1,17 @@
-2026-11-28T14:32:00+00:00 accepted=1
-2026-11-28T14:33:00+00:00 accepted=1
-2026-11-28T14:34:00+00:00 accepted=1
-2026-11-28T14:35:00+00:00 accepted=1
+# Gateway simulator against a non-public server (INGEST_API_KEY set), frozen demo date 2026-11-28
+2026-11-28T20:01:00+05:30 accepted=1
+2026-11-28T20:02:00+05:30 accepted=1
+2026-11-28T20:03:00+05:30 accepted=1
+2026-11-28T20:04:00+05:30 accepted=1
+2026-11-28T20:05:00+05:30 accepted=1
+2026-11-28T20:06:00+05:30 accepted=1
+2026-11-28T20:07:00+05:30 accepted=1
+2026-11-28T20:08:00+05:30 accepted=1
+2026-11-28T20:09:00+05:30 accepted=1
+2026-11-28T20:10:00+05:30 accepted=1
+2026-11-28T20:11:00+05:30 accepted=1
+2026-11-28T20:12:00+05:30 accepted=1
+2026-11-28T20:13:00+05:30 accepted=1
+# gateway exit 124
+# POST /api/ingest without the key -> 401
+# POST /api/ingest on the public demo (7860), with the key -> 403

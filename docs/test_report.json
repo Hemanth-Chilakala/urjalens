@@ -1,12 +1,12 @@
 {
-  "passed": 1371,
-  "total": 1371,
+  "passed": 1372,
+  "total": 1372,
   "failed": 0,
-  "run_at": "2026-11-29 11:31 UTC",
-  "python": "3.14.5",
-  "base_commit": "0106147",
+  "run_at": "2026-11-29 12:46 UTC",
+  "python": "3.12.3",
+  "base_commit": "5ef62a7",
   "branch": "prototype-round",
-  "dirty": true,
+  "dirty": false,
   "label": "Recorded internal test run",
   "suites": {
     "engine": {
@@ -14,15 +14,15 @@
       "passed": 242,
       "failed": 0,
       "skipped": 0,
-      "seconds": 77.9,
+      "seconds": 49.3,
       "command": "pytest  (cwd engine/)"
     },
     "api": {
-      "total": 85,
-      "passed": 85,
+      "total": 86,
+      "passed": 86,
       "failed": 0,
       "skipped": 0,
-      "seconds": 141.9,
+      "seconds": 106.2,
       "command": "pytest --ignore=tests/bot  (cwd api/)"
     },
     "bot": {
@@ -30,7 +30,7 @@
       "passed": 1044,
       "failed": 0,
       "skipped": 0,
-      "seconds": 1.9,
+      "seconds": 1.6,
       "command": "pytest tests/bot  (cwd api/)"
     }
   }

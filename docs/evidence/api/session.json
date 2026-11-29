@@ -1,0 +1,12 @@
+{
+ "session_id": "demo-3eb10127dcbcc48acd283314",
+ "header": "X-UrjaLens-Session",
+ "clock": {
+  "mode": "frozen",
+  "at": "2026-11-28T20:05:00+05:30",
+  "demo_at": "2026-11-28T20:05:00+05:30",
+  "demo_today": "2026-11-28"
+ },
+ "data_revision": "rc5ebbfe8bff09a4",
+ "heat_log_mode": "preview"
+}

@@ -6,5 +6,16 @@
  "data_end": "2026-11-28T20:05:00+05:30",
  "now": "2026-11-28T20:05:00+05:30",
  "readings_rows": 172565,
- "dataset": "twin-v1"
+ "dataset": "twin-v1",
+ "clock": {
+  "mode": "frozen",
+  "at": "2026-11-28T20:05:00+05:30",
+  "demo_at": "2026-11-28T20:05:00+05:30",
+  "demo_today": "2026-11-28"
+ },
+ "data_revision": "rc5ebbfe8bff09a4",
+ "public_demo": true,
+ "heat_log_mode": "preview",
+ "warm_start": false,
+ "startup_ms": 21089.7
 }

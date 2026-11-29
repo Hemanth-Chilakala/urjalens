@@ -1,0 +1,2 @@
+POST /api/ingest -> 403 {"detail":"Ingest is disabled on the public demo"}
+GET /api/whatsapp/webhook -> 403 {"detail":"The WhatsApp webhook is disabled on the public demo"}

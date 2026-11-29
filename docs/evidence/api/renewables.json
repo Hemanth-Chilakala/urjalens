@@ -414,6 +414,7 @@
    "The best size can sit at the assumed roof limit: it is the best tested size, not an unconstrained optimum.",
    "Generation degrades annually; self/export split recomputed. Constant O&M; no inflation, tax, financing or replacement costs.",
    "Avoided CO2 covers self-use only with zero operational PV EF; lifecycle emissions excluded.",
+   "No network charge on self-consumed rooftop solar (Madras HC struck it down, Mar 2025; confirm appeal status).",
    "Representative modelled load: 2 missing slots filled using visible time-of-day means, solely for solar screening."
   ]
  },
@@ -1019,22 +1020,22 @@
   "saving_rs_day_extra": 0.0,
   "optimised": [
    "2026-11-30T06:00:00+05:30",
-   "2026-11-30T07:10:00+05:30",
-   "2026-11-30T08:20:00+05:30",
-   "2026-11-30T10:00:00+05:30",
-   "2026-11-30T11:10:00+05:30",
+   "2026-11-30T07:15:00+05:30",
+   "2026-11-30T08:30:00+05:30",
+   "2026-11-30T09:50:00+05:30",
+   "2026-11-30T11:05:00+05:30",
    "2026-11-30T12:20:00+05:30",
-   "2026-11-30T13:30:00+05:30",
-   "2026-11-30T14:40:00+05:30",
-   "2026-11-30T15:50:00+05:30",
-   "2026-11-30T17:00:00+05:30",
-   "2026-11-30T18:20:00+05:30",
-   "2026-11-30T19:30:00+05:30"
+   "2026-11-30T13:35:00+05:30",
+   "2026-11-30T14:50:00+05:30",
+   "2026-11-30T16:05:00+05:30",
+   "2026-11-30T17:20:00+05:30",
+   "2026-11-30T18:35:00+05:30",
+   "2026-11-30T19:50:00+05:30"
   ],
-  "solar_share": 0.08725453748316149,
-  "plan_id": "80a4e73804984f8a",
+  "solar_share": 0.08721778383351146,
+  "plan_id": "704d0cf1f8088833",
   "status": "ok",
-  "note": "No extra scheduling value: the regular plan already runs heats from 06:00 to 20:40, so a solar-aware plan has nothing left to move. The 350 kWp system's own saving above is the full solar benefit.",
+  "note": "No extra scheduling value: the regular plan already runs heats from 06:00 to 21:05, so a solar-aware plan has nothing left to move. The 350 kWp system's own saving above is the full solar benefit.",
   "provenance": "modelled"
  },
  "open_access": {
@@ -1049,32 +1050,43 @@
    9.0,
    17.0
   ],
-  "coverage_share": 0.5366941918357752,
-  "annual_kwh": 4779933.333333333,
-  "covered_kwh_yr": 2565362.457362216,
-  "grid_rs_per_kwh": 7.734375,
-  "landed_rs_per_kwh": 6.4,
+  "coverage_share": 0.5583826157804703,
+  "dispatch": "residual",
+  "rooftop_kwp": 0.0,
+  "residual_note": "OA dispatched against the residual load after 0 kWp rooftop self-use (0 kWh/yr in the supply window); the contracted OA capacity is assumed to meet that residual.",
+  "annual_kwh": 4783533.333333333,
+  "covered_kwh_yr": 2671041.855339739,
+  "grid_rs_per_kwh": 7.716914897202331,
+  "avoided_rate_basis": "load-weighted ToD rate on the residual load in the supply hours",
+  "wheeling_rs_per_kwh": 1.04,
+  "css_rs_per_kwh": 1.99,
+  "additional_surcharge_rs_per_kwh": 0.63,
+  "break_even_generator_rs_per_kwh": 4.686914897202331,
+  "break_even_generator_with_as_rs_per_kwh": 4.056914897202331,
+  "break_even_note": "A generator tariff below Rs 4.69/kWh (Rs 4.06 if the additional surcharge applies) beats the avoided grid energy rate, before transmission losses and banking. Group captive usually avoids the CSS in TN (confirm).",
   "landed_rs_per_kwh_note": "quote needed",
   "charges": [
    {
     "name": "Solar generator tariff",
     "rs_per_kwh": null,
-    "source": "Developer quote needed"
+    "source": "Developer quote needed; see the break-even generator tariff"
    },
    {
-    "name": "Transmission and wheeling charges",
-    "rs_per_kwh": null,
-    "source": "TNERC open-access order; quote needed"
+    "name": "Wheeling / network charges (HT)",
+    "rs_per_kwh": 1.04,
+    "source": "TNERC T.O. 6 of 2025, para 2.4.2 (FY2025-26)",
+    "provenance": "modelled"
    },
    {
-    "name": "Cross-subsidy surcharge",
-    "rs_per_kwh": null,
-    "source": "TNERC open-access order; quote needed"
+    "name": "Cross-subsidy surcharge (HT IA)",
+    "rs_per_kwh": 1.99,
+    "source": "TNERC T.O. 6 of 2025, para 2.4.2 (FY2025-26)",
+    "provenance": "modelled"
    },
    {
     "name": "Additional surcharge",
     "rs_per_kwh": 0.63,
-    "source": "TNPDCL, Oct 2026-Mar 2027 (Times of India)",
+    "source": "TNPDCL, Oct 2026-Mar 2027; may not apply to GEOA consumers who pay fixed charges (GEOA Rules 2022); confirm",
     "provenance": "modelled"
    },
    {
@@ -1083,17 +1095,21 @@
     "source": "Not used: daytime-only supply, no banking assumed"
    }
   ],
-  "annual_saving_rs": 3423155.529042706,
-  "annual_delta_rs": -3423155.529042706,
-  "potential_saving_rs": 3423155.529042706,
-  "t_co2_avoided_yr": 1731.6196587194959,
+  "co2": {
+   "attributes_retired_t_yr": 1802.953252354324,
+   "attributes_not_retired_t_yr": 0.0,
+   "note": "Market-based: zero EF only if the green attributes are retired for the plant; otherwise the grid factor applies.",
+   "provenance": "modelled"
+  },
+  "t_co2_avoided_yr": 1802.953252354324,
+  "t_co2_avoided_basis": "only if the green attributes are retired for the plant",
   "green_attributes_note": "CO2 is counted only if the green attributes (GEOA green certificate or RECs) are retired for the plant; otherwise the grid factor still applies.",
   "assumptions": [
    "Green Energy Open Access Rules 2022: 100 kW threshold; screened on contract kVA x PF as a kW proxy. Confirm sanctioned kW with the DISCOM.",
-   "Solar open access supplies 09:00-17:00 only (no banking or storage): 54% of plant kWh.",
-   "Grid rate is the mean ToD rate in those hours; landed Rs 6.4/kWh is a screening assumption - quote needed. Demand charges unchanged.",
-   "Itemised charges without a sourced value need a quote; the additional surcharge is TNPDCL's Oct 2026-Mar 2027 figure.",
-   "Zero operating EF applies only with retired green attributes."
+   "Solar open access supplies 09:00-17:00 only (no banking or storage): 56% of plant kWh.",
+   "Wheeling Rs 1.04 and cross-subsidy surcharge Rs 1.99 per kWh: TNERC T.O. 6 of 2025 para 2.4.2 (FY2025-26). Additional surcharge Rs 0.63 may not apply to GEOA consumers who pay fixed charges (GEOA Rules 2022); confirm.",
+   "Break-even is before transmission losses, banking and the generator's own terms; no annual saving is claimed without a quote. Demand charges unchanged.",
+   "Zero operating EF applies only with retired green attributes; full green supply of the whole load is a separate hypothetical."
   ]
  },
  "fuel_switch": {
@@ -1110,12 +1126,12 @@
     "provenance": "modelled"
    },
    "solar_mix": {
-    "solar_share": 0.08725453748316149,
+    "solar_share": 0.08721778383351146,
     "solar_lcoe_rs_per_kwh": 3.6156406603222377,
-    "cost_rs_yr": 961595.0065900412,
-    "saving_rs_yr": 463404.9934099588,
-    "t_co2_yr": 77.62900158705712,
-    "t_co2_saved_yr": -32.929001587057115,
+    "cost_rs_yr": 961615.3827408848,
+    "saving_rs_yr": 463384.6172591152,
+    "t_co2_yr": 77.63212748495987,
+    "t_co2_saved_yr": -32.932127484959864,
     "provenance": "modelled"
    },
    "green_open_access": {
@@ -1123,6 +1139,7 @@
     "t_co2_yr": 0.0,
     "saving_rs_yr": 618600.0,
     "t_co2_saved_yr": 44.7,
+    "label": "hypothetical: 100% green supply with retired attributes at the assumed landed price",
     "provenance": "modelled"
    },
    "provenance": "modelled"
@@ -1130,9 +1147,9 @@
   "cupola_vs_induction": {
    "cupola_t_co2_per_t": 0.395625,
    "induction_grid_t_co2_per_t": 0.415125,
-   "induction_solar_mix_t_co2_per_t": 0.3789034601273026,
+   "induction_solar_mix_t_co2_per_t": 0.3789187174861136,
    "induction_green_t_co2_per_t": 0.0,
-   "solar_share": 0.08725453748316149,
+   "solar_share": 0.08721778383351146,
    "break_even_grid_ef": 0.6413793103448275,
    "break_even_grid_ef_unit": "t CO2/MWh",
    "verdict": "Induction on the current grid is not lower-carbon than the cupola under these assumptions.",
@@ -1143,7 +1160,7 @@
    "annual_t_co2_saved_grid": -105.3000000000001,
    "cupola_cost_rs_per_t": 4840.546875,
    "induction_grid_cost_rs_per_t": 4929.609375,
-   "induction_solar_mix_cost_rs_per_t": 4693.499436927582,
+   "induction_solar_mix_cost_rs_per_t": 4693.598891949557,
    "induction_green_cost_rs_per_t": 3936.0,
    "provenance": "modelled"
   },
@@ -1168,5 +1185,36 @@
    "Configured idle L/m3 is an assumption; actual drift and blowdown require measurement.",
    "Energy uses baseline combined pump/fan power, not an independently measured pump rating; safe after-run must be retained."
   ]
- }
+ },
+ "open_access_after_rooftop": {
+  "rooftop_kwp": 350.0,
+  "covered_kwh_yr": 2299335.382063698,
+  "grid_rs_per_kwh": 7.716945545640708,
+  "break_even_generator_rs_per_kwh": 4.686945545640707,
+  "break_even_generator_with_as_rs_per_kwh": 4.0569455456407075,
+  "co2": {
+   "attributes_retired_t_yr": 1552.0513828929963,
+   "attributes_not_retired_t_yr": 0.0,
+   "note": "Market-based: zero EF only if the green attributes are retired for the plant; otherwise the grid factor applies.",
+   "provenance": "modelled"
+  },
+  "residual_note": "OA dispatched against the residual load after 350 kWp rooftop self-use (371,706 kWh/yr in the supply window); the contracted OA capacity is assumed to meet that residual.",
+  "coverage_share": 0.4806771944163376,
+  "dispatch": "residual",
+  "provenance": "modelled"
+ },
+ "green_tariff": {
+  "premium_share": 0.1,
+  "extra_rs_per_kwh": 0.75,
+  "rs_per_t_co2": 1111.111111111111,
+  "grid_ef_t_per_mwh": 0.675,
+  "in_headline": false,
+  "scope": "Market-based Scope 2 only; not CBAM embedded emissions for iron and steel.",
+  "source": "TNERC T.O. 6 of 2025, para 3.1.1.12 (certificate at 110% of the category tariff)",
+  "provenance": "modelled",
+  "annual_kwh": 4783533.333333333,
+  "annual_extra_rs": 3587650.0,
+  "annual_t_co2_market_based": 3228.885
+ },
+ "full_green_supply_note": "Full green supply of the whole load is a separate hypothetical, not a dispatched case."
 }

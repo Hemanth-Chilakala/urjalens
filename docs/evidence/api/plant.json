@@ -3,7 +3,7 @@
  "name": "Sri Murugan Castings",
  "city": "Coimbatore",
  "state": "Tamil Nadu",
- "description": "Grey/SG-iron foundry, twin-track 1.5 t induction furnace, 2 shifts (06:00-22:00), exports cast fittings to the EU",
+ "description": "Grey/SG-iron foundry, single 1.5 t crucible, one 1,200 kW medium-frequency supply, 2 shifts (06:00-22:00), exports cast fittings to the EU",
  "timezone": "Asia/Kolkata",
  "channels": [
   {
@@ -69,7 +69,7 @@
  ],
  "tariff": {
   "provenance": "assumption",
-  "name": "TN HT-I A (FY2025-26)",
+  "name": "TNERC HT Tariff I (T.O. 6 of 2025)",
   "billing_unit": "kWh",
   "energy_rs_per_unit": 7.5,
   "energy_rs_per_kvah": 7.5,
@@ -77,9 +77,29 @@
   "demand_floor_share": 0.9,
   "demand_floor_kva": 1710.0,
   "pf_penalty_below": 0.9,
+  "pf_penalty_tiers": [
+   {
+    "pf_at_or_above": 0.85,
+    "rs_share_per_point": 0.01,
+    "provenance": "assumption"
+   },
+   {
+    "pf_at_or_above": 0.75,
+    "rs_share_per_point": 0.015,
+    "provenance": "assumption"
+   },
+   {
+    "pf_at_or_above": 0.0,
+    "rs_share_per_point": 0.02,
+    "provenance": "assumption"
+   }
+  ],
+  "pf_rule": "Whole deficit below 0.90 charged at its band's rate: PF from 0.85 1.0% per 0.01; PF from 0.75 1.5% per 0.01; lower PF 2.0% per 0.01. Applied to the energy (consumption) charge; confirm on the plant bill.",
+  "green_energy_premium_share": 0.1,
+  "status": "In force: T.O. 6 of 2025 rates",
   "md_interval_min": 15,
-  "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)",
-  "note": "ToD bands 06-10 and 18-22 x1.25, 22-05 x0.95: confirm against the current TNERC order. PF penalty below 0.90 at 1% of the energy charge per 0.01 is an assumption; no PF incentive.",
+  "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled).",
+  "note": "FY2026-27: para 3.1.2 provides an inflation-linked revision from 1 Jul 2026; GoTN announced no increase in 2026 (The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.",
   "bands": [
    {
     "band": "night",
@@ -150,5 +170,11 @@
   "power_supplies": 1,
   "tonnes_per_heat": 1.5
  },
- "casting_yield": 0.65
+ "casting_yield": 0.65,
+ "pf_assumption": {
+  "power_factor": 0.985,
+  "contract_demand_kw": 1871.5,
+  "basis": "Contract demand 1,900 kVA x assumed PF 0.985 (after-practice PF; the scheduler uses the same value)",
+  "provenance": "assumption"
+ }
 }

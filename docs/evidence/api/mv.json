@@ -4,31 +4,59 @@
  "excluded_days": [
   {
    "date": "2026-09-05",
-   "reason": "heat log covers 85% of heats"
+   "reason": "heat log covers 85% of heats",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "phase": "baseline"
   },
   {
    "date": "2026-09-10",
-   "reason": "detected heats explain 96.4% of furnace kWh (meter gap inside a heat)"
+   "reason": "detected heats explain 96.4% of furnace kWh (meter gap inside a heat)",
+   "code": "heat_energy_gap",
+   "check": "heat-data",
+   "phase": "baseline"
   },
   {
    "date": "2026-10-08",
-   "reason": "heat log covers 82% of heats"
+   "reason": "heat log covers 82% of heats",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "phase": "adoption"
+  },
+  {
+   "date": "2026-10-23",
+   "reason": "heat log covers 83% of heats",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "phase": "adoption"
   },
   {
    "date": "2026-10-27",
-   "reason": "heat log covers 85% of heats"
+   "reason": "heat log covers 85% of heats",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "phase": "adoption"
   },
   {
    "date": "2026-11-03",
-   "reason": "heat log covers 83% of heats"
+   "reason": "heat log covers 83% of heats",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "phase": "reporting"
   },
   {
    "date": "2026-11-09",
-   "reason": "heat log covers 83% of heats"
+   "reason": "heat log covers 83% of heats",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "phase": "reporting"
   },
   {
    "date": "2026-11-26",
-   "reason": "detected heats explain 96.7% of furnace kWh (meter gap inside a heat)"
+   "reason": "detected heats explain 96.3% of furnace kWh (meter gap inside a heat)",
+   "code": "heat_energy_gap",
+   "check": "heat-data",
+   "phase": "reporting"
   }
  ],
  "model": {
@@ -50,9 +78,9 @@
   "cv_rmse": 0.028828920948071882,
   "nmbe": 6.542635604012842e-16,
   "rmse": 420.4254054603087,
-  "rho": 0.031772838849259695,
-  "n_effective": 54.427848100145034,
-  "t_stat_90": 1.675027152375327,
+  "rho": 0.05406382788666088,
+  "n_effective": 52.05026159807942,
+  "t_stat_90": 1.6765177897388834,
   "ashrae": {
    "cv_rmse_ok": true,
    "nmbe_ok": true,
@@ -65,7 +93,13 @@
    "label": "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
    "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
   },
-  "resolution": "daily"
+  "resolution": "daily",
+  "vif": {
+   "liquid_t": 32.02195912887756,
+   "production_day": 32.02195912887756
+  },
+  "lag1_pairs": 55,
+  "rho_method": "calendar-adjacent days"
  },
  "baseline_period": {
   "start": "2026-08-01",
@@ -80,12 +114,24 @@
   "provenance": "simulated"
  },
  "verified": {
-  "avoided_kwh": 35001.36219738478,
-  "avoided_pct": 0.09128466514664553,
-  "avoided_rs": 289346.12305858807,
-  "fractional_uncertainty_90": 0.13739656018096427,
-  "absolute_uncertainty_kwh_90": 4809.0667675687055,
+  "avoided_kwh": 34913.136736759756,
+  "avoided_pct": 0.09105457034104492,
+  "avoided_rs": 289476.00393961574,
+  "fractional_uncertainty_90": 0.1410940356176303,
+  "absolute_uncertainty_kwh_90": 4926.035358259577,
   "meets_50pct_rule": true,
+  "kwh_band_90": {
+   "absolute_kwh": 4926.035358259577,
+   "relative": 0.1410940356176303,
+   "provenance": "simulated"
+  },
+  "kwh_range_90": {
+   "low": 29987.101378500178,
+   "high": 39839.172095019334,
+   "provenance": "simulated"
+  },
+  "days": 26,
+  "uncertainty_basis": "90% regression-only band on avoided kWh; no rupee band",
   "provenance": "simulated"
  },
  "series": [
@@ -906,8 +952,8 @@
   {
    "date": "2026-10-17",
    "baseline": 17167.154580896302,
-   "actual": 15843.750452964492,
-   "saving": 1323.4041279318099,
+   "actual": 15843.945279768192,
+   "saving": 1323.2093011281104,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -939,8 +985,8 @@
   {
    "date": "2026-10-20",
    "baseline": 17135.99377509232,
-   "actual": 15769.132642003855,
-   "saving": 1366.861133088465,
+   "actual": 15773.751012643708,
+   "saving": 1362.2427624486118,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -950,8 +996,8 @@
   {
    "date": "2026-10-21",
    "baseline": 16435.543909356067,
-   "actual": 15934.710955465634,
-   "saving": 500.8329538904327,
+   "actual": 15930.11502730467,
+   "saving": 505.4288820513975,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -970,21 +1016,10 @@
    "provenance": "simulated"
   },
   {
-   "date": "2026-10-23",
-   "baseline": 15637.854613562864,
-   "actual": 14797.294760590901,
-   "saving": 840.5598529719628,
-   "cum_saving": null,
-   "cum_lo": null,
-   "cum_hi": null,
-   "phase": "adoption",
-   "provenance": "simulated"
-  },
-  {
    "date": "2026-10-24",
    "baseline": 17254.97960583143,
-   "actual": 15714.22455684114,
-   "saving": 1540.7550489902915,
+   "actual": 15720.758779163763,
+   "saving": 1534.220826667668,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -1005,8 +1040,8 @@
   {
    "date": "2026-10-26",
    "baseline": 17228.533863626813,
-   "actual": 15742.444076893295,
-   "saving": 1486.0897867335188,
+   "actual": 15758.609377185643,
+   "saving": 1469.9244864411703,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -1016,8 +1051,8 @@
   {
    "date": "2026-10-28",
    "baseline": 15689.205048452233,
-   "actual": 13815.012156605819,
-   "saving": 1874.1928918464146,
+   "actual": 13811.10925470357,
+   "saving": 1878.0957937486637,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -1027,8 +1062,8 @@
   {
    "date": "2026-10-29",
    "baseline": 17225.554601770084,
-   "actual": 15797.253843555442,
-   "saving": 1428.300758214642,
+   "actual": 15805.240967064692,
+   "saving": 1420.3136347053915,
    "cum_saving": null,
    "cum_lo": null,
    "cum_hi": null,
@@ -1041,19 +1076,19 @@
    "actual": 16511.39815523049,
    "saving": 1480.2187347350846,
    "cum_saving": 1480.2187347350846,
-   "cum_lo": 537.0831466580304,
-   "cum_hi": 2423.354322812139,
+   "cum_lo": 514.1437187191765,
+   "cum_hi": 2446.293750750993,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-10-31",
    "baseline": 15650.459087406103,
-   "actual": 13861.988540105523,
-   "saving": 1788.4705473005797,
-   "cum_saving": 3268.6892820356643,
-   "cum_lo": 1934.8941422203695,
-   "cum_hi": 4602.484421850959,
+   "actual": 13871.562183141776,
+   "saving": 1778.8969042643275,
+   "cum_saving": 3259.115638999412,
+   "cum_lo": 1892.8792490799099,
+   "cum_hi": 4625.352028918915,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1062,9 +1097,9 @@
    "baseline": 1645.124918727503,
    "actual": 122.41680311404875,
    "saving": 1522.7081156134543,
-   "cum_saving": 4791.397397649119,
-   "cum_lo": 3157.838640673309,
-   "cum_hi": 6424.956154624929,
+   "cum_saving": 4781.823754612867,
+   "cum_lo": 3108.532742950397,
+   "cum_hi": 6455.1147662753365,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1073,20 +1108,20 @@
    "baseline": 17203.52913918399,
    "actual": 16535.141373722086,
    "saving": 668.3877654619027,
-   "cum_saving": 5459.785163111022,
-   "cum_lo": 3573.513986956913,
-   "cum_hi": 7346.05633926513,
+   "cum_saving": 5450.211520074769,
+   "cum_lo": 3518.061488042953,
+   "cum_hi": 7382.361552106586,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-04",
    "baseline": 16465.77859622354,
-   "actual": 14738.632208776125,
-   "saving": 1727.1463874474139,
-   "cum_saving": 7186.931550558435,
-   "cum_lo": 5078.016263618902,
-   "cum_hi": 9295.84683749797,
+   "actual": 14745.310453614147,
+   "saving": 1720.468142609392,
+   "cum_saving": 7170.6796626841615,
+   "cum_lo": 5010.470255508393,
+   "cum_hi": 9330.88906985993,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1095,31 +1130,31 @@
    "baseline": 18019.950306569557,
    "actual": 16692.2647489079,
    "saving": 1327.685557661658,
-   "cum_saving": 8514.617108220093,
-   "cum_lo": 6204.416159171567,
-   "cum_hi": 10824.818057268618,
+   "cum_saving": 8498.365220345819,
+   "cum_lo": 6131.974377855758,
+   "cum_hi": 10864.75606283588,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-06",
    "baseline": 16414.342792976266,
-   "actual": 15573.71567696977,
-   "saving": 840.6271160064953,
-   "cum_saving": 9355.244224226588,
-   "cum_lo": 6859.942005560048,
-   "cum_hi": 11850.546442893128,
+   "actual": 15580.35194573512,
+   "saving": 833.9908472411462,
+   "cum_saving": 9332.356067586965,
+   "cum_lo": 6776.36182737613,
+   "cum_hi": 11888.350307797798,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-07",
    "baseline": 17294.923614218744,
-   "actual": 15870.551576538583,
-   "saving": 1424.3720376801612,
-   "cum_saving": 10779.616261906749,
-   "cum_lo": 8112.02598227616,
-   "cum_hi": 13447.206541537338,
+   "actual": 15874.051369488705,
+   "saving": 1420.8722447300388,
+   "cum_saving": 10753.228312317004,
+   "cum_lo": 8020.755532477999,
+   "cum_hi": 13485.701092156009,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1128,31 +1163,31 @@
    "baseline": 1645.124918727503,
    "actual": 122.38090852441395,
    "saving": 1522.744010203089,
-   "cum_saving": 12302.360272109838,
-   "cum_lo": 9472.953507878676,
-   "cum_hi": 15131.767036341,
+   "cum_saving": 12275.972322520092,
+   "cum_lo": 9377.747274472367,
+   "cum_hi": 15174.197370567817,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-10",
    "baseline": 16466.854654746196,
-   "actual": 15775.770208597927,
-   "saving": 691.0844461482684,
-   "cum_saving": 12993.444718258106,
-   "cum_lo": 10010.988117572271,
-   "cum_hi": 15975.901318943941,
+   "actual": 15783.826580561878,
+   "saving": 683.028074184318,
+   "cum_saving": 12959.00039670441,
+   "cum_lo": 9904.002955510496,
+   "cum_hi": 16013.997837898325,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-11",
    "baseline": 17195.899785255042,
-   "actual": 15779.731264126314,
-   "saving": 1416.1685211287277,
-   "cum_saving": 14409.613239386834,
-   "cum_lo": 11281.586367304057,
-   "cum_hi": 17537.64011146961,
+   "actual": 15785.709073058146,
+   "saving": 1410.1907121968961,
+   "cum_saving": 14369.191108901307,
+   "cum_lo": 11165.082761439957,
+   "cum_hi": 17573.299456362656,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1161,31 +1196,31 @@
    "baseline": 17145.040069767812,
    "actual": 16552.262556931877,
    "saving": 592.7775128359353,
-   "cum_saving": 15002.39075222277,
-   "cum_lo": 11735.27323827115,
-   "cum_hi": 18269.508266174387,
+   "cum_saving": 14961.968621737242,
+   "cum_lo": 11615.386598412302,
+   "cum_hi": 18308.55064506218,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-13",
    "baseline": 17137.25679659519,
-   "actual": 15722.302062099732,
-   "saving": 1414.9547344954572,
-   "cum_saving": 16417.345486718226,
-   "cum_lo": 13016.821764191523,
-   "cum_hi": 19817.869209244927,
+   "actual": 15736.281925943846,
+   "saving": 1400.9748706513437,
+   "cum_saving": 16362.943492388586,
+   "cum_lo": 12879.710486198535,
+   "cum_hi": 19846.176498578636,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-14",
    "baseline": 17147.933655025463,
-   "actual": 15667.27931491389,
-   "saving": 1480.6543401115723,
-   "cum_saving": 17897.9998268298,
-   "cum_lo": 14369.109586971907,
-   "cum_hi": 21426.890066687694,
+   "actual": 15654.792357408569,
+   "saving": 1493.141297616894,
+   "cum_saving": 17856.08479000548,
+   "cum_lo": 14241.363070151803,
+   "cum_hi": 21470.806509859154,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1194,75 +1229,75 @@
    "baseline": 1645.124918727503,
    "actual": 122.41183893601907,
    "saving": 1522.713079791484,
-   "cum_saving": 19420.712906621284,
-   "cum_lo": 15767.964480783314,
-   "cum_hi": 23073.461332459254,
+   "cum_saving": 19378.797869796963,
+   "cum_lo": 15637.205421580287,
+   "cum_hi": 23120.39031801364,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-16",
    "baseline": 17181.407212759514,
-   "actual": 15704.55809857037,
-   "saving": 1476.8491141891445,
-   "cum_saving": 20897.56202081043,
-   "cum_lo": 17125.019668502213,
-   "cum_hi": 24670.104373118647,
+   "actual": 15702.722784841404,
+   "saving": 1478.6844279181096,
+   "cum_saving": 20857.482297715072,
+   "cum_lo": 16993.18223365144,
+   "cum_hi": 24721.782361778703,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-17",
    "baseline": 17254.814340456236,
-   "actual": 15850.042027115316,
-   "saving": 1404.77231334092,
-   "cum_saving": 22302.33433415135,
-   "cum_lo": 18413.686685230627,
-   "cum_hi": 26190.981983072073,
+   "actual": 15859.659411124632,
+   "saving": 1395.1549293316039,
+   "cum_saving": 22252.637227046675,
+   "cum_lo": 18269.407893742813,
+   "cum_hi": 26235.866560350536,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-18",
    "baseline": 17231.42016406148,
-   "actual": 15719.202822138293,
-   "saving": 1512.2173419231876,
-   "cum_saving": 23814.551676074538,
-   "cum_lo": 19813.166256628654,
-   "cum_hi": 27815.93709552042,
+   "actual": 15728.814599070121,
+   "saving": 1502.6055649913596,
+   "cum_saving": 23755.242792038036,
+   "cum_lo": 19656.53362227953,
+   "cum_hi": 27853.95196179654,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-19",
    "baseline": 17179.93145271791,
-   "actual": 15714.69942139494,
-   "saving": 1465.2320313229684,
-   "cum_saving": 25279.783707397506,
-   "cum_lo": 21168.750988912823,
-   "cum_hi": 29390.81642588219,
+   "actual": 15714.59676592208,
+   "saving": 1465.334686795828,
+   "cum_saving": 25220.577478833864,
+   "cum_lo": 21009.554112141082,
+   "cum_hi": 29431.600845526646,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-20",
    "baseline": 17122.907742110885,
-   "actual": 15785.580415906663,
-   "saving": 1337.3273262042221,
-   "cum_saving": 26617.11103360173,
-   "cum_lo": 22399.280459722664,
-   "cum_hi": 30834.941607480796,
+   "actual": 15781.645193758108,
+   "saving": 1341.2625483527772,
+   "cum_saving": 26561.84002718664,
+   "cum_lo": 22241.421212835103,
+   "cum_hi": 30882.25884153818,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-21",
    "baseline": 17228.713759109727,
-   "actual": 15741.415544529307,
-   "saving": 1487.2982145804199,
-   "cum_saving": 28104.40924818215,
-   "cum_lo": 23782.41902521236,
-   "cum_hi": 32426.39947115194,
+   "actual": 15753.552926652548,
+   "saving": 1475.160832457179,
+   "cum_saving": 28037.00085964382,
+   "cum_lo": 23609.888971745248,
+   "cum_hi": 32464.112747542393,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1271,9 +1306,9 @@
    "baseline": 1645.124918727503,
    "actual": 122.43519404482242,
    "saving": 1522.6897246826807,
-   "cum_saving": 29627.09897286483,
-   "cum_lo": 25203.400946897877,
-   "cum_hi": 34050.796998831785,
+   "cum_saving": 29559.6905843265,
+   "cum_lo": 25028.397104033815,
+   "cum_hi": 34090.98406461919,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1282,20 +1317,20 @@
    "baseline": 17875.938245547644,
    "actual": 16666.487653557673,
    "saving": 1209.4505919899711,
-   "cum_saving": 30836.549564854802,
-   "cum_lo": 26313.430180796786,
-   "cum_hi": 35359.66894891282,
+   "cum_saving": 30769.141176316472,
+   "cum_lo": 26136.00816062254,
+   "cum_hi": 35402.2741920104,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-24",
    "baseline": 15613.752910326428,
-   "actual": 13905.451473361012,
-   "saving": 1708.3014369654156,
-   "cum_saving": 32544.851001820218,
-   "cum_lo": 27924.449103723167,
-   "cum_hi": 37165.252899917265,
+   "actual": 13926.2685454477,
+   "saving": 1687.4843648787282,
+   "cum_saving": 32456.6255411952,
+   "cum_lo": 27723.843856215077,
+   "cum_hi": 37189.407226175324,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1304,9 +1339,9 @@
    "baseline": 18008.85963370972,
    "actual": 16829.16791160239,
    "saving": 1179.6917221073272,
-   "cum_saving": 33724.542723927545,
-   "cum_lo": 29008.864783542274,
-   "cum_hi": 38440.220664312816,
+   "cum_saving": 33636.317263302524,
+   "cum_lo": 28805.942183222985,
+   "cum_hi": 38466.69234338206,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1315,9 +1350,9 @@
    "baseline": 18019.079160435344,
    "actual": 16742.259686978112,
    "saving": 1276.8194734572317,
-   "cum_saving": 35001.36219738478,
-   "cum_lo": 30192.29542981607,
-   "cum_hi": 39810.428964953484,
+   "cum_saving": 34913.136736759756,
+   "cum_lo": 29987.101378500178,
+   "cum_hi": 39839.172095019334,
    "phase": "reporting",
    "provenance": "simulated"
   }
@@ -1865,7 +1900,7 @@
   {
    "date": "2026-10-17",
    "liquid_t": 17.306075914920978,
-   "kwh": 15843.750452964492,
+   "kwh": 15843.945279768192,
    "phase": "adoption",
    "provenance": "simulated"
   },
@@ -1886,14 +1921,14 @@
   {
    "date": "2026-10-20",
    "liquid_t": 17.24807135669983,
-   "kwh": 15769.132642003855,
+   "kwh": 15773.751012643708,
    "phase": "adoption",
    "provenance": "simulated"
   },
   {
    "date": "2026-10-21",
    "liquid_t": 15.944212744259739,
-   "kwh": 15934.710955465634,
+   "kwh": 15930.11502730467,
    "phase": "adoption",
    "provenance": "simulated"
   },
@@ -1907,14 +1942,14 @@
   {
    "date": "2026-10-23",
    "liquid_t": 14.459346932660218,
-   "kwh": 14797.294760590901,
+   "kwh": 14790.670889861194,
    "phase": "adoption",
    "provenance": "simulated"
   },
   {
    "date": "2026-10-24",
    "liquid_t": 17.469558586202623,
-   "kwh": 15714.22455684114,
+   "kwh": 15720.758779163763,
    "phase": "adoption",
    "provenance": "simulated"
   },
@@ -1928,7 +1963,7 @@
   {
    "date": "2026-10-26",
    "liquid_t": 17.42033092492009,
-   "kwh": 15742.444076893295,
+   "kwh": 15758.609377185643,
    "phase": "adoption",
    "provenance": "simulated"
   },
@@ -1942,14 +1977,14 @@
   {
    "date": "2026-10-28",
    "liquid_t": 14.554933654934297,
-   "kwh": 13815.012156605819,
+   "kwh": 13811.10925470357,
    "phase": "adoption",
    "provenance": "simulated"
   },
   {
    "date": "2026-10-29",
    "liquid_t": 17.414785151524118,
-   "kwh": 15797.253843555442,
+   "kwh": 15805.240967064692,
    "phase": "adoption",
    "provenance": "simulated"
   },
@@ -1963,7 +1998,7 @@
   {
    "date": "2026-10-31",
    "liquid_t": 14.482809642241167,
-   "kwh": 13861.988540105523,
+   "kwh": 13871.562183141776,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -1984,14 +2019,14 @@
   {
    "date": "2026-11-03",
    "liquid_t": 14.40505564920385,
-   "kwh": 15663.659985296192,
+   "kwh": 15670.177767588435,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-04",
    "liquid_t": 16.00049337017598,
-   "kwh": 14738.632208776125,
+   "kwh": 14745.310453614147,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2005,14 +2040,14 @@
   {
    "date": "2026-11-06",
    "liquid_t": 15.904747738215242,
-   "kwh": 15573.71567696977,
+   "kwh": 15580.35194573512,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-07",
    "liquid_t": 17.543912714740337,
-   "kwh": 15870.551576538583,
+   "kwh": 15874.051369488705,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2026,21 +2061,21 @@
   {
    "date": "2026-11-09",
    "liquid_t": 14.457959577125866,
-   "kwh": 14826.28009658013,
+   "kwh": 14827.40899740292,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-10",
    "liquid_t": 16.002496408852814,
-   "kwh": 15775.770208597927,
+   "kwh": 15783.826580561878,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-11",
    "liquid_t": 17.35958393041627,
-   "kwh": 15779.731264126314,
+   "kwh": 15785.709073058146,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2054,14 +2089,14 @@
   {
    "date": "2026-11-13",
    "liquid_t": 17.250422419273708,
-   "kwh": 15722.302062099732,
+   "kwh": 15736.281925943846,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-14",
    "liquid_t": 17.270296952054842,
-   "kwh": 15667.27931491389,
+   "kwh": 15654.792357408569,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2075,42 +2110,42 @@
   {
    "date": "2026-11-16",
    "liquid_t": 17.33260660286001,
-   "kwh": 15704.55809857037,
+   "kwh": 15702.722784841404,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-17",
    "liquid_t": 17.469250951504804,
-   "kwh": 15850.042027115316,
+   "kwh": 15859.659411124632,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-18",
    "liquid_t": 17.42570365445281,
-   "kwh": 15719.202822138293,
+   "kwh": 15728.814599070121,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-19",
    "liquid_t": 17.329859536247156,
-   "kwh": 15714.69942139494,
+   "kwh": 15714.59676592208,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-20",
    "liquid_t": 17.223712244591802,
-   "kwh": 15785.580415906663,
+   "kwh": 15781.645193758108,
    "phase": "reporting",
    "provenance": "simulated"
   },
   {
    "date": "2026-11-21",
    "liquid_t": 17.42066579296163,
-   "kwh": 15741.415544529307,
+   "kwh": 15753.552926652548,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2131,7 +2166,7 @@
   {
    "date": "2026-11-24",
    "liquid_t": 14.414482603496173,
-   "kwh": 13905.451473361012,
+   "kwh": 13926.2685454477,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2145,7 +2180,7 @@
   {
    "date": "2026-11-26",
    "liquid_t": 16.054361859950696,
-   "kwh": 15121.118169086447,
+   "kwh": 15181.06513925316,
    "phase": "reporting",
    "provenance": "simulated"
   },
@@ -2160,61 +2195,120 @@
  "by_measure": [
   {
    "measure": "furnace",
-   "kwh_month": 7470.718977913984,
-   "rs_month": 56030.39233435488,
+   "kwh_month": 15335.981795071548,
+   "kwh_30d": 15335.981795071548,
+   "rs_month": 115019.86346303661,
    "method": "Sub-meter engineering estimate",
-   "days_before": 60,
-   "days_after": 29,
-   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "normalisation": "(baseline 655.6 - reporting 620.5 furnace kWh/t liquid) x 437.5 t liquid per 30 days",
+   "days_before": 58,
+   "days_after": 26,
+   "note": "Per 30 days on usable baseline and reporting days; normalised for production (furnace) or day type (others); not additive to the whole-facility estimate.",
    "provenance": "simulated"
   },
   {
    "measure": "compressor",
-   "kwh_month": 12323.100072382053,
-   "rs_month": 92423.2505428654,
+   "kwh_month": 12517.560544981858,
+   "kwh_30d": 12517.560544981858,
+   "rs_month": 93881.70408736393,
    "method": "Sub-meter engineering estimate",
-   "days_before": 60,
-   "days_after": 29,
-   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "normalisation": "Mean kWh per day by day type, weighted by the reporting mix: production days 1,058 -> 675 kWh/day; non-production days 603 -> 0 kWh/day",
+   "days_before": 58,
+   "days_after": 26,
+   "note": "Per 30 days on usable baseline and reporting days; normalised for production (furnace) or day type (others); not additive to the whole-facility estimate.",
    "provenance": "simulated"
   },
   {
    "measure": "cooling",
-   "kwh_month": 11385.959752042758,
-   "rs_month": 85394.69814032069,
+   "kwh_month": 11389.792023351096,
+   "kwh_30d": 11389.792023351096,
+   "rs_month": 85423.44017513322,
    "method": "Sub-meter engineering estimate",
-   "days_before": 60,
-   "days_after": 29,
-   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "normalisation": "Mean kWh per day by day type, weighted by the reporting mix: production days 718 -> 400 kWh/day; non-production days 718 -> 0 kWh/day",
+   "days_before": 58,
+   "days_after": 26,
+   "note": "Per 30 days on usable baseline and reporting days; normalised for production (furnace) or day type (others); not additive to the whole-facility estimate.",
    "provenance": "simulated"
   },
   {
    "measure": "lighting",
-   "kwh_month": 2070.6418285865793,
-   "rs_month": 15529.813714399344,
+   "kwh_month": 2188.755534044402,
+   "kwh_30d": 2188.755534044402,
+   "rs_month": 16415.666505333014,
    "method": "Sub-meter engineering estimate",
-   "days_before": 60,
-   "days_after": 29,
-   "note": "Mean channel kW on complete baseline days vs complete reporting days x 24 h x 30; not production-normalised and not additive to the whole-facility estimate.",
+   "normalisation": "Mean kWh per day by day type, weighted by the reporting mix: production days 494 -> 439 kWh/day; non-production days 287 -> 120 kWh/day",
+   "days_before": 58,
+   "days_after": 26,
+   "note": "Per 30 days on usable baseline and reporting days; normalised for production (furnace) or day type (others); not additive to the whole-facility estimate.",
    "provenance": "simulated"
   }
  ],
  "zero_capex": {
   "provenance": "modelled",
+  "saving_rs_month": 334010.7737764797,
   "share": 0.3,
-  "invoice_rs_month": 86803.83691757644,
-  "plant_keeps_rs_month": 202542.2861410117,
-  "financed_capex_rs": 2650000,
-  "recovery_months": 30.528604426971082,
+  "invoice_rs_month": 100203.23213294391,
+  "plant_keeps_rs_month": 233807.54164353578,
+  "financed_capex_rs": 1500000.0,
+  "recovery_months": 14.969577009351214,
   "cash_36m": {
    "months": 36,
-   "plant_saving_rs": 10416460.430109173,
-   "financier_receipts_rs": 3124938.1290327515,
-   "financier_net_rs": 474938.12903275155,
-   "plant_keeps_rs": 7291522.301076421,
+   "plant_saving_rs": 12024387.855953269,
+   "financier_receipts_rs": 3607316.356785981,
+   "financier_net_rs": 2107316.356785981,
+   "plant_keeps_rs": 8417071.499167288,
    "provenance": "modelled"
   },
-  "basis": "Share of the twin's estimated avoided-electricity value only, at a constant monthly run rate; excludes finance cost, service fees and bill-only measures (ToD, PF), which need agreed bill-based terms."
+  "basis_label": "30-day equivalent",
+  "conservative": {
+   "saving_rs_month": 289476.00393961574,
+   "share": 0.3,
+   "invoice_rs_month": 86842.80118188472,
+   "plant_keeps_rs_month": 202633.20275773102,
+   "financed_capex_rs": 1500000.0,
+   "recovery_months": 17.27258885694371,
+   "cash_36m": {
+    "months": 36,
+    "plant_saving_rs": 10421136.141826166,
+    "financier_receipts_rs": 3126340.8425478498,
+    "financier_net_rs": 1626340.8425478498,
+    "plant_keeps_rs": 7294795.299278317,
+    "provenance": "modelled"
+   },
+   "provenance": "modelled"
+  },
+  "lender_downside": {
+   "principal_rs": 1500000.0,
+   "funds": [
+    "kit",
+    "savings_bundle"
+   ],
+   "share_of_savings": 0.3,
+   "months": 36,
+   "saving_rs_month": 334010.7737764797,
+   "base": {
+    "shortfall": 0.0,
+    "receipts_rs_month": 100203.23213294391,
+    "receipts_rs_total": 3607316.356785981,
+    "recovery_months": 14.969577009351214,
+    "surplus_rs": 2107316.356785981,
+    "recovers_principal": true,
+    "provenance": "modelled"
+   },
+   "downside": {
+    "shortfall": 0.2,
+    "receipts_rs_month": 80162.58570635512,
+    "receipts_rs_total": 2885853.0854287846,
+    "recovery_months": 18.71197126168902,
+    "surplus_rs": 1385853.0854287846,
+    "recovers_principal": true,
+    "provenance": "modelled"
+   },
+   "break_even_shortfall": 0.5841784164069108,
+   "basis": "Zero funds the Full kit + savings bundle only. Undiscounted receipts before cost of funds, service, defaults and tax; all non-Schneider capex is a planning assumption, no quote.",
+   "provenance": "modelled"
+  },
+  "invoice_rule": "Zero invoices its share of the estimated saving on usable days only: days excluded by the meter or heat-data checks are not invoiced.",
+  "basis": "Share of the twin's estimated avoided-electricity value at the 30-day-equivalent run-rate (Rs 334,011/month); principal = Full kit + savings bundle (Rs 15.0 L). Excludes finance cost, service fees and bill-only measures (ToD, PF), which need agreed bill-based terms."
  },
  "real_data": {
   "provenance": "measured",
@@ -2233,57 +2327,391 @@
    "label": "Does not meet prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
    "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
   },
+  "holdout": {
+   "status": "ok",
+   "train_days": 270,
+   "test_days": 95,
+   "provenance": "measured",
+   "features": [
+    "weekday",
+    "Maximum_Load_minutes"
+   ],
+   "training_cv_rmse": 0.3791576232499427,
+   "out_of_sample_cv": 0.27947922166922795,
+   "out_of_sample_bias": -0.07162872639644308,
+   "train_period": {
+    "start": "2018-01-01",
+    "end": "2018-09-27"
+   },
+   "test_period": {
+    "start": "2018-09-28",
+    "end": "2018-12-31"
+   },
+   "formulas": {
+    "out_of_sample_cv": "sqrt(mean((actual - predicted)^2)) / mean(actual)",
+    "out_of_sample_bias": "sum(actual - predicted) / sum(actual)",
+    "training_cv_rmse": "sqrt(SSE / (n - p)) / mean(actual), in-sample"
+   }
+  },
+  "wording": "No production variable was available in the dataset, so the daily model uses weekday and load-type minutes only; without production data the Korean fit missed our criterion.",
+  "cv_rmse_label": "Training CV(RMSE) 37.9% (in-sample, first 270 days)",
   "dataset": "UCI Steel Industry Energy Consumption (Korea, 2018)"
  },
  "insufficient_reason": null,
+ "exclusions": {
+  "total": 8,
+  "by_phase": {
+   "baseline": 2,
+   "adoption": 3,
+   "reporting": 3
+  },
+  "by_reason": {
+   "heat_log_gap": 6,
+   "heat_energy_gap": 2
+  },
+  "by_check": {
+   "heat-data": 8
+  },
+  "text": "8 days excluded by meter or heat-data checks (3 in reporting)",
+  "provenance": "simulated"
+ },
  "fit_label": "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
+ "holdout": {
+  "status": "ok",
+  "train_days": 44,
+  "test_days": 14,
+  "provenance": "simulated",
+  "features": [
+   "liquid_t",
+   "production_day"
+  ],
+  "training_cv_rmse": 0.02873016528224608,
+  "out_of_sample_cv": 0.029314742000619457,
+  "out_of_sample_bias": -0.004580260114553363,
+  "train_period": {
+   "start": "2026-08-01",
+   "end": "2026-09-15"
+  },
+  "test_period": {
+   "start": "2026-09-16",
+   "end": "2026-09-29"
+  },
+  "formulas": {
+   "out_of_sample_cv": "sqrt(mean((actual - predicted)^2)) / mean(actual)",
+   "out_of_sample_bias": "sum(actual - predicted) / sum(actual)",
+   "training_cv_rmse": "sqrt(SSE / (n - p)) / mean(actual), in-sample"
+  }
+ },
+ "money": {
+  "days": 26,
+  "measured_rs": 289476.00393961574,
+  "measured_kwh": 34913.136736759756,
+  "measured_label": "Rs 289,476 over 26 usable reporting days",
+  "kwh_band_90": {
+   "absolute_kwh": 4926.035358259577,
+   "relative": 0.1410940356176303,
+   "provenance": "simulated"
+  },
+  "kwh_range_90": {
+   "low": 29987.101378500178,
+   "high": 39839.172095019334,
+   "provenance": "simulated"
+  },
+  "kwh_range_label": "34,913 kWh avoided over 26 usable days; 90% regression-only range 29,987-39,839 kWh",
+  "run_rate_rs_30d": 334010.7737764797,
+  "run_rate_kwh_30d": 40284.3885424151,
+  "run_rate_label": "30-day equivalent (value per usable day x 30)",
+  "run_rate_formula": "Rs 289,476 / 26 usable days x 30 = Rs 334,011",
+  "annual_rs_yr": 4063797.7476138365,
+  "annual_kwh_yr": 490126.72726605035,
+  "annualisation": "30-day equivalent x 365/30",
+  "conservative_rs_month": 289476.00393961574,
+  "conservative_rs_yr": 3521958.0479319915,
+  "conservative_change": -0.1333333333333333,
+  "conservative_label": "Conservative sensitivity: excluded days earn nothing (the 26-day sum treated as a month)",
+  "rupee_band": null,
+  "band_note": "The 90% band is on avoided kWh only (absolute, relative and range); rupees carry no relative band because daily rates vary.",
+  "invoice_rule": "Zero invoices its share of the estimated saving on usable days only: days excluded by the meter or heat-data checks are not invoiced.",
+  "basis": "Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. Run-rate: that value per usable day x 30 (the 30-day equivalent); it is used for annualisation (x 365/30), the savings ladder and the Pro and Zero cash flows. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). The 90% band applies to avoided kWh only.",
+  "scope": "Energy only; ToD and PF bill effects are excluded (they need agreed bill-based terms).",
+  "provenance": "simulated"
+ },
  "labels": {
   "result": "Estimated on twin",
   "fit": "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
   "rs_tile": "Estimated value of avoided electricity",
-  "kwh_band": "±4,809 kWh (90%, regression only)",
-  "method": "Whole-facility regression on twin data (IPMVP Option C-style); sub-meters are engineering estimates"
+  "rs_basis": "Rs 289,476 over 26 usable reporting days",
+  "kwh_band": "±4,926 kWh (90%, regression only)",
+  "kwh_range": "34,913 kWh avoided over 26 usable days; 90% regression-only range 29,987-39,839 kWh",
+  "exclusions": "8 days excluded by meter or heat-data checks (3 in reporting)",
+  "method": "Whole-facility regression on twin data (IPMVP Option C-style); sub-meters are engineering estimates",
+  "twin": "Production-adjusted on the twin, with the same assumed yield."
  },
- "verified_saving_rs_month": 289346.1230585881,
+ "commercials": {
+  "status": "ok",
+  "basis_label": "30-day equivalent",
+  "run_rate_rs_month": 334010.7737764797,
+  "conservative_rs_month": 289476.00393961574,
+  "capex": {
+   "all_in_rs": 3200000.0,
+   "savings_bundle_plus_full_kit_rs": 1500000.0,
+   "zero_financed_rs": 1500000.0,
+   "kit_installed_rs": 700000.0,
+   "savings_bundle_rs": 800000.0,
+   "compliance_rs": 1700000.0,
+   "label": "planning assumption, no quote",
+   "provenance": "assumption"
+  },
+  "pro": {
+   "run_rate": {
+    "saving_rs_month": 334010.7737764797,
+    "saas_rs_month": 6000,
+    "net_rs_month": 328010.7737764797,
+    "payback_months_all_in": 9.755777114140203,
+    "payback_months_savings_bundle": 4.57302052225322,
+    "cash_36m": {
+     "months": 36,
+     "net_saving_rs": 11808387.855953269,
+     "net_after_all_in_rs": 8608387.855953269,
+     "net_after_savings_bundle_rs": 10308387.855953269,
+     "provenance": "modelled"
+    },
+    "provenance": "modelled"
+   },
+   "conservative": {
+    "saving_rs_month": 289476.00393961574,
+    "saas_rs_month": 6000,
+    "net_rs_month": 283476.00393961574,
+    "payback_months_all_in": 11.28843343185282,
+    "payback_months_savings_bundle": 5.2914531711810096,
+    "cash_36m": {
+     "months": 36,
+     "net_saving_rs": 10205136.141826166,
+     "net_after_all_in_rs": 7005136.141826166,
+     "net_after_savings_bundle_rs": 8705136.141826166,
+     "provenance": "modelled"
+    },
+    "provenance": "modelled"
+   },
+   "headline": "payback_months_all_in",
+   "basis": "Owner pays the all-in capex (Rs 32.0 L headline; Rs 15.0 L on the Full kit + savings bundle) and Rs 6,000/month SaaS; saving = twin run-rate.",
+   "provenance": "modelled"
+  },
+  "zero": {
+   "run_rate": {
+    "saving_rs_month": 334010.7737764797,
+    "share": 0.3,
+    "invoice_rs_month": 100203.23213294391,
+    "plant_keeps_rs_month": 233807.54164353578,
+    "financed_capex_rs": 1500000.0,
+    "recovery_months": 14.969577009351214,
+    "cash_36m": {
+     "months": 36,
+     "plant_saving_rs": 12024387.855953269,
+     "financier_receipts_rs": 3607316.356785981,
+     "financier_net_rs": 2107316.356785981,
+     "plant_keeps_rs": 8417071.499167288,
+     "provenance": "modelled"
+    },
+    "provenance": "modelled"
+   },
+   "conservative": {
+    "saving_rs_month": 289476.00393961574,
+    "share": 0.3,
+    "invoice_rs_month": 86842.80118188472,
+    "plant_keeps_rs_month": 202633.20275773102,
+    "financed_capex_rs": 1500000.0,
+    "recovery_months": 17.27258885694371,
+    "cash_36m": {
+     "months": 36,
+     "plant_saving_rs": 10421136.141826166,
+     "financier_receipts_rs": 3126340.8425478498,
+     "financier_net_rs": 1626340.8425478498,
+     "plant_keeps_rs": 7294795.299278317,
+     "provenance": "modelled"
+    },
+    "provenance": "modelled"
+   },
+   "principal_rs": 1500000.0,
+   "funds": [
+    "kit",
+    "savings_bundle"
+   ],
+   "basis": "Financier funds the Full kit + savings bundle (Rs 15.0 L) and receives 30% of the estimated saving for 36 months; compliance items stay with the owner.",
+   "provenance": "modelled"
+  },
+  "lender_downside": {
+   "run_rate": {
+    "principal_rs": 1500000.0,
+    "funds": [
+     "kit",
+     "savings_bundle"
+    ],
+    "share_of_savings": 0.3,
+    "months": 36,
+    "saving_rs_month": 334010.7737764797,
+    "base": {
+     "shortfall": 0.0,
+     "receipts_rs_month": 100203.23213294391,
+     "receipts_rs_total": 3607316.356785981,
+     "recovery_months": 14.969577009351214,
+     "surplus_rs": 2107316.356785981,
+     "recovers_principal": true,
+     "provenance": "modelled"
+    },
+    "downside": {
+     "shortfall": 0.2,
+     "receipts_rs_month": 80162.58570635512,
+     "receipts_rs_total": 2885853.0854287846,
+     "recovery_months": 18.71197126168902,
+     "surplus_rs": 1385853.0854287846,
+     "recovers_principal": true,
+     "provenance": "modelled"
+    },
+    "break_even_shortfall": 0.5841784164069108,
+    "basis": "Zero funds the Full kit + savings bundle only. Undiscounted receipts before cost of funds, service, defaults and tax; all non-Schneider capex is a planning assumption, no quote.",
+    "provenance": "modelled"
+   },
+   "conservative": {
+    "principal_rs": 1500000.0,
+    "funds": [
+     "kit",
+     "savings_bundle"
+    ],
+    "share_of_savings": 0.3,
+    "months": 36,
+    "saving_rs_month": 289476.00393961574,
+    "base": {
+     "shortfall": 0.0,
+     "receipts_rs_month": 86842.80118188472,
+     "receipts_rs_total": 3126340.8425478498,
+     "recovery_months": 17.27258885694371,
+     "surplus_rs": 1626340.8425478498,
+     "recovers_principal": true,
+     "provenance": "modelled"
+    },
+    "downside": {
+     "shortfall": 0.2,
+     "receipts_rs_month": 69474.24094550779,
+     "receipts_rs_total": 2501072.6740382803,
+     "recovery_months": 21.590736071179634,
+     "surplus_rs": 1001072.6740382803,
+     "recovers_principal": true,
+     "provenance": "modelled"
+    },
+    "break_even_shortfall": 0.5202058650848969,
+    "basis": "Zero funds the Full kit + savings bundle only. Undiscounted receipts before cost of funds, service, defaults and tax; all non-Schneider capex is a planning assumption, no quote.",
+    "provenance": "modelled"
+   },
+   "shortfall": 0.2,
+   "provenance": "modelled"
+  },
+  "invoice_rule": "Zero invoices its share of the estimated saving on usable days only: days excluded by the meter or heat-data checks are not invoiced.",
+  "scope": "Twin energy savings only; excludes finance cost, service fees beyond the SaaS, and bill-only measures (ToD, PF), which need agreed bill-based terms. All non-Schneider capex is a planning assumption, no quote.",
+  "provenance": "modelled"
+ },
+ "phase_statistics": {
+  "phases": {
+   "baseline": {
+    "days": 60,
+    "production_days": 51,
+    "heats": 608,
+    "heats_per_day": 11.92156862745098,
+    "liquid_t_per_day": 17.282454811648567,
+    "good_t_per_day": 11.233595627571567,
+    "starts_before_shift": 50,
+    "ends_after_shift": 33,
+    "mean_hold_min": 16.310855263157894,
+    "heats_over_nominal_cycle": 308,
+    "provenance": "simulated"
+   },
+   "adoption": {
+    "days": 30,
+    "production_days": 26,
+    "heats": 311,
+    "heats_per_day": 11.961538461538462,
+    "liquid_t_per_day": 17.35549001158514,
+    "good_t_per_day": 11.281068507530343,
+    "starts_before_shift": 12,
+    "ends_after_shift": 0,
+    "mean_hold_min": 12.138263665594856,
+    "heats_over_nominal_cycle": 107,
+    "provenance": "simulated"
+   },
+   "reporting": {
+    "days": 30,
+    "production_days": 26,
+    "heats": 313,
+    "heats_per_day": 12.038461538461538,
+    "liquid_t_per_day": 17.429047710986158,
+    "good_t_per_day": 11.328881012141002,
+    "starts_before_shift": 0,
+    "ends_after_shift": 0,
+    "mean_hold_min": 7.840255591054313,
+    "heats_over_nominal_cycle": 29,
+    "provenance": "simulated"
+   }
+  },
+  "nominal_cycle_min": 75,
+  "casting_yield": 0.65,
+  "yield_label": "good tonnes at an assumed 65% casting yield (not measured)",
+  "shift": "06:00-22:00",
+  "over_cycle_rule": "power-on minutes + mean tap 6 min > nominal cycle 75 min",
+  "wording": "Production-adjusted on the twin, with the same assumed yield.",
+  "provenance": "simulated"
+ },
+ "verified_saving_rs_month": 289476.00393961574,
  "verification_cutoff": "2026-11-28",
  "verified_window": {
   "start": "2026-10-30",
   "end": "2026-11-27",
   "days": 26,
-  "avoided_kwh": 35001.36219738477,
-  "kwh_30d_equivalent": 40386.18715082858,
-  "uncertainty_pct_90": 0.13739656018096427,
+  "avoided_kwh": 34913.136736759756,
+  "kwh_30d_equivalent": 40284.3885424151,
+  "rs_30d_equivalent": 334010.7737764797,
+  "uncertainty_pct_90": 0.1410940356176303,
   "provenance": "simulated"
  },
  "reconciliation": {
   "scenario": "tn_ht",
-  "modelled_kwh_month": 43436.50793650793,
-  "verified_kwh_month": 40386.18715082858,
-  "verified_share": 0.9297751838122422,
-  "energy_measures_rs_month_modelled": 343813.7276785709,
-  "verified_rs_month": 333860.9112214478,
+  "period": "per 30 days (annual model x 30/365; twin per usable day x 30)",
+  "modelled_kwh_30d": 42545.596868884604,
+  "modelled_operational_kwh_30d": 42101.761252446246,
+  "modelled_scheduling_cooling_kwh_30d": 443.8356164383561,
+  "verified_kwh_30d": 40284.3885424151,
+  "verified_share": 0.9468521188352814,
+  "verified_share_of_operational": 0.9568338079935896,
+  "energy_measures_rs_30d_modelled": 337938.88209393295,
+  "verified_rs_30d": 334010.7737764797,
   "days": 26,
+  "modelled_kwh_month": 42545.596868884604,
+  "verified_kwh_month": 40284.3885424151,
+  "energy_measures_rs_month_modelled": 337938.88209393295,
+  "verified_rs_month": 334010.7737764797,
   "scheduling_cooling_interaction_kwh_yr": {
    "round1": 21599.99999999907,
-   "tn_ht": 7200.0,
+   "tn_ht": 5400.0,
    "provenance": "modelled"
   },
+  "scheduling_cooling_interaction_rs_yr": 35775.0,
   "tariff_measures": [
    {
     "measure": "ToD-aware heat scheduling",
-    "rs_month_modelled": 47179.68750000062,
+    "rs_30d_modelled": 29755.47945205418,
+    "rs_month_modelled": 29755.47945205418,
     "verified_by": "Bill ToD split: peak-band share of kWh, before vs after (peak energy share tile).",
     "provenance": "modelled"
    },
    {
     "measure": "Power-factor (APFC) tuning",
+    "rs_30d_modelled": 0.0,
     "rs_month_modelled": 0.0,
     "verified_by": "Monthly bill: average PF against the tariff's 0.90 penalty threshold.",
     "provenance": "modelled"
    }
   ],
-  "note": "The annual model is the TN-tariff scenario at full, sustained adoption. The twin's reporting period keeps realistic slippage (the compressor is left on about one night in ten, holding time still varies), so the whole-facility estimate is below the model. ToD shifting and PF correction change the bill rather than the kWh, so they are checked from the tariff bands and the bill, not by this regression. Scheduling also changes the cooling run window: in Round 1 the ToD measure carried 21,600 kWh/yr of cooling energy; on the TN plan it carries 7,200 kWh/yr. That interaction is counted under scheduling, not cooling.",
+  "note": "The annual model is the TN-tariff scenario at full, sustained adoption. The twin's reporting period keeps realistic slippage (the compressor is left on about one night in ten, holding time still varies), so the whole-facility estimate is below the model. ToD shifting and PF correction change the bill rather than the kWh, so they are checked from the tariff bands and the bill, not by this regression. Scheduling also moves the cooling run window: on the TN plan that is 5,400 kWh/yr (444 kWh per 30 days), counted under scheduling, not cooling (in the legacy Round-1 reproduction it was 21,600 kWh/yr).",
   "provenance": "modelled"
  },
- "note": "Daily M&V excludes the current partial day and days below 95% meter coverage. Cumulative bands apply to reporting days only."
+ "note": "Daily M&V excludes the current partial day and days that fail the meter or heat-data checks. Cumulative bands apply to reporting days only; the band is on kWh only."
 }

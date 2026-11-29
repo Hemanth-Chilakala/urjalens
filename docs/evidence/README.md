@@ -1,16 +1,19 @@
 # Evidence pack
 
-These are the real outputs of the UrjaLens prototype, captured from a production build on 28 Nov 2026 at about 20:05 IST. `docs/VALIDATION.md`, the Prototype-Round write-up and the deck were generated from these files, so every number in them can be traced to a file here.
+These are real outputs of the UrjaLens prototype, captured on the dev VM from commit `5ef62a7` with the demo clock frozen at **Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`, `PUBLIC_DEMO=1`). The data revision is **`rc5ebbfe8bff09a4`**, the same revision the deployable Docker image reports. `docs/VALIDATION.md`, the Prototype-Round write-up, deck and video were built from these files, so every number in them can be traced to a file here.
 
-The demo plant is fictional and all foundry data is simulated by a digital twin. "Now" in these files is Saturday 28 Nov 2026, 20:05 IST. The plant does not melt on Sundays, so the next production day is Monday 30 Nov.
+The demo plant is fictional and all foundry data is simulated by a digital twin. The plant does not melt on Sundays, so the next production day is Monday 30 Nov. The only measured data is the public UCI Korean steel-plant dataset used on the Evidence page.
 
 | Path | What it is |
 |---|---|
-| `screenshots/<page>-1440.png`, `<page>-390.png` | Full-page captures of the 9 dashboard pages at desktop (1440 px) and phone (390 px) width, with live API data. `report.json` lists load time, overflow and console errors per page (all zero). |
-| `screenshots/whatsapp-390.png` | The in-app WhatsApp simulator on a phone. |
-| `api/*.json` | What each endpoint returned: overview, heats, a single-heat trace, actions (24 h and 30 days), the next production day's schedule, a re-solve with 10 heats and 200 kWp, M&V, the emissions worksheet for three periods, renewables, impact, validation, plant and health. |
-| `pdf/passport_*.pdf` and `.png` | The one-page emissions worksheet PDF for the last 30 days and for the baseline period, with page-1 renders. |
-| `bot_transcripts.md` | Conversations with the WhatsApp bot in English, Tamil, Hindi, Kannada and Telugu through `POST /api/whatsapp/simulate`, which runs the same code as the Meta webhook. |
-| `gateway_ingest_log.txt` | The gateway simulator posting four minutes to `/api/ingest` with an API key (all accepted). A request without the key returned 401. |
+| `api/*.json` | What each endpoint returned, read with one server-issued demo session (`api/session.json`): health, plant, overview (with the lead heat), heats, the lead heat `20261128-02` and one normal heat, actions (24 h and 30 days), the next production day's plan, its sensitivity table, a custom solve with 10 heats and 200 kWp, M&V, the emissions worksheet for both products and three periods, renewables, impact and validation. |
+| `api/pdf_headers.json` | For each worksheet PDF: the passport id, period and revision from the PDF's response headers next to the JSON's. They match, so the page and its PDF show the same numbers. |
+| `pdf/passport_*.pdf` and `.png` | The one-page emissions worksheet PDFs (SG500-7 and FG260 for the last 30 full days, SG500-7 baseline), fetched through the page's own share links, with page-1 renders. |
+| `bot_transcripts.md` | WhatsApp bot conversations in English, Tamil, Hindi, Kannada and Telugu through `POST /api/whatsapp/simulate`, which runs the same `bot.handle` code as the Meta webhook. English and Tamil cover opt-in, the brief, assigning the furnace-holding card to Production, a custom plan handed from the Scheduler and approved, live status, a heat-log preview, a rejected weight, the bill, and STOP/START. |
+| `screenshots/<page>-1440.png`, `<page>-390.png`, `<page>-390-top.png` | Full-page captures of the nine dashboard pages at desktop (1440 px) and phone (390 px) width, plus the first phone screen. |
+| `screenshots/whatsapp-*.png`, `scheduler-custom10-*.png`, `two-sessions-*.png` | The in-app simulator; the custom 10-heat solve, the phone receiving exactly its starts, and the Scheduler showing the phone approval; two browser sessions that do not see each other's changes. |
+| `screenshots/report.json` | Per page: load time, horizontal overflow, console and HTTP errors (all zero), plus the results of the two-session, custom-plan and expired-token checks. |
+| `gateway_ingest_log.txt` | The gateway simulator posting five minutes to `/api/ingest` on a separate non-public server with an API key (all accepted); without the key the server returned 401, and the public demo returned 403. |
+| `public_demo_guards.txt` | Ingest and the WhatsApp webhook return 403 on the public demo. |
 
-To reproduce: build and run the Docker image (see the main README), then compare. The twin is deterministic, so on the same date the numbers match; on another date the 120-day window moves and the figures shift slightly.
+To reproduce: build the Docker image with `--build-arg DEMO_AT=2026-11-28T20:05:00+05:30`, run it with `PUBLIC_DEMO=1`, and compare. The twin is deterministic and the clock is frozen, so the numbers match.

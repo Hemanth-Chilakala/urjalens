@@ -1,0 +1,20 @@
+[
+ {
+  "provenance": "assumption",
+  "key": "sg_fitting",
+  "product": "Ductile-iron pipe fitting (EN-GJS-500-7)",
+  "cn_code": "7307 19 10",
+  "grade": "SG500-7",
+  "cbam_covered": true,
+  "cn_note": "classification to be confirmed by a customs broker"
+ },
+ {
+  "provenance": "assumption",
+  "key": "grey_fitting",
+  "product": "Grey-iron pipe fitting",
+  "cn_code": "7307 11 90",
+  "grade": "FG260",
+  "cbam_covered": true,
+  "cn_note": "classification to be confirmed by a customs broker"
+ }
+]

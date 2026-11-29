@@ -5,11 +5,11 @@
 | Field | Value |
 | --- | --- |
 | Demo clock | 2026-11-28 20:05 IST (mode `frozen`, DEMO_AT `2026-11-28T20:05:00+05:30`) |
-| Data revision | `r5550f0de7847a97` |
+| Data revision | `rc5ebbfe8bff09a4` |
 | App version | 0.2.0 |
-| Git commit | `0106147` + uncommitted changes on `prototype-round` |
+| Git commit | `5ef62a7` on `prototype-round` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-2ef8ce4bc81788fb30fff842` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-13092fc22cabff8681c33b0c` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -24,13 +24,13 @@ Provenance labels: **measured** (real meter data), **simulated** (digital twin),
 | Conservative sensitivity | ₹2,89,476 per month (-13%) | excluded days earn nothing |
 | Site specific energy | 1,396 kWh/t good (9.5% better) | Last 7 full production days (ratio of sums). Baseline-phase production days 1,542 kWh/t. |
 | Lead heat | Heat 20261128-02: hold 36 min vs 7 min practice; 948 kWh, 660 kWh/t vs FG260 practice target 600; Rs 748 of holding excess on this heat, about Rs 8,031/month for the cause if it recurs. | In this scenario the twin injected a mould delay; the supervisor checks the cause. |
-| Next-day scheduler saving | ₹1,088/day | 0 heat start(s) moved out of peak; 580.0 kWh of furnace energy leaves the peak band = 0.63 heats x 922.5 kWh/heat x Rs 7.50 x 0.25 = Rs 1,088/day |
+| Next-day scheduler saving | ₹1,088/day | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.63 heat-equivalents of 922.5 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 | TN annual model | ₹44.7 lakh/yr (7.9% of the bill), 517,638 kWh, 349 t CO₂ | payback all-in 8.7 months (headline); Full kit + savings bundle 4.1 months |
 | Open actions (24 h) | ₹25,828/month: 4 opportunity root causes, 1 risk, 1 Rs 0 information item | risk ₹69,611 reported separately, never added |
 | Pro (twin run-rate) | payback 9.8 months all-in, 4.6 months on kit + savings bundle | conservative: 11.3 months / 5.3 months |
 | Zero (twin run-rate) | ₹15.0 lakh principal, ₹1,00,203/month, recovery 15.0 months | 20% shortfall: 18.7 months; conservative + 20% shortfall: 21.6 months |
 | Carbon worksheet, SG500-7 | 2.172 t CO₂/t good (CBAM embedded 1.017) | Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive) |
-| Tests | 1371/1371 passed in a recorded internal run (2026-11-29 11:31 UTC, commit 0106147) | engine + API + bot suites |
+| Tests | 1372/1372 passed in a recorded internal run (2026-11-29 12:46 UTC, commit 5ef62a7) | engine + API + bot suites |
 
 ## 1. Real meter data: UCI steel plant (measured)
 
@@ -156,12 +156,12 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 621 ms |
-| Plan id | `8fdb1b364b8c190e` (expires 2026-11-30T06:00:00+05:30) |
+| Solver status / time | optimal / 665 ms |
+| Plan id | `3e6c01e2eaf23165` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
-| Arithmetic (napkin) | 0 heat start(s) moved out of peak; 580.0 kWh of furnace energy leaves the peak band = 0.63 heats x 922.5 kWh/heat x Rs 7.50 x 0.25 = Rs 1,088/day |
+| Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.63 heat-equivalents of 922.5 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
-**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 14.9 s):
+**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.6 s):
 
 | Case | Status | ₹/day | Peak kWh moved | Mould sets/h | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -314,12 +314,12 @@ Rooftop notes: No network charge on self-consumed rooftop solar (Madras HC struc
 
 ## 10. Carbon worksheets (simulated)
 
-Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `r5550f0de7847a97`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r5550f0de7847a97`).
+Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `rc5ebbfe8bff09a4`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=rc5ebbfe8bff09a4`).
 
 | Product | CN | Heats | Good t | kWh / t good | CBAM embedded | Other upstream | Electricity | Total | Passport id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 122 | 114.8 | 1,430 | 1.017 | 0.190 | 0.965 | 2.172 | `777b4b219da3` |
-| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 183 | 172.2 | 1,385 | 0.335 | 0.127 | 0.935 | 1.396 | `1f929dce2647` |
+| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 122 | 114.8 | 1,430 | 1.017 | 0.190 | 0.965 | 2.172 | `e961c281d20c` |
+| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 183 | 172.2 | 1,385 | 0.335 | 0.127 | 0.935 | 1.396 | `96356569bdf6` |
 
 | Product | Charge mix (assumption) | Pig-iron lever | EU default (CN) | With 2026 mark-up | Default / worksheet |
 | --- | --- | --- | --- | --- | --- |
@@ -346,11 +346,11 @@ One PF assumption for kW ↔ kVA: Contract demand 1,900 kVA x assumed PF 0.985 (
 
 | Suite | Passed | Total | Failed | Seconds |
 | --- | --- | --- | --- | --- |
-| engine | 242 | 242 | 0 | 77.9 |
-| api | 85 | 85 | 0 | 141.9 |
-| bot | 1044 | 1044 | 0 | 1.9 |
+| engine | 242 | 242 | 0 | 49.3 |
+| api | 86 | 86 | 0 | 106.2 |
+| bot | 1044 | 1044 | 0 | 1.6 |
 
-A recorded internal run at 2026-11-29 11:31 UTC on Python 3.14.5, commit `0106147` with uncommitted changes (`python scripts/test_report.py`).
+A recorded internal run at 2026-11-29 12:46 UTC on Python 3.12.3, commit `5ef62a7` (`python scripts/test_report.py`).
 
 ## 13. What this prototype does not prove
 

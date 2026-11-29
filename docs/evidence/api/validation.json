@@ -20,8 +20,10 @@
    "kvah": 1185862.2239976763,
    "kvah_penalty_rs_yr": 1784642.197961735,
    "kvah_penalty_basis": "What kVAh billing would add versus PF 0.99 at the configured rates (illustrative).",
-   "pf_penalty_rs_yr": 701739.863533979,
-   "pf_penalty_basis": "TN HT-I A (FY2025-26) PF rule on each month's PF; observed months, annualised.",
+   "pf_penalty_rs_yr": 1029873.3729806673,
+   "pf_penalty_basis": "TNERC HT Tariff I (T.O. 6 of 2025) PF rule on each month's PF; observed months, annualised.",
+   "pf_penalty_share_at_billing_pf": 0.13615320070873538,
+   "pf_penalty_rule_text": "PF 0.809: 9.1 points below 0.90 x 1.5% = 13.62% of consumption charges (T.O. 6 of 2025 para 3.1.1.6 tiers)",
    "reference_pf": 0.99,
    "provenance": "measured"
   },
@@ -305,9 +307,11 @@
   },
   "assumptions": [
    "Measured Korean steel-plant data; Indian ToD/kVAh/demand costs are illustrative tariff counterfactuals, not actual bills.",
+   "No production variable was available in the dataset; the daily M&V fit's CV(RMSE) is the training (in-sample) value.",
+   "PF counterfactual: PF 0.809: 9.1 points below 0.90 x 1.5% = 13.62% of consumption charges (T.O. 6 of 2025 para 3.1.1.6 tiers).",
    "Net reactive block energy = lag minus lead. Apparent energy = hypot(kWh, net kvarh); sub-block timing is unavailable.",
    "Energy-weighted billing PF is total kWh / total kVAh; arithmetic kWh-weighted interval PF is reported separately.",
-   "Shifting moves peak-band energy to the normal-band rate of TN HT-I A (FY2025-26) and assumes feasible rescheduling; no demand or production effect claimed.",
+   "Shifting moves peak-band energy to the normal-band rate of TNERC HT Tariff I (T.O. 6 of 2025) and assumes feasible rescheduling; no demand or production effect claimed.",
    "Demand charge uses observed monthly maximum kVA; no DISCOM contract minimum, ratchet or taxes are modelled.",
    "Night [00,05), weekends and configured off-shift hours are heuristic non-production periods; always-on above global p10 is not verified avoidable waste.",
    "Partial-sample energy/costs annualised by 8760/observed block-hours. Monthly demand charges are for observed months, not annualised.",
@@ -347,6 +351,12 @@
     "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
    },
    "resolution": "daily",
+   "vif": {
+    "weekday": 1.2857541509697221,
+    "Maximum_Load_minutes": 1.285754150969723
+   },
+   "lag1_pairs": 269,
+   "rho_method": "calendar-adjacent days",
    "verified": {
     "avoided_kwh": 16785.236503796306,
     "avoided_pct": 0.06684099131730856,
@@ -354,6 +364,18 @@
     "fractional_uncertainty_90": 2.2308740686924278,
     "absolute_uncertainty_kwh_90": 37445.74885318873,
     "meets_50pct_rule": false,
+    "kwh_band_90": {
+     "absolute_kwh": 37445.74885318873,
+     "relative": 2.2308740686924278,
+     "provenance": "measured"
+    },
+    "kwh_range_90": {
+     "low": -20660.512349392422,
+     "high": 54230.98535698504,
+     "provenance": "measured"
+    },
+    "days": 95,
+    "uncertainty_basis": "90% regression-only band on avoided kWh; no rupee band",
     "series": [
      {
       "date": "2018-09-28",
@@ -1340,11 +1362,45 @@
       "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"
      },
      "resolution": "daily",
+     "vif": {
+      "weekday": 1.2857541509697221,
+      "Maximum_Load_minutes": 1.285754150969723
+     },
+     "lag1_pairs": 269,
+     "rho_method": "calendar-adjacent days",
      "provenance": "measured"
     },
     "provenance": "measured"
    },
+   "holdout": {
+    "status": "ok",
+    "train_days": 270,
+    "test_days": 95,
+    "provenance": "measured",
+    "features": [
+     "weekday",
+     "Maximum_Load_minutes"
+    ],
+    "training_cv_rmse": 0.3791576232499427,
+    "out_of_sample_cv": 0.27947922166922795,
+    "out_of_sample_bias": -0.07162872639644308,
+    "train_period": {
+     "start": "2018-01-01",
+     "end": "2018-09-27"
+    },
+    "test_period": {
+     "start": "2018-09-28",
+     "end": "2018-12-31"
+    },
+    "formulas": {
+     "out_of_sample_cv": "sqrt(mean((actual - predicted)^2)) / mean(actual)",
+     "out_of_sample_bias": "sum(actual - predicted) / sum(actual)",
+     "training_cv_rmse": "sqrt(SSE / (n - p)) / mean(actual), in-sample"
+    }
+   },
    "provenance": "measured",
+   "wording": "No production variable was available in the dataset, so the daily model uses weekday and load-type minutes only; without production data the Korean fit missed our criterion.",
+   "cv_rmse_label": "Training CV(RMSE) 37.9% (in-sample, first 270 days)",
    "note": "Chronological first 270 days fitted; remaining days evaluated. No intervention or causal savings claim."
   }
  },
@@ -1355,8 +1411,8 @@
   "f1": 0.9959481361426257,
   "n_true": 1231,
   "n_detected": 1237,
-  "median_abs_kwh_err_pct": 0.0005856320784174963,
-  "p95_abs_kwh_err_pct": 0.0033322366308450478,
+  "median_abs_kwh_err_pct": 0.0005773072059292504,
+  "p95_abs_kwh_err_pct": 0.0036122091842973685,
   "median_abs_start_err_min": 0.0,
   "median_abs_hold_err_min": 0.0,
   "p95_abs_start_err_min": 0.0,
@@ -1432,35 +1488,49 @@
   "provenance": "modelled",
   "milp_equals_dp": true,
   "cases_checked": 2,
-  "production_solve_ms": 133.02580200002012,
+  "production_solve_ms": 694.4542220000045,
   "production_status": "optimal",
   "reference_feasible": true,
-  "heat_cycle_minutes": 70,
-  "slot_minutes": 10
+  "heat_cycle_minutes": 75,
+  "slot_minutes": 5
  },
  "round1_reproduced": true,
  "tests": {
-  "passed": 1085,
-  "total": 1085,
+  "passed": 1371,
+  "total": 1371,
   "failed": 0,
-  "run_at": "2026-11-28 14:34 UTC",
-  "python": "3.12.3",
-  "base_commit": null,
+  "run_at": "2026-11-29 11:31 UTC",
+  "python": "3.14.5",
+  "base_commit": "0106147",
+  "branch": "prototype-round",
+  "dirty": true,
+  "label": "Recorded internal test run",
   "suites": {
    "engine": {
-    "total": 185,
-    "passed": 185,
+    "total": 242,
+    "passed": 242,
     "failed": 0,
     "skipped": 0,
-    "seconds": 28.9,
+    "seconds": 77.9,
+    "command": "pytest  (cwd engine/)",
     "provenance": "simulated"
    },
    "api": {
-    "total": 900,
-    "passed": 900,
+    "total": 85,
+    "passed": 85,
     "failed": 0,
     "skipped": 0,
-    "seconds": 46.9,
+    "seconds": 141.9,
+    "command": "pytest --ignore=tests/bot  (cwd api/)",
+    "provenance": "simulated"
+   },
+   "bot": {
+    "total": 1044,
+    "passed": 1044,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 1.9,
+    "command": "pytest tests/bot  (cwd api/)",
     "provenance": "simulated"
    }
   },
@@ -1473,7 +1543,7 @@
    "value": "Sri Murugan Castings",
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1481,7 +1551,7 @@
    "value": "Coimbatore",
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1489,15 +1559,15 @@
    "value": "Tamil Nadu",
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
    "name": "description",
-   "value": "Grey/SG-iron foundry, twin-track 1.5 t induction furnace, 2 shifts (06:00-22:00), exports cast fittings to the EU",
+   "value": "Grey/SG-iron foundry, single 1.5 t crucible, one 1,200 kW medium-frequency supply, 2 shifts (06:00-22:00), exports cast fittings to the EU",
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1505,7 +1575,7 @@
    "value": "Asia/Kolkata",
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1513,7 +1583,7 @@
    "value": 300,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1521,7 +1591,7 @@
    "value": 65,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1529,7 +1599,7 @@
    "value": 12,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1537,7 +1607,7 @@
    "value": 1.5,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1545,7 +1615,7 @@
    "value": 0.65,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1553,7 +1623,7 @@
    "value": 1200.0,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1561,7 +1631,7 @@
    "value": 1,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1569,7 +1639,7 @@
    "value": 6,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1577,7 +1647,7 @@
    "value": 22,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1585,7 +1655,7 @@
    "value": 1900.0,
    "unit": "kVA",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1593,7 +1663,7 @@
    "value": 0.02,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "PlantProfile",
@@ -1607,7 +1677,25 @@
    ],
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "weekly_off_days",
+   "value": [
+    6
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Annual-model assumption"
+  },
+  {
+   "group": "PlantProfile",
+   "name": "holidays",
+   "value": [],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1615,7 +1703,7 @@
    "value": 650,
    "unit": "t",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1623,7 +1711,7 @@
    "value": 0.3,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1631,7 +1719,7 @@
    "value": true,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1639,7 +1727,7 @@
    "value": 30,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1647,7 +1735,7 @@
    "value": true,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1655,7 +1743,7 @@
    "value": 0,
    "unit": "h",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1663,7 +1751,7 @@
    "value": 12,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1671,7 +1759,7 @@
    "value": 0.95,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1679,7 +1767,7 @@
    "value": 615,
    "unit": "t",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1687,7 +1775,7 @@
    "value": 0.1,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1695,7 +1783,7 @@
    "value": false,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1703,7 +1791,7 @@
    "value": 24,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1711,7 +1799,7 @@
    "value": false,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1719,7 +1807,7 @@
    "value": 2,
    "unit": "h",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1727,7 +1815,7 @@
    "value": 5,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1735,7 +1823,7 @@
    "value": 0.985,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1743,7 +1831,7 @@
    "value": 635,
    "unit": "t",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1751,7 +1839,7 @@
    "value": 0.2,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1759,7 +1847,7 @@
    "value": false,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1767,7 +1855,7 @@
    "value": 27,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1775,7 +1863,7 @@
    "value": false,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1783,7 +1871,7 @@
    "value": 3,
    "unit": "h",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1791,7 +1879,7 @@
    "value": 8,
    "unit": "kW",
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Practices",
@@ -1799,7 +1887,7 @@
    "value": 0.97,
    "unit": null,
    "provenance": "assumption",
-   "source": "Round-1 model"
+   "source": "Annual-model assumption"
   },
   {
    "group": "Loads",
@@ -1875,10 +1963,10 @@
   {
    "group": "Tariff",
    "name": "name",
-   "value": "TN HT-I A (FY2025-26)",
+   "value": "TNERC HT Tariff I (T.O. 6 of 2025)",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1886,7 +1974,7 @@
    "value": "kWh",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1894,7 +1982,7 @@
    "value": 7.5,
    "unit": "₹/unit",
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1939,7 +2027,7 @@
    ],
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1947,7 +2035,7 @@
    "value": 608.0,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1955,7 +2043,7 @@
    "value": 0.9,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1963,7 +2051,7 @@
    "value": 0.9,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1971,7 +2059,28 @@
    "value": 0.01,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+  },
+  {
+   "group": "Tariff",
+   "name": "pf_penalty_tiers",
+   "value": [
+    [
+     0.85,
+     0.01
+    ],
+    [
+     0.75,
+     0.015
+    ],
+    [
+     0.0,
+     0.02
+    ]
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
@@ -1979,23 +2088,39 @@
    "value": 15,
    "unit": "min",
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+  },
+  {
+   "group": "Tariff",
+   "name": "green_energy_premium_share",
+   "value": 0.1,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+  },
+  {
+   "group": "Tariff",
+   "name": "status",
+   "value": "In force: T.O. 6 of 2025 rates",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
    "name": "source",
-   "value": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)",
+   "value": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled).",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "Tariff",
    "name": "note",
-   "value": "ToD bands 06-10 and 18-22 x1.25, 22-05 x0.95: confirm against the current TNERC order. PF penalty below 0.90 at 1% of the energy charge per 0.01 is an assumption; no PF incentive.",
+   "value": "FY2026-27: para 3.1.2 provides an inflation-linked revision from 1 Jul 2026; GoTN announced no increase in 2026 (The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC tariff order effective 1 Jul 2025, HT-I A industrial: Rs 7.50/kWh, Rs 608/kVA/month on max(recorded MD, 90% of sanctioned demand); no 2026 revision announced (The Hindu, 25 Jun 2026)"
+   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
   },
   {
    "group": "SchedulerParams",
@@ -2016,7 +2141,7 @@
   {
    "group": "SchedulerParams",
    "name": "slot_minutes",
-   "value": 10,
+   "value": 5,
    "unit": null,
    "provenance": "assumption",
    "source": "UrjaLens assumption"
@@ -2024,6 +2149,30 @@
   {
    "group": "SchedulerParams",
    "name": "cycle_quantile",
+   "value": 0.75,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "cycle_rounding",
+   "value": "up",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "planning_cycle_min",
+   "value": null,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "SchedulerParams",
+   "name": "mould_supply_sets_per_hour",
    "value": 0.75,
    "unit": null,
    "provenance": "assumption",
@@ -2043,15 +2192,15 @@
    "value": 0.675,
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
    "name": "grid_ef_source",
-   "value": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)",
+   "value": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)",
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2063,12 +2212,12 @@
     ],
     "FY2025-26": [
      0.675,
-     "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+     "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
     ]
    },
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2076,7 +2225,52 @@
    "value": 0.15,
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
+  },
+  {
+   "group": "Carbon",
+   "name": "charge_mix_by_grade",
+   "value": {
+    "FG260": {
+     "steel_scrap": [
+      0.55,
+      0.0
+     ],
+     "foundry_returns": [
+      0.35,
+      0.0
+     ],
+     "pig_iron": [
+      0.08,
+      2.53
+     ],
+     "ferroalloys": [
+      0.02,
+      4.0
+     ]
+    },
+    "SG500-7": {
+     "steel_scrap": [
+      0.4,
+      0.0
+     ],
+     "foundry_returns": [
+      0.32,
+      0.0
+     ],
+     "pig_iron": [
+      0.25,
+      2.53
+     ],
+     "ferroalloys": [
+      0.03,
+      4.0
+     ]
+    }
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2087,12 +2281,12 @@
      0.0
     ],
     "foundry_returns": [
-     0.3,
+     0.35,
      0.0
     ],
     "pig_iron": [
-     0.13,
-     1.9
+     0.08,
+     2.53
     ],
     "ferroalloys": [
      0.02,
@@ -2101,7 +2295,31 @@
    },
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
+  },
+  {
+   "group": "Carbon",
+   "name": "charge_mix_label",
+   "value": "assumption; replace with the logged charge sheet",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
+  },
+  {
+   "group": "Carbon",
+   "name": "pig_iron_ef_note",
+   "value": "EU CBAM default for CN 7201 pig iron from India (2.530 t CO2e/t, Commission default-values file v2); replace with the pig-iron supplier's verified actual",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
+  },
+  {
+   "group": "Carbon",
+   "name": "ferroalloy_ef_note",
+   "value": "assumption (FeSi / FeSiMg, about 4 t CO2/t); not CBAM goods, reported as other upstream",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2111,7 +2329,7 @@
    ],
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2119,18 +2337,20 @@
    "value": {
     "sg_fitting": {
      "product": "Ductile-iron pipe fitting (EN-GJS-500-7)",
-     "cn_code": "7307 19",
-     "grade": "SG500-7"
+     "cn_code": "7307 19 10",
+     "grade": "SG500-7",
+     "cn_note": "classification to be confirmed by a customs broker"
     },
     "grey_fitting": {
      "product": "Grey-iron pipe fitting",
-     "cn_code": "7307 11",
-     "grade": "FG260"
+     "cn_code": "7307 11 90",
+     "grade": "FG260",
+     "cn_note": "classification to be confirmed by a customs broker"
     }
    },
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2138,23 +2358,67 @@
    "value": "sg_fitting",
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
    "name": "cbam_product",
-   "value": "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19",
+   "value": "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10",
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
    "name": "cbam_cn_code",
-   "value": "7307 19",
+   "value": "7307 19 10",
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
+  },
+  {
+   "group": "Carbon",
+   "name": "cbam_defaults",
+   "value": {
+    "7307 19 10": {
+     "t_co2e_per_t": 3.859,
+     "source": "EU CBAM default value for India, European Commission default-values file v2 (per Implementing Regulation (EU) 2026/1740 correcting 2025/2621; informational copy), before the yearly mark-up",
+     "jurisdiction": "EU, country of origin India",
+     "provenance": "assumption"
+    },
+    "7307 11 90": {
+     "t_co2e_per_t": 3.859,
+     "source": "EU CBAM default value for India, European Commission default-values file v2 (per Implementing Regulation (EU) 2026/1740 correcting 2025/2621; informational copy), before the yearly mark-up (row 7307 11)",
+     "jurisdiction": "EU, country of origin India",
+     "provenance": "assumption"
+    }
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
+  },
+  {
+   "group": "Carbon",
+   "name": "cbam_rules",
+   "value": {
+    "default_markup_by_year": {
+     "2026": 0.1,
+     "2027": 0.2,
+     "2028": 0.3,
+     "provenance": "assumption"
+    },
+    "markup_note": "Mark-up on default values: 10% in 2026, 20% in 2027, 30% from 2028.",
+    "free_allocation_adjustment_2026": 0.975,
+    "free_allocation_note": "2026 obligation is embedded emissions minus a free-allocation adjustment of 97.5% of the EU benchmark.",
+    "importer_threshold_t_per_year": 50.0,
+    "certificate_sales_from": "2027-02-01",
+    "first_declaration_by": "2027-09-30",
+    "caveat": "Actual values need verification; this worksheet is not one.",
+    "provenance": "assumption"
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Carbon",
@@ -2176,29 +2440,13 @@
    ],
    "unit": null,
    "provenance": "assumption",
-   "source": "CEA CO2 Baseline Database v22.0, FY2025-26 (verify)"
-  },
-  {
-   "group": "Commercials",
-   "name": "kit_capex_rs",
-   "value": 150000,
-   "unit": "₹",
-   "provenance": "assumption",
-   "source": "UrjaLens assumption"
+   "source": "CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh)"
   },
   {
    "group": "Commercials",
    "name": "saas_rs_per_month",
    "value": 6000,
    "unit": null,
-   "provenance": "assumption",
-   "source": "UrjaLens assumption"
-  },
-  {
-   "group": "Commercials",
-   "name": "retrofit_capex_rs",
-   "value": 2500000,
-   "unit": "₹",
    "provenance": "assumption",
    "source": "UrjaLens assumption"
   },
@@ -2214,6 +2462,184 @@
    "group": "Commercials",
    "name": "carbon_passport_rs_per_month",
    "value": 2000,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "price_list",
+   "value": "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP; invoice = MRP - discount + GST)",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "non_schneider_label",
+   "value": "planning assumption, no quote",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "schneider_mrp",
+   "value": {
+    "pm2230": {
+     "ref": "METSEPM2230D",
+     "item": "EasyLogic PM2230 power and energy meter",
+     "mrp_rs": 40550,
+     "provenance": "assumption"
+    },
+    "rope_2000": {
+     "ref": "A9MEM1593",
+     "item": "PowerTag Rope 2000 A",
+     "mrp_rs": 71558,
+     "provenance": "assumption"
+    },
+    "rope_600": {
+     "ref": "A9MEM1591",
+     "item": "PowerTag Rope 600 A",
+     "mrp_rs": 63853,
+     "provenance": "assumption"
+    },
+    "f160": {
+     "ref": "A9MEM1580",
+     "item": "PowerTag F160",
+     "mrp_rs": 32616,
+     "provenance": "assumption"
+    },
+    "pas600": {
+     "ref": "PAS600",
+     "item": "Panel Server PAS600",
+     "mrp_rs": 47982,
+     "provenance": "assumption"
+    }
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "kits",
+   "value": {
+    "starter": {
+     "label": "Starter kit",
+     "components": {
+      "pm2230": 1,
+      "rope_2000": 1,
+      "pas600": 1,
+      "provenance": "assumption"
+     },
+     "installed_planning_rs": 300000,
+     "installed_range_rs": [
+      266290,
+      372490
+     ],
+     "provenance": "assumption"
+    },
+    "full": {
+     "label": "Full kit",
+     "components": {
+      "pm2230": 1,
+      "rope_2000": 1,
+      "rope_600": 1,
+      "f160": 6,
+      "pas600": 3,
+      "provenance": "assumption"
+     },
+     "installed_planning_rs": 700000,
+     "installed_range_rs": [
+      621803,
+      787003
+     ],
+     "provenance": "assumption"
+    }
+   },
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "savings_bundle",
+   "value": [
+    [
+     "Cooling-pump VFDs + furnace interlock",
+     300000,
+     "Cooling-pump interlock + VFD"
+    ],
+    [
+     "Compressed-air leak survey + repair",
+     150000,
+     "Compressed-air leak index + repair"
+    ],
+    [
+     "Compressor auto-stop / sequencing",
+     100000,
+     "Switch off idle loads after shift"
+    ],
+    [
+     "Furnace lid repair + pour-ready signal",
+     200000,
+     "Furnace holding-time & lid alerts"
+    ],
+    [
+     "Lighting timers",
+     50000,
+     "Switch off idle loads after shift"
+    ]
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "compliance_items",
+   "value": [
+    [
+     "Detuned APFC panel",
+     600000,
+     "Power-factor (APFC) tuning",
+     "PF and harmonics compliance; Rs 0 TN saving while PF >= 0.90"
+    ],
+    [
+     "Active harmonic filter",
+     1100000,
+     null,
+     "Conditional on measured THD at commissioning"
+    ]
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "headline_kit",
+   "value": "full",
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "zero_funds",
+   "value": [
+    "kit",
+    "savings_bundle"
+   ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Commercials",
+   "name": "lender_shortfall_share",
+   "value": 0.2,
    "unit": null,
    "provenance": "assumption",
    "source": "UrjaLens assumption"
@@ -2356,27 +2782,51 @@
   },
   {
    "group": "Solar",
+   "name": "open_access_wheeling_rs_per_kwh",
+   "value": 1.04,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "open_access_css_rs_per_kwh",
+   "value": 1.99,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "open_access_additional_surcharge_rs_per_kwh",
+   "value": 0.63,
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
    "name": "open_access_charges",
    "value": [
     [
      "Solar generator tariff",
      null,
-     "Developer quote needed"
+     "Developer quote needed; see the break-even generator tariff"
     ],
     [
-     "Transmission and wheeling charges",
-     null,
-     "TNERC open-access order; quote needed"
+     "Wheeling / network charges (HT)",
+     1.04,
+     "TNERC T.O. 6 of 2025, para 2.4.2 (FY2025-26)"
     ],
     [
-     "Cross-subsidy surcharge",
-     null,
-     "TNERC open-access order; quote needed"
+     "Cross-subsidy surcharge (HT IA)",
+     1.99,
+     "TNERC T.O. 6 of 2025, para 2.4.2 (FY2025-26)"
     ],
     [
      "Additional surcharge",
      0.63,
-     "TNPDCL, Oct 2026-Mar 2027 (Times of India)"
+     "TNPDCL, Oct 2026-Mar 2027; may not apply to GEOA consumers who pay fixed charges (GEOA Rules 2022); confirm"
     ],
     [
      "Banking charges",
@@ -2384,6 +2834,14 @@
      "Not used: daytime-only supply, no banking assumed"
     ]
    ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Solar",
+   "name": "rooftop_network_charge_note",
+   "value": "No network charge on self-consumed rooftop solar (Madras HC struck it down, Mar 2025; confirm appeal status).",
    "unit": null,
    "provenance": "assumption",
    "source": "UrjaLens assumption"
@@ -2568,6 +3026,14 @@
     0.9,
     1.0
    ],
+   "unit": null,
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "Uncertainty",
+   "name": "peak_multiplier_note",
+   "value": "Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%.",
    "unit": null,
    "provenance": "assumption",
    "source": "UrjaLens assumption"
@@ -2837,6 +3303,14 @@
    "name": "long_hold_min",
    "value": 15.0,
    "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "HeatTargets",
+   "name": "long_hold_purpose",
+   "value": "Heat-list flag: hold over 15 min (quality review of each heat)",
+   "unit": null,
    "provenance": "assumption",
    "source": "UrjaLens assumption"
   },
@@ -3228,6 +3702,14 @@
   },
   {
    "group": "detectives",
+   "name": "PEAK_PLAN_SLOT_MIN",
+   "value": 10,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
    "name": "PROFILE_BIN_MIN",
    "value": 30,
    "unit": "min",
@@ -3317,5 +3799,102 @@
    "provenance": "assumption",
    "source": "UrjaLens assumption"
   }
- ]
+ ],
+ "twin_phase_statistics": {
+  "phases": {
+   "baseline": {
+    "days": 60,
+    "production_days": 51,
+    "heats": 608,
+    "heats_per_day": 11.92156862745098,
+    "liquid_t_per_day": 17.282454811648567,
+    "good_t_per_day": 11.233595627571567,
+    "starts_before_shift": 50,
+    "ends_after_shift": 33,
+    "mean_hold_min": 16.310855263157894,
+    "heats_over_nominal_cycle": 308,
+    "provenance": "simulated"
+   },
+   "adoption": {
+    "days": 30,
+    "production_days": 26,
+    "heats": 311,
+    "heats_per_day": 11.961538461538462,
+    "liquid_t_per_day": 17.35549001158514,
+    "good_t_per_day": 11.281068507530343,
+    "starts_before_shift": 12,
+    "ends_after_shift": 0,
+    "mean_hold_min": 12.138263665594856,
+    "heats_over_nominal_cycle": 107,
+    "provenance": "simulated"
+   },
+   "reporting": {
+    "days": 30,
+    "production_days": 26,
+    "heats": 313,
+    "heats_per_day": 12.038461538461538,
+    "liquid_t_per_day": 17.429047710986158,
+    "good_t_per_day": 11.328881012141002,
+    "starts_before_shift": 0,
+    "ends_after_shift": 0,
+    "mean_hold_min": 7.840255591054313,
+    "heats_over_nominal_cycle": 29,
+    "provenance": "simulated"
+   }
+  },
+  "nominal_cycle_min": 75,
+  "casting_yield": 0.65,
+  "yield_label": "good tonnes at an assumed 65% casting yield (not measured)",
+  "shift": "06:00-22:00",
+  "over_cycle_rule": "power-on minutes + mean tap 6 min > nominal cycle 75 min",
+  "wording": "Production-adjusted on the twin, with the same assumed yield.",
+  "provenance": "simulated"
+ },
+ "demo_heat": {
+  "heat_id": "20261128-02",
+  "heat_no": 2,
+  "grade": "FG260",
+  "start": "2026-11-28T07:15:00+05:30",
+  "hold_start": "2026-11-28T08:12:00+05:30",
+  "hold_end": "2026-11-28T08:48:00+05:30",
+  "hold_min": 36.0,
+  "practice_hold_min": 7.0,
+  "kwh": 948.4458026760345,
+  "tonnes": 1.4369265169268037,
+  "sec_kwh_per_t": 660.051708631909,
+  "target_sec_kwh_per_t": 600.0,
+  "excess_kwh": 79.79571877861045,
+  "excess_rs": 748.0848635494731,
+  "excess_windows": [
+   {
+    "start": "2026-11-28T08:19:00+05:30",
+    "end": "2026-11-28T08:25:00+05:30",
+    "kwh": 19.800334725820747,
+    "provenance": "simulated"
+   },
+   {
+    "start": "2026-11-28T08:28:00+05:30",
+    "end": "2026-11-28T08:48:00+05:30",
+    "kwh": 59.995384052789696,
+    "provenance": "simulated"
+   }
+  ],
+  "cause_rs_per_month": 8030.804082332651,
+  "action_id": "furnace_holding:furnace_holding:2026-11-28",
+  "owner_role": "production",
+  "site_sec_kwh_per_t_good": null,
+  "baseline_site_sec_kwh_per_t_good": null,
+  "excess_basis": "Furnace kW in the holding-excess window (after the practice hold) x each minute's ToD energy rate",
+  "cause_basis": "The grouped action card's price: the latest occurrence's trailing 28-day estimate",
+  "text": "Heat 20261128-02: hold 36 min vs 7 min practice; 948 kWh, 660 kWh/t vs FG260 practice target 600; Rs 748 of holding excess on this heat, about Rs 8,031/month for the cause if it recurs.",
+  "scenario_note": "In this scenario the twin injected a mould delay; the supervisor checks the cause.",
+  "provenance": "simulated"
+ },
+ "sensitivity": {
+  "status": "pending",
+  "day": "2026-11-30",
+  "data_revision": "rc5ebbfe8bff09a4",
+  "note": "Not computed yet: GET /api/schedule/sensitivity computes it once (about 17 s) and caches it.",
+  "provenance": "modelled"
+ }
 }
