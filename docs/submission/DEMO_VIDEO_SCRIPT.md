@@ -1,6 +1,6 @@
 # UrjaLens demo video: what the film shows and where its numbers come from
 
-**Watch:** https://hemanth-chilakala.github.io/urjalens/ · length **3:35** (the form asks for 3–5 minutes) · 1080p H.264.
+**Watch:** https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing · length **3:35** (the form asks for 3–5 minutes) · 1080p H.264.
 
 - **All data in the film is simulated.** The plant (Sri Murugan Castings, Coimbatore) is fictional; every foundry number comes from the digital twin, captured with the demo clock frozen at **28 Nov 2026 20:05 IST** (data revision `rc5ebbfe8bff09a4`, commit `5ef62a7`). The only measured data shown is the public UCI Korean steel-plant dataset (scene 8).
 - **Voice:** a Microsoft neural text-to-speech voice (`en-US-AndrewNeural`, rate −6%). It is not a human recording.

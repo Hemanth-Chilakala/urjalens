@@ -1,7 +1,7 @@
 # Evaluate UrjaLens: one minute, or five
 
 **Open the live demo:** https://urjalens-516836776248.asia-south1.run.app · no login · Google Cloud Run (the first load after a quiet period can take a few seconds while the container starts).
-**If the host is slow or down:** the static evidence pack shows the same build: https://github.com/Hemanth-Chilakala/urjalens/tree/main/docs/evidence (API JSON, worksheet PDFs, screenshots at both widths, bot transcripts). The 3:35 video: https://hemanth-chilakala.github.io/urjalens/.
+**If the host is slow or down:** the static evidence pack shows the same build: https://github.com/Hemanth-Chilakala/urjalens/tree/main/docs/evidence (API JSON, worksheet PDFs, screenshots at both widths, bot transcripts). The 3:35 video: https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing.
 
 Everything in the app is a **digital twin** of a fictional Coimbatore foundry (Sri Murugan Castings: grey and SG iron, one 1.5 t crucible on a 1,200 kW medium-frequency supply, two shifts 06:00–22:00, TNERC HT Tariff I). The header says "Demo plant · simulated data", and every number carries a provenance tag: **Measured** (real meter data), **Simulated** (twin), **Modelled** (annual model or optimiser), **Assumption** (configuration).
 

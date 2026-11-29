@@ -8,7 +8,7 @@ Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challe
 
 | | |
 |---|---|
-| ▶ Demo video (3:35) | https://hemanth-chilakala.github.io/urjalens/ |
+| ▶ Demo video (3:35) | https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing |
 | Live demo (no login; clock frozen at 28 Nov 2026 20:05 IST) | https://urjalens-516836776248.asia-south1.run.app |
 | Submission documents (write-up, deck, judge guide, BOM, tariff sheet) | [`docs/submission/`](docs/submission/) |
 | Evidence pack (static fallback) | [`docs/evidence/`](docs/evidence/) |
