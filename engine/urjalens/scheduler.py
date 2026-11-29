@@ -25,7 +25,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import csc_matrix, eye, hstack, kron, tril, vstack
 
 from .annual import build_day
-from .config import DEFAULT, PlantConfig, Tariff
+from .config import DEFAULT, PlantConfig, Practices, Tariff, proposed_bands_config
 from .cycle import heat_cycle
 from .model import ScheduleResult
 from .tariff import tod_band, tod_multiplier
@@ -61,6 +61,7 @@ class ScheduleInputs:
     profile_kw: np.ndarray | None = None
     preferred_hours: tuple | None = None
     cycle: dict | None = field(default=None, repr=False)
+    mould_basis: str = ""
 
 
 def _nslots(inp: ScheduleInputs) -> int:
@@ -229,7 +230,8 @@ def check_plan(inp: ScheduleInputs, starts: Sequence[datetime | str]) -> list[st
     profile = furnace_profile_kw(inp)
     for slot in positions:
         a, b = max(0, slot), min(slots, slot + duration)
-        furnace[a:b] += profile[a - slot:b - slot]
+        if b > a:       # a heat wholly before (or after) the horizon adds no load inside it
+            furnace[a:b] += profile[a - slot:b - slot]
         if 0 <= slot + duration - 1 < slots:
             taps[slot + duration - 1] += 1
     tapped = np.cumsum(taps)
@@ -261,25 +263,33 @@ def baseline_starts_from_config(cfg: PlantConfig, day: date, n_heats: int) -> li
 def inputs_from_config(cfg: PlantConfig, day: date, *, n_heats: int | None = None,
                        kwh_per_heat: float | None = None, base_load_kw: np.ndarray | None = None,
                        pv_kw: np.ndarray | None = None, slot_minutes: int | None = None,
-                       **overrides) -> ScheduleInputs:
+                       practices: Practices | None = None, mould_sets_per_hour="config",
+                       cycle_minutes: float | None = None, **overrides) -> ScheduleInputs:
     """Build production inputs.
 
     By default the heat cycle and its per-slot profile come from the twin heat
-    physics (``cycle.heat_cycle``): p75 cycle rounded to slots, melt kW for melt
-    slots, hold kW, 0 kW tap, conserving kWh/heat. Passing ``heat_slots`` or
+    physics (``cycle.heat_cycle``): p75 cycle rounded UP to slots, melt kW for
+    melt slots, hold kW, 0 kW tap, conserving kWh/heat. Passing ``heat_slots`` or
     ``furnace_kw`` without ``profile_kw`` selects the legacy flat profile: the
     constant occupied kW is kWh/heat divided by the duration.
+
+    ``practices`` (default: after-practice ``cfg.urjalens``) supplies the static
+    non-furnace load forecast, the PF and the default kWh/heat. Mould supply is
+    its own assumption: ``mould_sets_per_hour`` (default
+    ``cfg.scheduler.mould_supply_sets_per_hour``; ``None`` = matched to the heat
+    count, n / shift hours). An explicit ``mould_rate_per_slot`` override wins.
     """
     plant = cfg.plant
+    practices = cfg.urjalens if practices is None else practices
     slot = cfg.scheduler.slot_minutes if slot_minutes is None else slot_minutes
     n = plant.heats_per_day if n_heats is None else n_heats
-    energy = cfg.urjalens.furnace_sec_kwh_per_t * plant.tonnes_per_heat if kwh_per_heat is None else kwh_per_heat
+    energy = practices.furnace_sec_kwh_per_t * plant.tonnes_per_heat if kwh_per_heat is None else kwh_per_heat
     if energy <= 0 or slot <= 0:
         raise ValueError("kwh_per_heat and slot_minutes must be positive")
     physical = not ({"heat_slots", "furnace_kw"} & set(overrides)) or "profile_kw" in overrides
     cycle = None
     if physical and "profile_kw" not in overrides:
-        hc = heat_cycle(cfg, slot, energy)
+        hc = heat_cycle(cfg, slot, energy, cycle_minutes=cycle_minutes)
         cycle = hc.to_dict()
         duration = hc.slots
         profile = np.asarray(hc.profile_kw)
@@ -294,23 +304,35 @@ def inputs_from_config(cfg: PlantConfig, day: date, *, n_heats: int | None = Non
     if slots < 1:
         raise ValueError("Horizon must contain at least one slot")
     if base_load_kw is None:
-        # Static non-furnace forecast; no circular dependence on the chosen plan.
-        loads = build_day(cfg.urjalens, cfg.loads.baseline_heat_start_hours, cfg)
+        # Static non-furnace forecast for the practices being priced; no circular
+        # dependence on the chosen plan.
+        loads = build_day(practices, cfg.loads.baseline_heat_start_hours, cfg)
         base15 = sum(value for key, value in loads.items() if key != "induction_furnace")
         # Time-weighted averages also support coarser, hourly DP-check inputs.
         edges = start + np.arange(slots + 1) * slot / 60
         cumulative = np.r_[0, np.cumsum(base15) / 4]
         base_load_kw = np.diff(np.interp(edges, np.arange(97) / 4, cumulative)) / (slot / 60)
+    rate_h = cfg.scheduler.mould_supply_sets_per_hour if mould_sets_per_hour == "config" else mould_sets_per_hour
+    hours = slots * slot / 60
+    if rate_h is None:
+        rate_h = n / hours
+        mould_basis = f"Mould supply matched to the heat count: {n} sets over {hours:g} h = {rate_h:.3f} sets/h."
+    else:
+        rate_h = float(rate_h)
+        if not np.isfinite(rate_h) or rate_h < 0:
+            raise ValueError("mould_sets_per_hour must be finite and non-negative")
+        mould_basis = (f"Mould supply {rate_h:g} sets/h, an assumption independent of the heat count "
+                       f"(0.75 = 12 heats over the 16-hour shift).")
     args = dict(day=day, slot_minutes=slot, horizon_start_hour=start, horizon_end_hour=end,
                 n_heats=n, heat_slots=duration, furnace_kw=energy / (duration * slot / 60),
                 power_supplies=plant.furnace_power_supplies, tariff=cfg.tariff,
-                power_factor=cfg.urjalens.power_factor, base_load_kw=np.asarray(base_load_kw, dtype=float),
+                power_factor=practices.power_factor, base_load_kw=np.asarray(base_load_kw, dtype=float),
                 pv_kw=pv_kw, contract_demand_kva=plant.contract_demand_kva,
                 mould_stock0=cfg.scheduler.moulds_initial_stock_heats,
-                mould_rate_per_slot=n / slots, buffer_max=cfg.scheduler.mould_buffer_max_heats,
+                mould_rate_per_slot=rate_h * slot / 60, buffer_max=cfg.scheduler.mould_buffer_max_heats,
                 baseline_starts=None, tz=plant.timezone,
                 profile_kw=None if profile is None else np.asarray(profile, dtype=float),
-                preferred_hours=tuple(preferred_start_hours(cfg, n)), cycle=cycle)
+                preferred_hours=tuple(preferred_start_hours(cfg, n)), cycle=cycle, mould_basis=mould_basis)
     args.update({k: v for k, v in overrides.items()})
     if "profile_kw" in overrides and overrides["profile_kw"] is not None:
         args["profile_kw"] = np.asarray(overrides["profile_kw"], dtype=float)
@@ -490,7 +512,9 @@ def optimise(inp: ScheduleInputs, time_limit_s: float = 10.0) -> ScheduleResult:
                               configured_violations=list(configured_violations),
                               heat_slots=int(duration),
                               peak_furnace_kwh={"reference": _peak_kwh(inp, reference) if reference else None,
-                                                "optimised": _peak_kwh(inp, starts) if starts else None})
+                                                "optimised": _peak_kwh(inp, starts) if starts else None},
+                              explanation=(plan_explanation(inp, starts, reference, saving)
+                                           if starts and reference_feasible and np.isfinite(saving) else {}))
 
     if inp.n_heats == 0:
         stock_end = inp.mould_stock0 + inp.mould_rate_per_slot * np.arange(1, slots + 1)
@@ -557,3 +581,100 @@ def optimise(inp: ScheduleInputs, time_limit_s: float = 10.0) -> ScheduleResult:
             ranges.append((int(first), order, f"{label} {start}–{end}"))
     binding = [text for _, _, text in sorted(ranges)[:6]]
     return result(status, starts, ps, cost_of_starts(inp, starts, ps), binding)
+
+
+def _band_kwh(inp: ScheduleInputs, starts) -> dict:
+    """Furnace kWh of a plan by tariff band name (slot start hour decides the band)."""
+    furnace = _furnace_load(inp, starts)
+    names = np.array([tod_band(inp.horizon_start_hour + k * inp.slot_minutes / 60, inp.tariff)
+                      for k in range(_nslots(inp))])
+    return {b: float(furnace[names == b].sum() * inp.slot_minutes / 60) for b in dict.fromkeys(names)}
+
+
+def plan_explanation(inp: ScheduleInputs, starts, reference, saving_rs: float) -> dict:
+    """Plain-language saving: starts moved out of peak and the napkin arithmetic.
+
+    For kWh billing without PV the furnace saving is exactly
+    sum over bands of (reference kWh - optimised kWh) x Rs/kWh x (multiplier - 1),
+    because both plans deliver the same furnace kWh; base load is identical in
+    both plans. Any remainder (PV self-use, kVAh/PF) is reported as "other".
+    """
+    starts = [_normalise(inp, s) for s in starts]
+    reference = [_normalise(inp, s) for s in reference]
+    in_peak = lambda values: sum(tod_band(dt.hour + dt.minute / 60, inp.tariff) == "peak" for dt in values)
+    ref, opt = _band_kwh(inp, reference), _band_kwh(inp, starts)
+    rate = inp.tariff.energy_rs_per_unit * _unit(inp)
+    kwh_heat = float(furnace_profile_kw(inp).sum() * inp.slot_minutes / 60)
+    terms, total = [], 0.0
+    for band in dict.fromkeys([*ref, *opt]):
+        moved = ref.get(band, 0.0) - opt.get(band, 0.0)
+        multiplier = float(inp.tariff.multiplier_of(band) or 1.0)
+        value = moved * rate * (multiplier - 1)
+        total += value
+        if abs(moved) > 1e-6 and multiplier != 1:
+            terms.append({"band": band, "kwh_moved_out": moved, "multiplier": multiplier, "rs": value,
+                          "text": f"{moved:,.1f} kWh out of {band} x Rs {rate:.2f} x {multiplier - 1:+.2f} = Rs {value:,.0f}"})
+    peak_moved = ref.get("peak", 0.0) - opt.get("peak", 0.0)
+    heats_moved = max(0, in_peak(reference) - in_peak(starts))
+    premium = (inp.tariff.multiplier_of("peak") or 1.0) - 1
+    napkin = (f"{heats_moved} heat start(s) moved out of peak; {peak_moved:,.1f} kWh of furnace energy leaves the "
+              f"peak band = {peak_moved / kwh_heat:.2f} heats x {kwh_heat:,.1f} kWh/heat x Rs {rate:.2f} x {premium:.2f} "
+              f"= Rs {peak_moved * rate * premium:,.0f}/day") if kwh_heat > 0 else ""
+    return {"heats_moved_out_of_peak": heats_moved, "peak_starts": {"reference": in_peak(reference), "optimised": in_peak(starts)},
+            "furnace_kwh_by_band": {"reference": ref, "optimised": opt},
+            "peak_kwh_moved": peak_moved, "heat_equivalents_moved": peak_moved / kwh_heat if kwh_heat else None,
+            "kwh_per_heat": kwh_heat, "rs_per_kwh": rate, "terms": terms,
+            "band_terms_rs": total, "other_rs": float(saving_rs - total), "saving_rs": float(saving_rs),
+            "napkin": napkin,
+            "text": (napkin + ("; " + "; ".join(t["text"] for t in terms if t["band"] != "peak") if
+                               any(t["band"] != "peak" for t in terms) else "")
+                     + (f"; other effects Rs {saving_rs - total:,.0f}" if abs(saving_rs - total) >= 0.5 else "")
+                     + ". Base load is the same in both plans.")}
+
+
+def sensitivity(cfg: PlantConfig = DEFAULT, day: date = date(2026, 11, 30), *,
+                cycles: Sequence[float] = (70, 75, 80), heats: Sequence[int] = (10, 11, 12, 13),
+                stocks: Sequence[float] = (1, 2, 3, 4), proposed_bands: bool = True,
+                base_load_kw: np.ndarray | None = None, time_limit_s: float = 10.0) -> dict:
+    """Rs/day saving against the feasible tariff-blind reference, one input at a time.
+
+    Rows: the default case; planning cycle 70/75/80 min; heat count 10-13 at the
+    fixed mould supply and, for comparison, with supply matched to the count;
+    opening mould stock; and the proposed TN peak bands (scenario, not ordered).
+    An infeasible plan or reference has ``saving_rs_day`` None and a status.
+    """
+    def run(group, label, value, case_cfg=cfg, note="", **kw):
+        try:
+            inp = inputs_from_config(case_cfg, day, base_load_kw=base_load_kw, **kw)
+        except ValueError as exc:
+            return dict(group=group, label=label, value=value, status="invalid", feasible=False,
+                        reference_feasible=False, saving_rs_day=None, note=str(exc))
+        r = optimise(inp, time_limit_s)
+        feasible = r.status in ("optimal", "time_limit")
+        saving = float(r.saving_rs) if feasible and r.reference_feasible and np.isfinite(r.saving_rs) else None
+        why = note
+        if not feasible:
+            why = (why + " " if why else "") + ("Infeasible: " + "; ".join(r.reference_violations or [])
+                                                if r.reference_violations else "Infeasible under the shift, mould, buffer and contract-demand limits")
+        return dict(group=group, label=label, value=value, status=r.status, feasible=feasible,
+                    reference_feasible=bool(r.reference_feasible), saving_rs_day=saving,
+                    heats_moved_out_of_peak=r.heats_moved_out_of_peak if saving is not None else None,
+                    peak_kwh_moved=r.explanation.get("peak_kwh_moved") if r.explanation else None,
+                    cycle_min=inp.heat_slots * inp.slot_minutes, n_heats=inp.n_heats,
+                    mould_stock0=inp.mould_stock0, mould_sets_per_hour=inp.mould_rate_per_slot * 60 / inp.slot_minutes,
+                    solve_ms=r.solve_ms, note=why.strip())
+
+    rows = [run("default", "Default (p75 rounded up)", None)]
+    rows += [run("cycle", f"Cycle {c:g} min", c, cycle_minutes=c) for c in cycles]
+    rows += [run("heats", f"{n} heats, mould supply fixed", n, n_heats=n) for n in heats]
+    rows += [run("heats_matched", f"{n} heats, mould supply matched to count", n, n_heats=n,
+                 mould_sets_per_hour=None, note="Mould supply n/16 sets/h (changes with the count)") for n in heats]
+    rows += [run("mould_stock", f"Opening mould stock {s:g}", s, mould_stock0=s) for s in stocks]
+    if proposed_bands:
+        rows.append(run("proposed_bands", "Proposed TN bands (peak 06-08, 17-24; not ordered)", None,
+                        case_cfg=proposed_bands_config(cfg), note="Scenario: proposed, not ordered (The Hindu, 28 Nov 2026)"))
+    return {"day": str(day), "rows": rows, "slot_minutes": cfg.scheduler.slot_minutes,
+            "reference": REFERENCE_METHOD, "provenance": "modelled",
+            "basis": ("Each row changes one input from the default next-day case and re-solves both the optimised plan "
+                      "and its tariff-blind feasible reference. Saving = reference cost - optimised cost, energy charges "
+                      "only (base load included in both).")}

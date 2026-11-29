@@ -53,24 +53,44 @@ class TwinDataset:
 _PLAN_CACHE: dict = {}
 
 
-def scheduler_plan_minutes(cfg: PlantConfig, n_heats: int) -> list[int]:
-    """Start minutes of the scheduler's MILP plan for ``n_heats`` (cached per count).
+def scheduler_plan_info(cfg: PlantConfig, n_heats: int) -> dict:
+    """The scheduler's MILP plan for ``n_heats`` as the twin uses it (cached per count).
 
     Uses the static base-load forecast and the planning heat cycle, so the twin
-    follows the same plan the Scheduler page shows for a typical day.
+    follows the same plan the Scheduler page shows for a typical day. The twin's
+    moulding line is planned for that day's heat count (mould supply matched to
+    the count). A count that does not fit the nominal planning cycle in the shift
+    (13 x 75 min > 16 h) is planned with the longest whole-slot cycle that fits;
+    the twin's real heats keep their physical length and may overrun.
     """
     from .scheduler import inputs_from_config, optimise
     key = (repr(cfg), n_heats)
     if key not in _PLAN_CACHE:
-        inp = inputs_from_config(cfg, date(2026, 11, 2), n_heats=n_heats)
-        inp.baseline_starts = []          # the twin needs the plan only, not a reference
-        result = optimise(inp, time_limit_s=5.0)
+        def solve(cycle_minutes=None):
+            inp = inputs_from_config(cfg, date(2026, 11, 2), n_heats=n_heats, mould_sets_per_hour=None,
+                                     cycle_minutes=cycle_minutes)
+            inp.baseline_starts = []          # the twin needs the plan only, not a reference
+            return inp, optimise(inp, time_limit_s=5.0)
+        inp, result = solve()
+        fallback = None
+        if (result.status not in ("optimal", "time_limit") or len(result.starts) != n_heats) and n_heats > 0:
+            slot = cfg.scheduler.slot_minutes
+            horizon = (cfg.plant.shift_end_hour - cfg.plant.shift_start_hour) * 60
+            fallback = (horizon // n_heats) // slot * slot
+            if fallback > 0:
+                inp, result = solve(fallback)
         if result.status not in ("optimal", "time_limit") or len(result.starts) != n_heats:
             raise ValueError(f"No feasible scheduler plan for {n_heats} heats")
-        _PLAN_CACHE[key] = [pd.Timestamp(s).hour * 60 + pd.Timestamp(s).minute for s in result.starts]
+        _PLAN_CACHE[key] = {"minutes": [pd.Timestamp(s).hour * 60 + pd.Timestamp(s).minute for s in result.starts],
+                            "cycle_min": inp.heat_slots * inp.slot_minutes, "fallback_cycle_min": fallback}
         if len(_PLAN_CACHE) > 64:
             _PLAN_CACHE.pop(next(iter(_PLAN_CACHE)))
-    return list(_PLAN_CACHE[key])
+    return dict(_PLAN_CACHE[key])
+
+
+def scheduler_plan_minutes(cfg: PlantConfig, n_heats: int) -> list[int]:
+    """Start minutes of the scheduler's MILP plan for ``n_heats`` (see ``scheduler_plan_info``)."""
+    return list(scheduler_plan_info(cfg, n_heats)["minutes"])
 
 
 def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDataset:
@@ -310,3 +330,71 @@ def generate(cfg: PlantConfig = DEFAULT, end_date: date | None = None) -> TwinDa
         pd.DataFrame(logs, columns=HEAT_LOG_COLUMNS), pd.DataFrame(truth, columns=TRUTH_COLUMNS),
         pd.DataFrame(events, columns=EVENT_COLUMNS),
         pd.DataFrame(phases, columns=("date", "day_index", "phase", "measures_active")), cfg)
+
+
+def phase_statistics(ds: TwinDataset, nominal_cycle_min: float | None = None) -> dict:
+    """Per-phase production disclosure for the twin (simulated ground truth).
+
+    Per production day: heats, liquid tonnes and good tonnes at the ASSUMED
+    casting yield; counts of heat starts before the shift and power-off after
+    it; mean hold minutes; and heats whose power-on time plus the mean tap time
+    exceeds the nominal planning cycle. Reads the twin's truth heats, so it
+    describes the generated history, not a measurement.
+    """
+    from .cycle import heat_cycle
+    cfg = ds.cfg
+    p, t = cfg.plant, cfg.twin
+    nominal = heat_cycle(cfg).minutes if nominal_cycle_min is None else float(nominal_cycle_min)
+    tap = float(np.mean(t.tap_off_min_range))
+    truth = ds.truth_heats.copy()
+    phase_of = ds.phases.set_index("date").phase
+    truth["phase"] = truth.date.map(phase_of)
+    start_min = truth.start.dt.hour * 60 + truth.start.dt.minute
+    end_local = truth.end
+    end_min = (end_local - end_local.dt.normalize()).dt.total_seconds() / 60
+    end_min = end_min.where(end_local.dt.normalize() == truth.start.dt.normalize(), 1440 + end_min)
+    duration = (truth.end - truth.start).dt.total_seconds() / 60
+    rows = {}
+    for phase in ("baseline", "adoption", "reporting"):
+        mask = truth.phase == phase
+        dates = ds.phases.loc[ds.phases.phase == phase, "date"]
+        production_days = int(pd.Series(dates).map(lambda d: pd.Timestamp(d).day_of_week not in p.weekly_off_days).sum())
+        h = truth.loc[mask]
+        liquid = float(h.tonnes_tapped.sum())
+        rows[phase] = {
+            "days": int(len(dates)), "production_days": production_days, "heats": int(len(h)),
+            "heats_per_day": len(h) / production_days if production_days else None,
+            "liquid_t_per_day": liquid / production_days if production_days else None,
+            "good_t_per_day": liquid * p.casting_yield / production_days if production_days else None,
+            "starts_before_shift": int((start_min[mask] < p.shift_start_hour * 60).sum()),
+            "ends_after_shift": int((end_min[mask] > p.shift_end_hour * 60).sum()),
+            "mean_hold_min": float(h.hold_min.mean()) if len(h) else None,
+            "heats_over_nominal_cycle": int((duration[mask] + tap > nominal).sum()),
+        }
+    return {"phases": rows, "nominal_cycle_min": nominal, "casting_yield": p.casting_yield,
+            "yield_label": f"good tonnes at an assumed {p.casting_yield:.0%} casting yield (not measured)",
+            "shift": f"{p.shift_start_hour:02d}:00-{p.shift_end_hour:02d}:00",
+            "over_cycle_rule": f"power-on minutes + mean tap {tap:g} min > nominal cycle {nominal:g} min",
+            "wording": "Production-adjusted on the twin, with the same assumed yield.",
+            "provenance": "simulated"}
+
+
+def demo_heat(ds: TwinDataset, heat_no: str | None = None) -> dict | None:
+    """The scripted long-hold demo heat (H2 on the last production day) from the truth log."""
+    events = ds.events.loc[ds.events.type == "long_holding"]
+    if heat_no is None:
+        if events.empty:
+            return None
+        last = events.sort_values("start").iloc[-1]
+        match = ds.truth_heats.loc[ds.truth_heats.melt_end == last.start]
+    else:
+        match = ds.truth_heats.loc[ds.truth_heats.heat_no == heat_no]
+    if match.empty:
+        return None
+    heat = match.iloc[0]
+    target = ds.cfg.heat_targets.practice_sec_kwh_per_t.get(heat.grade)
+    return {"heat_no": heat.heat_no, "grade": heat.grade, "start": heat.start.isoformat(),
+            "melt_end": heat.melt_end.isoformat(), "end": heat.end.isoformat(), "hold_min": float(heat.hold_min),
+            "kwh": float(heat.kwh), "kwh_hold": float(heat.kwh_hold), "tonnes": float(heat.tonnes_tapped),
+            "sec_kwh_per_t": float(heat.kwh / heat.tonnes_tapped), "practice_target_kwh_per_t": target,
+            "provenance": "simulated"}

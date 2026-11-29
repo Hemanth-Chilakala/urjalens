@@ -199,3 +199,91 @@ def test_coverage_gate_lists_exclusions():
     assert "94.0%" in excluded[0]["reason"] and "tonnage" in excluded[1]["reason"]
     empty_mask, none = coverage_gate(df.iloc[:0])
     assert len(empty_mask) == 0 and none == []
+
+
+# ---------------------------------------------------------------- R2-D11
+
+def _daily(n=40):
+    df, _ = synthetic(n=n)
+    df["coverage"] = 1.0
+    df["kwh_furnace"] = np.where(df.production_day, df.liquid_t * 600, 0.0)
+    df["heat_kwh"] = df.kwh_furnace
+    df["heats_matched"] = df.heats
+    df["cost_rs"] = df.kwh * 7.5
+    df["phase"] = np.where(np.arange(n) < n // 2, "baseline", "reporting")
+    return df
+
+
+@pytest.mark.parametrize("change, code", [
+    (dict(liquid_t=0.0), "no_tonnage"),                 # zero tonnes on a production day
+    (dict(liquid_t=np.nan), "no_tonnage"),
+    (dict(heats=0, heats_matched=0), "no_heats_detected"),
+    (dict(kwh_furnace=np.nan), "no_furnace_energy"),     # missing numerator/denominator: fail, not pass
+    (dict(heat_kwh=np.nan), "heat_energy_gap"),
+    (dict(heats_matched=np.nan), "heat_log_gap"),
+    (dict(kwh=0.0), "nonpositive_kwh"),
+    (dict(kwh=np.nan), "nonpositive_kwh"),
+])
+def test_gate_rejects_nonfinite_and_nonpositive_inputs(change, code):
+    df = _daily()
+    i = int(np.flatnonzero(df.production_day)[0])
+    for column, value in change.items():
+        df.loc[i, column] = value
+    mask, excluded = coverage_gate(df)
+    assert not mask[i] and excluded[0]["code"] == code and excluded[0]["phase"] == "baseline"
+    assert excluded[0]["check"] in ("meter", "heat-data")
+
+
+def test_exclusion_summary_text():
+    from urjalens.mv import exclusion_summary
+    excluded = ([{"phase": "baseline", "code": "meter_coverage", "check": "meter"}] * 2
+                + [{"phase": "adoption", "code": "heat_log_gap", "check": "heat-data"}] * 2
+                + [{"phase": "reporting", "code": "heat_log_gap", "check": "heat-data"}] * 3)
+    s = exclusion_summary(excluded)
+    assert s["text"] == "7 days excluded by meter or heat-data checks (3 in reporting)"
+    assert s["by_phase"] == {"baseline": 2, "adoption": 2, "reporting": 3}
+    assert s["by_reason"] == {"meter_coverage": 2, "heat_log_gap": 5}
+
+
+def test_lag1_uses_calendar_adjacent_pairs_and_all_vifs_are_listed():
+    df, noise = synthetic(n=120)
+    keep = np.ones(len(df), dtype=bool)
+    keep[::5] = False                                   # drop every fifth day
+    model = fit_baseline(df.loc[keep], try_extra=())
+    frame = df.loc[keep].reset_index(drop=True)
+    x = np.column_stack([np.ones(len(frame)), frame.liquid_t, frame.production_day])
+    residual = frame.kwh.to_numpy() - x @ np.linalg.lstsq(x, frame.kwh.to_numpy(), rcond=None)[0]
+    days = pd.to_datetime(frame.date)
+    adjacent = np.flatnonzero(np.diff(days.to_numpy()) == np.timedelta64(1, "D"))
+    assert model.lag1_pairs == len(adjacent) < len(frame) - 1
+    assert model.rho == pytest.approx(np.corrcoef(residual[adjacent], residual[adjacent + 1])[0, 1])
+    assert model.rho_method == "calendar-adjacent days"
+    assert set(model.vif) == {"liquid_t", "production_day"} and all(v >= 1 for v in model.vif.values())
+
+
+def test_chronological_holdout_and_gated_path():
+    from urjalens.mv import chronological_holdout, gated_savings
+    df = _daily(80)
+    base = df.loc[df.phase == "baseline"]
+    h = chronological_holdout(base, test_days=10)
+    assert h["status"] == "ok" and h["train_days"] == 30 and h["test_days"] == 10
+    train = fit_baseline(base.iloc[:30], try_extra=())
+    err = base.kwh.iloc[30:].to_numpy() - predict(train, base.iloc[30:]).to_numpy()
+    assert h["out_of_sample_cv"] == pytest.approx(np.sqrt(np.mean(err ** 2)) / base.kwh.iloc[30:].mean())
+    assert h["out_of_sample_bias"] == pytest.approx(err.sum() / base.kwh.iloc[30:].sum())
+    df.loc[df.phase == "reporting", "kwh"] *= 0.9
+    out = gated_savings(df)
+    assert out["status"] == "ok" and out["holdout"]["status"] == "ok"
+    v = out["verified"]
+    assert out["kwh_range_90"]["low"] == pytest.approx(v["avoided_kwh"] - v["absolute_uncertainty_kwh_90"])
+    assert out["kwh_range_90"]["high"] == pytest.approx(v["avoided_kwh"] + v["absolute_uncertainty_kwh_90"])
+    assert out["kwh_band_90"]["relative"] == pytest.approx(v["fractional_uncertainty_90"])
+    assert not any("rs" in k and "band" in k for k in v)                 # no rupee relative band
+    # Explicit insufficient-data status, never an exception.
+    assert gated_savings(df.iloc[:3])["status"] == "insufficient_data"
+    none = df.loc[df.phase == "baseline"]
+    assert gated_savings(none)["reason"].startswith("No complete reporting-period day")
+    with pytest.raises(ValueError, match="non-positive kWh"):
+        bad = df.loc[df.phase == "reporting"].copy()
+        bad.iloc[0, bad.columns.get_loc("kwh")] = 0.0
+        verify_savings(fit_baseline(df.loc[df.phase == "baseline"], try_extra=()), bad, 8)

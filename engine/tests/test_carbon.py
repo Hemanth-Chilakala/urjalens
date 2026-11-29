@@ -43,17 +43,21 @@ def test_mass_energy_allocation_and_cbam():
     assert e.scope2_t.sum() == pytest.approx(420 * .675 / 1000)
     assert e.scope1_t.sum() == pytest.approx(.15)
     # CBAM precursors are CBAM goods only (pig iron); FeSi/FeSiMg are other upstream.
-    assert e.precursor_t.sum() == pytest.approx(3 / (1 - MELT_LOSS_SHARE) * (.13 * 1.9))
-    assert e.other_upstream_t.sum() == pytest.approx(3 / (1 - MELT_LOSS_SHARE) * (.02 * 4))
+    # R2-D13: each grade has its own assumed mix (FG260 pig iron 8%, SG500-7 25%).
+    charge = 1 / (1 - MELT_LOSS_SHARE)
+    # Pig iron carries the EU default for CN 7201 from India (2.530 t CO2e/t).
+    assert e.precursor_t.tolist() == pytest.approx([1 * charge * .08 * 2.53, 2 * charge * .25 * 2.53])
+    assert e.other_upstream_t.tolist() == pytest.approx([1 * charge * .02 * 4, 2 * charge * .03 * 4])
     assert e.cbam_embedded_t.sum() == pytest.approx(e.scope1_t.sum() + e.precursor_t.sum())
     assert e.total_t.sum() == pytest.approx(e.cbam_embedded_t.sum() + e.other_upstream_t.sum() + e.scope2_t.sum())
-    assert e.t_co2_per_t_good.iloc[0] == pytest.approx(e.t_co2_per_t_good.iloc[1])
+    assert e.t_co2_per_t_good.iloc[1] > e.t_co2_per_t_good.iloc[0]       # SG carries more pig iron
 
 
 def test_returns_zero_even_if_a_nonzero_factor_is_supplied():
     heats, readings = synthetic_period()
-    mix = {**DEFAULT.carbon.charge_mix, "foundry_returns": (.30, 99)}
-    cfg = replace(DEFAULT, carbon=replace(DEFAULT.carbon, charge_mix=mix))
+    mixes = {g: {**m, "foundry_returns": (m["foundry_returns"][0], 99)}
+             for g, m in DEFAULT.carbon.charge_mix_by_grade.items()}
+    cfg = replace(DEFAULT, carbon=replace(DEFAULT.carbon, charge_mix_by_grade=mixes))
     assert heat_emissions(heats, readings, cfg).precursor_t.sum() == pytest.approx(heat_emissions(heats, readings).precursor_t.sum())
 
 
@@ -141,7 +145,7 @@ def test_passport_pdf_and_sample():
 
 def test_products_per_grade_and_other_upstream():
     assert [(p["key"], p["cn_code"], p["grade"]) for p in products()] == [
-        ("sg_fitting", "7307 19", "SG500-7"), ("grey_fitting", "7307 11", "FG260")]
+        ("sg_fitting", "7307 19 10", "SG500-7"), ("grey_fitting", "7307 11 90", "FG260")]
     assert all(p["cbam_covered"] for p in products())
     heats, readings = synthetic_period()
     sg = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07")
@@ -149,8 +153,9 @@ def test_products_per_grade_and_other_upstream():
     # Each worksheet carries only its grade's heats (one each here).
     assert sg.good_t == pytest.approx(2 * DEFAULT.plant.casting_yield)
     assert grey.good_t == pytest.approx(1 * DEFAULT.plant.casting_yield)
-    assert sg.product.startswith("Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19")
-    assert grey.product.startswith("Grey-iron pipe fitting, CN 7307 11")
+    assert sg.product.startswith("Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10")
+    assert grey.product.startswith("Grey-iron pipe fitting, CN 7307 11 90")
+    assert sg.cn_note == "classification to be confirmed by a customs broker"
     assert "malleable" not in sg.product.lower()
     for p in (sg, grey):
         assert p.title == "Illustrative supplier emissions worksheet"
@@ -180,3 +185,52 @@ def test_auxiliary_energy_is_allocated_within_each_month():
     assert e.month.tolist() == ["2025-01", "2025-02"]
     assert e.kwh_aux_alloc.tolist() == pytest.approx([144, 144])
     assert e.scope1_t.tolist() == pytest.approx([.15, .15])
+
+
+def test_grade_mix_lever_defaults_inventory_and_pin():
+    from urjalens.carbon import closed_day_period, pig_iron_lever
+    heats, readings = synthetic_period()
+    sg = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07", data_revision="rev-1")
+    grey = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07", product_key="grey_fitting")
+    assert sg.precursor_t_co2_per_t > grey.precursor_t_co2_per_t
+    assert sg.charge_mix["shares"] == {"steel_scrap": .40, "foundry_returns": .32, "pig_iron": .25, "ferroalloys": .03}
+    assert "replace with the logged charge sheet" in sg.charge_mix["label"]
+    assert "CN 7201" in sg.charge_mix["pig_iron_ef_note"] and "verified actual" in sg.charge_mix["pig_iron_ef_note"]
+    lever = pig_iron_lever(DEFAULT, "SG500-7")
+    assert lever["t_co2_per_t_good"] == pytest.approx(0.10 * 2.53 / ((1 - MELT_LOSS_SHARE) * 0.65))
+    d = sg.default_comparison
+    # EU default for India (Commission default-values file v2): 3.859 for both codes.
+    assert d["default_t_co2e_per_t"] == 3.859 and grey.default_comparison["default_t_co2e_per_t"] == 3.859
+    assert d["default_with_markup_t_co2e_per_t"] == pytest.approx(3.859 * 1.10)
+    assert d["free_allocation_adjustment"] == 0.975 and d["importer_threshold_t_per_year"] == 50
+    assert d["certificate_sales_from"] == "2027-02-01" and d["first_declaration_by"] == "2027-09-30"
+    assert d["caveat"] == "Actual values need verification; this worksheet is not one."
+    assert "EU CBAM default value for India" in d["source"] and "2026/1740" in d["source"]
+    assert d["jurisdiction"] == "EU, country of origin India"
+    assert [i["source"] for i in sg.direct_inventory][0] == "LPG ladle preheat"
+    assert any(not i["included"] for i in sg.direct_inventory)
+    # Pinning: the revision enters the passport id; the same inputs give the same id.
+    again = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07", data_revision="rev-1")
+    other = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07", data_revision="rev-2")
+    assert sg.passport_id == again.passport_id != other.passport_id
+    assert closed_day_period("2026-11-28T20:05:00+05:30", 30) == (
+        pd.Timestamp("2026-10-29", tz="Asia/Kolkata"), pd.Timestamp("2026-11-28", tz="Asia/Kolkata"))
+    assert "CEA CO2 Baseline Database v22.0, Table S" in sg.grid_ef_source and "verify" not in sg.grid_ef_source
+    text = _pdf_text(passport_pdf(sg))
+    assert b"3.859" in text and b"mark-up" in text
+
+
+def test_auxiliary_energy_of_a_month_without_matched_heats_is_unallocated():
+    index = pd.date_range("2025-01-31", periods=2 * 1440, freq="min", tz="Asia/Kolkata", name="ts")
+    readings = pd.DataFrame(0.0, index=index, columns=ALL_COLUMNS)
+    readings["incomer_kw"] = 6.0
+    readings.loc[index[600:660], ["furnace", "incomer_kw"]] = [60, 66]
+    heats = pd.DataFrame([
+        {"heat_id": "a", "start": index[600], "melt_end": index[650], "end": index[660], "kwh": 60., "kwh_melt": 60.,
+         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 1., "sec_kwh_per_t": 60.},
+    ], columns=HEAT_COLUMNS)
+    p = passport(heats, readings, DEFAULT, "2025-01-31", "2025-02-02")
+    assert p.coverage["unallocated_months"] == ["2025-02"]
+    assert p.coverage["aux_kwh_unallocated"] == pytest.approx(144)
+    assert p.coverage["aux_kwh_total"] == pytest.approx(288)
+    assert "Unallocated auxiliary energy" in " ".join(p.notes)

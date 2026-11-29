@@ -55,6 +55,10 @@ def test_finding_bodies_name_the_cost_period(findings):
     for finding in findings:
         if finding.detective == "max_demand":
             assert "demand-charge risk if repeated" in finding.body and "avoidable" not in finding.body
+        elif finding.detective == "power_factor":
+            # TN kWh billing: PF is priced on the month's PF (para 3.1.1.6), not per day.
+            assert f"{rupees(finding.rs_per_month)}/month at month PF" in finding.body
+            assert finding.params["pricing"] == "monthly"
         else:
             assert f"{rupees(finding.params['rs_per_occurrence'])} today" in finding.body
     pf = next(f for f in findings if f.detective == "power_factor")
@@ -283,12 +287,23 @@ def test_pf_finding_is_info_with_no_tn_charge_above_threshold(twin, detected):
     f = next(f for f in run_detectives(r, detected.iloc[:0], twin.cfg, day, day+pd.Timedelta(days=1)) if f.detective == "power_factor")
     assert f.rs_per_month == 0 and f.severity == "info"
     assert "no TN charge until PF < 0.90" in f.body
+    # One bad day does not breach the MONTHLY threshold: still Rs 0 information.
     r.loc[r.index >= day, "incomer_kvar"] = 100*np.tan(np.arccos(.85))
+    one_day = next(f for f in run_detectives(r, detected.iloc[:0], twin.cfg, day, day+pd.Timedelta(days=1)) if f.detective == "power_factor")
+    assert one_day.rs_per_month == 0 and one_day.params["month_pf"] > 0.9
+    # A whole month at PF 0.86: projected month energy charge x 4 points x 1% (para 3.1.1.6).
+    month_start = day.replace(day=1)
+    r.loc[r.index >= month_start, "incomer_kvar"] = 100*np.tan(np.arccos(.86))
     low = next(f for f in run_detectives(r, detected.iloc[:0], twin.cfg, day, day+pd.Timedelta(days=1)) if f.detective == "power_factor")
-    # Day energy charge x 1% per 0.01 below 0.90 (PF 0.85: 5%).
-    rates = rate_rs_per_kvah(r.loc[r.index >= day].index, twin.cfg.tariff)
-    energy = float((100 * rates).sum() / 60)
-    assert low.params["rs_per_occurrence"] == pytest.approx(energy * .05, rel=1e-3)
+    rates = rate_rs_per_kvah(r.loc[(r.index >= month_start) & (r.index < day + pd.Timedelta(days=1))].index, twin.cfg.tariff)
+    projected = float((100 * rates).sum() / 60) * day.days_in_month / day.day
+    assert low.params["month_pf"] == pytest.approx(0.86, abs=1e-6)
+    assert low.rs_per_month == pytest.approx(projected * .04, rel=1e-3)
+    assert low.rs_per_month == low.params["rs_per_occurrence"]          # monthly: no recurrence multiplier
+    # 0.80 for the month: 10 points x 1.5% = 15% (the tier applies to the whole deficit).
+    r.loc[r.index >= month_start, "incomer_kvar"] = 100*np.tan(np.arccos(.80))
+    tier = next(f for f in run_detectives(r, detected.iloc[:0], twin.cfg, day, day+pd.Timedelta(days=1)) if f.detective == "power_factor")
+    assert tier.rs_per_month == pytest.approx(projected * .15, rel=1e-3)
 
 
 def test_spike_risk_is_priced_against_the_floor(twin, findings):
@@ -346,12 +361,64 @@ def test_grouping_and_totals_do_not_double_count(findings):
     for card in cards:
         members = [d for d in dicts if d["root_cause"] == card["root_cause"]]
         assert card["occurrences"] == len(members) and sorted(card["group_ids"]) == sorted(d["id"] for d in members)
-        assert card["rs_per_month"] == pytest.approx(max(d["rs_per_month"] for d in members))
+        # One fixed trailing price per cause: the latest occurrence's, with its own params.
+        latest = max(members, key=lambda d: (d["evidence"][0]["start"], d["id"]))
+        assert card["rs_per_month"] == pytest.approx(latest["rs_per_month"])
+        assert card["params"]["rs_per_month"] == pytest.approx(card["rs_per_month"])
         assert card["first_seen"] <= card["last_seen"]
     totals = group_totals(cards)
     assert totals["opportunity_rs_per_month"] == pytest.approx(
         sum(c["rs_per_month"] for c in cards if c["kind"] == "opportunity"))
+    assert totals["opportunity_root_causes"] + totals["risk_root_causes"] + totals["information_items"] == totals["root_causes"]
+    assert totals["text"].startswith(f"{totals['opportunity_root_causes']} opportunity root cause")
     assert totals["risk_rs_per_month"] == pytest.approx(sum(c["rs_per_month"] for c in cards if c["kind"] == "risk"))
     assert totals["opportunity_rs_per_month"] < sum(d["rs_per_month"] for d in dicts if d["kind"] == "opportunity")
     done = [dict(c, status="done") if c["kind"] == "risk" else c for c in cards]
     assert group_totals(done)["risk_rs_per_month"] == 0
+
+
+def test_same_price_in_24h_and_30d_views(twin, detected):
+    end = twin.readings.index[-1] + pd.Timedelta(minutes=1)
+    day = twin.readings.index[-1].normalize()
+    short = group_findings([f.to_dict() for f in run_detectives(twin.readings, detected, twin.cfg, day, end)])
+    long = group_findings([f.to_dict() for f in run_detectives(twin.readings, detected, twin.cfg, end - pd.Timedelta(days=30), end)])
+    by_cause = {c["root_cause"]: c for c in long}
+    assert short
+    for card in short:
+        assert card["rs_per_month"] == pytest.approx(by_cause[card["root_cause"]]["rs_per_month"])
+
+
+def test_hold_evidence_names_the_heat_and_its_own_sec(twin, detected, findings):
+    hold = [f for f in findings if f.detective == "furnace_holding"]
+    assert hold
+    f = hold[-1]
+    assert f.params["alert_hold_min"] == pytest.approx(17.5) and f.params["flag_hold_min"] == 15
+    assert "inbox" in f.params["thresholds"]["inbox_purpose"].lower() and "flag" in f.params["thresholds"]["flag_purpose"].lower()
+    ev = f.evidence[0]
+    assert ev.heat_id and ev.detail.startswith(f"Heat {ev.heat_id}")
+    heat = detected.loc[detected.heat_id == ev.heat_id].iloc[0]
+    if pd.notna(heat.sec_kwh_per_t):
+        assert ev.meta["sec_kwh_per_t"] == pytest.approx(heat.sec_kwh_per_t)
+        assert ev.meta["practice_target_kwh_per_t"] == twin.cfg.heat_targets.practice_sec_kwh_per_t[heat.grade]
+    assert "matched SEC" not in ev.detail                       # period averages live in a separate summary
+    assert f.params["period_summary"]["note"].startswith("Window averages")
+
+
+def test_leak_is_labelled_an_electrical_proxy(findings):
+    leak = next(f for f in findings if f.detective == "compressor_leak")
+    assert leak.params["measurement"] == "electrical proxy (no airflow measured)"
+    assert "proxy" in leak.title.lower() and "electrical proxy" in leak.params["basis"]
+
+
+def test_demand_risk_compares_the_same_days_other_blocks(twin, detected):
+    r = _quiet_meter(twin)
+    day = r.index[-1].normalize()
+    r["incomer_kvar"] = 0.
+    first = (r.index >= day + pd.Timedelta(hours=9)) & (r.index < day + pd.Timedelta(hours=9, minutes=15))
+    spike = (r.index >= day + pd.Timedelta(hours=12)) & (r.index < day + pd.Timedelta(hours=12, minutes=15))
+    r.loc[first, "incomer_kw"] = 1780.
+    r.loc[spike, "incomer_kw"] = 1820.
+    f = next(f for f in run_detectives(r, detected.iloc[:0], twin.cfg, day, day + pd.Timedelta(days=1)) if f.detective == "max_demand")
+    # Removing the 1,820 kVA block leaves the same day's 1,780 kVA block as the MD.
+    assert f.params["same_day_other_block_kva"] == pytest.approx(1780)
+    assert f.rs_per_month == pytest.approx((1820 - 1780) * 608)

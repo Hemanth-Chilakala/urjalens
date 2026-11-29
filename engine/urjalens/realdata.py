@@ -104,6 +104,14 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
     shift_value = float((billed[peak] * (rates[peak] - target_rate)).sum() * annual)
     pf_month = pd.DataFrame({"kwh": p, "kvah": kvah, "rs": billed * rates}, index=df.index.strftime("%Y-%m")).groupby(level=0).sum()
     pf_penalty = float(sum(cfg.tariff.pf_penalty_rs(r.rs, r.kwh / r.kvah if r.kvah else np.nan) for r in pf_month.itertuples()))
+    billing_pf = total / float(kvah.sum()) if kvah.sum() else None
+    share_at_pf = cfg.tariff.pf_penalty_share(billing_pf) if billing_pf is not None else None
+    deficit = (round((cfg.tariff.pf_penalty_below - billing_pf) / 0.01, 1)
+               if billing_pf is not None and cfg.tariff.pf_penalty_below and billing_pf < cfg.tariff.pf_penalty_below else 0.0)
+    rule_text = (f"PF {billing_pf:.3f}: {deficit:g} points below {cfg.tariff.pf_penalty_below:.2f} x "
+                 f"{(share_at_pf / deficit if deficit else 0):.1%} = {share_at_pf:.2%} of consumption charges "
+                 "(T.O. 6 of 2025 para 3.1.1.6 tiers)" if billing_pf is not None and cfg.tariff.pf_penalty_below
+                 else "No PF rule in this tariff")
     month = df.index.strftime("%Y-%m")
     monthly = pd.DataFrame({"kw": kw, "kva": kva, "kwh": p}, index=month).groupby(level=0).agg(
         max_kw=("kw", "max"), max_kva=("kva", "max"), kwh=("kwh", "sum"))
@@ -143,6 +151,8 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
                          "kvah_penalty_basis": "What kVAh billing would add versus PF 0.99 at the configured rates (illustrative).",
                          "pf_penalty_rs_yr": pf_penalty * annual,
                          "pf_penalty_basis": f"{cfg.tariff.name} PF rule on each month's PF; observed months, annualised.",
+                         "pf_penalty_share_at_billing_pf": share_at_pf,
+                         "pf_penalty_rule_text": rule_text,
                          "reference_pf": .99},
         "tod": {"peak_kwh_share": float(p[peak].sum() / total) if total else 0.0,
                 "shift_10pct_saving_rs_yr": .1 * shift_value,
@@ -160,6 +170,8 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
                    "monthly_kwh": [{"month": str(k), "kwh": float(v)} for k, v in monthly.kwh.items()]},
         "assumptions": [
             "Measured Korean steel-plant data; Indian ToD/kVAh/demand costs are illustrative tariff counterfactuals, not actual bills.",
+            "No production variable was available in the dataset; the daily M&V fit's CV(RMSE) is the training (in-sample) value.",
+            f"PF counterfactual: {rule_text}.",
             "Net reactive block energy = lag minus lead. Apparent energy = hypot(kWh, net kvarh); sub-block timing is unavailable.",
             "Energy-weighted billing PF is total kWh / total kVAh; arithmetic kWh-weighted interval PF is reported separately.",
             f"Shifting moves peak-band energy to the {target_band}-band rate of {cfg.tariff.name} and assumes feasible rescheduling; no demand or production effect claimed.",
@@ -167,6 +179,39 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
             "Night [00,05), weekends and configured off-shift hours are heuristic non-production periods; always-on above global p10 is not verified avoidable waste.",
             "Partial-sample energy/costs annualised by 8760/observed block-hours. Monthly demand charges are for observed months, not annualised.",
             "UCI PF percentages are converted to fractions; diagnostics reconstruct PF from active and net reactive energy."]}
+
+
+UCI_TRAIN_DAYS = 270
+UCI_FIT_WORDING = ("No production variable was available in the dataset, so the daily model uses weekday and "
+                   "load-type minutes only; without production data the Korean fit missed our criterion.")
+
+
+def uci_mv(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT, train_days: int = UCI_TRAIN_DAYS) -> dict:
+    """Daily M&V fit on the UCI data with a chronological holdout (no savings claim).
+
+    Features: weekday plus each load-type minute column that keeps the design
+    full rank (Light_Load omitted: minutes sum to 1440). Fit on the first
+    ``train_days`` days; the rest are the held-out test. The reported CV(RMSE)
+    is the training (in-sample) value; the holdout CV is out-of-sample.
+    """
+    from dataclasses import asdict
+    from .mv import chronological_holdout, fit_baseline, verify_savings
+    df = load_uci_steel() if df is None else df
+    ud = uci_daily(df)
+    features = ["weekday"]
+    for candidate in [c for c in ud if c.endswith("_minutes") and not c.startswith("Light")]:
+        x = np.column_stack([np.ones(train_days), ud.iloc[:train_days][[*features, candidate]].to_numpy(float)])
+        if np.linalg.matrix_rank(x) == x.shape[1]:
+            features.append(candidate)
+    model = fit_baseline(ud.iloc[:train_days], features=features, try_extra=())
+    verified = verify_savings(model, ud.iloc[train_days:], cfg.tariff.energy_rs_per_unit)
+    holdout = chronological_holdout(ud, features=features, test_days=len(ud) - train_days)
+    holdout["provenance"] = "measured"
+    return {**asdict(model), "verified": verified, "holdout": holdout, "provenance": "measured",
+            "wording": UCI_FIT_WORDING,
+            "cv_rmse_label": f"Training CV(RMSE) {model.cv_rmse:.1%} (in-sample, first {train_days} days)",
+            "note": (f"Chronological first {train_days} days fitted; remaining days evaluated. "
+                     "No intervention or causal savings claim.")}
 
 
 def uci_daily(df: pd.DataFrame) -> pd.DataFrame:

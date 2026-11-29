@@ -7,7 +7,8 @@ from typing import Callable
 
 import numpy as np
 
-from .annual import _heat_hours, _summary, baseline_heat_hours, bill_from_profiles, evaluate
+from .annual import (MC_MULTIPLIER_BUCKET, MC_SEC_BUCKET, _heat_hours, _summary, baseline_heat_hours,
+                     bill_from_profiles, evaluate)
 from .config import DEFAULT, PlantConfig
 
 PARAM_LABELS = {
@@ -20,7 +21,7 @@ PARAM_LABELS = {
 }
 
 
-def _evaluator(cfg: PlantConfig) -> Callable[[dict[str, float]], dict]:
+def _evaluator(cfg: PlantConfig, bucket: bool = True) -> Callable[[dict[str, float]], dict]:
     """Cache invariant baseline profiles, re-pricing them at each draw's tariff."""
     baseline = evaluate(cfg.baseline, baseline_heat_hours(cfg), cfg)
     prod, idle = baseline["_profile_prod"], baseline["_profile_idle"]
@@ -43,20 +44,19 @@ def _evaluator(cfg: PlantConfig) -> Callable[[dict[str, float]], dict]:
         varied = cfg.with_tariff(peak_multiplier=values["peak_multiplier"])
         # PF, scheduling and switch-off/interlock booleans are one-off adopted fixes.
         before = {**baseline, **bill_from_profiles(prod, idle, cfg.baseline.power_factor, varied)}
-        final = evaluate(after, _heat_hours(varied, after), varied)
+        # Plans are solved on canonical bucketed inputs (SEC 5 kWh/t, multipliers
+        # 0.05) and priced with the draw's exact SEC and tariff; bucket=False solves exactly.
+        final = evaluate(after, _heat_hours(varied, after, bucket=bucket), varied)
         return _summary(before, final, varied)
 
     return trial
 
 
-def monte_carlo(cfg: PlantConfig = DEFAULT, draws: int | None = None, seed: int | None = None) -> dict:
-    """Independent triangular draws; quantiles are percentiles, not confidence bounds.
+METRICS = ("bill_saved_rs", "bill_saved_pct", "kwh_saved", "t_co2_saved", "payback_months_all_capex")
 
-    Tuples in config mean (pessimistic, mode, optimistic), regardless of numeric
-    order. A non-positive saving after SaaS has infinite simple payback.
-    """
-    draws = cfg.uncertainty.draws if draws is None else draws
-    seed = cfg.uncertainty.seed if seed is None else seed
+
+def _sample(cfg: PlantConfig, draws: int, seed: int):
+    """Seeded triangular samples and the bucketed-plan metrics for every draw."""
     if not isinstance(draws, int) or isinstance(draws, bool) or draws < 1:
         raise ValueError("draws must be a positive integer")
     rng = np.random.default_rng(seed)
@@ -70,18 +70,35 @@ def monte_carlo(cfg: PlantConfig = DEFAULT, draws: int | None = None, seed: int 
                           else rng.triangular(left, mode, right, size=draws))
         inputs[param] = {"label": label, "distribution": "triangular", "pessimistic": pessimistic,
                          "mode": mode, "optimistic": optimistic, "left": left, "right": right}
+        if param == "peak_multiplier":
+            inputs[param]["note"] = cfg.uncertainty.peak_multiplier_note
     trial = _evaluator(cfg)
-    metrics = ("bill_saved_rs", "bill_saved_pct", "kwh_saved", "t_co2_saved", "payback_months_all_capex")
-    values = {metric: np.empty(draws) for metric in metrics}
+    values = {metric: np.empty(draws) for metric in METRICS}
     for i in range(draws):
         result = trial({param: float(sample[i]) for param, sample in samples.items()})
-        for metric in metrics:
+        for metric in METRICS:
             values[metric][i] = result[metric]
+    return samples, inputs, values
+
+
+def monte_carlo(cfg: PlantConfig = DEFAULT, draws: int | None = None, seed: int | None = None) -> dict:
+    """Independent triangular draws; quantiles are percentiles, not confidence bounds.
+
+    Tuples in config mean (pessimistic, mode, optimistic), regardless of numeric
+    order. A non-positive saving after SaaS has infinite simple payback. Plans
+    reuse canonical bucketed solver inputs; ``bucket_check`` reports the effect.
+    """
+    draws = cfg.uncertainty.draws if draws is None else draws
+    seed = cfg.uncertainty.seed if seed is None else seed
+    _, inputs, values = _sample(cfg, draws, seed)
     output = {"draws": draws, "seed": seed, "inputs": inputs, "provenance": "modelled",
               "tariff": cfg.tariff.name, "label": f"{draws:,} of {draws:,} assumed draws",
               "basis": ("Independent triangular draws over the stated input ranges on the annual model; "
                         "percentiles describe those assumptions, not a confidence interval. PF tuning, "
-                        "scheduling and switch-off/interlock are treated as adopted in every draw.")}
+                        "scheduling and switch-off/interlock are treated as adopted in every draw. Heat plans are "
+                        "solved on bucketed inputs (SEC 5 kWh/t, peak multiplier 0.05) and priced at each draw's "
+                        "exact values; payback is all-in (kit + savings bundle + compliance)."),
+              "plan_buckets": {"sec_kwh_per_t": MC_SEC_BUCKET, "multiplier": MC_MULTIPLIER_BUCKET}}
     for metric, sample in values.items():
         method = "linear" if np.isfinite(sample).all() else "inverted_cdf"
         quantiles = np.quantile(sample, [0.1, 0.5, 0.9], method=method)
@@ -106,3 +123,29 @@ def tornado(cfg: PlantConfig = DEFAULT) -> list[dict]:
                      "saving_low_rs": saving_low, "saving_high_rs": saving_high,
                      "swing_rs": abs(saving_high - saving_low)})
     return sorted(rows, key=lambda row: row["swing_rs"], reverse=True)
+
+
+def bucket_check(cfg: PlantConfig = DEFAULT, draws: int | None = None, seed: int | None = None) -> dict:
+    """Exact vs bucketed plans at the Monte Carlo P10/P50/P90 endpoints.
+
+    Takes the draw nearest each bill-saving percentile, re-solves its plan on the
+    exact inputs (no SEC/multiplier buckets) and reports the difference.
+    """
+    draws = cfg.uncertainty.draws if draws is None else draws
+    seed = cfg.uncertainty.seed if seed is None else seed
+    samples, _, values = _sample(cfg, draws, seed)
+    saving = values["bill_saved_rs"]
+    exact = _evaluator(cfg, bucket=False)
+    rows = []
+    for name, q in (("p10", 0.1), ("p50", 0.5), ("p90", 0.9)):
+        target = float(np.quantile(saving, q))
+        i = int(np.argmin(np.abs(saving - target)))
+        draw = {param: float(sample[i]) for param, sample in samples.items()}
+        exact_rs = exact(draw)["bill_saved_rs"]
+        rows.append({"percentile": name, "draw": i, "inputs": draw, "bucketed_rs": float(saving[i]),
+                     "exact_rs": float(exact_rs), "difference_rs": float(exact_rs - saving[i]),
+                     "difference_pct": float((exact_rs - saving[i]) / saving[i]) if saving[i] else None})
+    return {"draws": draws, "seed": seed, "rows": rows,
+            "max_abs_difference_rs": max(abs(r["difference_rs"]) for r in rows),
+            "buckets": {"sec_kwh_per_t": MC_SEC_BUCKET, "multiplier": MC_MULTIPLIER_BUCKET},
+            "provenance": "modelled"}

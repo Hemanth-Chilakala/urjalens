@@ -92,7 +92,7 @@ def test_scale_up_uses_round1_method():
 
 
 def test_round1_uses_its_own_tariff_and_ef_whatever_the_live_config():
-    assert DEFAULT.tariff.name.startswith("TN HT")
+    assert DEFAULT.tariff.name == "TNERC HT Tariff I (T.O. 6 of 2025)"
     r1 = round1_results()
     assert round(r1["summary"]["bill_saved_rs"] / 1e5, 1) == 83.1
     assert round(r1["summary"]["bill_saved_pct"], 3) == 0.154
@@ -159,8 +159,153 @@ def test_tn_annual_tod_uses_the_live_scheduler():
     assert len(ref) == len(opt) == cfg.plant.heats_per_day
     assert min(ref) >= cfg.plant.shift_start_hour and min(opt) >= cfg.plant.shift_start_hour
     gaps = np.diff(sorted(opt)) * 60
-    assert gaps.min() >= 69  # no two heats closer than the ~70-min cycle
+    assert gaps.min() >= 75 - 1e-6  # no two heats closer than the 75-min planning cycle
     tod = next(m for m in tn_results()["measures"] if m["measure"].startswith("ToD"))
     assert 0 < tod["rs_saved"] < 10e5
     # Round-1 keeps the configured hours and the hourly DP.
     assert baseline_heat_hours(round1_config()) == list(cfg.loads.baseline_heat_start_hours)
+
+
+# ---------------------------------------------------------------- R2-D3 / D5 / D7 / D9 / K
+
+@pytest.mark.parametrize("pf, share", [
+    (0.90, 0.0), (0.95, 0.0), (0.8999, 0.0001), (0.88, 0.02), (0.85, 0.05),
+    (0.8499, 0.015 * 5.01), (0.80, 0.15), (0.75, 0.015 * 15), (0.7499, 0.02 * 15.01), (0.70, 0.40),
+    (0.809, 0.1365)])
+def test_tn_pf_tiers_para_3_1_1_6(pf, share):
+    # Whole deficit from 0.90 at the tier's rate: 1% (0.85-0.90), 1.5% (0.75-0.85), 2% (< 0.75).
+    t = TN_HT_2025_26
+    assert t.pf_penalty_share(pf) == pytest.approx(share, abs=1e-12)
+    assert t.pf_penalty_rs(100_000, pf) == pytest.approx(100_000 * share, abs=1e-6)
+    assert ROUND1_TARIFF.pf_penalty_rs(100_000, pf) == 0          # Round 1 has no PF rule
+    flat = replace(t, pf_penalty_tiers=None)                       # configurable: flat 1% per 0.01
+    assert flat.pf_penalty_share(0.80) == pytest.approx(0.10)
+
+
+def test_tn_preset_cites_the_order_and_proposed_bands_are_a_scenario():
+    from urjalens.config import TN_HT_PROPOSED, proposed_bands_config
+    t = TN_HT_2025_26
+    for clause in ("3.1.2", "3.1.1.6", "3.1.1.7", "3.1.1.8", "3.1.1.9", "3.1.1.10", "3.1.1.14"):
+        assert clause in t.source + t.note
+    assert "confirm" in t.note and "The Hindu, 25 Jun 2026" in t.note
+    assert DEFAULT.tariff.bands == t.bands                         # the live preset is unchanged
+    p = TN_HT_PROPOSED
+    assert p.status == "Proposed, not ordered (The Hindu, 28 Nov 2026)"
+    assert [tod_band(h, p) for h in (1, 5.5, 7, 9, 16.9, 17, 23.5)] == [
+        "night", "normal", "peak", "normal", "normal", "peak", "peak"]
+    assert proposed_bands_config().tariff.bands == p.bands
+    assert "policy scenario" in DEFAULT.uncertainty.peak_multiplier_note
+
+
+def test_annual_prices_the_slot_profile_without_flooring_starts():
+    from urjalens.annual import cycle_furnace_minutes, to_blocks
+    from urjalens.cycle import heat_cycle
+    cfg = DEFAULT
+    minute = cycle_furnace_minutes([7 + 10 / 60], 615, cfg)        # a 07:10 start
+    blocks = to_blocks(minute)
+    assert blocks.sum() / 4 == pytest.approx(922.5)                # energy preserved
+    assert blocks[28] == pytest.approx(1160 * 5 / 15)              # 07:00-07:15 block holds 5 of 15 minutes
+    assert blocks[:29].sum() == pytest.approx(blocks[28])          # nothing billed before 07:10
+    day = build_day(cfg.urjalens, [7 + 10 / 60], cfg)
+    np.testing.assert_allclose(day["induction_furnace"], blocks)
+    hc = heat_cycle(cfg)
+    assert np.count_nonzero(minute) == (hc.slots - hc.tap_slots) * hc.slot_minutes
+
+
+def test_cooling_after_run_wraps_past_midnight():
+    from urjalens.annual import cooling_after_run_sensitivity
+    cfg = DEFAULT
+    late = [19.75]                                                # ends 21:00 incl. tap
+    for hours in (2, 4, 6):
+        day = build_day(replace(cfg.urjalens, cooling_after_run_h=hours), late, cfg)
+        on_minutes = (21 * 60 - 5 - 19.75 * 60) + hours * 60       # first power to power-off + after-run
+        assert day["cooling_water"].sum() / 4 * 60 == pytest.approx(on_minutes * cfg.urjalens.cooling_kw)
+    six = build_day(replace(cfg.urjalens, cooling_after_run_h=6), late, cfg)["cooling_water"]
+    assert six[:8].sum() > 0                                       # 00:00-02:00 of the next day
+    rows = cooling_after_run_sensitivity(cfg, hours=(2, 6))
+    # 4 extra hours x 24 kW x 300 days at the (night) rate: about Rs 2 lakh, not truncated.
+    assert 1.6e5 < rows[0]["cooling_measure_rs"] - rows[1]["cooling_measure_rs"] < 2.4e5
+
+
+def test_tod_measure_isolates_placement_and_bridge_reconciles():
+    from urjalens.annual import scheduler_bridge, tod_step_practices
+    tn = tn_results()
+    p_tod = tod_step_practices(DEFAULT)
+    assert p_tod.furnace_sec_kwh_per_t == DEFAULT.urjalens.furnace_sec_kwh_per_t
+    assert p_tod.power_factor == DEFAULT.baseline.power_factor      # APFC comes after scheduling
+    bridge = scheduler_bridge()
+    tod = next(m for m in tn["measures"] if m["measure"].startswith("ToD"))
+    assert bridge["reconciles"] and bridge["annual_tod_measure_rs"] == pytest.approx(tod["rs_saved"])
+    assert sum(i["rs_yr"] for i in bridge["items"]) == pytest.approx(tod["rs_saved"])
+    items = {i["item"]: i["rs_yr"] for i in bridge["items"]}
+    assert abs(items["Furnace priced in 15-minute blocks (energy-preserving averaging)"]) < 1.0
+    assert items["Cooling window moves with the plan (interaction)"] > 0
+
+
+def test_plan_cache_fingerprint_is_bounded_and_feasible_only():
+    from urjalens import annual
+    from urjalens.scheduler import inputs_from_config
+    inp = inputs_from_config(DEFAULT, annual.PLAN_DAY)
+    other = replace(inp, base_load_kw=inp.base_load_kw + 1.0)
+    assert annual.solver_fingerprint(inp) != annual.solver_fingerprint(other)
+    assert annual.solver_fingerprint(inp) != annual.solver_fingerprint(replace(inp, power_factor=0.95))
+    assert annual.solver_fingerprint(inp) == annual.solver_fingerprint(replace(inp))
+    plans = annual._milp_plans(DEFAULT, DEFAULT.urjalens)
+    assert plans["reference"] and plans["optimised"]
+    assert len(annual._PLAN_CACHE) <= annual.PLAN_CACHE_MAX
+    bad = replace(DEFAULT, plant=replace(DEFAULT.plant, heats_per_day=13))      # 13 x 75 min > 16 h
+    before = len(annual._PLAN_CACHE)
+    with pytest.raises(ValueError, match="not cached"):
+        annual._milp_plans(bad, bad.urjalens)
+    assert len(annual._PLAN_CACHE) == before
+
+
+def test_capex_from_schneider_mrp_and_both_paybacks():
+    c = DEFAULT.commercials
+    assert c.kit_mrp_rs("starter") == 160_090 and c.kit_mrp_rs("full") == 515_603
+    assert c.kit_capex_rs == 700_000 and c.savings_bundle_rs == 800_000 and c.compliance_rs == 1_700_000
+    assert c.retrofit_capex_rs == 2_500_000 and c.zero_financed_rs == 1_500_000
+    table = c.capex_table()
+    assert table["kits"]["full"]["installed_label"] == "planning assumption, no quote"
+    assert not any(item["credited_to_tn_savings"] for item in table["compliance_items"])
+    s = tn_results()["summary"]
+    net = s["net_saving_after_saas_rs"]
+    assert s["payback_months_all_capex"] == pytest.approx(3_200_000 / (net / 12))
+    assert s["payback_months_savings_bundle"] == pytest.approx(1_500_000 / (net / 12))
+    assert "payback_months_kit_only" not in s
+    assert "payback_months_kit_only" in round1_results()["summary"]     # Round-1 contract only
+
+
+def test_lender_downside_for_zero():
+    from urjalens.annual import lender_downside
+    out = lender_downside(DEFAULT, 300_000)
+    assert out["principal_rs"] == 1_500_000 and out["funds"] == ["kit", "savings_bundle"]
+    assert out["base"]["receipts_rs_month"] == pytest.approx(90_000)
+    assert out["downside"]["receipts_rs_month"] == pytest.approx(72_000)
+    assert out["downside"]["receipts_rs_total"] == pytest.approx(72_000 * 36)
+    assert out["downside"]["recovers_principal"] is True
+    assert out["break_even_shortfall"] == pytest.approx(1 - 1_500_000 / (90_000 * 36))
+
+
+def test_owner_options_cd_rightsizing_and_green_tariff():
+    from urjalens.annual import owner_options
+    out = owner_options(DEFAULT, [1663.0] * 12, annual_kwh=1e6)
+    rows = {r["contract_demand_kva"]: r for r in out["contract_demand"]["rows"]}
+    assert rows[1800]["saving_rs_yr"] == pytest.approx((1710 - 1663) * 608 * 12)
+    assert rows[1850]["saving_rs_yr"] == pytest.approx((1710 - 1665) * 608 * 12)
+    assert not rows[1750]["levy_risk"]
+    risky = owner_options(DEFAULT, [1663.0] * 11 + [1824.5])["contract_demand"]["rows"]
+    assert next(r for r in risky if r["contract_demand_kva"] == 1800)["levy_risk"]
+    g = out["green_tariff"]
+    assert g["extra_rs_per_kwh"] == pytest.approx(0.75) and g["rs_per_t_co2"] == pytest.approx(0.75 / 0.000675)
+    assert "not CBAM" in g["scope"] and out["in_headline"] is False
+
+
+def test_scale_up_label_and_rounded_presentation():
+    scaled = scale_up(tn_results())
+    assert scaled["label"] == "1,000 similar hypothetical adopters"
+    p = scaled["base"]["presentation"]
+    assert p["gwh_saved"] == round(scaled["base"]["gwh_saved"])
+    assert p["kt_co2_saved"] == round(scaled["base"]["t_co2_saved"] / 1000)
+    assert p["rs_crore_saved"] == round(scaled["base"]["rs_crore_saved"])
+    assert p["text"].startswith("1,000 similar hypothetical adopters")

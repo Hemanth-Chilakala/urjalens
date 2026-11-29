@@ -18,7 +18,10 @@ def test_daily_accounting(twin, detected):
     assert daily.liquid_t.sum() == pytest.approx(detected.loc[detected.tonnes.between(.5, 3), "tonnes"].sum())
     assert daily.production_day.dtype == bool
     assert (daily.cost_rs > 0).all()
-    assert (daily.production_day == (daily.heats > 0)).all()
+    # Production status comes from the calendar (Sunday off), not detected heats.
+    weekday = pd.to_datetime(daily.date).dt.day_of_week
+    assert (daily.production_day == (weekday != 6)).all()
+    assert (daily.loc[daily.production_day, "heats"] > 0).all()   # the twin produces on every calendar day
     assert daily.loc[~daily.production_day, "sec_kwh_per_t_good"].isna().all()
     assert (daily.loc[~daily.production_day, "good_t"] == 0).all()
     r = interpolate_short_gaps(twin.readings).dropna()
@@ -41,7 +44,10 @@ def test_demand_is_block_average(twin, detected):
     r.loc[r.index[:1], "incomer_kw"] = 1500
     out = daily_summary(r, detected.iloc[:0], twin.phases, twin.cfg)
     assert out.max_demand_kva.iloc[0] == pytest.approx(100)
-    assert not out.production_day.iloc[0] and pd.isna(out.sec_kwh_per_t_good.iloc[0])
+    # R2-D11: a calendar production day (Monday) stays a production day without
+    # detected heats; it has no intensity and the M&V gate excludes it.
+    assert out.production_day.iloc[0] and out.production_source.iloc[0] == "calendar"
+    assert pd.isna(out.sec_kwh_per_t_good.iloc[0])
     with pytest.raises(ValueError):
         to_resolution(r, "30min")
 
@@ -66,3 +72,20 @@ def test_gap_coverage_and_no_scaling(twin, detected):
     filled = interpolate_short_gaps(r)
     assert filled.iloc[10:15].notna().all().all()
     assert filled.iloc[200:400].isna().all().all()
+
+
+def test_production_status_survives_losing_all_heat_detections(twin, detected):
+    from urjalens.mv import coverage_gate
+    day = pd.Timestamp(twin.phases.date.iloc[1])                 # a weekday
+    starts = pd.DatetimeIndex(detected.start).tz_convert(twin.cfg.plant.timezone)
+    lost = detected.loc[starts.normalize().date != day.date()]
+    daily = daily_summary(twin.readings, lost, twin.phases, twin.cfg, heat_log=twin.heat_log)
+    row = daily.loc[daily.date == day.date()].iloc[0]
+    assert row.production_day and row.heats == 0 and row.heats_logged > 0
+    assert row.production_source == "calendar+heat_log"
+    mask, excluded = coverage_gate(daily)
+    reason = next(e for e in excluded if e["date"] == str(day.date()))
+    assert reason["code"] == "no_heats_detected" and reason["check"] == "heat-data"
+    # A Sunday stays idle unless the log or the meter shows production.
+    sunday = daily.loc[pd.to_datetime(daily.date).dt.day_of_week == 6].iloc[0]
+    assert not sunday.production_day and sunday.production_source == "none"

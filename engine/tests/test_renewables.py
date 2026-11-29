@@ -75,14 +75,22 @@ def test_open_access_threshold_and_savings(demand, eligible):
     # Screened in kW (kVA x PF 0.985) against the 100 kW GEOA threshold.
     result = open_access(1e6, demand, avg_grid_rs_per_kwh=8, coverage_share=.4)
     assert result["eligible"] is eligible
-    # Solar OA replaces only the daytime share of kWh.
-    assert result["annual_saving_rs"] == pytest.approx(.4e6 * 1.6 if eligible else 0)
-    assert result["annual_delta_rs"] == -result["annual_saving_rs"]
+    # R2-D10: no indicative saving; the break-even generator tariff instead
+    # (avoided rate - wheeling 1.04 - CSS 1.99, T.O. 6 of 2025 para 2.4.2).
+    assert "annual_saving_rs" not in result and "potential_saving_rs" not in result
+    assert result["break_even_generator_rs_per_kwh"] == pytest.approx(8 - 1.04 - 1.99)
+    assert result["break_even_generator_with_as_rs_per_kwh"] == pytest.approx(8 - 1.04 - 1.99 - .63)
+    assert result["covered_kwh_yr"] == pytest.approx(.4e6)
     assert result["landed_rs_per_kwh_note"] == "quote needed"
-    assert any(c["name"] == "Additional surcharge" and c["rs_per_kwh"] == .63 for c in result["charges"])
+    charges = {c["name"]: c for c in result["charges"]}
+    assert charges["Wheeling / network charges (HT)"]["rs_per_kwh"] == 1.04
+    assert charges["Cross-subsidy surcharge (HT IA)"]["rs_per_kwh"] == 1.99
+    assert charges["Additional surcharge"]["rs_per_kwh"] == .63 and "GEOA" in charges["Additional surcharge"]["source"]
     assert all({"name", "rs_per_kwh", "source"} == set(c) for c in result["charges"])
     assert "green attributes" in result["green_attributes_note"]
     assert result["t_co2_avoided_yr"] == pytest.approx(.4e6 * .675 / 1000 if eligible else 0)
+    assert result["co2"]["attributes_not_retired_t_yr"] == 0
+    assert result["co2"]["attributes_retired_t_yr"] == result["t_co2_avoided_yr"]
 
 
 def test_open_access_default_window_and_daytime_share():
@@ -146,3 +154,29 @@ def test_invalid_load_and_solar_share():
         solar_sweep(_load().iloc[:24])
     with pytest.raises(ValueError):
         fuel_switch(100, solar_share=1.1)
+
+
+def test_open_access_dispatches_against_the_residual_after_rooftop():
+    load = _load()
+    plain = open_access(5e6, 1900, load_kw=load)
+    solar = open_access(5e6, 1900, load_kw=load, rooftop_kwp=100)
+    assert plain["dispatch"] == solar["dispatch"] == "residual"
+    factor = 365 * 24 / (len(load))
+    h = load.index.hour
+    window = (h >= 9) & (h < 17)
+    assert plain["covered_kwh_yr"] == pytest.approx(load[window].sum() * factor)
+    pv = pv_profile(load.index, 100).to_numpy()
+    residual = np.maximum(0, load.to_numpy() - pv)
+    assert solar["covered_kwh_yr"] == pytest.approx(residual[window].sum() * factor)
+    assert solar["covered_kwh_yr"] < plain["covered_kwh_yr"]            # rooftop kWh are not claimed twice
+    from urjalens.tariff import rate_rs_per_kvah
+    rates = rate_rs_per_kvah(load.index, DEFAULT.tariff)
+    weighted = float((load.to_numpy()[window] * rates[window]).sum() / load.to_numpy()[window].sum())
+    assert plain["grid_rs_per_kwh"] == pytest.approx(weighted)
+    assert plain["break_even_generator_rs_per_kwh"] == pytest.approx(weighted - 1.04 - 1.99)
+
+
+def test_rooftop_note_and_hypothetical_green_supply():
+    result = solar_sweep(_load(), kwp_values=[100])
+    assert any("Madras HC" in a for a in result["assumptions"])
+    assert "hypothetical" in fuel_switch(100)["ladle_preheat"]["green_open_access"]["label"]

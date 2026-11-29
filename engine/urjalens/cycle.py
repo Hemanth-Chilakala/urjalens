@@ -65,11 +65,13 @@ class HeatCycle:
     melt_kw: float
     hold_kw: float
     kwh_per_heat: float
-    profile_kw: tuple            # per-slot kW: melt slots, hold slot(s), 0 for the tap slot
+    profile_kw: tuple            # per-slot kW: melt slots, hold slot(s), 0 for the tap slot(s)
     melt_slots: int
     hold_slots: int
     tap_slots: int
     basis: str
+    rounding: str = "up"         # "up" | "nearest" | "fixed" (planning_cycle_min given)
+    rounding_policy: str = ""    # disclosed rule, e.g. "p75 71.3 min rounded up to 15 x 5 min = 75 min"
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -111,13 +113,19 @@ def _cycle_minutes(cfg: PlantConfig, quantile: float) -> float:
 
 
 def heat_cycle(cfg: PlantConfig = DEFAULT, slot_minutes: int | None = None,
-               kwh_per_heat: float | None = None, quantile: float | None = None) -> HeatCycle:
+               kwh_per_heat: float | None = None, quantile: float | None = None,
+               cycle_minutes: float | None = None, rounding: str | None = None) -> HeatCycle:
     """Planning heat cycle and its per-slot furnace power profile.
 
-    Slots = the quantile cycle rounded to the nearest slot. The last slot is the
-    tap (0 kW); the slot before it holds at the mean hold kW; earlier slots melt
-    at the mean melt kW, the last melt slot carrying the remainder so the profile
-    delivers exactly ``kwh_per_heat`` (default: after-practice SEC x tonnes/heat).
+    Nominal cycle: the quantile (p75) of the sampled cycle rounded UP to whole
+    slots (``SchedulerParams.cycle_rounding``; "nearest" only for sensitivity),
+    or ``cycle_minutes`` / ``planning_cycle_min`` when fixed explicitly. The tap
+    takes round(mean tap minutes / slot) slots (at least one) at 0 kW. Of the
+    remaining slots, the fewest melt slots at the mean melt kW that, with the
+    rest holding at the mean hold kW, deliver ``kwh_per_heat`` (default:
+    after-practice SEC x tonnes/heat); the last melt slot carries the remainder,
+    so profile energy equals ``kwh_per_heat`` exactly at any slot size. If even
+    an all-melt profile cannot deliver the energy, slots are added.
     """
     slot = cfg.scheduler.slot_minutes if slot_minutes is None else int(slot_minutes)
     q = cfg.scheduler.cycle_quantile if quantile is None else float(quantile)
@@ -127,33 +135,47 @@ def heat_cycle(cfg: PlantConfig = DEFAULT, slot_minutes: int | None = None,
               if kwh_per_heat is None else float(kwh_per_heat))
     if energy <= 0:
         raise ValueError("kwh_per_heat must be positive")
-    minutes = _cycle_minutes(cfg, q)
+    sampled = _cycle_minutes(cfg, q)
+    fixed = cycle_minutes if cycle_minutes is not None else cfg.scheduler.planning_cycle_min
+    policy = "fixed" if fixed is not None else (rounding or cfg.scheduler.cycle_rounding)
+    if policy not in ("up", "nearest", "fixed"):
+        raise ValueError("rounding must be 'up' or 'nearest'")
+    target = float(fixed) if fixed is not None else sampled
+    if not target > 0:
+        raise ValueError("cycle minutes must be positive")
+    slots = ceil(target / slot - 1e-9) if policy in ("up", "fixed") else max(1, int(round(target / slot)))
     melt_kw = float(np.mean(cfg.twin.melt_kw_range))
     hold_kw = float(np.mean(cfg.twin.hold_kw_range))
     slot_h = slot / 60
-    tap_slots, hold_slots = 1, 1
-    melt_energy = energy - hold_kw * slot_h * hold_slots
-    melt_slots = max(1, ceil(melt_energy / (melt_kw * slot_h) - 1e-9))
-    slots = max(int(round(minutes / slot)), melt_slots + hold_slots + tap_slots)
-    hold_slots = slots - melt_slots - tap_slots
+    tap_slots = max(1, int(round(float(np.mean(cfg.twin.tap_off_min_range)) / slot)))
+    while True:
+        body = slots - tap_slots
+        if body >= 1 and body * melt_kw * slot_h >= energy - 1e-9:
+            break
+        slots += 1
+    # Fewest melt slots m with m x melt + (body - m) x hold >= energy.
+    melt_slots = max(1, ceil((energy - body * hold_kw * slot_h) / ((melt_kw - hold_kw) * slot_h) - 1e-9))
+    melt_slots = min(melt_slots, body)
+    hold_slots = body - melt_slots
     melt_energy = energy - hold_kw * slot_h * hold_slots
     if melt_energy <= 0:
         raise ValueError("Heat energy is too small for the hold profile")
-    melt_slots = max(1, ceil(melt_energy / (melt_kw * slot_h) - 1e-9))
-    if melt_slots + hold_slots + tap_slots > slots:
-        hold_slots = max(0, slots - melt_slots - tap_slots)
-        melt_energy = energy - hold_kw * slot_h * hold_slots
-    full = int(melt_energy // (melt_kw * slot_h))
+    full = min(melt_slots, int(melt_energy // (melt_kw * slot_h) + 1e-12))
     rest = melt_energy - full * melt_kw * slot_h
     profile = [melt_kw] * full + ([rest / slot_h] if rest > 1e-9 else [])
     profile += [hold_kw] * hold_slots
     profile += [0.0] * (slots - len(profile))
+    if fixed is not None:
+        rule = f"fixed planning cycle {target:g} min = {slots} x {slot} min"
+    else:
+        rule = (f"p{q * 100:.0f} {sampled:.1f} min rounded {'up' if policy == 'up' else 'to nearest'} to "
+                f"{slots} x {slot} min = {slots * slot} min")
     basis = (f"p{q * 100:.0f} of {CYCLE_SAMPLE_HEATS} seeded after-practice heats from the twin physics "
              f"(melt {cfg.twin.melt_kw_range[0]:g}-{cfg.twin.melt_kw_range[1]:g} kW with charging/sampling pauses, "
              f"hold median {cfg.twin.hold_median_min_after:g} min, tap {cfg.twin.tap_off_min_range[0]}-"
-             f"{cfg.twin.tap_off_min_range[1]} min): {minutes:.0f} min, rounded to {slots} x {slot} min slots. "
+             f"{cfg.twin.tap_off_min_range[1]} min): {sampled:.0f} min; planning cycle {rule}. "
              f"Melt slots at {melt_kw:g} kW, hold at {hold_kw:g} kW, tap at 0 kW; profile energy {energy:.1f} kWh/heat.")
     used_melt = full + (1 if rest > 1e-9 else 0)
-    return HeatCycle(slots * slot, slots, slot, q, minutes, melt_kw, hold_kw, energy,
+    return HeatCycle(slots * slot, slots, slot, q, sampled, melt_kw, hold_kw, energy,
                      tuple(float(v) for v in profile), used_melt, hold_slots,
-                     slots - used_melt - hold_slots, basis)
+                     slots - used_melt - hold_slots, basis, policy, rule)

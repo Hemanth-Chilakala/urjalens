@@ -52,7 +52,8 @@ def is_cbam_covered(cn_code: str, cfg: PlantConfig = DEFAULT) -> bool:
 def products(cfg: PlantConfig = DEFAULT) -> list[dict]:
     """The illustrative product per grade, with its CN code and heading screen."""
     return [{"key": key, "product": p["product"], "cn_code": p["cn_code"], "grade": p["grade"],
-             "cbam_covered": is_cbam_covered(p["cn_code"], cfg)} for key, p in cfg.carbon.products.items()]
+             "cbam_covered": is_cbam_covered(p["cn_code"], cfg), "cn_note": p.get("cn_note", "")}
+            for key, p in cfg.carbon.products.items()]
 
 
 def product_info(cfg: PlantConfig, product_key: str | None = None) -> dict:
@@ -88,6 +89,29 @@ def _matched(heats: pd.DataFrame) -> pd.DataFrame:
     return h
 
 
+def mix_factors(cfg: PlantConfig, grade) -> tuple[float, float]:
+    """(CBAM precursor, other upstream) t CO2 per t metallic charge for a grade's assumed mix.
+
+    Returns carry zero (avoids double counting) whatever factor is supplied.
+    """
+    mix = cfg.carbon.mix_for(grade)
+    precursors = set(cfg.carbon.cbam_precursors)
+    precursor = sum(share * ef for name, (share, ef) in mix.items() if name != "foundry_returns" and name in precursors)
+    other = sum(share * ef for name, (share, ef) in mix.items() if name != "foundry_returns" and name not in precursors)
+    return float(precursor), float(other)
+
+
+def pig_iron_lever(cfg: PlantConfig, grade=None, points: float = 0.10) -> dict:
+    """t CO2 per t good added by +``points`` of pig iron in the charge (the main CBAM lever)."""
+    ef = cfg.carbon.mix_for(grade).get("pig_iron", (0.0, 0.0))[1]
+    per_good = points * ef / ((1 - MELT_LOSS_SHARE) * cfg.plant.casting_yield)
+    return {"points": points, "pig_iron_ef_t_per_t": ef, "t_co2_per_t_good": per_good,
+            "formula": (f"{points:.2f} x EF {ef:g} / ((1 - {MELT_LOSS_SHARE:.0%} melt loss) x {cfg.plant.casting_yield:.2f} yield) "
+                        f"= {per_good:.3f} t CO2 per t good"),
+            "text": f"+{points * 100:.0f} pp pig iron adds {per_good:.2f} t CO2 per t good",
+            "ef_note": cfg.carbon.pig_iron_ef_note}
+
+
 def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
                    cfg: PlantConfig = DEFAULT) -> pd.DataFrame:
     """Allocate the supplied period's auxiliary energy and LPG by matched tonnes.
@@ -102,11 +126,11 @@ def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
     _validate_readings(readings)
     if not 0 < cfg.plant.casting_yield <= 1:
         raise ValueError("casting_yield must be in (0, 1]")
-    mix = cfg.carbon.charge_mix
-    if not np.isclose(sum(v[0] for v in mix.values()), 1):
-        raise ValueError("charge_mix shares must sum to 1")
-    if any(share < 0 or ef < 0 for share, ef in mix.values()):
-        raise ValueError("charge_mix shares and emission factors must be nonnegative")
+    for mix in (cfg.carbon.charge_mix, *cfg.carbon.charge_mix_by_grade.values()):
+        if not np.isclose(sum(v[0] for v in mix.values()), 1):
+            raise ValueError("charge_mix shares must sum to 1")
+        if any(share < 0 or ef < 0 for share, ef in mix.values()):
+            raise ValueError("charge_mix shares and emission factors must be nonnegative")
     h = _matched(heats)
     if h.empty:
         return pd.DataFrame(columns=EMISSION_COLUMNS)
@@ -127,11 +151,8 @@ def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
     h["kwh_aux_alloc"] = shares * h.month.map(aux_by_month).fillna(0.0)
     h["scope2_t"] = (h.kwh_furnace + h.kwh_aux_alloc) * cfg.carbon.grid_ef_t_per_mwh / 1000
     h["scope1_t"] = shares * h.month.map(days_by_month).fillna(0) * cfg.carbon.lpg_ladle_preheat_t_co2_per_day
-    precursors = set(cfg.carbon.cbam_precursors)
-    precursor_ef = sum(share * ef for name, (share, ef) in mix.items()
-                       if name != "foundry_returns" and name in precursors)
-    other_ef = sum(share * ef for name, (share, ef) in mix.items()
-                   if name != "foundry_returns" and name not in precursors)
+    precursor_ef = h.grade.map(lambda g: mix_factors(cfg, g)[0]).astype(float)
+    other_ef = h.grade.map(lambda g: mix_factors(cfg, g)[1]).astype(float)
     charge = h.tonnes / (1 - MELT_LOSS_SHARE)
     h["precursor_t"] = charge * precursor_ef
     h["other_upstream_t"] = charge * other_ef
@@ -150,19 +171,99 @@ def _bound(value, index: pd.DatetimeIndex) -> pd.Timestamp:
     return ts
 
 
-def coverage(heats: pd.DataFrame, readings: pd.DataFrame, emissions: pd.DataFrame) -> dict:
-    """How much furnace energy the matched heats explain (all grades)."""
+def coverage(heats: pd.DataFrame, readings: pd.DataFrame, emissions: pd.DataFrame,
+             cfg: PlantConfig = DEFAULT) -> dict:
+    """How much furnace energy the matched heats explain, and what stays unallocated.
+
+    Auxiliary energy (and LPG days) of a month with zero matched heats cannot be
+    allocated to any product; it is kept here as "unallocated", never dropped.
+    """
     furnace_kwh = float(readings.furnace.sum() / 60) if len(readings) else 0.0
     matched_kwh = float(emissions.kwh_furnace.sum()) if len(emissions) else 0.0
+    aux = (readings.incomer_kw - readings.furnace).clip(lower=0) if len(readings) else pd.Series(dtype=float)
+    aux_by_month = (aux.groupby(readings.index.strftime("%Y-%m")).sum() / 60) if len(readings) else pd.Series(dtype=float)
+    months = set(emissions.month) if len(emissions) else set()
+    unallocated_months = sorted(m for m in aux_by_month.index if m not in months)
+    aux_unallocated = float(aux_by_month.loc[unallocated_months].sum()) if unallocated_months else 0.0
+    lpg_days_unallocated = 0
+    if len(heats):
+        starts = pd.DatetimeIndex(heats.start)
+        tz = readings.index.tz
+        starts = starts.tz_convert(tz) if tz is not None and starts.tz is not None else starts
+        days = pd.Series(starts.normalize()).groupby(starts.strftime("%Y-%m")).nunique()
+        lpg_days_unallocated = int(sum(v for m, v in days.items() if m not in months))
     return {"heats_matched": int(len(emissions)), "heats_detected": int(len(heats)),
             "furnace_kwh": furnace_kwh, "furnace_kwh_matched": matched_kwh,
             "furnace_kwh_unmatched": max(0.0, furnace_kwh - matched_kwh),
-            "share_furnace_kwh_matched": matched_kwh / furnace_kwh if furnace_kwh > 0 else None}
+            "share_furnace_kwh_matched": matched_kwh / furnace_kwh if furnace_kwh > 0 else None,
+            "aux_kwh_total": float(aux_by_month.sum()) if len(aux_by_month) else 0.0,
+            "aux_kwh_unallocated": aux_unallocated, "unallocated_months": unallocated_months,
+            "lpg_days_unallocated": lpg_days_unallocated,
+            "lpg_t_co2_unallocated": lpg_days_unallocated * cfg.carbon.lpg_ladle_preheat_t_co2_per_day,
+            "unallocated_note": ("Auxiliary energy and LPG of months with no matched heat are unallocated: "
+                                 "shown here, not assigned to a product and not dropped.")}
+
+
+def closed_day_period(now, days: int = 30, tz: str = "Asia/Kolkata") -> tuple[pd.Timestamp, pd.Timestamp]:
+    """Canonical worksheet period: the last ``days`` full closed local days before ``now``.
+
+    [start, end) with end = local midnight at or before ``now``; whole days never
+    split a heat at midnight in the two-shift plant and regenerate identically.
+    """
+    if days < 1:
+        raise ValueError("days must be positive")
+    ts = pd.Timestamp(now)
+    ts = ts.tz_localize(tz) if ts.tzinfo is None else ts.tz_convert(tz)
+    end = ts.normalize()
+    return end - pd.Timedelta(days=days), end
+
+
+def direct_inventory(cfg: PlantConfig, production_days: int, good_t: float) -> list[dict]:
+    """The assumed direct-emission (Scope 1) sources, included or not, made explicit."""
+    lpg = production_days * cfg.carbon.lpg_ladle_preheat_t_co2_per_day
+    return [
+        {"source": "LPG ladle preheat", "included": True, "t_co2": lpg,
+         "t_co2_per_t_good": lpg / good_t if good_t > 0 else None,
+         "scope": "plant total for the period, allocated to products by matched tonnes",
+         "basis": f"{cfg.carbon.lpg_ladle_preheat_t_co2_per_day:g} t CO2 per production day (configured assumption)"},
+        {"source": "Induction melting", "included": True, "t_co2": 0.0, "t_co2_per_t_good": 0.0,
+         "basis": "Electric: no on-site combustion; electricity is reported as indirect"},
+        {"source": "Carbon additions to the charge (recarburiser)", "included": False,
+         "t_co2": None, "basis": "Not modelled; add from the charge sheet if carbon additions are logged"},
+        {"source": "Diesel generator / forklifts / other fuels", "included": False, "t_co2": None,
+         "basis": "Not metered; assumed none here; confirm with fuel purchase records"},
+    ]
+
+
+def default_comparison(cfg: PlantConfig, cn_code: str, cbam_embedded_t_co2_per_t: float, year: int = 2026) -> dict:
+    """Default-vs-actual reference for the product's CN code (not a declaration)."""
+    rules = cfg.carbon.cbam_rules
+    ref = cfg.carbon.cbam_defaults.get(cn_code)
+    markups = rules.get("default_markup_by_year", {})
+    markup = markups.get(year, markups.get(max(markups), 0.0) if markups and year > max(markups) else 0.0)
+    out = {"cn_code": cn_code, "year": year, "markup": markup, "markup_note": rules.get("markup_note"),
+           "free_allocation_adjustment": rules.get("free_allocation_adjustment_2026") if year == 2026 else None,
+           "free_allocation_note": rules.get("free_allocation_note"),
+           "importer_threshold_t_per_year": rules.get("importer_threshold_t_per_year"),
+           "certificate_sales_from": rules.get("certificate_sales_from"),
+           "first_declaration_by": rules.get("first_declaration_by"),
+           "caveat": rules.get("caveat"),
+           "worksheet_cbam_embedded_t_co2_per_t": cbam_embedded_t_co2_per_t, "provenance": "assumption"}
+    if ref is None:
+        out.update(default_t_co2e_per_t=None, source="No default reference configured for this CN code")
+        return out
+    default = float(ref["t_co2e_per_t"])
+    out.update(default_t_co2e_per_t=default, default_with_markup_t_co2e_per_t=default * (1 + markup),
+               source=ref["source"], jurisdiction=ref.get("jurisdiction"),
+               ratio_default_to_worksheet=(default / cbam_embedded_t_co2_per_t if cbam_embedded_t_co2_per_t > 0 else None),
+               difference_t_co2e_per_t=default * (1 + markup) - cbam_embedded_t_co2_per_t)
+    return out
 
 
 def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
              start: str | date | datetime | pd.Timestamp,
-             end: str | date | datetime | pd.Timestamp, product_key: str | None = None) -> CarbonPassport:
+             end: str | date | datetime | pd.Timestamp, product_key: str | None = None,
+             data_revision: str | None = None) -> CarbonPassport:
     """Build a simulated worksheet for one product (grade) over [start, end).
 
     Auxiliary energy and LPG are allocated within each month across all matched
@@ -170,6 +271,10 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
     precursors (pig iron only) are CBAM embedded emissions; FeSi/FeSiMg are other
     upstream emissions, in the total only; indirect electricity is reported
     separately for buyers' Scope 3. A prototype allocation, not a verified report.
+
+    Pin a reproducible worksheet with the exact ``end`` (prefer full closed days,
+    ``closed_day_period``) and the dataset ``data_revision``; both enter the
+    passport id. The grade's own assumed charge mix is used.
     """
     _validate_readings(readings)
     info = product_info(cfg, product_key)
@@ -187,7 +292,13 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
         raise ValueError("passport requires at least one matched heat with good tonnes")
     expected = int((hi - lo).total_seconds() / 60)
     observed = int(r[["incomer_kw", "furnace"]].notna().all(axis=1).sum())
-    cover = coverage(h, r, every)
+    cover = coverage(h, r, every, cfg)
+    grade_days = pd.DatetimeIndex(h.start).normalize().nunique() if len(h) else 0
+    direct = direct_inventory(cfg, grade_days, float(every.good_t.sum()) if len(every) else 0.0)
+    mix = cfg.carbon.mix_for(info["grade"])
+    lever = pig_iron_lever(cfg, info["grade"])
+    cbam_embedded = float(emissions.cbam_embedded_t.sum() / good_t)
+    defaults = default_comparison(cfg, info["cn_code"], cbam_embedded)
     quality = {
         "share_minutes_with_data": observed / expected,
         "expected_minutes": expected, "minutes_with_data": observed,
@@ -201,14 +312,27 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
         "For iron and steel, CBAM embedded = direct + precursor emissions. Only CBAM goods count as precursors (pig iron here). "
         "FeSi/FeSiMg are other upstream emissions, in the total footprint only. Indirect electricity is reported separately for buyers' Scope 3.",
         "Without actual values the EU importer declares default values. Actual values need determination under the CBAM methodology and "
-        "third-party verification; this worksheet is neither. No EU default-value numbers are assumed here.",
-        f"Charge mix, precursor factors, melt loss {MELT_LOSS_SHARE:.0%} and casting yield {cfg.plant.casting_yield:.0%} are assumptions, not a logged charge sheet; returns carry zero.",
+        "third-party verification; this worksheet is neither. "
+        + (f"Default reference for CN {info['cn_code']}: {defaults['default_t_co2e_per_t']:.3f} t CO2e/t "
+           f"({defaults['source']}); with the {defaults['markup']:.0%} {defaults['year']} mark-up "
+           f"{defaults['default_with_markup_t_co2e_per_t']:.3f}." if defaults.get("default_t_co2e_per_t") is not None
+           else "No default reference is configured for this CN code."),
+        f"Grade {info['grade']} charge mix ({cfg.carbon.charge_mix_label}): "
+        + ", ".join(f"{k.replace('_', ' ')} {v[0]:.0%}" for k, v in mix.items())
+        + f". Pig-iron EF {lever['pig_iron_ef_t_per_t']:g} t/t: {cfg.carbon.pig_iron_ef_note}. Ferroalloys: {cfg.carbon.ferroalloy_ef_note}. Lever: {lever['text']} "
+        f"({lever['formula']}). Melt loss {MELT_LOSS_SHARE:.0%} and casting yield {cfg.plant.casting_yield:.0%} are assumptions; returns carry zero.",
         f"Heats are filtered to grade {info['grade']}. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. "
-        f"Matched heats explain {cover['share_furnace_kwh_matched'] or 0:.1%} of furnace kWh; {cover['furnace_kwh_unmatched']:,.0f} kWh is unmatched and excluded.",
+        f"Matched heats explain {cover['share_furnace_kwh_matched'] or 0:.1%} of furnace kWh; {cover['furnace_kwh_unmatched']:,.0f} kWh is unmatched and excluded. "
+        f"Unallocated auxiliary energy (months with no matched heat): {cover['aux_kwh_unallocated']:,.0f} kWh.",
+        "Direct emissions inventory: LPG ladle preheat is the only configured source; induction melting is electric; "
+        "carbon additions and other fuels are not modelled (see direct_inventory).",
         f"Grid EF {cfg.carbon.grid_ef_t_per_mwh:.3f} t/MWh: {cfg.carbon.grid_ef_source}. Missing minutes are not filled. "
-        "The heading screen needs current Annex-I and 8-digit CN verification (7204 scrap excluded).",
+        f"CN {info['cn_code']}: {info.get('cn_note', 'classification to be confirmed')}; the heading screen needs current "
+        "Annex-I verification (7204 scrap excluded).",
     ]
-    return CarbonPassport(
+    if data_revision:
+        notes.append(f"Pinned to data revision {data_revision} and the exact period above (end exclusive).")
+    result = CarbonPassport(
         product=f"{info['product']}, CN {info['cn_code']}", cn_code=info["cn_code"],
         cbam_covered=is_cbam_covered(info["cn_code"], cfg),
         installation=f"{cfg.plant.name}, {cfg.plant.city}, {cfg.plant.state}",
@@ -226,7 +350,15 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
         other_upstream_t_co2_per_t=float(emissions.other_upstream_t.sum() / good_t),
         product_key=info["key"], grade=info["grade"], title=WORKSHEET_TITLE,
         coverage=cover, grid_ef_source=cfg.carbon.grid_ef_source,
+        cn_note=info.get("cn_note", ""),
+        charge_mix={"grade": info["grade"], "label": cfg.carbon.charge_mix_label,
+                    "shares": {k: v[0] for k, v in mix.items()}, "ef_t_co2_per_t": {k: v[1] for k, v in mix.items()},
+                    "pig_iron_ef_note": cfg.carbon.pig_iron_ef_note},
+        pig_iron_lever=lever, default_comparison=defaults, direct_inventory=direct,
+        data_revision=data_revision,
     )
+    result.passport_id = _passport_id(result)
+    return result
 
 
 def period_summary(daily_or_readings: pd.DataFrame, cfg: PlantConfig = DEFAULT,
@@ -286,8 +418,23 @@ def _period_text(start, end, tz: str) -> str:
 
 def _passport_id(p: CarbonPassport) -> str:
     """Deterministic identifier over the passport's product, installation and period."""
-    key = "|".join((p.product, p.cn_code, p.installation, p.period_start, p.period_end))
-    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+    parts = (p.product, p.cn_code, p.installation, p.period_start, p.period_end)
+    if getattr(p, "data_revision", None):
+        parts += (str(p.data_revision),)
+    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:12]
+
+
+def _default_box_text(p: CarbonPassport) -> str:
+    d = p.default_comparison or {}
+    if d.get("default_t_co2e_per_t") is None:
+        return ""
+    return _pdf_text(
+        f" Default reference, CN {d['cn_code']}: {d['default_t_co2e_per_t']:.3f} t CO2e/t, "
+        f"{d['default_with_markup_t_co2e_per_t']:.3f} with the {d['markup']:.0%} {d['year']} mark-up "
+        f"({d['source']}); this worksheet: {p.cbam_embedded_t_co2_per_t:.3f}. Free-allocation adjustment "
+        f"{(d.get('free_allocation_adjustment') or 0):.1%} in 2026; {d['importer_threshold_t_per_year']:g} t importer "
+        f"threshold; certificate sales from {d['certificate_sales_from']}; first declaration by "
+        f"{d['first_declaration_by']}. {d['caveat']}")
 
 
 def _change(now: float, before: float) -> str:
@@ -579,7 +726,8 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
         "Without actual installation data, the EU importer declares default values, which are set "
         "conservatively. Actual values need determination under the CBAM methodology (including "
         "precursor data from suppliers) and third-party verification. This worksheet is an "
-        "illustrative starting point for that work, not a substitute for it.", s_box)]]], colWidths=[width])
+        "illustrative starting point for that work, not a substitute for it." + _default_box_text(p), s_box)]]],
+        colWidths=[width])
     why.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), c["surface"]),
         ("BOX", (0, 0), (-1, -1), 0.6, c["line"]),

@@ -7,7 +7,7 @@ require a site-specific M&V plan and are not inferred by this module.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Sequence
 
 import numpy as np
@@ -33,13 +33,23 @@ FIT_LABEL = "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)"
 FIT_FAIL_LABEL = "Does not meet prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)"
 
 
+EXCLUSION_CHECKS = {"meter_coverage": "meter", "nonpositive_kwh": "meter", "no_heats_detected": "heat-data",
+                    "no_tonnage": "heat-data", "no_furnace_energy": "heat-data", "heat_energy_gap": "heat-data",
+                    "heat_log_gap": "heat-data"}
+
+
 def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tuple[pd.Series, list[dict]]:
     """Mask of usable complete days and the excluded days with their reason.
 
-    A day is excluded when its incomer coverage is below ``min_coverage``; or,
-    on a production day, when no tonnage was matched, when detected heats explain
-    less than ``HEAT_ENERGY_MIN`` of furnace kWh (a gap dropped a heat), or when
-    fewer than ``HEAT_LOG_MIN`` of heats have a logged tonnage.
+    Meter checks (any day): incomer coverage below ``min_coverage``; daily kWh
+    missing, non-finite or not positive (cannot be valued). Heat-data checks
+    (production days; production status comes from the calendar and heat log,
+    see ``aggregate.daily_summary``): no detected heats; tonnes not positive and
+    finite; furnace kWh missing or not positive; detected heats explaining less
+    than ``HEAT_ENERGY_MIN`` of furnace kWh (a gap dropped a heat); fewer than
+    ``HEAT_LOG_MIN`` of heats with a logged tonnage. Non-finite shares fail the
+    check instead of passing it. Each exclusion has ``code``, ``check`` and
+    ``phase`` so callers can count them (``exclusion_summary``).
     """
     if daily.empty:
         return pd.Series(dtype=bool), []
@@ -49,23 +59,55 @@ def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tu
     production = daily["production_day"].astype(bool) if "production_day" in daily else pd.Series(False, index=daily.index)
     liquid = num("liquid_t", ones * 0)
     reasons = pd.Series([None] * len(daily), index=daily.index, dtype=object)
-    low = ~(coverage >= min_coverage)
-    reasons[low] = [f"meter coverage {float(c):.1%} < {min_coverage:.0%}" for c in coverage[low]]
-    no_tonnes = production & ~np.isfinite(liquid) & reasons.isna()
-    reasons[no_tonnes] = "production day without matched tonnage"
+    codes = pd.Series([None] * len(daily), index=daily.index, dtype=object)
+
+    def mark(mask, code, texts):
+        mask = mask & reasons.isna()
+        if mask.any():
+            values = list(texts(mask)) if callable(texts) else [texts] * int(mask.sum())
+            reasons[mask] = values
+            codes[mask] = code
+    mark(~(coverage >= min_coverage), "meter_coverage",
+         lambda m: [f"meter coverage {float(c):.1%} < {min_coverage:.0%}" for c in coverage[m]])
+    if "kwh" in daily:
+        kwh = num("kwh", ones)
+        mark(~(kwh > 0) | ~np.isfinite(kwh), "nonpositive_kwh", "daily kWh missing or not positive (cannot be valued)")
+    if "heats" in daily:
+        heats = num("heats", ones)
+        mark(production & ~(heats > 0), "no_heats_detected",
+             "production day with no detected heats (meter or detector loss)")
+    mark(production & (~np.isfinite(liquid) | ~(liquid > 0)), "no_tonnage",
+         "production day without positive matched tonnage")
     if "heat_kwh" in daily and "kwh_furnace" in daily:
         furnace = num("kwh_furnace", ones)
+        mark(production & (~np.isfinite(furnace) | ~(furnace > 0)), "no_furnace_energy",
+             "production day without furnace energy")
         share = num("heat_kwh", ones) / furnace.where(furnace > 0)
-        gap = production & (share < HEAT_ENERGY_MIN) & reasons.isna()
-        reasons[gap] = [f"detected heats explain {float(v):.1%} of furnace kWh (meter gap inside a heat)" for v in share[gap]]
+        mark(production & ~(share >= HEAT_ENERGY_MIN), "heat_energy_gap",
+             lambda m: [f"detected heats explain {float(v):.1%} of furnace kWh (meter gap inside a heat)" for v in share[m]])
     if "heats_matched" in daily and "heats" in daily:
         heats = num("heats", ones)
         logged = num("heats_matched", ones) / heats.where(heats > 0)
-        unlogged = production & (logged < HEAT_LOG_MIN) & reasons.isna()
-        reasons[unlogged] = [f"heat log covers {float(v):.0%} of heats" for v in logged[unlogged]]
-    excluded = [{"date": str(daily.at[i, "date"]) if "date" in daily else str(i), "reason": reasons[i]}
+        mark(production & ~(logged >= HEAT_LOG_MIN), "heat_log_gap",
+             lambda m: [f"heat log covers {float(v):.0%} of heats" for v in logged[m]])
+    excluded = [{"date": str(daily.at[i, "date"]) if "date" in daily else str(i), "reason": reasons[i],
+                 "code": codes[i], "check": EXCLUSION_CHECKS[codes[i]],
+                 "phase": str(daily.at[i, "phase"]) if "phase" in daily and pd.notna(daily.at[i, "phase"]) else None}
                 for i in daily.index[reasons.notna()]]
     return reasons.isna(), excluded
+
+
+def exclusion_summary(excluded: list[dict]) -> dict:
+    """Counts by phase, reason and check, plus the UI sentence."""
+    by_phase, by_code, by_check = {}, {}, {}
+    for e in excluded:
+        by_phase[e.get("phase") or "unknown"] = by_phase.get(e.get("phase") or "unknown", 0) + 1
+        by_code[e.get("code") or "other"] = by_code.get(e.get("code") or "other", 0) + 1
+        by_check[e.get("check") or "other"] = by_check.get(e.get("check") or "other", 0) + 1
+    n, reporting = len(excluded), by_phase.get("reporting", 0)
+    text = (f"{n} day{'s' if n != 1 else ''} excluded by meter or heat-data checks ({reporting} in reporting)"
+            if n else "No days excluded by meter or heat-data checks")
+    return {"total": n, "by_phase": by_phase, "by_reason": by_code, "by_check": by_check, "text": text}
 
 
 @dataclass
@@ -86,6 +128,9 @@ class BaselineModel:
     t_stat_90: float
     ashrae: dict
     resolution: str
+    vif: dict = field(default_factory=dict)        # every selected driver against the others
+    lag1_pairs: int = 0                            # calendar-adjacent residual pairs used for rho
+    rho_method: str = ""
 
 
 def _numeric(df: pd.DataFrame, columns: Sequence[str]) -> np.ndarray:
@@ -146,8 +191,10 @@ def fit_baseline(df: pd.DataFrame, target: str = "kwh",
 
     CV(RMSE)=sqrt(SSE/(n-p))/mean(y); NMBE=sum(y-yhat)/((n-p)mean(y)).
     Both are fractions. p counts all fitted coefficients including the intercept.
-    Lag-1 residual Pearson correlation assumes observations are equally spaced
-    and chronological; dates, when present, are sorted before estimating it.
+    Lag-1 residual Pearson correlation uses calendar-adjacent pairs only when a
+    ``date`` column is present (a gap between two kept days is not a pair);
+    without dates, consecutive rows are assumed adjacent. ``vif`` lists every
+    selected driver's variance inflation factor.
     """
     if resolution not in ASHRAE_LIMITS:
         raise ValueError("resolution must be daily, hourly or monthly")
@@ -184,13 +231,24 @@ def fit_baseline(df: pd.DataFrame, target: str = "kwh",
     rmse = float(np.sqrt(residual @ residual / (n - p)))
     cv = rmse / float(y.mean())
     nmbe = float(residual.sum() / ((n - p) * y.mean()))
+    # Lag-1 pairs: calendar-adjacent days only when dates are present (a dropped
+    # day breaks the pair); otherwise consecutive rows are assumed adjacent.
+    if "date" in frame:
+        days = pd.to_datetime(pd.Series(frame["date"].to_numpy())).to_numpy()
+        adjacent = np.flatnonzero(np.diff(days) == np.timedelta64(1, "D"))
+        method = "calendar-adjacent days"
+    else:
+        adjacent = np.arange(n - 1)
+        method = "consecutive rows (no dates)"
+    first, second = residual[adjacent], residual[adjacent + 1]
     # Exact fits have roundoff residuals, not identifiable serial correlation.
-    if rmse < np.finfo(float).eps ** 0.5 * float(y.mean()) or n < 3:
+    if rmse < np.finfo(float).eps ** 0.5 * float(y.mean()) or len(adjacent) < 3:
         rho = 0.0
-    elif np.std(residual[:-1]) == 0 or np.std(residual[1:]) == 0:
+    elif np.std(first) == 0 or np.std(second) == 0:
         rho = 0.0
     else:
-        rho = float(np.clip(np.corrcoef(residual[:-1], residual[1:])[0, 1], -1 + 1e-9, 1 - 1e-9))
+        rho = float(np.clip(np.corrcoef(first, second)[0, 1], -1 + 1e-9, 1 - 1e-9))
+    vif = ({name: _vif(frame, chosen, name) for name in chosen} if len(chosen) > 1 else {chosen[0]: 1.0})
     effective = n * (1 - rho) / (1 + rho)
     # Student t is two-sided 90%. A one-df floor is conservative when the
     # effective sample is smaller than the model dimension; disclose n_effective.
@@ -204,7 +262,7 @@ def fit_baseline(df: pd.DataFrame, target: str = "kwh",
               "label": label, "criteria": "project prototype criteria; not a claim of compliance with an edition of ASHRAE Guideline 14"}
     return BaselineModel(target, chosen, dict(zip(chosen, map(float, coef[1:]))), float(coef[0]),
                          n, p, float(r2), float(adjusted), cv, nmbe, rmse, rho, effective, t90,
-                         ashrae, resolution)
+                         ashrae, resolution, vif, int(len(adjacent)), method)
 
 
 def predict(model: BaselineModel, df: pd.DataFrame) -> pd.Series:
@@ -239,6 +297,8 @@ def verify_savings(model: BaselineModel, reporting: pd.DataFrame,
     actual = _numeric(frame, [model.target]).ravel()
     if baseline.sum() <= 0:
         raise ValueError("Adjusted-baseline total must be positive")
+    if (actual <= 0).any():
+        raise ValueError("Reporting days with non-positive kWh cannot be valued; exclude them first (coverage_gate)")
     if isinstance(rate_rs_per_kwh, pd.Series):
         if not rate_rs_per_kwh.index.is_unique:
             raise ValueError("Rate Series index must be unique")
@@ -273,4 +333,103 @@ def verify_savings(model: BaselineModel, reporting: pd.DataFrame,
     return {"avoided_kwh": avoided, "avoided_pct": fraction, "avoided_rs": float(saving @ rates),
             "fractional_uncertainty_90": fractional, "absolute_uncertainty_kwh_90": absolute,
             "meets_50pct_rule": bool(avoided > 0 and fractional < 0.5),
+            # The band is on kWh only; rupees get no relative band (rates vary by day).
+            "kwh_band_90": {"absolute_kwh": absolute, "relative": fractional},
+            "kwh_range_90": {"low": avoided - absolute, "high": avoided + absolute},
+            "days": len(frame), "uncertainty_basis": "90% regression-only band on avoided kWh; no rupee band",
             "series": series, "model": asdict(model), "provenance": provenance}
+
+
+def chronological_holdout(df: pd.DataFrame, target: str = "kwh", features: Sequence[str] | None = None,
+                          test_days: int | None = None, test_share: float = 0.25,
+                          mask: pd.Series | None = None) -> dict:
+    """Fit on the earlier part, test on the later part (out-of-sample check).
+
+    Out-of-sample CV = sqrt(mean((actual - predicted)^2)) / mean(actual) over the
+    test days; bias = sum(actual - predicted) / sum(actual). The training CV(RMSE)
+    uses n - p degrees of freedom (``fit_baseline``) and is reported beside it.
+    """
+    frame = df.loc[mask].copy() if mask is not None else df.copy()
+    if "date" in frame:
+        frame = frame.sort_values("date", kind="stable")
+    n = len(frame)
+    test = int(test_days) if test_days is not None else max(1, int(round(n * test_share)))
+    train = n - test
+    out = {"status": "insufficient_data", "train_days": train, "test_days": test, "provenance": "simulated"}
+    if test < 1 or train < 1:
+        out["reason"] = "Not enough days for a chronological split"
+        return out
+    try:
+        model = fit_baseline(frame.iloc[:train], target=target,
+                             features=tuple(features) if features is not None else ("liquid_t", "production_day"),
+                             try_extra=())
+        actual = _numeric(frame.iloc[train:], [target]).ravel()
+        predicted = predict(model, frame.iloc[train:]).to_numpy()
+    except ValueError as exc:
+        out["reason"] = str(exc)
+        return out
+    error = actual - predicted
+    when = (lambda i: str(frame["date"].iloc[i])) if "date" in frame else (lambda i: str(frame.index[i]))
+    out.update(status="ok", features=list(model.features), training_cv_rmse=model.cv_rmse,
+               out_of_sample_cv=float(np.sqrt(np.mean(error ** 2)) / actual.mean()),
+               out_of_sample_bias=float(error.sum() / actual.sum()),
+               train_period={"start": when(0), "end": when(train - 1)},
+               test_period={"start": when(train), "end": when(n - 1)},
+               formulas={"out_of_sample_cv": "sqrt(mean((actual - predicted)^2)) / mean(actual)",
+                         "out_of_sample_bias": "sum(actual - predicted) / sum(actual)",
+                         "training_cv_rmse": "sqrt(SSE / (n - p)) / mean(actual), in-sample"})
+    return out
+
+
+def gated_savings(daily: pd.DataFrame, rate_rs_per_kwh: float | pd.Series | None = None,
+                  cutoff=None, holdout: bool = True) -> dict:
+    """The guarded M&V path: gate, fit and verify, never an exception or NaN.
+
+    Days on or after ``cutoff`` (a date) are dropped (partial day). Excluded days
+    are counted by phase and reason. Status is "ok" or "insufficient_data" with
+    a reason. The default rate is each reporting day's energy charge per kWh.
+    """
+    frame = daily.copy()
+    if cutoff is not None and "date" in frame:
+        frame = frame.loc[pd.to_datetime(frame.date) < pd.Timestamp(cutoff)]
+    mask, excluded = coverage_gate(frame)
+    usable = frame.loc[mask] if len(frame) else frame
+    phase = usable["phase"] if "phase" in usable else pd.Series(dtype=object)
+    baseline, report = usable.loc[phase == "baseline"], usable.loc[phase == "reporting"]
+
+    def period(f):
+        return {"start": str(f.date.min()) if len(f) else None, "end": str(f.date.max()) if len(f) else None,
+                "days": int(len(f))}
+    out = {"status": "insufficient_data", "reason": None, "excluded_days": excluded,
+           "exclusions": exclusion_summary(excluded), "baseline_period": period(baseline),
+           "reporting_period": period(report), "model": None, "verified": {}, "holdout": None,
+           "kwh_band_90": None, "kwh_range_90": None, "provenance": "simulated"}
+    production = baseline.production_day.astype(bool) if "production_day" in baseline else pd.Series(dtype=bool)
+    if len(baseline) < MIN_BASELINE_DAYS or production.nunique() < 2:
+        out["reason"] = f"Fewer than {MIN_BASELINE_DAYS} usable baseline days with both production and idle days"
+        return out
+    try:
+        model = fit_baseline(baseline)
+    except ValueError as exc:
+        out["reason"] = f"Baseline fit failed: {exc}"
+        return out
+    out["model"] = asdict(model)
+    if holdout:
+        out["holdout"] = chronological_holdout(baseline, features=model.features)
+    if len(report) < MIN_REPORTING_DAYS:
+        out["reason"] = "No complete reporting-period day with enough data yet"
+        return out
+    rate = (report.cost_rs / report.kwh) if rate_rs_per_kwh is None and "cost_rs" in report else rate_rs_per_kwh
+    if rate is None:
+        rate = 0.0
+    try:
+        verified = verify_savings(model, report, rate)
+    except ValueError as exc:
+        out["reason"] = f"Verification failed: {exc}"
+        return out
+    if not np.isfinite([verified["avoided_kwh"], verified["absolute_uncertainty_kwh_90"]]).all():
+        out["reason"] = "Verification produced a non-finite result"
+        return out
+    out.update(status="ok", verified=verified, kwh_band_90=verified["kwh_band_90"],
+               kwh_range_90=verified["kwh_range_90"])
+    return out

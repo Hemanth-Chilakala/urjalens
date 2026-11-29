@@ -57,6 +57,8 @@ DAILY_COLUMNS = (
     "coverage",           # share of the day's minutes with incomer data (0..1)
     "heat_kwh",           # kWh of the day's detected heats (vs kwh_furnace: gaps inside heats)
     "heats_matched",      # detected heats with a plausible logged tonnage
+    "heats_logged",       # heats in the operator log that day (0 when no log was supplied)
+    "production_source",  # "calendar+heat_log+detected_heats" etc.: which sources mark production
 )
 
 
@@ -67,6 +69,8 @@ class Evidence:
     channel: str
     kwh: float | None = None
     detail: str = ""
+    heat_id: str | None = None  # the heat this interval belongs to (holding evidence)
+    meta: dict = field(default_factory=dict)   # e.g. that heat's own SEC vs its grade practice target
 
 
 @dataclass
@@ -121,6 +125,9 @@ class ScheduleResult:
     configured_violations: list[str] = field(default_factory=list)
     heat_slots: int = 0
     peak_furnace_kwh: dict = field(default_factory=dict)
+    # Plain explanation of the saving: starts moved, furnace kWh moved by band and
+    # the napkin arithmetic (kWh moved x Rs/kWh x band premium).
+    explanation: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -152,6 +159,15 @@ class CarbonPassport:
     title: str = "Illustrative supplier emissions worksheet"
     coverage: dict = field(default_factory=dict)
     grid_ef_source: str = ""
+    # R2: CN note, the grade's assumed charge mix and pig-iron lever, the CBAM
+    # default-vs-actual reference, the direct-emission inventory and the pin.
+    cn_note: str = ""
+    charge_mix: dict = field(default_factory=dict)
+    pig_iron_lever: dict = field(default_factory=dict)
+    default_comparison: dict = field(default_factory=dict)
+    direct_inventory: list = field(default_factory=list)
+    data_revision: str | None = None
+    passport_id: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)

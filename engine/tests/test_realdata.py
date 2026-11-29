@@ -88,3 +88,20 @@ def test_survey_missing_reactive_is_not_assumed_zero():
     path = Path(__file__).parent / "fixtures/survey_30min.csv"
     df = load_survey(path, {"timestamp": "Timestamp", "kwh": "Block kWh"}, interval_min=30)
     assert np.isnan(df.incomer_kvar).all()
+
+
+def test_uci_fit_wording_holdout_and_tiered_pf():
+    from urjalens.realdata import uci_mv
+    df = load_uci_steel()
+    fit = uci_mv(df)
+    assert "No production variable was available" in fit["wording"]
+    assert fit["cv_rmse_label"].startswith("Training CV(RMSE)")
+    h = fit["holdout"]
+    assert h["status"] == "ok" and h["train_days"] == 270 and h["test_days"] == 95
+    assert h["out_of_sample_cv"] > 0.25                 # the held-out error still exceeds the criterion
+    pf = analyse_uci(df)["power_factor"]
+    billing = pf["energy_weighted_pf"]
+    assert 0.75 <= billing < 0.85
+    # Tier 2 of para 3.1.1.6: the whole deficit from 0.90 at 1.5% per 0.01.
+    assert pf["pf_penalty_share_at_billing_pf"] == pytest.approx((0.90 - billing) / 0.01 * 0.015)
+    assert "1.5%" in pf["pf_penalty_rule_text"]

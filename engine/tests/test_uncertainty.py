@@ -19,7 +19,8 @@ def test_seed_and_probability_summary(distribution):
     assert distribution["draws"] == 400
     assert distribution["provenance"] == "modelled"
     assert distribution["label"] == "400 of 400 assumed draws"
-    assert distribution["tariff"].startswith("TN HT")
+    assert distribution["tariff"].startswith("TNERC HT Tariff I")
+    assert "policy scenario" in distribution["inputs"]["peak_multiplier"]["note"]
     assert sum(distribution["histogram"]["counts"]) == 400
     assert len(distribution["histogram"]["bin_edges"]) == len(distribution["histogram"]["counts"]) + 1
     assert 0 <= distribution["prob_payback_under_12_months"] <= 1
@@ -57,11 +58,15 @@ def test_cached_baseline_matches_full_evaluation_and_adoption():
     after = replace(cfg.urjalens, furnace_sec_kwh_per_t=cfg.baseline.furnace_sec_kwh_per_t,
                     compressor_leak_share=cfg.baseline.compressor_leak_share,
                     cooling_kw=cfg.baseline.cooling_kw, night_lighting_kw=cfg.baseline.night_lighting_kw)
+    # Monte Carlo plans come from canonical bucketed inputs (bucket=True).
     expected = _summary(evaluate(cfg.baseline, baseline_heat_hours(cfg), varied),
-                        evaluate(after, _heat_hours(varied, after), varied), varied)
+                        evaluate(after, _heat_hours(varied, after, bucket=True), varied), varied)
     actual = _evaluator(cfg)(values)
     for key in expected:
-        assert actual[key] == pytest.approx(expected[key], rel=1e-12)
+        if isinstance(expected[key], dict):
+            assert actual[key] == expected[key]
+        else:
+            assert actual[key] == pytest.approx(expected[key], rel=1e-12)
     assert asdict(cfg) == before
 
 
@@ -85,3 +90,13 @@ def test_degenerate_distributions_and_invalid_draws():
     assert result["bill_saved_rs"]["p10"] == result["bill_saved_rs"]["p90"]
     with pytest.raises(ValueError, match="positive integer"):
         monte_carlo(draws=0)
+
+
+def test_exact_vs_bucketed_plans_at_the_percentile_endpoints():
+    from urjalens.uncertainty import bucket_check
+    check = bucket_check(draws=60, seed=7)
+    assert [r["percentile"] for r in check["rows"]] == ["p10", "p50", "p90"]
+    for row in check["rows"]:
+        assert np.isfinite(row["exact_rs"]) and np.isfinite(row["bucketed_rs"])
+        # Buckets change only which canonical plan is solved; the effect stays small.
+        assert abs(row["difference_rs"]) <= 0.01 * abs(row["exact_rs"])

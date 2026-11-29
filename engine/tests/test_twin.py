@@ -136,3 +136,34 @@ def test_reporting_heats_follow_the_plan_and_never_start_before_six(twin):
         assert 0 <= first.hour * 60 + first.minute - plan[0] <= 8
     spike = twin.events.loc[twin.events.type == "demand_spike"]
     assert (spike.start.dt.hour >= 6).all()
+
+
+
+def test_phase_statistics_disclosure(twin):
+    from urjalens.twin import phase_statistics
+    stats = phase_statistics(twin)
+    assert set(stats["phases"]) == {"baseline", "adoption", "reporting"}
+    assert stats["nominal_cycle_min"] == 75 and "assumed" in stats["yield_label"]
+    for phase, row in stats["phases"].items():
+        h = twin.truth_heats[twin.truth_heats.date.isin(set(twin.phases.loc[twin.phases.phase == phase, "date"]))]
+        assert row["heats"] == len(h)
+        assert row["good_t_per_day"] == pytest.approx(row["liquid_t_per_day"] * 0.65)
+        assert 10 <= row["heats_per_day"] <= 13
+    # After adoption no heat starts before 06:00 (the plan respects the shift).
+    assert stats["phases"]["reporting"]["starts_before_shift"] == 0
+    assert stats["phases"]["baseline"]["mean_hold_min"] > stats["phases"]["reporting"]["mean_hold_min"]
+
+
+def test_scripted_demo_events_survive_the_five_minute_plan():
+    from urjalens.twin import demo_heat, scheduler_plan_info
+    ds = generate(end_date=date(2026, 11, 28))
+    h2 = demo_heat(ds)
+    assert h2["heat_no"] == "20261128-02" and h2["hold_min"] == 36
+    assert 900 < h2["kwh"] < 1000 and 640 < h2["sec_kwh_per_t"] < 680 and h2["practice_target_kwh_per_t"] == 600
+    types = set(ds.events.type)
+    assert {"long_holding", "compressor_slippage", "demand_spike", "cooling_overnight"} <= types
+    spike = ds.events.loc[ds.events.type == "demand_spike"].iloc[0]
+    assert spike.start.date() == date(2026, 11, 28) and spike.start.hour >= 6
+    # 13 heats do not fit the 75-min cycle in 16 h: the twin plans them with 70 min.
+    info = scheduler_plan_info(ds.cfg, 13)
+    assert info["fallback_cycle_min"] == 70 and len(info["minutes"]) == 13

@@ -147,7 +147,8 @@ def solar_sweep(load_kw: pd.Series, cfg: PlantConfig = DEFAULT,
                 f"Export credit Rs {s.export_rs_per_kwh:g}/kWh is an assumption; the zero-export case values exports at nothing.",
                 "The best size can sit at the assumed roof limit: it is the best tested size, not an unconstrained optimum.",
                 "Generation degrades annually; self/export split recomputed. Constant O&M; no inflation, tax, financing or replacement costs.",
-                "Avoided CO2 covers self-use only with zero operational PV EF; lifecycle emissions excluded."]}
+                "Avoided CO2 covers self-use only with zero operational PV EF; lifecycle emissions excluded.",
+                s.rooftop_network_charge_note]}
 
 
 def _grid_rate(cfg: PlantConfig, hours: tuple[float, float] = (0.0, 24.0)) -> float:
@@ -181,49 +182,91 @@ def _solar_lcoe(cfg: PlantConfig) -> float:
 
 def open_access(annual_kwh: float, contract_demand_kva: float,
                 cfg: PlantConfig = DEFAULT, avg_grid_rs_per_kwh: float | None = None,
-                coverage_share: float | None = None) -> dict:
-    """Solar green open access screening: daytime supply only, itemised charges.
+                coverage_share: float | None = None, load_kw: pd.Series | None = None,
+                rooftop_kwp: float = 0.0) -> dict:
+    """Solar green open access screening: daytime supply, published charges, break-even.
 
     Eligibility uses sanctioned load in kW (contract kVA x PF as a proxy) against
     the 100 kW GEOA threshold. Solar OA can match load only in
-    ``open_access_supply_hours`` without banking or storage, so only that share
-    of annual kWh (``coverage_share``) is replaced. The landed price is a
-    screening assumption: a quote is needed. CO2 counts only if the green
-    attributes are retired for the plant.
+    ``open_access_supply_hours`` without banking or storage. With ``load_kw`` the
+    OA supply is dispatched against the residual grid load after rooftop solar
+    self-use (``rooftop_kwp``), so the same kWh are never claimed twice, and the
+    avoided rate is load-weighted on that residual. Without it, ``coverage_share``
+    of ``annual_kwh`` at a clock-weighted (or given) rate is used.
+
+    Output: the break-even generator tariff = avoided grid rate - wheeling
+    (Rs 1.04) - cross-subsidy surcharge (Rs 1.99) (T.O. 6 of 2025 para 2.4.2),
+    before transmission losses, and the same with the additional surcharge.
+    No annual saving is claimed without a generator quote. CO2 is shown for both
+    attribute cases.
     """
+    s = cfg.solar
     energy = _nonnegative(annual_kwh, "annual_kwh")
     cd = _nonnegative(contract_demand_kva, "contract_demand_kva")
-    hours = cfg.solar.open_access_supply_hours
-    share = (hours[1] - hours[0]) / 24 if coverage_share is None else float(coverage_share)
-    if not 0 <= share <= 1:
-        raise ValueError("coverage_share must be in [0, 1]")
-    grid = _grid_rate(cfg, hours) if avg_grid_rs_per_kwh is None else _nonnegative(avg_grid_rs_per_kwh, "avg_grid_rs_per_kwh")
+    hours = s.open_access_supply_hours
     cd_kw = cd * cfg.urjalens.power_factor
-    eligible = cd_kw >= cfg.solar.open_access_min_cd_kw
-    covered = energy * share
-    landed = cfg.solar.open_access_landed_rs_per_kwh
-    delta = covered * (grid - landed)
+    eligible = cd_kw >= s.open_access_min_cd_kw
+    method = "flat"
+    residual_note = None
+    if load_kw is not None:
+        step = _step_h(load_kw.index)
+        load = load_kw.to_numpy(float)
+        if not np.isfinite(load).all() or (load < 0).any():
+            raise ValueError("load must be finite and nonnegative")
+        factor = ANNUAL_HOURS / (len(load) * step)
+        pv = pv_profile(load_kw.index, _nonnegative(rooftop_kwp, "rooftop_kwp"), cfg).to_numpy()
+        residual = np.maximum(0.0, load - pv)
+        h = load_kw.index.hour + load_kw.index.minute / 60
+        window = np.asarray((h >= hours[0]) & (h < hours[1]))
+        rates = rate_rs_per_unit(load_kw.index, cfg.tariff) * cfg.tariff.unit_factor(cfg.urjalens.power_factor)
+        covered = float(residual[window].sum() * step * factor)
+        grid = float((residual[window] * rates[window]).sum() / residual[window].sum()) if residual[window].sum() > 0 else 0.0
+        share = covered / energy if energy > 0 else 0.0
+        method = "residual"
+        residual_note = (f"OA dispatched against the residual load after {rooftop_kwp:g} kWp rooftop self-use "
+                         f"({float(np.minimum(load, pv)[window].sum() * step * factor):,.0f} kWh/yr in the supply window); "
+                         "the contracted OA capacity is assumed to meet that residual.")
+    else:
+        share = (hours[1] - hours[0]) / 24 if coverage_share is None else float(coverage_share)
+        if not 0 <= share <= 1:
+            raise ValueError("coverage_share must be in [0, 1]")
+        grid = _grid_rate(cfg, hours) if avg_grid_rs_per_kwh is None else _nonnegative(avg_grid_rs_per_kwh, "avg_grid_rs_per_kwh")
+        covered = energy * share
+    wheeling, css = s.open_access_wheeling_rs_per_kwh, s.open_access_css_rs_per_kwh
+    surcharge = s.open_access_additional_surcharge_rs_per_kwh
+    break_even = grid - wheeling - css
     charges = [{"name": name, "rs_per_kwh": value, "source": source}
-               for name, value, source in cfg.solar.open_access_charges]
+               for name, value, source in s.open_access_charges]
+    ef = cfg.carbon.grid_ef_t_per_mwh
     return {"eligible": eligible, "contract_demand_kw_proxy": cd_kw,
-            "eligible_using_kw_proxy": eligible, "eligible_using_kva": cd >= cfg.solar.open_access_min_cd_kw,
-            "threshold_kw": cfg.solar.open_access_min_cd_kw,
-            "supply": "solar", "supply_hours": list(hours), "coverage_share": share,
+            "eligible_using_kw_proxy": eligible, "eligible_using_kva": cd >= s.open_access_min_cd_kw,
+            "threshold_kw": s.open_access_min_cd_kw,
+            "supply": "solar", "supply_hours": list(hours), "coverage_share": share, "dispatch": method,
+            "rooftop_kwp": float(rooftop_kwp), "residual_note": residual_note,
             "annual_kwh": energy, "covered_kwh_yr": covered,
-            "grid_rs_per_kwh": grid, "landed_rs_per_kwh": landed,
+            "grid_rs_per_kwh": grid, "avoided_rate_basis": ("load-weighted ToD rate on the residual load in the supply hours"
+                                                             if method == "residual" else "mean ToD rate in the supply hours"),
+            "wheeling_rs_per_kwh": wheeling, "css_rs_per_kwh": css, "additional_surcharge_rs_per_kwh": surcharge,
+            "break_even_generator_rs_per_kwh": break_even,
+            "break_even_generator_with_as_rs_per_kwh": break_even - surcharge,
+            "break_even_note": (f"A generator tariff below Rs {break_even:.2f}/kWh (Rs {break_even - surcharge:.2f} if the "
+                                "additional surcharge applies) beats the avoided grid energy rate, before transmission "
+                                "losses and banking. Group captive usually avoids the CSS in TN (confirm)."),
             "landed_rs_per_kwh_note": "quote needed", "charges": charges,
-            "annual_saving_rs": delta if eligible else 0.0,
-            "annual_delta_rs": -delta if eligible else 0.0,
-            "potential_saving_rs": delta,
-            "t_co2_avoided_yr": covered * (cfg.carbon.grid_ef_t_per_mwh - GREEN_EF_T_PER_MWH) / 1000 if eligible else 0.0,
+            "co2": {"attributes_retired_t_yr": covered * (ef - GREEN_EF_T_PER_MWH) / 1000 if eligible else 0.0,
+                    "attributes_not_retired_t_yr": 0.0,
+                    "note": "Market-based: zero EF only if the green attributes are retired for the plant; otherwise the grid factor applies."},
+            "t_co2_avoided_yr": covered * (ef - GREEN_EF_T_PER_MWH) / 1000 if eligible else 0.0,
+            "t_co2_avoided_basis": "only if the green attributes are retired for the plant",
             "green_attributes_note": ("CO2 is counted only if the green attributes (GEOA green certificate or RECs) "
                                       "are retired for the plant; otherwise the grid factor still applies."),
             "provenance": "modelled", "assumptions": [
                 "Green Energy Open Access Rules 2022: 100 kW threshold; screened on contract kVA x PF as a kW proxy. Confirm sanctioned kW with the DISCOM.",
                 f"Solar open access supplies {hours[0]:02.0f}:00-{hours[1]:02.0f}:00 only (no banking or storage): {share:.0%} of plant kWh.",
-                f"Grid rate is the mean ToD rate in those hours; landed Rs {landed:g}/kWh is a screening assumption - quote needed. Demand charges unchanged.",
-                "Itemised charges without a sourced value need a quote; the additional surcharge is TNPDCL's Oct 2026-Mar 2027 figure.",
-                "Zero operating EF applies only with retired green attributes."]}
+                f"Wheeling Rs {wheeling:.2f} and cross-subsidy surcharge Rs {css:.2f} per kWh: TNERC T.O. 6 of 2025 para 2.4.2 (FY2025-26). "
+                f"Additional surcharge Rs {surcharge:.2f} may not apply to GEOA consumers who pay fixed charges (GEOA Rules 2022); confirm.",
+                "Break-even is before transmission losses, banking and the generator's own terms; no annual saving is claimed without a quote. Demand charges unchanged.",
+                "Zero operating EF applies only with retired green attributes; full green supply of the whole load is a separate hypothetical."]}
 
 
 def fuel_switch(annual_liquid_t: float, cfg: PlantConfig = DEFAULT,
@@ -259,7 +302,8 @@ def fuel_switch(annual_liquid_t: float, cfg: PlantConfig = DEFAULT,
                            "t_co2_yr": electric_kwh * mixed_ef / 1000,
                            "t_co2_saved_yr": lpg_co2 - electric_kwh * mixed_ef / 1000},
              "green_open_access": {"cost_rs_yr": green_cost, "t_co2_yr": electric_kwh * GREEN_EF_T_PER_MWH / 1000,
-                                   "saving_rs_yr": lpg_cost - green_cost, "t_co2_saved_yr": lpg_co2 - electric_kwh * GREEN_EF_T_PER_MWH / 1000}}
+                                   "saving_rs_yr": lpg_cost - green_cost, "t_co2_saved_yr": lpg_co2 - electric_kwh * GREEN_EF_T_PER_MWH / 1000,
+                                   "label": "hypothetical: 100% green supply with retired attributes at the assumed landed price"}}
     coke = f.cupola_coke_ratio * f.coke_t_co2_per_t
     cupola = coke + f.cupola_blower_kwh_per_t * ef / 1000
     induction = sec * ef / 1000

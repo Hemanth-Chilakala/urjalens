@@ -38,13 +38,27 @@ def apparent_kva(readings: pd.DataFrame) -> pd.Series:
     return np.hypot(readings["incomer_kw"], readings["incomer_kvar"]).rename("kva")
 
 
+def production_calendar(dates, cfg: PlantConfig) -> np.ndarray:
+    """Planned production days from the plant calendar (weekly off days, holidays)."""
+    index = pd.DatetimeIndex(pd.to_datetime(pd.Series(list(dates))))
+    holidays = {pd.Timestamp(h).date() for h in cfg.plant.holidays}
+    return np.asarray(~index.day_of_week.isin(cfg.plant.weekly_off_days)
+                      & ~pd.Index(index.date).isin(holidays), dtype=bool)
+
+
 def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFrame,
-                  cfg: PlantConfig) -> pd.DataFrame:
+                  cfg: PlantConfig, *, heat_log: pd.DataFrame | None = None) -> pd.DataFrame:
     """Integrate available minutes, interpolating internal gaps <=5 min only.
 
     Longer gaps are omitted without scaling; coverage is the original observed
     incomer-minute share of a complete local day. Days below 90% remain present.
     Demand charges are excluded; blocks with missing data cannot establish MD.
+
+    Production status comes from the plant calendar and the operator heat log
+    (when supplied), never from detected heats alone: a calendar or logged
+    production day stays a production day if detection or the meter loses its
+    heats (the M&V gate then excludes it). Detected heats on an off day still
+    mark it as production. ``production_source`` records which sources agreed.
     """
     if readings.empty:
         return pd.DataFrame(columns=DAILY_COLUMNS)
@@ -74,7 +88,16 @@ def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFr
     energy["heat_kwh"] = energy.heat_kwh.fillna(0.0)
     energy["heats_matched"] = energy.heats_matched.fillna(0).astype(int)
     energy["heats"] = energy.heats.fillna(0).astype(int)
-    energy["production_day"] = energy.heats > 0
+    if heat_log is not None and len(heat_log) and "date" in heat_log:
+        logged = pd.Series(pd.to_datetime(heat_log["date"]).dt.date).value_counts()
+        energy["heats_logged"] = energy.date.map(logged).fillna(0).astype(int)
+    else:
+        energy["heats_logged"] = 0
+    calendar = production_calendar(energy.date, cfg)
+    sources = np.column_stack([calendar, energy.heats_logged.to_numpy() > 0, energy.heats.to_numpy() > 0])
+    names = np.array(["calendar", "heat_log", "detected_heats"])
+    energy["production_day"] = sources.any(axis=1)
+    energy["production_source"] = ["+".join(names[row]) if row.any() else "none" for row in sources]
     energy.loc[~energy.production_day, "liquid_t"] = 0.0
     energy["good_t"] = energy.liquid_t * cfg.plant.casting_yield
     energy["power_factor"] = energy.kwh / energy.kvah.replace(0, np.nan)

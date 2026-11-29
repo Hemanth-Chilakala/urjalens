@@ -16,8 +16,10 @@ DAY = date(2026, 11, 3)
 
 
 def hourly(**kwargs):
+    # The Round-1 DP produces moulds at n / shift hours, so its cross-check uses
+    # mould supply matched to the heat count (mould_sets_per_hour=None).
     args = dict(slot_minutes=60, heat_slots=1, furnace_kw=922.5, power_factor=1,
-                base_load_kw=np.zeros(16), contract_demand_kva=5000)
+                base_load_kw=np.zeros(16), contract_demand_kva=5000, mould_sets_per_hour=None)
     args.update(kwargs)
     return inputs_from_config(DEFAULT, DAY, **args)
 
@@ -101,9 +103,11 @@ def assert_profile_feasible(inp, starts, ps=None):
 
 def test_production_cycle_profile_and_feasible_reference():
     inp = inputs_from_config(DEFAULT, DAY)
-    # D2: 10-minute slots, the p75 twin-physics cycle (~71 min -> 7 slots), per-slot profile.
-    assert inp.slot_minutes == 10 and inp.heat_slots == 7
+    # R2-D4: 5-minute slots, the p75 twin-physics cycle (~71 min) rounded UP -> 15 slots = 75 min.
+    assert inp.slot_minutes == 5 and inp.heat_slots == 15
     assert 68 <= inp.cycle["quantile_minutes"] <= 74
+    assert inp.cycle["rounding"] == "up" and "rounded up" in inp.cycle["rounding_policy"]
+    assert inp.heat_slots * inp.slot_minutes >= inp.cycle["quantile_minutes"]
     profile = furnace_profile_kw(inp)
     assert profile[0] == pytest.approx(np.mean(DEFAULT.twin.melt_kw_range))
     assert profile[-1] == 0                                   # tap slot
@@ -111,7 +115,7 @@ def test_production_cycle_profile_and_feasible_reference():
     assert profile.sum() * inp.slot_minutes / 60 == pytest.approx(615 * 1.5)   # energy conserved
     started = perf_counter()
     result = optimise(inp)
-    assert perf_counter() - started < 1
+    assert perf_counter() - started < 3                      # R2-D4 stop rule: about 3 s
     assert_feasible(inp, result)
     assert_profile_feasible(inp, result.starts, result.power_supply)
     # The reference is feasible under the same constraints and is what "Before" shows.
@@ -119,17 +123,20 @@ def test_production_cycle_profile_and_feasible_reference():
     assert len(result.baseline_starts) == 12
     assert check_plan(inp, result.baseline_starts) == []
     assert_profile_feasible(inp, result.baseline_starts)
-    assert result.saving_rs > 0 and result.heats_moved_out_of_peak >= 1
+    # 75-min cycle: furnace energy leaves the peak band although no start moves out of it.
+    assert result.saving_rs > 0 and result.explanation["peak_kwh_moved"] > 0
     assert result.baseline_cost_rs - result.cost_rs == pytest.approx(result.saving_rs)
     assert result.baseline_starts == [s.isoformat() for s in baseline_starts_from_config(DEFAULT, DAY, 12)]
     assert optimise(inp).starts == result.starts
-    # The raw configured hours (60 min apart with a 70-min cycle) are not a valid plan.
+    # The raw configured hours (60 min apart with a 75-min cycle) are not a valid plan.
     assert any("furnace is free" in v for v in result.configured_violations)
     assert result.configured_starts == [s.isoformat() for s in configured_starts(inp)]
 
 
 def test_per_slot_contract_demand_uses_the_profile():
-    inp = inputs_from_config(DEFAULT, DAY, n_heats=6, base_load_kw=np.full(96, 300.0))
+    # Six heats only: mould supply matched to the count, or the 5-set floor buffer overflows.
+    inp = inputs_from_config(DEFAULT, DAY, n_heats=6, base_load_kw=np.full(16 * 60 // DEFAULT.scheduler.slot_minutes, 300.0),
+                             mould_sets_per_hour=None)
     melt = furnace_profile_kw(inp).max()
     assert melt > inp.furnace_kw           # melt kW exceeds the mean occupied kW
     # A CD just above base + melt kW is feasible; just below it is not, although
@@ -158,9 +165,11 @@ def test_reference_is_tariff_blind():
 
 
 def test_two_power_supplies_needed():
-    # 10-minute slots: with 4 sets carried over a 5-set buffer would overflow before
-    # the first 70-minute heat can tap, so this case allows a 6-set buffer.
-    inp = inputs_from_config(DEFAULT, DAY, n_heats=18, power_supplies=2, contract_demand_kva=4000, buffer_max=6)
+    # 18 heats need more moulds than the fixed 0.75 sets/h, so supply is matched to the
+    # count; with 4 sets carried over a 5-set buffer would overflow before the first
+    # 75-minute heat can tap, so this case allows a 6-set buffer.
+    inp = inputs_from_config(DEFAULT, DAY, n_heats=18, power_supplies=2, contract_demand_kva=4000, buffer_max=6,
+                             mould_sets_per_hour=None)
     result = optimise(inp)
     occupied = assert_feasible(inp, result)
     assert set(result.power_supply) == {0, 1}
@@ -285,3 +294,66 @@ def test_binding_constraints_are_compact_sorted_ranges():
     demand = [text for text in result.binding_constraints if text.startswith("Contract demand")]
     assert demand
     assert any(int(text[-5:-3]) - int(text[-11:-9]) > 1 for text in demand)
+
+
+# ---------------------------------------------------------------- R2-D4
+
+def test_check_plan_handles_a_wholly_pre_shift_start():
+    inp = inputs_from_config(DEFAULT, DAY)
+    first = configured_starts(inp)[0]
+    evening = first.replace(hour=6, minute=0) - timedelta(hours=10)      # 20:00 the evening before
+    starts = [evening] + configured_starts(inp)[1:]
+    problems = check_plan(inp, starts)            # previously a numpy broadcasting error
+    assert any("does not finish inside the shift" in p for p in problems)
+
+
+def test_five_minute_profile_is_derived_and_energy_preserving():
+    from urjalens.cycle import heat_cycle
+    five, ten = heat_cycle(DEFAULT, 5), heat_cycle(DEFAULT, 10, rounding="nearest")
+    # The 10-minute nearest-slot profile is the shipped Round-2 profile (70 min).
+    assert list(ten.profile_kw) == pytest.approx([1160] * 4 + [725, 170, 0])
+    assert five.minutes == 75 and five.slots == 15 and five.tap_slots == 1
+    for cycle in (five, ten, heat_cycle(DEFAULT, 5, cycle_minutes=80), heat_cycle(DEFAULT, 5, kwh_per_heat=975)):
+        assert sum(cycle.profile_kw) * cycle.slot_minutes / 60 == pytest.approx(cycle.kwh_per_heat)
+        assert max(cycle.profile_kw) <= np.mean(DEFAULT.twin.melt_kw_range) + 1e-9
+    assert heat_cycle(DEFAULT, 5, cycle_minutes=70).slots == 14
+    assert heat_cycle(DEFAULT, 10).minutes == 80            # rounding up on 10-min slots
+
+
+def test_mould_supply_is_its_own_assumption():
+    ten = inputs_from_config(DEFAULT, DAY, n_heats=10)
+    twelve = inputs_from_config(DEFAULT, DAY, n_heats=12)
+    assert ten.mould_rate_per_slot == twelve.mould_rate_per_slot == pytest.approx(0.75 * 5 / 60)
+    matched = inputs_from_config(DEFAULT, DAY, n_heats=10, mould_sets_per_hour=None)
+    assert matched.mould_rate_per_slot == pytest.approx(10 / 16 * 5 / 60)
+    assert "independent of the heat count" in ten.mould_basis and "matched" in matched.mould_basis
+    # Ten heats at the fixed supply overflow the 5-set floor buffer: reported, not hidden.
+    assert optimise(ten).status == "infeasible"
+    assert optimise(matched).status == "optimal"
+
+
+def test_plan_explanation_napkin_arithmetic():
+    inp = inputs_from_config(DEFAULT, DAY)
+    result = optimise(inp)
+    e = result.explanation
+    assert e and e["saving_rs"] == pytest.approx(result.saving_rs)
+    # kWh billing, no PV: band terms explain the whole saving; base load cancels.
+    assert e["band_terms_rs"] == pytest.approx(result.saving_rs, abs=1e-6) and abs(e["other_rs"]) < 1e-6
+    peak = next(t for t in e["terms"] if t["band"] == "peak")
+    assert peak["rs"] == pytest.approx(e["peak_kwh_moved"] * 7.5 * 0.25)
+    assert e["kwh_per_heat"] == pytest.approx(922.5)
+    assert "x Rs 7.50 x 0.25" in e["napkin"] and e["heats_moved_out_of_peak"] == result.heats_moved_out_of_peak
+
+
+def test_sensitivity_rows_and_feasibility():
+    from urjalens.scheduler import sensitivity
+    table = sensitivity(DEFAULT, DAY, cycles=(70, 80), heats=(13,), stocks=(1,))
+    rows = {(r["group"], r["value"]): r for r in table["rows"]}
+    default = optimise(inputs_from_config(DEFAULT, DAY))
+    assert rows[("default", None)]["saving_rs_day"] == pytest.approx(default.saving_rs)
+    assert rows[("cycle", 70)]["cycle_min"] == 70 and rows[("cycle", 80)]["cycle_min"] == 80
+    # 13 x 75 min does not fit one supply in 16 h.
+    assert rows[("heats", 13)]["saving_rs_day"] is None and not rows[("heats", 13)]["feasible"]
+    assert rows[("mould_stock", 1)]["mould_stock0"] == 1
+    assert rows[("proposed_bands", None)]["feasible"]
+    assert all(r["saving_rs_day"] is None or r["saving_rs_day"] >= -1e-6 for r in table["rows"])
