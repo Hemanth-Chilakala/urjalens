@@ -415,3 +415,74 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `rc5ebbfe8b
 >  
 > Buttons: [మెనూ](`menu`)
 
+
+## English, default plan handoff (`en_default`)
+
+Captured afterwards from the live public demo (Cloud Run) at the same frozen clock 2026-11-28T20:05:00+05:30 and the same data revision `rc5ebbfe8bff09a4` as the rest of this pack. The Scheduler's default plan for the next production day is handed to the phone with its plan id and approved there.
+
+*Scheduler: default plan `3e6c01e2eaf23165` for Mon 30 Nov, 12 heats, sent to the phone.*
+
+**Supervisor:** `Hi`
+
+> Hello! *Sri Murugan Castings* · UrjaLens here. Let's save energy today.  
+>   
+> UrjaLens messages for Sri Murugan Castings are now on for this number: daily brief, alerts and plan approvals. Reply STOP anytime to stop them.
+
+> What would you like to check?
+>  
+> List: Daily brief (`brief`) · Today's actions (`actions`) · Log a heat (`log`) · Next day plan (`plan`) · Bill so far (`bill`) · Live status (`status`) · Language (`language`)
+
+**Supervisor:** `plan:3e6c01e2eaf23165`
+
+> *Next production day · Mon 30 Nov*  
+> Heat starts (12): 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50  
+> Heats moved out of peak: 0  
+> Moulds: 4 heats ready by 06:00, then 1 every ~80 min  
+> Potential saving: ₹1,088/day  
+> Model estimate
+>  
+> Buttons: [Approve](`approve:3e6c01e2eaf23165`) · [Change](`change`)
+
+**Supervisor:** `approve:3e6c01e2eaf23165`
+
+> Plan for Mon 30 Nov approved. Keep moulds ready for these starts.
+>  
+> Buttons: [Menu](`menu`)
+
+*Scheduler, read back: approved = True, approved at 2026-11-28T20:05:00+05:30.*
+
+## Tamil, default plan handoff (`ta_default`)
+
+Captured afterwards from the live public demo (Cloud Run) at the same frozen clock 2026-11-28T20:05:00+05:30 and the same data revision `rc5ebbfe8bff09a4` as the rest of this pack. The Scheduler's default plan for the next production day is handed to the phone with its plan id and approved there.
+
+*Scheduler: default plan `3e6c01e2eaf23165` for Mon 30 Nov, 12 heats, sent to the phone.*
+
+**Supervisor:** `Hi`
+
+> வணக்கம்! *Sri Murugan Castings* · UrjaLens. இன்று மின்சாரத்தை மிச்சப்படுத்தலாம்.  
+>   
+> இந்த எண்ணுக்கு Sri Murugan Castings ஆலையின் UrjaLens செய்திகள் இனி வரும்: தின அறிக்கை, எச்சரிக்கைகள், திட்ட ஒப்புதல். நிறுத்த எப்போது வேண்டுமானாலும் STOP அனுப்புங்கள்.
+
+> எதைப் பார்க்கலாம்?
+>  
+> List: தின அறிக்கை (`brief`) · இன்றைய வேலை (`actions`) · ஹீட் பதிவு (`log`) · அடுத்த நாள் திட்டம் (`plan`) · இதுவரை பில் (`bill`) · இப்போதைய நிலை (`status`) · மொழி (`language`)
+
+**Supervisor:** `plan:3e6c01e2eaf23165`
+
+> *அடுத்த உற்பத்தி நாள் · திங்கள் 30 நவம்பர்*  
+> ஹீட் தொடக்கம் (12): 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50  
+> பீக் நேரத்திலிருந்து மாற்றிய ஹீட்கள்: 0  
+> மோல்டுகள்: 06:00-க்குள் 4 ஹீட்டுக்கு தயார், பிறகு ~80 நிமிடத்துக்கு 1  
+> சேமிக்கலாம்: ₹1,088/நாள்  
+> மாடல் கணிப்பு
+>  
+> Buttons: [ஒப்புதல்](`approve:3e6c01e2eaf23165`) · [மாற்று](`change`)
+
+**Supervisor:** `approve:3e6c01e2eaf23165`
+
+> திங்கள் 30 நவம்பர் திட்டத்துக்கு ஒப்புதல் பதிவானது. இந்த நேரங்களுக்கு மோல்டுகளைத் தயாராக வையுங்கள்.
+>  
+> Buttons: [மெனு](`menu`)
+
+*Scheduler, read back: approved = True, approved at 2026-11-28T20:05:00+05:30.*
+
