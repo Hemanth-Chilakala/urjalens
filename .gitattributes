@@ -4,3 +4,9 @@
 *.html text eol=lf
 *.json text eol=lf
 *.png binary
+*.pdf binary
+*.pptx binary
+*.xlsx binary
+*.mp4 binary
+*.wav binary
+*.mp3 binary
