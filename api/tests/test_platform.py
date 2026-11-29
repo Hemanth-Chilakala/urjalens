@@ -523,3 +523,21 @@ def test_brief_targets_and_receipt_contract(public):
     assert brief["furnace_targets_kwh_per_t"] == {"FG260": 600.0, "SG500-7": 625.0}
     assert brief["date"] == "2026-11-27" and 500 < brief["furnace_kwh_per_t_liquid"] < 800
     assert {"date", "heats", "liquid_t", "sec_kwh_per_t_good", "baseline_sec", "target_sec", "wasted_rs", "top_actions"} <= brief.keys()
+
+
+def test_approval_state_shows_a_bot_approval_to_the_scheduler(public):
+    """GET /schedule/approval reports an approval made on the supervisor's phone."""
+    h, sid = session(public)
+    custom = ok(public.post("/api/schedule/optimise", json={"n_heats": 11}, headers=h))
+    pid = custom["plan_id"]
+    before = ok(public.get("/api/schedule/approval", params={"plan_id": pid}, headers=h))
+    assert before["approved"] is False and before["status"] == "not_approved" and before["day"] == custom["day"]
+    replies = ok(public.post("/api/whatsapp/simulate", json={"phone": sid, "lang": "en", "button_id": f"plan:{pid}"}, headers=h))["replies"]
+    assert any(b["id"] == f"approve:{pid}" for m in replies for b in m.get("buttons", []))
+    ok(public.post("/api/whatsapp/simulate", json={"phone": sid, "lang": "en", "button_id": f"approve:{pid}"}, headers=h))
+    after = ok(public.get("/api/schedule/approval", params={"plan_id": pid}, headers=h))
+    assert after["approved"] is True and after["approved_by"] == sid and after["approved_at"] == AT.isoformat()
+    # Other sessions and the anonymous view do not see this session's custom plan or approval.
+    other, _ = session(public)
+    assert ok(public.get("/api/schedule/approval", params={"plan_id": pid}, headers=other))["status"] == "unknown_plan"
+    assert public.get("/api/schedule/approval", params={"plan_id": "not-a-plan"}, headers=h).status_code == 422

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from .common import context, require_session, safe, scope_of, session
 from .. import services, schemas
@@ -31,6 +31,13 @@ def optimise(body: schemas.ScheduleRequest, ctx=Depends(context), sid: str = Dep
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return safe(result, "modelled")
+
+
+@router.get("/schedule/approval")
+def approval(plan_id: str = Query(pattern=r"^[0-9a-f]{16}$"), ctx=Depends(context), sid: str = Depends(session)):
+    """Read-only approval state of one exact plan in this session's scope, so the
+    Scheduler can show an approval made on the supervisor's phone."""
+    return safe(services.approval_state(*ctx, plan_id, sid), "modelled")
 
 
 @router.post("/schedule/approve")

@@ -342,7 +342,8 @@ def test_plan_explanation_napkin_arithmetic():
     peak = next(t for t in e["terms"] if t["band"] == "peak")
     assert peak["rs"] == pytest.approx(e["peak_kwh_moved"] * 7.5 * 0.25)
     assert e["kwh_per_heat"] == pytest.approx(922.5)
-    assert "x Rs 7.50 x 0.25" in e["napkin"] and e["heats_moved_out_of_peak"] == result.heats_moved_out_of_peak
+    assert "x Rs 7.50 x 25%" in e["napkin"] and e["heats_moved_out_of_peak"] == result.heats_moved_out_of_peak
+    assert "start(s)" not in e["napkin"] and "heat-equivalents of 922.5 kWh" in e["napkin"]
 
 
 def test_sensitivity_rows_and_feasibility():

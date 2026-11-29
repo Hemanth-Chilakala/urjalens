@@ -617,8 +617,10 @@ def plan_explanation(inp: ScheduleInputs, starts, reference, saving_rs: float) -
     peak_moved = ref.get("peak", 0.0) - opt.get("peak", 0.0)
     heats_moved = max(0, in_peak(reference) - in_peak(starts))
     premium = (inp.tariff.multiplier_of("peak") or 1.0) - 1
-    napkin = (f"{heats_moved} heat start(s) moved out of peak; {peak_moved:,.1f} kWh of furnace energy leaves the "
-              f"peak band = {peak_moved / kwh_heat:.2f} heats x {kwh_heat:,.1f} kWh/heat x Rs {rate:.2f} x {premium:.2f} "
+    starts_text = ("No heat start moves out of the peak" if heats_moved == 0 else
+                   f"{heats_moved} heat start{'s' if heats_moved != 1 else ''} moved out of the peak")
+    napkin = (f"{starts_text}; {peak_moved:,.0f} kWh of furnace energy leaves the peak band "
+              f"({peak_moved / kwh_heat:.2f} heat-equivalents of {kwh_heat:,.1f} kWh) x Rs {rate:.2f} x {premium:.0%} "
               f"= Rs {peak_moved * rate * premium:,.0f}/day") if kwh_heat > 0 else ""
     return {"heats_moved_out_of_peak": heats_moved, "peak_starts": {"reference": in_peak(reference), "optimised": in_peak(starts)},
             "furnace_kwh_by_band": {"reference": ref, "optimised": opt},

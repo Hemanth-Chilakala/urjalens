@@ -184,6 +184,9 @@ The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated s
 Updates every finding with the same root cause in the last 30 days (the whole group) for this session. Returns the updated `Finding` with `group_ids`.
 
 ### `GET /api/schedule/tomorrow`
+### `GET /api/schedule/approval?plan_id=<16 hex>` (NEW)
+Read-only approval state of one exact plan in the caller's session scope, so the Scheduler can show an approval made on the supervisor's phone: `{ plan_id, approved, status: "approved"|"not_approved"|"unknown_plan", day, approved_at, approved_by /* the phone (simulator: the session id) or the dashboard's approved_by */, other_plan_approved, expires_at, data_revision, reason?, message?, provenance }`. 422 for a malformed id.
+
 ### `POST /api/schedule/optimise` with body `{ n_heats?, buffer_max?, mould_stock0?, contract_demand_kva?, solar_kwp?, power_supplies?, peak_multiplier?, night_multiplier?, solar_multiplier? }`
 `GET /schedule/tomorrow` is open; its default plan is stored in the public scope, or the caller's scope when a token is sent. `POST /schedule/optimise` runs the solver and needs the session token (401 without it); its plan is stored in that session's scope. A session sees its own plans and public plans.
 ```

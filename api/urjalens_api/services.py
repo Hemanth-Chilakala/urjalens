@@ -244,6 +244,21 @@ def approve_plan(s, now, plan_id, session, approved_by=None):
                 data_revision=plan.get("data_revision"), expires_at=plan.get("expires_at"), provenance="modelled")
 
 
+def approval_state(s, now, plan_id, session):
+    """Read-only: is this exact plan the approved plan for its day in this session's scope?
+    Lets the Scheduler show an approval made on the supervisor's phone."""
+    plan = get_plan(s, plan_id, session, now)
+    if plan.get("status") == "unknown_plan":
+        return dict(plan_id=plan_id, approved=False, status="unknown_plan", reason=plan.get("reason"),
+                    message=plan.get("message"), provenance="modelled")
+    row = s.store.plan_approval(_scope(session), plan["day"])
+    approved = bool(row and row["plan_id"] == plan_id)
+    return dict(plan_id=plan_id, day=plan["day"], approved=approved, status="approved" if approved else "not_approved",
+                approved_at=row["approved_at"] if approved else None, approved_by=row["approved_by"] if approved else None,
+                other_plan_approved=row["plan_id"] if row and not approved else None,
+                expires_at=plan.get("expires_at"), data_revision=plan.get("data_revision"), provenance="modelled")
+
+
 def schedule(s, now, overrides=None, day=None, session=None):
     response = _schedule(s, now, overrides, day)
     if response["result"]["status"] in ("optimal", "time_limit") and response["result"]["starts"]:
