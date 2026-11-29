@@ -1,13 +1,11 @@
 # Prototype-Round submission documents
 
-Copies of the documents submitted on YouNoodle, so they can be read from the repository. All foundry data is simulated (digital twin); numbers come from `../VALIDATION.md` and `../evidence/`.
+Supporting documents for the YouNoodle submission, so they can be read from the repository. The write-up, deck and one-page architecture PDF are uploaded to YouNoodle and are not kept here. All foundry data is simulated (digital twin); numbers come from `../VALIDATION.md` and `../evidence/`.
 
 | File | What it is |
 |---|---|
-| [writeup/UrjaLens_Prototype_Writeup.pdf](writeup/UrjaLens_Prototype_Writeup.pdf) | The Prototype-Round write-up |
-| [deck/UrjaLens_Prototype_Deck.pdf](deck/UrjaLens_Prototype_Deck.pdf) | The deck (14 slides) |
 | [JUDGE_GUIDE.md](JUDGE_GUIDE.md) | One-minute and five-minute paths through the live demo |
-| [architecture/](architecture/) | As-built architecture (PNG, one-page PDF) and the four-box version |
+| [architecture/](architecture/) | As-built architecture and the four-box version (PNG); the one-page PDF is the YouNoodle upload |
 | [hardware/UrjaLens_Single_Line_Diagram.png](hardware/UrjaLens_Single_Line_Diagram.png) | Pilot metering single-line diagram |
 | [HARDWARE_BOM_AND_INSTALLATION.md](HARDWARE_BOM_AND_INSTALLATION.md) | Metering BOM at Schneider India MRP, kits, installation |
 | [TN_TARIFF_SHEET.md](TN_TARIFF_SHEET.md) | TNERC HT Tariff I (T.O. 6 of 2025), paragraph by paragraph |
