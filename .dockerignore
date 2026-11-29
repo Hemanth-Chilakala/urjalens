@@ -16,3 +16,4 @@ screenshots
 .env.*
 !.env.example
 web/dist
+.source_revision.json

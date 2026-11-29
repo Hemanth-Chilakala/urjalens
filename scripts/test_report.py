@@ -49,13 +49,28 @@ def git(*args: str) -> str | None:
     return proc.stdout.strip() if proc.returncode == 0 else None
 
 
+def source_revision() -> dict:
+    """Commit, branch and dirty flag from git, or from .source_revision.json written by
+    the copy step when the tree was synced without its .git directory."""
+    commit = git("rev-parse", "--short", "HEAD")
+    if commit:
+        status = git("status", "--porcelain", "--untracked-files=no")
+        return dict(commit=commit, branch=git("rev-parse", "--abbrev-ref", "HEAD"),
+                    dirty=bool(status) if status is not None else None)
+    try:
+        data = json.loads((ROOT / ".source_revision.json").read_text(encoding="utf-8"))
+        return dict(commit=data.get("commit"), branch=data.get("branch"), dirty=data.get("dirty"))
+    except (OSError, ValueError):
+        return dict(commit=None, branch=None, dirty=None)
+
+
 def main() -> None:
     suites = {name: run(name) for name in SUITES}
-    status = git("status", "--porcelain", "--untracked-files=no")
+    rev = source_revision()
     report = dict(passed=sum(s["passed"] for s in suites.values()), total=sum(s["total"] for s in suites.values()),
                   failed=sum(s["failed"] for s in suites.values()), run_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-                  python=sys.version.split()[0], base_commit=git("rev-parse", "--short", "HEAD"),
-                  branch=git("rev-parse", "--abbrev-ref", "HEAD"), dirty=bool(status) if status is not None else None,
+                  python=sys.version.split()[0], base_commit=rev["commit"],
+                  branch=rev["branch"], dirty=rev["dirty"],
                   label="Recorded internal test run", suites=suites)
     target = ROOT / "docs" / "test_report.json"
     target.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

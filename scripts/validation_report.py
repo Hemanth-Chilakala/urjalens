@@ -64,6 +64,13 @@ def git_commit() -> dict:
         except (OSError, subprocess.SubprocessError):
             return None
     commit = run("rev-parse", "--short", "HEAD")
+    if not commit:
+        # A tree synced without .git carries its revision in .source_revision.json.
+        try:
+            data = json.loads((ROOT / ".source_revision.json").read_text(encoding="utf-8"))
+            return dict(commit=data.get("commit"), dirty=data.get("dirty"), branch=data.get("branch"))
+        except (OSError, ValueError):
+            return dict(commit=None, dirty=None, branch=None)
     status = run("status", "--porcelain", "--untracked-files=no")
     return dict(commit=commit, dirty=bool(status) if status is not None else None, branch=run("rev-parse", "--abbrev-ref", "HEAD"))
 
