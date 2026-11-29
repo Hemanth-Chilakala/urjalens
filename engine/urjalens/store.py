@@ -19,6 +19,11 @@ ENTITY_TABLES = frozenset(("heats", "heat_log", "events", "phases", "daily"))
 ACTION_STATUSES = frozenset(("open", "assigned", "done", "dismissed"))
 # Assumption: bounded batches keep the ingest lock responsive on modest gateways.
 WRITE_CHUNK_ROWS = 10_000
+# Assumptions: a webhook dispatch that has not finished in 5 minutes crashed;
+# stored plans live 3 days (wall clock) and at most 2,000 are kept.
+MESSAGE_CLAIM_STALE_S = 300.0
+PLAN_TTL_S = 3 * 86400.0
+PLAN_CAP = 2000
 
 
 def session_key(session: str | None, key: str) -> str:
@@ -85,10 +90,24 @@ class Store:
             "CREATE TABLE IF NOT EXISTS actions (action_id TEXT PRIMARY KEY, status TEXT NOT NULL, assignee TEXT, note TEXT, updated_at TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, direction TEXT NOT NULL, phone TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, payload TEXT, created_at TEXT NOT NULL)",
             "CREATE INDEX IF NOT EXISTS messages_phone_id ON messages(phone, id)",
-            "CREATE TABLE IF NOT EXISTS processed_messages (message_id TEXT PRIMARY KEY, seen_at TEXT NOT NULL)"]
+            "CREATE TABLE IF NOT EXISTS processed_messages (message_id TEXT PRIMARY KEY, seen_at TEXT NOT NULL)",
+            # Plans are stored per visibility scope ("public" or one demo session).
+            "CREATE TABLE IF NOT EXISTS plans (scope TEXT NOT NULL, plan_id TEXT NOT NULL, day TEXT NOT NULL, revision TEXT NOT NULL, "
+            "input_key TEXT NOT NULL, expires_at TEXT, superseded_by TEXT, created_at TEXT NOT NULL, payload TEXT NOT NULL, "
+            "computed_at TEXT NOT NULL DEFAULT '', PRIMARY KEY (scope, plan_id))",
+            "CREATE INDEX IF NOT EXISTS plans_inputs ON plans(scope, day, input_key)",
+            "CREATE INDEX IF NOT EXISTS plans_created ON plans(created_at)",
+            "CREATE TABLE IF NOT EXISTS plan_approvals (scope TEXT NOT NULL, day TEXT NOT NULL, plan_id TEXT NOT NULL, "
+            "approved_at TEXT NOT NULL, approved_by TEXT, PRIMARY KEY (scope, day))"]
         with self._lock, self._conn:
             for sql in statements:
                 self._conn.execute(sql)
+            columns = {row[1] for row in self._conn.execute("PRAGMA table_info(processed_messages)")}
+            if "status" not in columns:
+                # Older stores: every recorded id was already fully processed.
+                self._conn.execute("ALTER TABLE processed_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'done'")
+            if "computed_at" not in {row[1] for row in self._conn.execute("PRAGMA table_info(plans)")}:
+                self._conn.execute("ALTER TABLE plans ADD COLUMN computed_at TEXT NOT NULL DEFAULT ''")
 
     def write_readings(self, df: pd.DataFrame) -> int:
         """Bulk upsert a wide frame; require aware, whole-second timestamps."""
@@ -252,23 +271,118 @@ class Store:
         prefix = session_key(session, "")
         return {k[len(prefix):]: v for k, v in states.items() if k.startswith(prefix)}
 
-    def claim_message_id(self, message_id: str) -> bool:
-        """Record a provider message ID; False when it was already processed."""
+    def claim_message_id(self, message_id: str, stale_after_s: float = MESSAGE_CLAIM_STALE_S) -> bool:
+        """Claim a provider message ID for processing; False when it is done or in progress.
+
+        A claim moves ``processing`` -> ``done`` only through ``complete_message_id``;
+        ``release_message_id`` drops a failed claim so the provider's retry is handled.
+        A ``processing`` claim older than ``stale_after_s`` (a crashed worker) can be reclaimed.
+        """
         if not isinstance(message_id, str) or not message_id:
             return True
+        now = pd.Timestamp.now(tz="UTC")
         with self._lock, self._conn:
-            cursor = self._conn.execute("INSERT OR IGNORE INTO processed_messages VALUES (?, ?)",
-                                        (message_id, pd.Timestamp.now(tz="UTC").isoformat()))
+            cursor = self._conn.execute("INSERT OR IGNORE INTO processed_messages (message_id, seen_at, status) VALUES (?, ?, 'processing')",
+                                        (message_id, now.isoformat()))
+            if cursor.rowcount == 1:
+                return True
+            stale = (now - pd.Timedelta(seconds=stale_after_s)).isoformat()
+            cursor = self._conn.execute("UPDATE processed_messages SET seen_at=? WHERE message_id=? AND status='processing' AND seen_at < ?",
+                                        (now.isoformat(), message_id, stale))
             return cursor.rowcount == 1
 
+    def complete_message_id(self, message_id: str) -> None:
+        """Mark a claimed message ID as fully dispatched."""
+        if isinstance(message_id, str) and message_id:
+            with self._lock, self._conn:
+                self._conn.execute("UPDATE processed_messages SET status='done', seen_at=? WHERE message_id=?",
+                                   (pd.Timestamp.now(tz="UTC").isoformat(), message_id))
+
+    def release_message_id(self, message_id: str) -> None:
+        """Forget an unfinished claim after a failed dispatch, so a retry is processed."""
+        if isinstance(message_id, str) and message_id:
+            with self._lock, self._conn:
+                self._conn.execute("DELETE FROM processed_messages WHERE message_id=? AND status='processing'", (message_id,))
+
+    def message_status(self, message_id: str) -> str | None:
+        with self._lock:
+            row = self._conn.execute("SELECT status FROM processed_messages WHERE message_id=?", (message_id,)).fetchone()
+        return row[0] if row else None
+
+    # ------------------------------------------------------------ plans
+
+    def save_plan(self, scope: str, plan_id: str, day: str, revision: str, input_key: str,
+                  expires_at: str | None, payload: dict, computed_at=None,
+                  ttl_s: float = PLAN_TTL_S, cap: int = PLAN_CAP) -> None:
+        """Store an exact plan with the clock instant it was computed at.
+
+        Among plans with the same scope, day and input key, the one computed at the
+        latest instant (ties: stored last) is current; the others are marked
+        superseded by it. A replay at an earlier instant therefore never supersedes
+        a newer plan. Plans stored more than ``ttl_s`` ago (wall clock) are purged,
+        and at most ``cap`` are kept.
+        """
+        now = pd.Timestamp.now(tz="UTC")
+        computed = pd.Timestamp(computed_at if computed_at is not None else now).tz_convert("UTC").isoformat()
+        encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False)
+        with self._lock, self._conn:
+            self._conn.execute("""INSERT INTO plans (scope, plan_id, day, revision, input_key, expires_at, superseded_by, created_at, payload, computed_at)
+                VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)
+                ON CONFLICT(scope, plan_id) DO UPDATE SET created_at=excluded.created_at,
+                computed_at=MAX(plans.computed_at, excluded.computed_at)""",
+                (scope, plan_id, day, revision, input_key, expires_at, now.isoformat(), encoded, computed))
+            current = self._conn.execute("SELECT plan_id FROM plans WHERE scope=? AND day=? AND input_key=? ORDER BY computed_at DESC, created_at DESC, rowid DESC LIMIT 1",
+                                         (scope, day, input_key)).fetchone()[0]
+            self._conn.execute("UPDATE plans SET superseded_by = CASE WHEN plan_id = ? THEN NULL ELSE ? END WHERE scope=? AND day=? AND input_key=?",
+                               (current, current, scope, day, input_key))
+            self._conn.execute("DELETE FROM plans WHERE created_at < ?", ((now - pd.Timedelta(seconds=ttl_s)).isoformat(),))
+            self._conn.execute("DELETE FROM plans WHERE rowid NOT IN (SELECT rowid FROM plans ORDER BY created_at DESC, rowid DESC LIMIT ?)", (cap,))
+
+    def get_plan(self, plan_id: str, scopes: tuple[str, ...]) -> dict | None:
+        """The stored plan visible in one of ``scopes`` (first match wins), or None."""
+        with self._lock:
+            for scope in scopes:
+                row = self._conn.execute("SELECT scope, plan_id, day, revision, input_key, expires_at, superseded_by, created_at, payload "
+                                         "FROM plans WHERE scope=? AND plan_id=?", (scope, plan_id)).fetchone()
+                if row:
+                    keys = ("scope", "plan_id", "day", "revision", "input_key", "expires_at", "superseded_by", "created_at")
+                    return {**dict(zip(keys, row[:8])), "payload": json.loads(row[8])}
+        return None
+
+    def plan_count(self) -> int:
+        with self._lock:
+            return int(self._conn.execute("SELECT COUNT(*) FROM plans").fetchone()[0])
+
+    def approve_plan(self, scope: str, day: str, plan_id: str, approved_at: str,
+                     approved_by: str | None = None) -> tuple[dict, bool, str | None]:
+        """Idempotent approval for one day in one scope.
+
+        Returns ``(approval, changed, replaced_plan_id)``. Approving the plan that is
+        already approved changes nothing; approving another plan replaces it.
+        """
+        with self._lock, self._conn:
+            row = self._conn.execute("SELECT plan_id, approved_at, approved_by FROM plan_approvals WHERE scope=? AND day=?", (scope, day)).fetchone()
+            if row and row[0] == plan_id:
+                return dict(scope=scope, day=day, plan_id=row[0], approved_at=row[1], approved_by=row[2]), False, None
+            self._conn.execute("INSERT OR REPLACE INTO plan_approvals VALUES (?, ?, ?, ?, ?)", (scope, day, plan_id, approved_at, approved_by))
+            self._conn.execute("DELETE FROM plan_approvals WHERE rowid NOT IN (SELECT rowid FROM plan_approvals ORDER BY approved_at DESC, rowid DESC LIMIT ?)", (PLAN_CAP,))
+        return dict(scope=scope, day=day, plan_id=plan_id, approved_at=approved_at, approved_by=approved_by), True, row[0] if row else None
+
+    def plan_approval(self, scope: str, day: str) -> dict | None:
+        with self._lock:
+            row = self._conn.execute("SELECT plan_id, approved_at, approved_by FROM plan_approvals WHERE scope=? AND day=?", (scope, day)).fetchone()
+        return dict(scope=scope, day=day, plan_id=row[0], approved_at=row[1], approved_by=row[2]) if row else None
+
     def reset_session(self, session: str) -> None:
-        """Delete one session's action states, messages and bot memory."""
+        """Delete one session's action states, messages, bot memory, plans and approvals."""
         prefix = session_key(session, "")
         n = len(prefix)
         with self._lock, self._conn:
             self._conn.execute("DELETE FROM actions WHERE substr(action_id, 1, ?) = ?", (n, prefix))
             self._conn.execute("DELETE FROM messages WHERE substr(phone, 1, ?) = ?", (n, prefix))
             self._conn.execute("DELETE FROM meta WHERE substr(key, 1, ?) = ?", (n, prefix))
+            self._conn.execute("DELETE FROM plans WHERE scope = ?", (session,))
+            self._conn.execute("DELETE FROM plan_approvals WHERE scope = ?", (session,))
 
     def log_message(self, direction: str, phone: str, lang: str, text: str,
                     payload: dict | None = None) -> int:

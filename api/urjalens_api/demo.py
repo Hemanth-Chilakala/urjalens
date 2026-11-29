@@ -1,7 +1,12 @@
-"""Deterministic daily snapshot, durable engine cache and bounded request LRU."""
+"""Deterministic daily snapshot, durable engine cache and bounded request LRU.
+
+``python -m urjalens_api.demo`` builds the snapshot and its cache for the
+configured clock (DEMO_AT / DEMO_TODAY / DB_PATH / DATA_DIR) and exits; the
+Dockerfile uses it to bake the cache into the image.
+"""
 from collections import OrderedDict
 from dataclasses import asdict
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 import json
 import logging
@@ -13,13 +18,58 @@ import numpy as np
 import pandas as pd
 from urjalens import (aggregate, annual, carbon, cycle, detectives, heats, mv, realdata, renewables, scheduler,
                       store as store_module, tariff, twin, uncertainty)
-from urjalens.config import DEFAULT, ROUND1_TARIFF
+from urjalens.config import DEFAULT, ROUND1_TARIFF, proposed_bands_config
 from urjalens.store import Store
-from .settings import ROOT, Settings
+from .jsonsafe import jsonsafe
+from .settings import APP_VERSION, ROOT, Settings
 
 log = logging.getLogger(__name__)
 TZ = "Asia/Kolkata"
-CACHE_VERSION = 4
+# 6: WP-N3 payload (bridge, owner inputs, proposed bands, residual open access,
+# twin phase statistics and demo heat, UCI holdout, heat-log production status).
+CACHE_VERSION = 6
+# Store meta key prefix of the persisted scheduler sensitivity table.
+SENSITIVITY_META = "engine.sensitivity"
+# Engine cache files kept beside the database (the current one plus one older).
+CACHE_FILES_KEPT = 2
+
+
+def parse_demo_at(value):
+    """DEMO_AT as an IST minute; it must carry an explicit UTC offset."""
+    ts = pd.Timestamp(value)
+    if pd.isna(ts) or ts.tzinfo is None:
+        raise ValueError("DEMO_AT must be an ISO 8601 timestamp with an offset, e.g. 2026-11-28T20:05:00+05:30")
+    return ts.tz_convert(TZ).floor("min")
+
+
+def gated_mv_fit(complete):
+    """The M&V fit the /api/mv route and the boot snapshot share: the engine's
+    guarded path ``mv.gated_savings`` (coverage gate, fit, chronological holdout,
+    verification at each day's energy rate).
+
+    ``complete`` holds complete calendar days only. Never raises on bad data;
+    returns status ``insufficient_data`` with a reason instead. ``model`` is the
+    engine ``BaselineModel`` (``None`` when the fit failed).
+    """
+    complete = complete.reset_index(drop=True)
+    usable_mask, _ = mv.coverage_gate(complete)
+    usable = complete.loc[usable_mask] if len(complete) else complete
+    phase = usable["phase"] if "phase" in usable else pd.Series(dtype=object)
+    baseline, report = usable.loc[phase == "baseline"], usable.loc[phase == "reporting"]
+    gated = mv.gated_savings(complete, holdout=True)
+    model = mv.BaselineModel(**gated["model"]) if gated["model"] else None
+    return dict(complete=complete, usable_mask=usable_mask, excluded=gated["excluded_days"], baseline=baseline, report=report,
+                model=model, verified=gated["verified"], status=gated["status"],
+                reason=None if gated["status"] == "ok" else gated["reason"], exclusions=gated["exclusions"],
+                holdout=gated["holdout"], kwh_band_90=gated["kwh_band_90"], kwh_range_90=gated["kwh_range_90"])
+
+
+def next_production_day(day):
+    """The first day after ``day`` that is not a weekly off day (Sunday in the demo)."""
+    day = day + timedelta(days=1)
+    while day.weekday() == 6:
+        day += timedelta(days=1)
+    return day
 
 
 class DemoStore(Store):
@@ -34,9 +84,22 @@ class DemoState:
     def __init__(self, settings: Settings, today: date | None = None, cfg=DEFAULT):
         started = perf_counter()
         self.settings, self.cfg = settings, cfg
-        self.today = today or (date.fromisoformat(settings.demo_today) if settings.demo_today else pd.Timestamp.now(tz=TZ).date())
+        self.frozen_at = parse_demo_at(settings.demo_at) if settings.demo_at else None
+        if today is None:
+            if self.frozen_at is not None:
+                today = self.frozen_at.date()
+            elif settings.demo_today:
+                today = date.fromisoformat(settings.demo_today)
+            else:
+                today = pd.Timestamp.now(tz=TZ).date()
+        self.today = today
         self.lock = threading.RLock()
         self.cache = OrderedDict()
+        self.closed = False
+        # The scheduler sensitivity table (about 17 s) is computed once per
+        # snapshot, outside the request lock, and persisted in the store.
+        self._sensitivity = None
+        self._sensitivity_lock = threading.Lock()
         path = Path(settings.db_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self.store = DemoStore(path)
@@ -44,6 +107,7 @@ class DemoState:
         source = b"".join(Path(m.__file__).read_bytes() for m in (aggregate, annual, carbon, cycle, detectives, heats, mv, realdata, renewables, scheduler, store_module, tariff, twin, uncertainty))
         key = sha256((str(self.today) + json.dumps(asdict(cfg), sort_keys=True) + str(CACHE_VERSION)).encode() + source).hexdigest()
         cache_path = path.with_name(path.name + f".{key[:16]}.cache")
+        self.cache_path = cache_path
         self.warm = False
         if cache_path.exists() and self.store.get_meta("demo_key") == key:
             try:
@@ -63,7 +127,9 @@ class DemoState:
                 pickle.dump(payload, stream, protocol=pickle.HIGHEST_PROTOCOL)
             temporary.replace(cache_path)
             self.store.set_meta("demo_key", key)
+            self._cap_cache_files(path, cache_path)
         self.__dict__.update(payload)
+        self.key = key
         # Durable ingest overlays survive same-day restarts without rerunning MC.
         ingested = self.warm and self.store.get_meta("ingest_key") == key
         logged = self.warm and self.store.get_meta("operator_log_key") == key
@@ -73,31 +139,39 @@ class DemoState:
             self.dataset.heat_log = self.store.read_table("heat_log")
         if ingested or logged:
             self.refresh()
-        self.key = key
+        else:
+            self.revision = self._revision()
         self.startup_ms = (perf_counter() - started) * 1000
-        log.info("Demo startup %s today=%s %.1f ms", "warm" if self.warm else "cold", self.today, self.startup_ms)
+        log.info("Demo startup %s today=%s clock=%s revision=%s %.1f ms", "warm" if self.warm else "cold", self.today,
+                 self.clock_mode, self.revision, self.startup_ms)
+
+    @staticmethod
+    def _cap_cache_files(path, current):
+        """Delete older engine caches for this database beyond CACHE_FILES_KEPT."""
+        files = sorted(path.parent.glob(path.name + ".*.cache"), key=lambda p: p.stat().st_mtime, reverse=True)
+        kept = [current] + [f for f in files if f != current][:CACHE_FILES_KEPT - 1]
+        for stale in files:
+            if stale not in kept:
+                try:
+                    stale.unlink()
+                except OSError:
+                    log.warning("Could not delete stale cache %s", stale.name)
 
     def _build(self):
         began = perf_counter()
         ds = twin.generate(self.cfg, end_date=self.today)
         matched = heats.match_heat_log(heats.detect_heats(ds.readings.furnace, self.cfg.plant.furnace_power_kw), ds.heat_log)
-        daily = aggregate.daily_summary(ds.readings, matched, ds.phases, self.cfg)
-        model = mv.fit_baseline(daily.loc[daily.phase == "baseline"])
-        reporting = daily.loc[daily.phase == "reporting"]
-        verified = mv.verify_savings(model, reporting, reporting.cost_rs / reporting.kwh)
+        # Production status from the calendar and the operator heat log (R2SOL07).
+        daily = aggregate.daily_summary(ds.readings, matched, ds.phases, self.cfg, heat_log=ds.heat_log)
+        # Same gated fit as /api/mv (R2SOL07): complete days before the snapshot day only.
+        fit = gated_mv_fit(daily.loc[daily.date < self.today])
+        model, verified, mv_status = fit["model"], fit["verified"], fit["status"]
         findings = detectives.run_detectives(ds.readings, matched, self.cfg, ds.readings.index[0], ds.readings.index[-1] + pd.Timedelta(minutes=1))
         uci = realdata.load_uci_steel(ROOT / "data/public/uci_steel_industry/Steel_industry_data.csv")
-        ud = realdata.uci_daily(uci)
-        # Omit Light_Load to avoid the 1440-minute sum collinearity with intercept.
-        features = ["weekday"]
-        for candidate in [c for c in ud if c.endswith("_minutes") and not c.startswith("Light")]:
-            x = np.column_stack([np.ones(270), ud.iloc[:270][[*features, candidate]].to_numpy(float)])
-            if np.linalg.matrix_rank(x) == x.shape[1]:
-                features.append(candidate)
-        um = mv.fit_baseline(ud.iloc[:270], features=features, try_extra=())
-        uv = mv.verify_savings(um, ud.iloc[270:], self.cfg.tariff.energy_rs_per_kvah)
         uci_result = realdata.analyse_uci(uci, self.cfg)
-        uci_result["mv"] = {**asdict(um), "verified": uv, "provenance": "measured", "note": "Chronological first 270 days fitted; remaining days evaluated. No intervention or causal savings claim."}
+        # Daily fit on the first 270 days with the chronological holdout (R2-D11).
+        uci_result["mv"] = realdata.uci_mv(uci, self.cfg)
+        reporting = daily.loc[daily.phase == "reporting"]
         report_start = pd.Timestamp(reporting.date.iloc[0], tz=TZ)
         load = ds.readings.loc[ds.readings.index >= report_start, "incomer_kw"].resample("15min").mean()
         missing_slots = int(load.isna().sum())
@@ -106,6 +180,14 @@ class DemoState:
         solar["assumptions"].append(f"Representative modelled load: {missing_slots} missing 15-minute slots filled with reporting time-of-day means; meter/M&V data are not filled this way.")
         round1 = annual.round1_results(self.cfg)
         tn = annual.tn_results(self.cfg)
+        # ToD bridge (R2SOL03, R2A19), cooling after-run sensitivity and the proposed
+        # peak bands as an annual scenario (not ordered; never the live preset).
+        bridge = annual.scheduler_bridge(self.cfg)
+        cooling_sensitivity = annual.cooling_after_run_sensitivity(self.cfg)
+        proposed_cfg = proposed_bands_config(self.cfg)
+        proposed = annual.tn_results(proposed_cfg)
+        tn_proposed = dict(tariff=proposed_cfg.tariff.name, status=proposed_cfg.tariff.status, summary=proposed["summary"],
+                           measures=proposed["measures"], provenance="modelled")
         mc = uncertainty.monte_carlo(self.cfg, draws=5000)
         tor = uncertainty.tornado(self.cfg)
         inp = scheduler.inputs_from_config(self.cfg, self.today)
@@ -121,15 +203,21 @@ class DemoState:
             cost = lambda h, hi=hi: hi.furnace_kw * hi.tariff.energy_rs_per_unit * tod_multiplier(h, hi.tariff)
             dp = schedule_heats_dp(12, cost, 4, 5, 6, 22)
             checks.append(bool(abs(hr.cost_rs - sum(map(cost, dp))) < 1e-6))
-        payload = dict(dataset=ds, heats=matched, daily=daily, model=model, verified=verified,
+        payload = dict(dataset=ds, heats=matched, daily=daily, model=model, verified=verified, mv_status=mv_status,
             full_findings=findings, uci=uci_result, solar=solar, round1=round1, tn=tn, mc=mc, tornado=tor,
             detection=heats.score_detection(matched, ds.truth_heats),
             detective_scores=detectives.score_detectives(findings, ds.events),
             scheduler_validation=dict(milp_equals_dp=all(checks), cases_checked=len(checks), production_solve_ms=result.solve_ms,
                                       production_status=result.status, reference_feasible=result.reference_feasible,
                                       heat_cycle_minutes=inp.heat_slots * inp.slot_minutes, slot_minutes=inp.slot_minutes),
+            # Open access dispatched against the residual reporting load (R2SOL18): with
+            # no rooftop, and after the recommended rooftop system's self-use.
             open_access=renewables.open_access(tn["urjalens"]["annual_kwh"], self.cfg.plant.contract_demand_kva, self.cfg,
-                                               coverage_share=renewables.daytime_share(load, self.cfg)),
+                                               load_kw=load, rooftop_kwp=0.0),
+            open_access_after_rooftop=renewables.open_access(tn["urjalens"]["annual_kwh"], self.cfg.plant.contract_demand_kva, self.cfg,
+                                                             load_kw=load, rooftop_kwp=float(solar["recommended_kwp"] or 0.0)),
+            bridge=bridge, cooling_sensitivity=cooling_sensitivity, tn_proposed=tn_proposed,
+            phase_statistics=twin.phase_statistics(ds), demo_heat=twin.demo_heat(ds),
             fuel_switch=renewables.fuel_switch(self.cfg.plant.production_days_per_year * self.cfg.plant.heats_per_day * self.cfg.plant.tonnes_per_heat, self.cfg),
             water=renewables.water_savings(max(0, 24 - (self.cfg.plant.shift_end_hour - self.cfg.plant.shift_start_hour) - self.cfg.urjalens.cooling_after_run_h), self.cfg))
         log.info("Engine build %.1f ms", (perf_counter() - began) * 1000)
@@ -137,12 +225,39 @@ class DemoState:
 
     def refresh(self):
         self.heats = heats.match_heat_log(heats.detect_heats(self.dataset.readings.furnace, self.cfg.plant.furnace_power_kw), self.dataset.heat_log)
-        self.daily = aggregate.daily_summary(self.dataset.readings, self.heats, self.dataset.phases, self.cfg)
-        self.model = mv.fit_baseline(self.daily.loc[self.daily.phase == "baseline"])
+        self.daily = aggregate.daily_summary(self.dataset.readings, self.heats, self.dataset.phases, self.cfg, heat_log=self.dataset.heat_log)
+        fit = gated_mv_fit(self.daily.loc[self.daily.date < self.today])
+        self.model, self.verified, self.mv_status = fit["model"], fit["verified"], fit["status"]
         self.cache.clear()
+        self.revision = self._revision()
+
+    def _revision(self):
+        """Stable id of the data a response was computed from.
+
+        Hashes the dataset generation key (snapshot day, config, engine sources,
+        cache version), the heat-log state, the readings (ingest overlays) and the
+        app version. PDFs, plans and share links carry it.
+        """
+        digest = sha256(f"{self.key}|{APP_VERSION}|".encode())
+        log_frame = self.dataset.heat_log
+        digest.update(pd.util.hash_pandas_object(log_frame.astype(str), index=False).to_numpy().tobytes())
+        digest.update(pd.util.hash_pandas_object(self.dataset.readings, index=True).to_numpy().tobytes())
+        return "r" + digest.hexdigest()[:15]
+
+    @property
+    def clock_mode(self):
+        if self.frozen_at is not None:
+            return "frozen"
+        return "date" if self.settings.demo_today else "live"
+
+    def dispatch_now(self):
+        """The authoritative clock for plan expiry: the frozen clock when set."""
+        return self.now()
 
     def now(self, at=None):
         if at is None:
+            if self.frozen_at is not None:
+                return min(self.frozen_at, self.dataset.readings.index[-1])
             return min(pd.Timestamp.now(tz=TZ).floor("min"), self.dataset.readings.index[-1])
         ts = pd.Timestamp(at)
         if pd.isna(ts) or ts.tzinfo is None:
@@ -150,7 +265,62 @@ class DemoState:
         ts = ts.tz_convert(TZ).floor("min")
         if not self.dataset.readings.index[0] <= ts <= self.dataset.readings.index[-1]:
             raise ValueError("at must lie within the demo data range")
+        if self.frozen_at is not None and ts > self.frozen_at:
+            raise ValueError(f"at must not be later than the frozen demo clock DEMO_AT={self.frozen_at.isoformat()}")
         return ts
+
+    def clock(self):
+        return dict(mode=self.clock_mode, at=self.now().isoformat(),
+                    demo_at=self.frozen_at.isoformat() if self.frozen_at is not None else None,
+                    demo_today=str(self.today) if self.clock_mode != "live" else None)
+
+    @property
+    def plan_day(self):
+        """The default Scheduler day: the next production day after the snapshot day."""
+        return next_production_day(self.today)
+
+    def sensitivity_key(self):
+        """Store key of the sensitivity table. Its inputs are the config, the plan day
+        and the static base-load forecast, so the snapshot key (which hashes the
+        config, the engine sources and the day) identifies it; readings and heat-log
+        edits do not change it."""
+        return f"{SENSITIVITY_META}|{self.key[:16]}|{self.plan_day}"
+
+    def sensitivity(self, compute=True):
+        """``scheduler.sensitivity`` for the default plan day, computed at most once.
+
+        Order: in-memory copy, then the copy persisted in the store (written by the
+        first computation or by the ``python -m urjalens_api.demo`` prebuild), then
+        a computation (about 17 s) under a dedicated lock, so concurrent first
+        callers wait for one run and never hold the request lock. ``compute=False``
+        returns ``None`` instead of computing.
+        """
+        key = self.sensitivity_key()
+        current = self._sensitivity
+        if current is not None and current.get("cache_key") == key:
+            return current
+        # Callers that must not wait (they may hold the request lock) skip a running computation.
+        if not self._sensitivity_lock.acquire(blocking=compute):
+            return None
+        try:
+            if self._sensitivity is not None and self._sensitivity.get("cache_key") == key:
+                return self._sensitivity
+            stored = self.store.get_meta(key)
+            if isinstance(stored, dict) and stored.get("rows"):
+                self._sensitivity = {**stored, "cache": "stored"}
+                return self._sensitivity
+            if not compute:
+                return None
+            started = perf_counter()
+            result = scheduler.sensitivity(self.cfg, self.plan_day)
+            result = jsonsafe({**result, "cache_key": key, "computed_ms": round((perf_counter() - started) * 1000),
+                               "base_load": "Static after-practice base-load forecast (inputs_from_config), as in the annual model"})
+            self.store.set_meta(key, result)
+            self._sensitivity = {**result, "cache": "computed"}
+            log.info("Scheduler sensitivity computed in %.1f s", result["computed_ms"] / 1000)
+            return self._sensitivity
+        finally:
+            self._sensitivity_lock.release()
 
     def cached(self, key, factory):
         with self.lock:
@@ -162,3 +332,31 @@ class DemoState:
             while len(self.cache) > 96:
                 self.cache.popitem(last=False)
             return value
+
+    def close(self):
+        """Release a retired snapshot: its request cache and its SQLite connection."""
+        with self.lock:
+            if self.closed:
+                return
+            self.closed = True
+            self.cache.clear()
+            self.store.close()
+
+
+def main():
+    """Build (or load) the snapshot for the configured clock and print the timing."""
+    settings = Settings()
+    logging.basicConfig(level=settings.log_level.upper())
+    state = DemoState(settings)
+    try:
+        # Bake the scheduler sensitivity table into the store with the cache.
+        table = state.sensitivity()
+        print(json.dumps(dict(warm=state.warm, today=str(state.today), clock=state.clock(), revision=state.revision,
+                              startup_ms=round(state.startup_ms), cache=state.cache_path.name,
+                              sensitivity=table.get("cache"), sensitivity_ms=table.get("computed_ms"))))
+    finally:
+        state.close()
+
+
+if __name__ == "__main__":
+    main()

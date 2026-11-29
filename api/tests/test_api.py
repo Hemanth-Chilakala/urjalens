@@ -18,6 +18,12 @@ def strict(response):
     return value
 
 
+def new_session(client):
+    """A server-issued demo session: (headers for mutations, session id)."""
+    data = strict(client.post("/api/demo/session"))
+    return {data["header"]: data["token"]}, data["session_id"]
+
+
 @pytest.mark.parametrize("path,keys", [
     ("health", "status version data_start data_end now readings_rows dataset provenance"),
     ("plant", "name city state description timezone channels tariff contract_demand_kva shift languages furnace casting_yield provenance"),
@@ -83,15 +89,18 @@ def test_heat_detail(client):
 
 
 def test_action_status_roundtrip(client):
-    data = strict(client.get("/api/actions"))
+    h, _ = new_session(client)
+    data = strict(client.get("/api/actions", headers=h))
     finding = data["actions"][0]
-    changed = strict(client.post("/api/actions/" + finding["id"], json={"status": "done", "assignee": "Ravi", "note": "fixed"}))
+    # Mutations need a server-issued session token (R2-D2).
+    assert client.post("/api/actions/" + finding["id"], json={"status": "done"}).status_code == 401
+    changed = strict(client.post("/api/actions/" + finding["id"], json={"status": "done", "assignee": "Ravi", "note": "fixed"}, headers=h))
     assert changed["status"] == "done" and changed["assignee"] == "Ravi"
-    done = strict(client.get("/api/actions", params={"status": "done"}))["actions"]
+    done = strict(client.get("/api/actions", params={"status": "done"}, headers=h))["actions"]
     assert any(f["id"] == finding["id"] and f["assignee"] == "Ravi" for f in done)
-    strict(client.post("/api/actions/" + finding["id"], json={"status": "open"}))
-    assert client.post("/api/actions/x", json={"status": "invalid"}).status_code == 422
-    assert client.post("/api/actions/x", json={"status": "done"}).status_code == 404
+    strict(client.post("/api/actions/" + finding["id"], json={"status": "open"}, headers=h))
+    assert client.post("/api/actions/x", json={"status": "invalid"}, headers=h).status_code == 422
+    assert client.post("/api/actions/x", json={"status": "done"}, headers=h).status_code == 404
 
 
 def test_ingest_auth_and_idempotence(client):
@@ -148,16 +157,19 @@ def test_ingest_row_cap_and_nonfinite(client):
 
 
 def test_schedule_and_solar(client):
-    plain = strict(client.post("/api/schedule/optimise", json={}))
-    solar = strict(client.post("/api/schedule/optimise", json={"solar_kwp": 350}))
+    h, _ = new_session(client)
+    # A solver run needs a session token on every host.
+    assert client.post("/api/schedule/optimise", json={}).status_code == 401
+    plain = strict(client.post("/api/schedule/optimise", json={}, headers=h))
+    solar = strict(client.post("/api/schedule/optimise", json={"solar_kwp": 350}, headers=h))
     assert plain["result"]["status"] == solar["result"]["status"] == "optimal"
     assert solar["result"]["cost_rs"] < plain["result"]["cost_rs"]
     assert sum(p["pv_kw"] for p in solar["load"]) > 0
     assert solar["annual_saving_rs"] == pytest.approx(solar["result"]["saving_rs"] * 300)
-    infeasible = strict(client.post("/api/schedule/optimise", json={"contract_demand_kva": 100}))
+    infeasible = strict(client.post("/api/schedule/optimise", json={"contract_demand_kva": 100}, headers=h))
     assert infeasible["result"]["status"] == "infeasible" and infeasible["result"]["cost_rs"] is None
     for body in ({"n_heats": 0}, {"n_heats": 17}, {"n_heats": 1.5}, {"buffer_max": -1}, {"solar_kwp": -1}, {"power_supplies": 0}, {"extra": 1}):
-        assert client.post("/api/schedule/optimise", json=body).status_code == 422
+        assert client.post("/api/schedule/optimise", json=body, headers=h).status_code == 422
 
 
 def test_renewables_plan(client):
@@ -182,11 +194,13 @@ def test_pdf_and_periods(client):
 def test_webhook_and_stub_simulator(client, monkeypatch):
     from urjalens_api.routes import whatsapp
     monkeypatch.setattr(whatsapp, "bot_module", lambda: None)
-    reply = strict(client.post("/api/whatsapp/simulate", json={"phone": "test", "text": "help", "lang": "en"}))
+    h, _ = new_session(client)
+    assert client.post("/api/whatsapp/simulate", json={"phone": "test", "text": "help", "lang": "en"}).status_code == 401
+    reply = strict(client.post("/api/whatsapp/simulate", json={"phone": "test", "text": "help", "lang": "en"}, headers=h))
     assert reply["replies"][0]["text"] == "Bot not available"
     assert "buttons" not in reply["replies"][0] and "list" not in reply["replies"][0]
     assert reply["lang"] == "en"
-    history = strict(client.get("/api/whatsapp/messages", params={"phone": "test"}))["messages"]
+    history = strict(client.get("/api/whatsapp/messages", params={"phone": "test"}, headers=h))["messages"]
     assert [m["direction"] for m in history][-2:] == ["in", "out"]
     assert all(pd.Timestamp(m["ts"]) <= AT for m in history)
     response = client.get("/api/whatsapp/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "test-verify", "hub.challenge": "123"})
@@ -204,8 +218,9 @@ def test_webhook_and_stub_simulator(client, monkeypatch):
         strict(client.post("/api/whatsapp/webhook", content=raw, headers={"X-Hub-Signature-256": signature, "Content-Type": "application/json"}))
     finally:
         settings.whatsapp_app_secret = ""
-    strict(client.post("/api/demo/reset"))
-    assert not strict(client.get("/api/whatsapp/messages", params={"phone": "test"}))["messages"]
+    assert client.post("/api/demo/reset").status_code == 401
+    strict(client.post("/api/demo/reset", headers=h))
+    assert not strict(client.get("/api/whatsapp/messages", params={"phone": "test"}, headers=h))["messages"]
     assert not client.app.state.demo.store.action_states("demo-public")
     assert client.get("/api/whatsapp/messages").status_code == 422
 
@@ -215,9 +230,10 @@ def test_real_bot_adapter(client):
     data = DemoBotData(client.app.state.demo, AT)
     brief = data.daily_brief()
     assert {"date", "heats", "liquid_t", "sec_kwh_per_t_good", "baseline_sec", "target_sec", "wasted_rs", "verified_saving_rs_month", "top_actions", "peak_share", "pf"} <= brief.keys()
-    assert data.live_status()["furnace_state"] in ("off", "melting", "holding")
+    assert data.live_status()["furnace_state"] in ("melting", "holding", "tapping", "idle", "unknown")
     assert data.tomorrow_plan()["status"] == "optimal"
-    response = strict(client.post("/api/whatsapp/simulate", json={"phone": "integration", "text": "brief", "lang": "en"}))
+    h, _ = new_session(client)
+    response = strict(client.post("/api/whatsapp/simulate", json={"phone": "integration", "text": "brief", "lang": "en"}, headers=h))
     assert response["replies"]
     payload = {"entry": [{"changes": [{"value": {"messages": [{"id": "wamid.integration-1", "from": "webhook-integration", "type": "text", "text": {"body": "help"}}]}}]}]}
     raw = json.dumps(payload).encode()
@@ -234,7 +250,9 @@ def test_real_bot_adapter(client):
     history = client.app.state.demo.store.messages("whatsapp|webhook-integration")
     assert [row["direction"] for row in reversed(history)] == ["in", "out"]
     assert not strict(client.get("/api/whatsapp/messages", params={"phone": "webhook-integration"}))["messages"]
-    assert client.get("/api/whatsapp/messages", params={"phone": "webhook-integration"}, headers={"X-Demo-Session": "whatsapp"}).status_code == 422
+    assert not strict(client.get("/api/whatsapp/messages", params={"phone": "webhook-integration"}, headers=h))["messages"]
+    assert client.get("/api/whatsapp/messages", params={"phone": "webhook-integration"}, headers={"X-UrjaLens-Session": "whatsapp"}).status_code == 401
+    assert client.app.state.demo.store.message_status("wamid.integration-1") == "done"
 
 
 def test_coarsening_invalid_queries_and_early_replay(client):
@@ -306,8 +324,9 @@ def test_rollover_serves_old_state_until_atomic_swap(client, monkeypatch):
     finally:
         release.set()
         future.result(timeout=5)
+        # The replacement shares the old store here, so the swap did not close it.
+        assert old.store._conn.execute("SELECT 1").fetchone() == (1,)
         client.app.state.demo = old
-        client.app.state.retired.remove(old)
 
 
 def test_bot_heat_log_is_durable(client):
@@ -321,9 +340,12 @@ def test_bot_heat_log_is_durable(client):
     number = services.heat_number(heat.heat_no)
     candidates = today.loc[(today.start >= AT.normalize()) & (today.heat_no.isna() | (today.heat_no.map(services.heat_number) == number))]
     expected = candidates.sort_values("end").iloc[-1]
+    # Operator mode only (HEAT_LOG_WRITES=1); the default is a session preview.
+    s.settings.heat_log_writes = True
     try:
         reply = DemoBotData(s, AT).log_heat(number, heat.grade, 1.42)
         assert reply["ok"] and reply["heat_id"] == expected.heat_id
+        assert reply["saved_to_plant_log"] is True and reply["preview"] is False
         assert reply["sec_kwh_per_t"] == pytest.approx(expected.kwh / 1.42)
         warmed = DemoState(s.settings)
         try:
@@ -332,6 +354,7 @@ def test_bot_heat_log_is_durable(client):
         finally:
             warmed.store.close()
     finally:
+        s.settings.heat_log_writes = False
         s.dataset.heat_log = original
         s.store.write_table("heat_log", original)
         s.refresh()
@@ -387,7 +410,10 @@ def test_passport_pdf_one_page_with_baseline(client):
 
 def test_tn_tariff_contract(client):
     t = strict(client.get("/api/plant"))["tariff"]
-    assert t["name"] == "TN HT-I A (FY2025-26)" and t["billing_unit"] == "kWh"
+    assert t["name"] == "TNERC HT Tariff I (T.O. 6 of 2025)" and t["billing_unit"] == "kWh"
+    # T.O. 6 of 2025 para 3.1.1.6: tiered PF compensation on the whole deficit from 0.90.
+    assert [(x["pf_at_or_above"], x["rs_share_per_point"]) for x in t["pf_penalty_tiers"]] == [(0.85, 0.01), (0.75, 0.015), (0.0, 0.02)]
+    assert "1.5% per 0.01" in t["pf_rule"]
     assert t["energy_rs_per_unit"] == t["energy_rs_per_kvah"] == 7.5
     assert t["demand_rs_per_kva_month"] == 608 and t["demand_floor_kva"] == pytest.approx(1710)
     assert t["pf_penalty_below"] == 0.9 and "confirm" in t["note"]
@@ -401,9 +427,10 @@ def test_tn_tariff_contract(client):
 
 def test_schedule_plan_reference_and_cycle(client):
     plan = strict(client.get("/api/schedule/tomorrow"))
-    assert plan["day"] == "2026-11-03" and plan["inputs"]["slot_minutes"] == 10
+    # R2-D4: 5-minute slots; the p75 cycle (71 min) is rounded up to 15 slots = 75 min.
+    assert plan["day"] == "2026-11-03" and plan["inputs"]["slot_minutes"] == 5
     cycle = plan["heat_cycle"]
-    assert cycle["slots"] == 7 and cycle["minutes"] == 70 and cycle["profile_kw"][-1] == 0
+    assert cycle["slots"] == 15 and cycle["minutes"] == 75 and cycle["profile_kw"][-1] == 0 and cycle["rounding"] == "up"
     assert cycle["kwh_per_heat"] == pytest.approx(922.5)
     assert plan["reference"]["feasible"] and plan["reference"]["violations"] == []
     assert plan["reference"]["method"] == "tariff-blind feasible plan nearest the usual start hours"
@@ -412,20 +439,23 @@ def test_schedule_plan_reference_and_cycle(client):
     assert plan["annual_saving_rs"] == pytest.approx(plan["result"]["saving_rs"] * 300)
     # No heat may start before 06:00 or overlap: starts are at least one cycle apart.
     starts = [pd.Timestamp(s) for s in plan["result"]["starts"]]
-    assert starts[0].hour >= 6 and all((b - a).total_seconds() >= 70 * 60 for a, b in zip(starts, starts[1:]))
+    assert starts[0].hour >= 6 and all((b - a).total_seconds() >= 75 * 60 for a, b in zip(starts, starts[1:]))
+    assert plan["explanation"]["napkin"] and plan["explanation"]["saving_rs"] == pytest.approx(plan["result"]["saving_rs"])
     # An infeasible reference suppresses the saving (tiny buffer).
-    tight = strict(client.post("/api/schedule/optimise", json={"contract_demand_kva": 100}))
+    tight = strict(client.post("/api/schedule/optimise", json={"contract_demand_kva": 100}, headers=new_session(client)[0]))
     assert tight["result"]["status"] == "infeasible" and tight["annual_saving_rs"] is None
 
 
 def test_plan_id_round_trip_and_rollover(client):
     from urjalens_api.bot_data import DemoBotData
-    custom = strict(client.post("/api/schedule/optimise", json={"n_heats": 10, "solar_kwp": 200}))
+    h, sid = new_session(client)
+    custom = strict(client.post("/api/schedule/optimise", json={"n_heats": 10, "solar_kwp": 200}, headers=h))
     default = strict(client.get("/api/schedule/tomorrow"))
     assert custom["plan_id"] != default["plan_id"] and len(custom["plan_id"]) == 16
-    again = strict(client.post("/api/schedule/optimise", json={"n_heats": 10, "solar_kwp": 200}))
+    again = strict(client.post("/api/schedule/optimise", json={"n_heats": 10, "solar_kwp": 200}, headers=h))
     assert again["plan_id"] == custom["plan_id"]                    # deterministic, immutable id
-    data = DemoBotData(client.app.state.demo, AT)
+    # The custom plan lives in the solving session's scope, as its bot sees it.
+    data = DemoBotData(client.app.state.demo, AT, sid)
     plan = data.tomorrow_plan(custom["plan_id"])
     assert plan["plan_id"] == custom["plan_id"] and plan["custom"] is True
     assert plan["starts"] == custom["result"]["starts"] and plan["n_heats"] == 10
@@ -439,8 +469,10 @@ def test_plan_id_round_trip_and_rollover(client):
     saturday = strict(client.get("/api/schedule/tomorrow", params={"at": "2026-10-31T20:00:00+05:30"}))
     assert saturday["day"] == "2026-11-02" and saturday["rolled_from"] == "2026-11-01"
     assert saturday["next_production_day"] == "Next production day · Mon 2 Nov"
-    # Today's plan is still valid; a plan for a day already past is expired.
-    assert DemoBotData(client.app.state.demo, AT).tomorrow_plan(saturday["plan_id"])["status"] == "optimal"
+    # R2SOL14: a plan expires at its first planned start on the dispatch clock, so
+    # today's plan (first heat this morning) is no longer valid, nor a past day's.
+    expired = DemoBotData(client.app.state.demo, AT).tomorrow_plan(saturday["plan_id"])
+    assert expired["status"] == "unknown_plan" and expired["reason"] == "expired"
     friday = strict(client.get("/api/schedule/tomorrow", params={"at": "2026-10-30T20:00:00+05:30"}))
     assert friday["day"] == "2026-10-31"
     assert DemoBotData(client.app.state.demo, AT).tomorrow_plan(friday["plan_id"])["status"] == "unknown_plan"
@@ -449,8 +481,8 @@ def test_plan_id_round_trip_and_rollover(client):
 def test_overview_plan_overlay_comes_from_todays_milp(client):
     data = strict(client.get("/api/overview"))
     sched = data["schedule"]
-    assert sched["is_today"] and sched["reference_feasible"] and sched["slot_minutes"] == 10
-    assert sched["heat_minutes"] == 70 and sched["plan_id"]
+    assert sched["is_today"] and sched["reference_feasible"] and sched["slot_minutes"] == 5
+    assert sched["heat_minutes"] == 75 and sched["plan_id"]
     plan = data["load"]["plan"]
     # 14:40 is inside the MILP heat that starts at 14:40 on this plan; 21:15 is after the last heat.
     starts = [pd.Timestamp(s) for s in sched["optimised"]]
@@ -461,8 +493,15 @@ def test_overview_plan_overlay_comes_from_todays_milp(client):
             assert kw > 0
     assert max(furnace.values()) == pytest.approx(1160)
     tiles = {k["id"]: k for k in data["kpis"]}
-    assert tiles["savings_month"]["label"] == "Estimated savings on twin, last 30 days"
-    assert "(90%, regression)" in tiles["savings_month"]["delta_label"]
+    # R2-D6: the measured value is labelled with its usable-day count; the band is in kWh only.
+    money = strict(client.get("/api/mv"))["money"]
+    assert tiles["savings_month"]["label"] == f"Estimated savings on twin, {money['days']} usable days"
+    assert tiles["savings_month"]["value"] == pytest.approx(money["measured_rs"] / 1e5)
+    assert "kWh" in tiles["savings_month"]["delta_label"] and "\u00b1" not in tiles["savings_month"]["delta_label"]
+    # One PF assumption for the contract-demand line (Overview = Scheduler).
+    plan_inputs = strict(client.get("/api/schedule/tomorrow"))["inputs"]
+    assert data["load"]["contract_demand_pf"] == plan_inputs["power_factor"]
+    assert data["load"]["contract_demand_kw"] == pytest.approx(plan_inputs["contract_demand_kw"])
     assert tiles["peak_share"]["label"].endswith("(kWh)")
 
 
@@ -484,33 +523,41 @@ def test_actions_group_totals_and_risk(client):
     assert not any(c["detective"] == "off_shift_idle" and c["channel"] == "cooling" for c in cards)
     # Updating one member updates the whole group.
     group = next(c for c in cards if len(c["group_ids"]) > 1)
-    changed = strict(client.post("/api/actions/" + group["group_ids"][0], json={"status": "done"}, headers={"X-Demo-Session": "demo-groupcheck01"}))
+    h, sid = new_session(client)
+    changed = strict(client.post("/api/actions/" + group["group_ids"][0], json={"status": "done"}, headers=h))
     assert set(group["group_ids"]) <= set(changed["group_ids"])
-    states = client.app.state.demo.store.action_states("demo-groupcheck01")
+    states = client.app.state.demo.store.action_states(sid)
     assert all(states[i]["status"] == "done" for i in group["group_ids"])
-    strict(client.post("/api/demo/reset", headers={"X-Demo-Session": "demo-groupcheck01"}))
+    strict(client.post("/api/demo/reset", headers=h))
 
 
 def test_session_isolation_of_actions_messages_and_reset(client, monkeypatch):
     from urjalens_api.routes import whatsapp
     monkeypatch.setattr(whatsapp, "bot_module", lambda: None)
-    a, b = {"X-Demo-Session": "demo-aaaaaaaaaaaa"}, {"X-Demo-Session": "demo-bbbbbbbbbbbb"}
+    (a, sid_a), (b, sid_b) = new_session(client), new_session(client)
+    assert sid_a != sid_b
     finding = strict(client.get("/api/actions", headers=a))["actions"][0]
     strict(client.post("/api/actions/" + finding["id"], json={"status": "assigned", "assignee": "Ravi"}, headers=a))
     mine = {f["id"]: f for f in strict(client.get("/api/actions", params={"status": "assigned"}, headers=a))["actions"]}
     theirs = {f["id"]: f for f in strict(client.get("/api/actions", headers=b))["actions"]}
+    anonymous = {f["id"]: f for f in strict(client.get("/api/actions"))["actions"]}
     assert mine[finding["id"]]["assignee"] == "Ravi"
     assert theirs[finding["id"]]["status"] == "open" and theirs[finding["id"]]["assignee"] is None
-    strict(client.post("/api/whatsapp/simulate", json={"phone": "demo-aaaaaaaaaaaa", "text": "help"}, headers=a))
-    assert strict(client.get("/api/whatsapp/messages", params={"phone": "demo-aaaaaaaaaaaa"}, headers=a))["messages"]
-    assert not strict(client.get("/api/whatsapp/messages", params={"phone": "demo-aaaaaaaaaaaa"}, headers=b))["messages"]
-    strict(client.post("/api/whatsapp/simulate", json={"phone": "demo-bbbbbbbbbbbb", "text": "help"}, headers=b))
+    assert anonymous[finding["id"]]["status"] == "open"
+    strict(client.post("/api/whatsapp/simulate", json={"phone": sid_a, "text": "help"}, headers=a))
+    assert strict(client.get("/api/whatsapp/messages", params={"phone": sid_a}, headers=a))["messages"]
+    assert not strict(client.get("/api/whatsapp/messages", params={"phone": sid_a}, headers=b))["messages"]
+    strict(client.post("/api/whatsapp/simulate", json={"phone": sid_b, "text": "help"}, headers=b))
     strict(client.post("/api/demo/reset", headers=a))
-    assert not strict(client.get("/api/whatsapp/messages", params={"phone": "demo-aaaaaaaaaaaa"}, headers=a))["messages"]
-    assert strict(client.get("/api/whatsapp/messages", params={"phone": "demo-bbbbbbbbbbbb"}, headers=b))["messages"]
-    assert not client.app.state.demo.store.action_states("demo-aaaaaaaaaaaa")
-    for bad in ("whatsapp", "demo-a|b", "demo-%", "x" * 80):
-        assert client.get("/api/actions", headers={"X-Demo-Session": bad}).status_code == 422
+    assert not strict(client.get("/api/whatsapp/messages", params={"phone": sid_a}, headers=a))["messages"]
+    assert strict(client.get("/api/whatsapp/messages", params={"phone": sid_b}, headers=b))["messages"]
+    assert not client.app.state.demo.store.action_states(sid_a)
+    # Forged, client-chosen or tampered tokens are rejected; the old header is ignored.
+    token = a["X-UrjaLens-Session"]
+    for bad in ("whatsapp", "demo-public", sid_a, token[:-1] + ("0" if token[-1] != "0" else "1"), "demo-a|b", "x" * 80):
+        assert client.get("/api/actions", headers={"X-UrjaLens-Session": bad}).status_code == 401
+        assert client.post("/api/demo/reset", headers={"X-UrjaLens-Session": bad}).status_code == 401
+    assert client.post("/api/demo/reset", headers={"X-Demo-Session": sid_a}).status_code == 401
     strict(client.post("/api/demo/reset", headers=b))
 
 
@@ -523,11 +570,11 @@ def test_bot_data_contract_session_store_and_bill(client):
     assert s.store.get_meta("demo-111111111111|bot.lang.x") == "ta"
     brief = one.daily_brief()
     assert brief["date"] == "2026-10-31"                 # Monday's brief covers Saturday
-    assert brief["target_basis"] == "Round-1 furnace-practice target applied to the twin baseline"
+    assert brief["target_basis"].startswith("Annual-model practice ratio") and "Round-1" not in brief["target_basis"]
     assert brief["target_sec"] == pytest.approx(brief["baseline_sec"] * 1357.0 / 1510.0, rel=2e-3)
     assert all("kind" in a for a in one.actions())
     bill = one.bill()
-    assert bill["month"] == "2026-11" and bill["provenance"] == "simulated" and bill["tariff_name"].startswith("TN HT")
+    assert bill["month"] == "2026-11" and bill["provenance"] == "simulated" and bill["tariff_name"].startswith("TNERC HT Tariff I")
     assert bill["floor_kva"] == pytest.approx(1710) and bill["billable_kva"] == pytest.approx(max(bill["md_kva"], 1710))
     assert bill["demand_rs"] == pytest.approx(bill["billable_kva"] * 608)
     assert bill["total_rs"] == pytest.approx(bill["energy_rs"] + bill["demand_rs"] + bill["pf_penalty_rs"])
@@ -535,15 +582,15 @@ def test_bot_data_contract_session_store_and_bill(client):
     october = one.bill("2026-10")
     assert october["days"] == 31 and october["kwh"] > bill["kwh"]
     live = one.live_status()
-    assert live["furnace_state"] in ("off", "melting", "holding")
-    if live["furnace_state"] == "melting":
-        assert live["furnace_kw"] > 0.35 * 1200
+    assert live["furnace_state"] in ("melting", "holding", "tapping", "idle", "unknown")
+    if live["furnace_state"] == "holding":
+        assert live["furnace_kw"] <= 1.15 * 220
     s.store.reset_session("demo-111111111111")
 
 
 def test_carbon_products_and_per_grade_worksheets(client):
     products = strict(client.get("/api/carbon/products"))
-    assert [(p["key"], p["cn_code"], p["grade"]) for p in products] == [("sg_fitting", "7307 19", "SG500-7"), ("grey_fitting", "7307 11", "FG260")]
+    assert [(p["key"], p["cn_code"], p["grade"]) for p in products] == [("sg_fitting", "7307 19 10", "SG500-7"), ("grey_fitting", "7307 11 90", "FG260")]
     sg = strict(client.get("/api/carbon/passport"))
     grey = strict(client.get("/api/carbon/passport", params={"product": "grey_fitting"}))
     assert sg["product_key"] == "sg_fitting" and grey["product_key"] == "grey_fitting"

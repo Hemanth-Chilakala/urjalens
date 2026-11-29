@@ -12,15 +12,17 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, R
 from fastapi.responses import PlainTextResponse
 import pandas as pd
 from urjalens.store import session_key
-from .common import context, safe, session
+from .common import context, public_disabled, require_session, safe, session
 from ..bot_data import DemoBotData
 from .. import schemas
 
 router = APIRouter()
 log = logging.getLogger(__name__)
 # Real WhatsApp users of the plant share one server-side session; browsers
-# cannot select it (browser sessions must start with "demo-").
+# cannot obtain it (issued sessions are "demo-<24 hex>").
 WEBHOOK_SESSION = "whatsapp"
+# Assumption: Meta message webhooks are a few KB; 128 KiB leaves ample room.
+WEBHOOK_MAX_BYTES = 128 * 1024
 
 
 def bot_module():
@@ -63,7 +65,7 @@ def conversation(inbound, s, now, sid):
 
 
 @router.post("/whatsapp/simulate", response_model=schemas.BotReply, response_model_exclude_unset=True)
-def simulate(body: schemas.Simulate, ctx=Depends(context), sid: str = Depends(session)):
+def simulate(body: schemas.Simulate, ctx=Depends(context), sid: str = Depends(require_session)):
     s, now = ctx
     return safe(conversation(body.model_dump(exclude_none=True), s, now, sid))
 
@@ -82,6 +84,7 @@ def messages(phone: str = Query(min_length=1, max_length=64), ctx=Depends(contex
 
 @router.get("/whatsapp/webhook", response_class=PlainTextResponse)
 def verify(request: Request, ctx=Depends(context)):
+    public_disabled(request, "The WhatsApp webhook")
     params, settings = request.query_params, ctx[0].settings
     token = params.get("hub.verify_token", "")
     if params.get("hub.mode") != "subscribe" or not settings.whatsapp_verify_token or not hmac.compare_digest(token.encode(), settings.whatsapp_verify_token.encode()):
@@ -89,60 +92,89 @@ def verify(request: Request, ctx=Depends(context)):
     return params.get("hub.challenge", "")
 
 
-def drop_duplicates(payload, store):
-    """Remove messages whose provider message ID was already processed (retries)."""
+def claim_messages(payload, store):
+    """Split a Meta payload into one payload per message and claim each message ID.
+
+    Returns ``(items, duplicates)`` with items ``(message_id | None, payload)``.
+    A message whose ID is done or still processing (a provider retry) is dropped.
+    """
     if not isinstance(payload, dict):
-        return payload, 0
-    payload = copy.deepcopy(payload)
-    duplicates = 0
+        return [], 0
+    items, duplicates = [], 0
     for entry in payload.get("entry") or []:
         for change in (entry.get("changes") or []) if isinstance(entry, dict) else []:
             value = change.get("value") if isinstance(change, dict) else None
             if not isinstance(value, dict) or not isinstance(value.get("messages"), list):
                 continue
-            kept = []
             for message in value["messages"]:
                 message_id = message.get("id") if isinstance(message, dict) else None
-                if isinstance(message_id, str) and message_id and not store.claim_message_id(message_id):
+                message_id = message_id if isinstance(message_id, str) and message_id else None
+                if message_id and not store.claim_message_id(message_id):
                     duplicates += 1
                     continue
-                kept.append(message)
-            value["messages"] = kept
-    return payload, duplicates
+                single = copy.deepcopy({k: v for k, v in value.items() if k != "messages"})
+                single["messages"] = [copy.deepcopy(message)]
+                items.append((message_id, {"object": payload.get("object"), "entry": [{"id": entry.get("id"), "changes": [{"field": change.get("field"), "value": single}]}]}))
+    return items, duplicates
 
 
-async def process_webhook(payload, s, now):
-    try:
-        module = importlib.import_module("urjalens_api.bot.webhook")
-        inbound = module.parse_meta_payload(payload)
-        for item in inbound:
-            async with s.webhook_lock:
-                # handle is synchronous; run outside the event loop.
-                reply = await asyncio.to_thread(conversation, item, s, now, WEBHOOK_SESSION)
-            if s.settings.whatsapp_token and s.settings.whatsapp_phone_id:
-                result = await asyncio.to_thread(module.send_via_graph, reply["replies"], item["phone"], s.settings)
-                if inspect.isawaitable(result):
-                    await result
-    except ImportError:
-        log.info("Bot webhook package unavailable; inbound payload not dispatched")
-    except Exception:
-        log.exception("WhatsApp dispatch failed")
+async def process_webhook(app, items, now):
+    """Dispatch each claimed message; mark it done only after the bot reply and the
+    send step return. A failure releases the claim so Meta's retry is processed."""
+    for message_id, payload in items:
+        try:
+            module = importlib.import_module("urjalens_api.bot.webhook")
+            for item in module.parse_meta_payload(payload):
+                async with app.state.request_lock:
+                    # Resolve the snapshot under the lock: a rollover may have replaced it.
+                    s = app.state.demo
+                    # handle is synchronous; run outside the event loop.
+                    reply = await asyncio.to_thread(conversation, item, s, now, WEBHOOK_SESSION)
+                settings = app.state.settings
+                if settings.whatsapp_token and settings.whatsapp_phone_id:
+                    result = await asyncio.to_thread(module.send_via_graph, reply["replies"], item["phone"], settings)
+                    if inspect.isawaitable(result):
+                        await result
+            if message_id:
+                app.state.demo.store.complete_message_id(message_id)
+        except ImportError:
+            log.info("Bot webhook package unavailable; inbound payload not dispatched")
+            if message_id:
+                app.state.demo.store.release_message_id(message_id)
+        except Exception:
+            log.exception("WhatsApp dispatch failed; the message stays retryable")
+            if message_id:
+                app.state.demo.store.release_message_id(message_id)
+
+
+async def read_limited(request, limit):
+    declared = request.headers.get("content-length")
+    if declared is not None and declared.isdigit() and int(declared) > limit:
+        raise HTTPException(413, f"Webhook body larger than {limit} bytes")
+    chunks, size = [], 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise HTTPException(413, f"Webhook body larger than {limit} bytes")
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 @router.post("/whatsapp/webhook")
 async def webhook(request: Request, tasks: BackgroundTasks, ctx=Depends(context, scope="function")):
+    public_disabled(request, "The WhatsApp webhook")
     s, now = ctx
     secret = s.settings.whatsapp_app_secret
     # Fail closed: without an app secret no inbound payload can be authenticated.
     if not secret:
         raise HTTPException(503, "WhatsApp webhook disabled: WHATSAPP_APP_SECRET is not configured")
-    raw = await request.body()
+    raw = await read_limited(request, WEBHOOK_MAX_BYTES)
     if not verify_signature(raw, request.headers.get("X-Hub-Signature-256"), secret):
         raise HTTPException(401, "Invalid webhook signature")
     try:
         payload = json.loads(raw)
     except (ValueError, UnicodeDecodeError) as exc:
         raise HTTPException(422, "Invalid JSON payload") from exc
-    payload, duplicates = drop_duplicates(payload, s.store)
-    tasks.add_task(process_webhook, payload, s, now)
+    items, duplicates = claim_messages(payload, s.store)
+    tasks.add_task(process_webhook, request.app, items, now)
     return {"status": "ok", "duplicates": duplicates}

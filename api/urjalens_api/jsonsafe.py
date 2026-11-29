@@ -26,6 +26,14 @@ def jsonsafe(value):
     return value
 
 
+# Plain name -> number maps: never tagged, so a client can iterate their keys.
+NUMERIC_MAPS = {"coef", "kwh_by_load", "monthly_max_kw", "monthly_max_kva", "count_by_severity",
+                "vif", "by_phase", "by_reason", "by_check", "kwh_by_band", "band_multipliers", "multipliers",
+                "shares", "ef_t_co2_per_t", "peak_starts"}
+# Maps of name -> (name -> number), e.g. furnace kWh by band for the reference and optimised plans.
+NESTED_NUMERIC_MAPS = {"furnace_kwh_by_band"}
+
+
 def numeric_blocks(value, provenance, tag=True):
     """An additive tag on numeric objects, including nested engine diagnostics."""
     value = jsonsafe(value)
@@ -33,8 +41,9 @@ def numeric_blocks(value, provenance, tag=True):
         return [numeric_blocks(v, provenance) for v in value]
     if isinstance(value, dict):
         source = value.get("provenance", provenance)
-        numeric_maps = {"coef", "kwh_by_load", "monthly_max_kw", "monthly_max_kva", "count_by_severity"}
-        result = {k: numeric_blocks(v, source, k not in numeric_maps) for k, v in value.items()}
+        result = {k: numeric_blocks(v, source, k not in NUMERIC_MAPS) if k not in NESTED_NUMERIC_MAPS
+                  else {kk: numeric_blocks(vv, source, False) for kk, vv in v.items()} if isinstance(v, dict) else numeric_blocks(v, source)
+                  for k, v in value.items()}
         if tag and any(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value.values()):
             result.setdefault("provenance", source)
         return result

@@ -1,23 +1,69 @@
+import hashlib
+import hmac
 import re
+import secrets
 from fastapi import HTTPException, Request
 import pandas as pd
 from ..jsonsafe import numeric_blocks
 from ..demo import TZ
 
-# Browser sessions are "demo-<id>" (the web app uses demo-<12 hex> from
-# localStorage). Other names (e.g. "whatsapp" for real webhook users) are
-# reserved for the server, so a browser cannot read them.
-SESSION_RE = re.compile(r"^demo-[A-Za-z0-9_-]{1,40}$")
+# Server-issued demo sessions (R2-D2). POST /api/demo/session returns an opaque
+# token "<session_id>.<mac>", where session_id is "demo-<24 hex>" (random) and
+# mac = HMAC-SHA256(SESSION_SECRET, session_id), first 32 hex. Mutations require
+# it in SESSION_HEADER; reads accept it optionally. The anonymous read namespace
+# (DEFAULT_SESSION) can never be written, and the server-side "whatsapp" session
+# of real webhook users cannot be issued to a browser.
+SESSION_HEADER = "X-UrjaLens-Session"
+TOKEN_RE = re.compile(r"^(demo-[0-9a-f]{24})\.([0-9a-f]{32})$")
 DEFAULT_SESSION = "demo-public"
 
 
+class SessionError(Exception):
+    """401 with a JSON body {detail, error, header, issue}; see main.session_error."""
+
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
+def _mac(settings, session_id):
+    return hmac.new(settings.session_key_bytes(), b"urjalens-session-v1:" + session_id.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def issue_session(settings):
+    session_id = "demo-" + secrets.token_hex(12)
+    return session_id, f"{session_id}.{_mac(settings, session_id)}"
+
+
+def verify_token(settings, token):
+    """The session id of a valid token, else None."""
+    match = TOKEN_RE.fullmatch(token or "")
+    if not match or not hmac.compare_digest(match.group(2), _mac(settings, match.group(1))):
+        return None
+    return match.group(1)
+
+
+def require_session(request: Request) -> str:
+    """Mutations: a valid server-issued token, or 401. Never a shared fallback."""
+    token = request.headers.get(SESSION_HEADER)
+    if not token:
+        raise SessionError("session_required", f"This action needs a demo session: call POST /api/demo/session and send its token in {SESSION_HEADER}.")
+    sid = verify_token(request.app.state.settings, token)
+    if sid is None:
+        raise SessionError("invalid_session", f"The {SESSION_HEADER} token is not valid on this server (it may predate a restart). Request a new one from POST /api/demo/session.")
+    return sid
+
+
 def session(request: Request) -> str:
-    value = request.headers.get("X-Demo-Session")
-    if value is None or value == "":
+    """Reads: the caller's session when a token is sent, else the read-only anonymous view."""
+    if not request.headers.get(SESSION_HEADER):
         return DEFAULT_SESSION
-    if not SESSION_RE.fullmatch(value):
-        raise HTTPException(422, "X-Demo-Session must look like demo-<id> (letters, digits, - or _)")
-    return value
+    return require_session(request)
+
+
+def scope_of(sid):
+    """Plan visibility scope for a session; the anonymous view uses the public scope."""
+    return None if sid in (None, DEFAULT_SESSION) else sid
 
 
 async def context(request: Request):
@@ -49,3 +95,8 @@ def bounds(s, now, start, end, days=7):
 
 def safe(value, provenance="simulated"):
     return numeric_blocks(value, provenance)
+
+
+def public_disabled(request: Request, what: str):
+    if request.app.state.settings.public_demo:
+        raise HTTPException(403, f"{what} is disabled on the public demo")

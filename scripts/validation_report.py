@@ -1,18 +1,26 @@
 """Write docs/VALIDATION.md from a running UrjaLens API, so every number is reproducible.
 
-Usage (repo root, with the API running):
+Usage (repo root, with the API running, ideally with DEMO_AT pinned):
     python scripts/validation_report.py [--base http://127.0.0.1:7860]
+
+The script opens a demo session (POST /api/demo/session) before anything else and
+sends its token in X-UrjaLens-Session on every request, because optimise and the
+simulator are session-scoped mutations. Every figure in the report comes from an
+API response; the report computes nothing except formatting.
 """
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
-from urllib.request import urlopen
+import subprocess
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+SESSION_HEADER = "X-UrjaLens-Session"
 LABELS = {
-    "sunday_compressor": "Compressor left on over a Sunday", "air_leaks": "Compressed-air leaks",
+    "sunday_compressor": "Compressor left on over a Sunday", "air_leaks": "Compressed-air leaks (electrical proxy)",
     "peak_melting": "Heats pushed into a peak band", "long_holding": "Long furnace holding",
     "apfc_failure": "APFC stage failure (low PF)", "compressor_slippage": "Compressor not isolated overnight",
     "office_anomaly": "Unscheduled auxiliary load", "cooling_overnight": "Cooling interlock bypassed overnight",
@@ -20,9 +28,55 @@ LABELS = {
 }
 
 
-def get(base: str, path: str) -> dict:
-    with urlopen(f"{base}/api/{path}", timeout=180) as response:
-        return json.load(response)
+class UrlApi:
+    """Minimal JSON client over urllib; ``post`` and ``get`` send the session token once opened."""
+
+    def __init__(self, base: str, timeout: float = 300):
+        self.base, self.timeout, self.headers, self.calls = base.rstrip("/"), timeout, {}, []
+
+    def _open(self, method, path, body=None, params=None):
+        url = f"{self.base}/api/{path}" + (f"?{urlencode(params)}" if params else "")
+        data = json.dumps(body).encode() if body is not None else None
+        request = Request(url, data=data, method=method, headers={"Content-Type": "application/json", **self.headers})
+        self.calls.append((method, path, dict(self.headers)))
+        with urlopen(request, timeout=self.timeout) as response:
+            return json.load(response)
+
+    def get(self, path, params=None):
+        return self._open("GET", path, params=params)
+
+    def post(self, path, body=None):
+        return self._open("POST", path, body if body is not None else {})
+
+
+def open_session(api) -> dict:
+    """POST /api/demo/session and attach its token to every later request."""
+    session = api.post("demo/session")
+    api.headers[session.get("header", SESSION_HEADER)] = session["token"]
+    return session
+
+
+def git_commit() -> dict:
+    def run(*args):
+        try:
+            out = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=20)
+            return out.stdout.strip() if out.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+    commit = run("rev-parse", "--short", "HEAD")
+    status = run("status", "--porcelain", "--untracked-files=no")
+    return dict(commit=commit, dirty=bool(status) if status is not None else None, branch=run("rev-parse", "--abbrev-ref", "HEAD"))
+
+
+def g(value, *keys, default=None):
+    for key in keys:
+        if value is None:
+            return default
+        try:
+            value = value[key]
+        except (KeyError, IndexError, TypeError):
+            return default
+    return default if value is None else value
 
 
 def pct(value, digits=1):
@@ -33,242 +87,449 @@ def num(value, digits=0):
     return "—" if value is None else f"{value:,.{digits}f}"
 
 
-def lakh(value):
-    return "—" if value is None else f"₹{value / 1e5:,.1f} lakh"
+def indian(value, digits=0):
+    """Indian digit grouping (12,34,567.89), rounding half up so 1,087.50 shows as 1,088."""
+    value = round(float(value) + (1e-9 if value >= 0 else -1e-9), digits)
+    if value == 0:
+        value = 0.0
+    sign, text = ("-" if value < 0 else ""), f"{abs(value):.{digits}f}"
+    whole, _, frac = text.partition(".")
+    head, tail = whole[:-3], whole[-3:]
+    groups = []
+    while len(head) > 2:
+        groups.insert(0, head[-2:])
+        head = head[:-2]
+    if head:
+        groups.insert(0, head)
+    whole = ",".join(groups + [tail]) if groups else tail
+    return sign + whole + ("." + frac if frac else "")
 
 
-def _range(rung: dict) -> str:
-    low, high = rung.get("low_rs_yr"), rung.get("high_rs_yr")
-    if low is not None and high is not None:
-        return f" ({lakh(low)}–{lakh(high)})"
-    if low is not None:
-        return f" (conservative case {lakh(low)})"
-    return ""
+def rs(value, digits=0):
+    return "—" if value is None else f"₹{indian(value, digits)}"
 
 
-def build(base: str) -> str:
-    health, plant, v, m, sched, impact = (get(base, p) for p in ("health", "plant", "validation", "mv", "schedule/tomorrow", "impact"))
-    products = {p["key"]: get(base, f"carbon/passport?product={p['key']}") for p in get(base, "carbon/products")}
+def lakh(value, digits=2):
+    return "—" if value is None else f"₹{value / 1e5:,.{digits}f} lakh"
+
+
+def months(value):
+    return "—" if value is None else f"{value:,.1f} months"
+
+
+def table(header, rows):
+    out = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    out += ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]
+    return out
+
+
+def fetch(api) -> dict:
+    """All responses the report uses. The session is opened first."""
+    session = open_session(api)
+    data = dict(session=session)
+    for key, path in (("health", "health"), ("plant", "plant"), ("validation", "validation"), ("mv", "mv"),
+                      ("schedule", "schedule/tomorrow"), ("impact", "impact"), ("overview", "overview"),
+                      ("renewables", "renewables"), ("actions_24h", "actions"), ("products", "carbon/products")):
+        data[key] = api.get(path)
+    data["actions_30d"] = api.get("actions", {"window": "30d"})
+    data["sensitivity"] = api.get("schedule/sensitivity")
+    data["passports"] = {p["key"]: api.get("carbon/passport", {"product": p["key"]}) for p in data["products"]}
+    data["passports_baseline"] = {p["key"]: api.get("carbon/passport", {"product": p["key"], "period": "baseline"}) for p in data["products"]}
+    # Custom solves (session-scoped): matched mould supply at 10 heats, and 13 heats that do not fit.
+    data["custom_10"] = api.post("schedule/optimise", {"n_heats": 10})
+    data["custom_13"] = api.post("schedule/optimise", {"n_heats": 13})
+    # The first message opts the simulator phone in; the bill reply is the second.
+    api.post("whatsapp/simulate", {"phone": session["session_id"], "text": "hi", "lang": "en"})
+    data["bill"] = api.post("whatsapp/simulate", {"phone": session["session_id"], "text": "bill", "lang": "en"})
+    return data
+
+
+def build(api) -> str:
+    d = fetch(api)
+    health, plant, v, m, sched, impact, ov = d["health"], d["plant"], d["validation"], d["mv"], d["schedule"], d["impact"], d["overview"]
     t = plant["tariff"]
     rd, uci_mv = v["real_data"], v["real_data"]["mv"]
     hd, det = v["heat_detection"], v["detectives"]
-    model, verified, window, rec = m["model"], m["verified"], m["verified_window"], m.get("reconciliation") or {}
+    model, verified, money = m.get("model") or {}, m.get("verified") or {}, m.get("money") or {}
+    rec = m.get("reconciliation") or {}
     scen = {s["key"]: s for s in impact["scenarios"]}
     tn, r1 = scen["tn_ht"], scen["round1"]
+    com = impact.get("commercials") or m.get("commercials") or {}
+    capex = impact.get("capex") or {}
+    pay = impact.get("paybacks") or {}
+    bridge, owner = impact.get("bridge") or {}, impact.get("owner_options") or {}
+    sens = d["sensitivity"]
+    lead = ov.get("lead_heat")
+    a24, a30 = d["actions_24h"]["totals"], d["actions_30d"]["totals"]
+    res, ref, cyc, expl = sched["result"], sched["reference"], sched["heat_cycle"], sched.get("explanation") or {}
+    oa, oa_roof = d["renewables"]["open_access"], d["renewables"].get("open_access_after_rooftop") or {}
+    pps = d["passports"]
+    sg = pps.get("sg_fitting") or next(iter(pps.values()))
     tests = v.get("tests")
-    tests_text = f"{tests['passed']}/{tests['total']} passed ({tests['run_at']})" if tests else "run `python scripts/test_report.py`"
+    git = git_commit()
+    phases = g(m, "phase_statistics", "phases", default={})
+    peaks = ", ".join(f"{b['start_hour']:02.0f}–{b['end_hour']:02.0f}" for b in t["bands"] if b["band"] == "peak")
     matched = round(hd["recall"] * hd["n_true"])
     missed, extra = hd["n_true"] - matched, hd["n_detected"] - matched
-    res, ref, cyc = sched["result"], sched["reference"], sched["heat_cycle"]
-    sg = products.get("sg_fitting") or next(iter(products.values()))
-    excluded = m.get("excluded_days") or []
-    peaks = ", ".join(f"{b['start_hour']:02.0f}–{b['end_hour']:02.0f}" for b in t["bands"] if b["band"] == "peak")
+    zero_run, zero_cons = g(com, "zero", "run_rate", default={}), g(com, "zero", "conservative", default={})
+    pro_run, pro_cons = g(com, "pro", "run_rate", default={}), g(com, "pro", "conservative", default={})
+    lender = g(com, "lender_downside", "run_rate", default={})
+    lender_cons = g(com, "lender_downside", "conservative", default={})
+    cd = owner.get("contract_demand") or {}
+    rows_cd = {r["contract_demand_kva"]: r for r in cd.get("rows", [])}
+    rows_cd_now = {r["contract_demand_kva"]: r for r in g(cd, "including_current_month", "rows", default=[])}
+    tests_text = (f"{tests['passed']}/{tests['total']} passed in a recorded internal run ({tests['run_at']}, commit {tests.get('base_commit') or '—'})"
+                  if tests else "run `python scripts/test_report.py`")
+    clock = health.get("clock") or {}
+
     lines = [
         "# UrjaLens validation report",
         "",
-        f"Generated from the running API (`scripts/validation_report.py`) on the demo clock **{health['now'][:16].replace('T', ' ')} IST**, "
-        f"dataset `{health['dataset']}` ({health['readings_rows']:,} one-minute rows, {health['data_start'][:10]} to {health['data_end'][:10]}). "
-        "The digital twin is deterministic: rerunning on the same date gives the same numbers; on another date the 120-day window shifts and figures move slightly.",
+        "**Simulated Coimbatore iron foundry.** All foundry operating data comes from the digital twin; no plant has run UrjaLens. "
+        "The only measured data is the public Korean steel-plant dataset in section 1.",
         "",
-        "Every figure carries one of four provenance labels: **measured** (real meter data), **simulated** (digital twin), "
-        "**modelled** (annual model, scheduler) and **assumption** (configuration). This report keeps them apart. "
-        "**All foundry operating data is simulated**; the only measured data is the public Korean steel-plant dataset in section 1.",
+        *table(["Field", "Value"], [
+            ["Demo clock", f"{health['now'][:16].replace('T', ' ')} IST (mode `{clock.get('mode', '—')}`, DEMO_AT `{clock.get('demo_at') or '—'}`)"],
+            ["Data revision", f"`{health.get('data_revision', '—')}`"],
+            ["App version", health.get("version", "—")],
+            ["Git commit", f"`{git['commit'] or 'unknown'}`" + (" + uncommitted changes" if git["dirty"] else "") + (f" on `{git['branch']}`" if git.get("branch") else "")],
+            ["Dataset", f"`{health['dataset']}`, {health['readings_rows']:,} one-minute rows before the clock, {health['data_start'][:10]} to {health['data_end'][:10]}"],
+            ["Session", f"`{d['session']['session_id']}` (opened with POST /api/demo/session before any optimise or simulate call)"],
+            ["Generator", "`python scripts/validation_report.py` against the running API; every number below is an API field"],
+        ]),
         "",
-        "## Summary",
+        "Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).",
         "",
-        "| Claim | Evidence | Provenance | Result |",
-        "| --- | --- | --- | --- |",
-        f"| The meter analytics work on real industrial data | UCI Steel Industry Energy Consumption (35,040 readings) | measured | PF {num(rd['power_factor'].get('energy_weighted_pf'), 3)}; daily M&V fit CV(RMSE) {pct(uci_mv['cv_rmse'])}, which **fails** the prototype's 25% criterion (no production driver in the data) |",
-        f"| Heats are found from the furnace power signature alone | {hd['n_true']:,} ground-truth heats in the twin | simulated | precision {pct(hd['precision'])}, recall {pct(hd['recall'])}, median heat-energy error {pct(hd['median_abs_kwh_err_pct'], 2)} |",
-        f"| The waste detectives find injected faults | {det['overall_counts']['total']} labelled events | simulated | {det['overall_counts']['detected']} of {det['overall_counts']['total']} found (false alarms on clean days not yet scored) |",
-        f"| Savings can be estimated with a production-adjusted baseline | {model['n']} baseline days, {window['days']} usable reporting days | simulated | {pct(verified['avoided_pct'])} less electricity than the adjusted baseline, ±{pct(verified['fractional_uncertainty_90'], 0)} (90%, regression only); fit meets the prototype daily criteria |",
-        f"| The heat scheduler is correct and its saving is fair | MILP vs Round-1 DP; feasible reference plan | modelled | MILP = DP on {v['scheduler']['cases_checked']} cases; next production day saves ₹{num(res['saving_rs'])}/day vs a {'feasible' if ref['feasible'] else 'INFEASIBLE'} tariff-blind reference |",
-        f"| The annual case holds on the real state tariff | Annual model on {t['name']} | modelled | {lakh(tn['bill_saved_rs'])}/yr ({pct(tn['bill_saved_pct'])} of the bill), payback {num(tn['payback_months'], 1)} months |",
-        f"| Round-1 numbers are reproducible | Annual model on the Round-1 tariff | modelled | {'reproduced exactly' if v['round1_reproduced'] else 'NOT reproduced'}: {lakh(r1['bill_saved_rs'])}/yr ({pct(r1['bill_saved_pct'])}) |",
-        f"| The carbon worksheet keeps the CBAM boundary | Ductile-iron fitting, last 30 days | simulated | CBAM embedded {num(sg['cbam_embedded_t_co2_per_t'], 3)}, electricity {num(sg['indirect_t_co2_per_t'], 3)}, total {num(sg['total_t_co2_per_t'], 3)} t CO₂/t good |",
-        f"| The code is tested | engine + API + bot suites | — | {tests_text} |",
+        "## Headline numbers",
+        "",
+        *table(["Quantity", "Value", "Basis"], [
+            ["Avoided electricity on the twin", f"{num(money.get('measured_kwh'))} kWh over {money.get('days', '—')} usable reporting days ({pct(verified.get('avoided_pct'))} of the adjusted baseline)",
+             f"90% regression-only range {num(g(money, 'kwh_range_90', 'low'))}–{num(g(money, 'kwh_range_90', 'high'))} kWh (±{num(g(money, 'kwh_band_90', 'absolute_kwh'))} kWh, ±{pct(g(money, 'kwh_band_90', 'relative'))}); simulated"],
+            ["Value of that electricity", f"{rs(money.get('measured_rs'))} over {money.get('days', '—')} usable days", "each day's TN energy rate; no rupee band; simulated"],
+            ["30-day equivalent (run-rate)", f"{rs(money.get('run_rate_rs_30d'))} per 30 days; {lakh(money.get('annual_rs_yr'), 1)}/yr", "per usable day × 30; annualised × 365/30"],
+            ["Conservative sensitivity", f"{rs(money.get('conservative_rs_month'))} per month ({pct(money.get('conservative_change'), 0)})", "excluded days earn nothing"],
+            ["Site specific energy", f"{num(g(ov, 'kpis', 0, 'value'))} kWh/t good ({g(ov, 'kpis', 0, 'delta_label', default='—')})", g(ov, "kpis", 0, "context", default="—")],
+            ["Lead heat", (lead or {}).get("text", "not visible at this clock"), (lead or {}).get("scenario_note", "")],
+            ["Next-day scheduler saving", f"{rs(res.get('saving_rs'))}/day", expl.get("napkin", "—")],
+            ["TN annual model", f"{lakh(tn['bill_saved_rs'], 1)}/yr ({pct(tn['bill_saved_pct'])} of the bill), {num(tn['kwh_saved'])} kWh, {num(tn['t_co2_saved'])} t CO₂",
+             f"payback all-in {months(pay.get('all_in_months'))} (headline); Full kit + savings bundle {months(pay.get('savings_bundle_months'))}"],
+            ["Open actions (24 h)", f"{rs(a24.get('open_rs_per_month'))}/month: {a24.get('text', '—')}", f"risk {rs(a24.get('risk_rs_per_month'))} reported separately, never added"],
+            ["Pro (twin run-rate)", f"payback {months(pro_run.get('payback_months_all_in'))} all-in, {months(pro_run.get('payback_months_savings_bundle'))} on kit + savings bundle",
+             f"conservative: {months(pro_cons.get('payback_months_all_in'))} / {months(pro_cons.get('payback_months_savings_bundle'))}"],
+            ["Zero (twin run-rate)", f"{lakh(zero_run.get('financed_capex_rs'), 1)} principal, {rs(zero_run.get('invoice_rs_month'))}/month, recovery {months(zero_run.get('recovery_months'))}",
+             f"20% shortfall: {months(g(lender, 'downside', 'recovery_months'))}; conservative + 20% shortfall: {months(g(lender_cons, 'downside', 'recovery_months'))}"],
+            ["Carbon worksheet, SG500-7", f"{num(sg.get('total_t_co2_per_t'), 3)} t CO₂/t good (CBAM embedded {num(sg.get('cbam_embedded_t_co2_per_t'), 3)})", sg.get("period_label", "—")],
+            ["Tests", tests_text, "engine + API + bot suites"],
+        ]),
         "",
         "## 1. Real meter data: UCI steel plant (measured)",
         "",
         "DAEWOO Steel, Gwangyang, Korea, 2018: 35,040 fifteen-minute readings of kWh, lagging/leading kvarh and load type, CC BY 4.0 "
         "(`data/public/uci_steel_industry/`). It is not a foundry and has no production log, so it tests the meter analytics, not UrjaLens savings.",
         "",
-        "| Check | Result |",
-        "| --- | --- |",
-        f"| Energy-weighted billing power factor | {num(rd['power_factor'].get('energy_weighted_pf'), 3)} |",
-        f"| Share of energy in the TN peak bands ({peaks}), applied as a counterfactual | {pct(rd['tod'].get('peak_kwh_share'))} |",
-        f"| Night idle base load (median) | {num(rd['idle_baseload'].get('night_median_kw'), 1)} kW |",
-        f"| Load factor | {pct(rd['demand'].get('load_factor'))} |",
-        f"| M&V regression features | {', '.join(uci_mv['features'])} |",
-        f"| R² / CV(RMSE) / NMBE | {uci_mv['r2']:.3f} / {pct(uci_mv['cv_rmse'])} / {pct(uci_mv['nmbe'])} |",
-        f"| Prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE within ±10%) | {'met' if uci_mv['ashrae']['cv_rmse_ok'] and uci_mv['ashrae']['nmbe_ok'] else '**not met**'} |",
+        *table(["Check", "Result"], [
+            ["Energy-weighted billing power factor", num(g(rd, "power_factor", "energy_weighted_pf"), 3)],
+            ["PF counterfactual on the TN tiers (not a charge paid)", f"{g(rd, 'power_factor', 'pf_penalty_rule_text', default='—')}; share {pct(g(rd, 'power_factor', 'pf_penalty_share_at_billing_pf'), 2)} of energy charges; {lakh(g(rd, 'power_factor', 'pf_penalty_rs_yr'))}/yr"],
+            [f"Share of energy in the TN peak bands ({peaks}), as a counterfactual", pct(g(rd, "tod", "peak_kwh_share"))],
+            ["Night idle base load (median)", f"{num(g(rd, 'idle_baseload', 'night_median_kw'), 1)} kW"],
+            ["Load factor", pct(g(rd, "demand", "load_factor"))],
+            ["M&V regression features", ", ".join(uci_mv["features"])],
+            ["Training CV(RMSE), in-sample / NMBE / R²", f"{pct(uci_mv['cv_rmse'])} / {pct(uci_mv['nmbe'])} / {uci_mv['r2']:.3f}"],
+            ["Chronological holdout (out-of-sample CV / bias)", f"{pct(g(uci_mv, 'holdout', 'out_of_sample_cv'), 2)} / {pct(g(uci_mv, 'holdout', 'out_of_sample_bias'), 2)} ({g(uci_mv, 'holdout', 'train_days', default='—')} train / {g(uci_mv, 'holdout', 'test_days', default='—')} test days)"],
+            ["Prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE within ±10%)", "met" if uci_mv["ashrae"]["cv_rmse_ok"] and uci_mv["ashrae"]["nmbe_ok"] else "**not met**"],
+        ]),
         "",
-        f"**What the failed fit means.** With only weekday and load-type minutes, a daily model explains {pct(uci_mv['r2'], 0)} of the variance. "
-        f"A CV(RMSE) of {pct(uci_mv['cv_rmse'])} is too high to estimate savings at this plant with these drivers. One plausible reason is the missing production driver. "
-        "That is why UrjaLens asks for a ten-second heat log (heat number, grade, weight) over WhatsApp: tonnes tapped is the driver that makes a whole-facility baseline work in a foundry.",
-        "",
-        "The 25% / ±10% daily limits are this project's acceptance criteria, interpolated between published hourly and monthly guidance; they are not a certification.",
+        f"{uci_mv.get('wording') or ''} Tonnes tapped per heat is the production driver UrjaLens collects through the WhatsApp heat log.",
         "",
         "## 2. Heat detection against twin ground truth (simulated)",
         "",
-        "Heats are found from the furnace CT channel alone with a hysteresis state machine (off → melt → hold → off) and matched to the operator log by tap time.",
+        "UrjaLens detects heats from furnace power (hysteresis: off → melt → hold → off) and matches them to the operator log by tap time.",
         "",
-        "| Metric | Value |",
-        "| --- | --- |",
-        f"| Ground-truth heats / detected | {hd['n_true']:,} / {hd['n_detected']:,} |",
-        f"| Precision / recall / F1 | {pct(hd['precision'])} / {pct(hd['recall'])} / {hd['f1']:.3f} |",
-        f"| Median / p95 absolute heat-energy error | {pct(hd['median_abs_kwh_err_pct'], 2)} / {pct(hd['p95_abs_kwh_err_pct'], 2)} |",
-        f"| Median absolute start and hold-time error | {hd['median_abs_start_err_min']:.0f} min / {hd['median_abs_hold_err_min']:.0f} min |",
+        *table(["Metric", "Value"], [
+            ["Ground-truth heats / detected", f"{hd['n_true']:,} / {hd['n_detected']:,}"],
+            ["Precision / recall / F1", f"{pct(hd['precision'])} / {pct(hd['recall'])} / {hd['f1']:.3f}"],
+            ["Median / p95 absolute heat-energy error", f"{pct(hd['median_abs_kwh_err_pct'], 2)} / {pct(hd['p95_abs_kwh_err_pct'], 2)}"],
+            ["Median absolute start and hold-time error", f"{hd['median_abs_start_err_min']:.0f} min / {hd['median_abs_hold_err_min']:.0f} min"],
+        ]),
         "",
-        f"The {missed} missed and {extra} extra detections are boundary cases: two back-to-back heats with no full power-off between them read as one, "
-        "or a long charging pause reads as two. A merged heat is flagged on the Heats page and left out of the specific-energy averages. "
-        "This is a test on the twin, not on an unseen plant.",
+        f"{missed} missed and {extra} extra detections are boundary cases (back-to-back heats read as one, or a long charging pause read as two). This is a test on the twin, not on an unseen plant.",
         "",
-        "## 3. Waste detectives against injected events (simulated)",
+        "## 3. Waste detectives (simulated)",
         "",
-        "| Injected event | Events | Detected |",
-        "| --- | --- | --- |",
-        *[f"| {LABELS.get(k, k)} | {c['total']} | {c['detected']} |" for k, c in det["by_type"].items()],
+        *table(["Injected event", "Events", "Detected"], [[LABELS.get(k, k), c["total"], c["detected"]] for k, c in det["by_type"].items()]),
         "",
-        "Detection requires the expected detective, the right channel and overlapping time. Several event types have a single example, "
-        "so this shows each rule fires; it does not estimate field accuracy. The false-alarm rate per clean shift is not yet scored. "
-        "Findings are grouped by root cause so one physical problem is one action, and the open-opportunity total counts each cause once. "
-        "A demand spike is shown as a *risk if repeated*, priced above the 90% billing floor, and is not added to the opportunity total.",
+        *table(["Window", "Open opportunity total", "Counts", "Risk (separate)"], [
+            ["24 h", f"{rs(a24.get('open_rs_per_month'))}/month", a24.get("text", "—"), f"{rs(a24.get('risk_rs_per_month'))}"],
+            ["30 d", f"{rs(a30.get('open_rs_per_month'))}/month", a30.get("text", "—"), f"{rs(a30.get('risk_rs_per_month'))}"],
+        ]),
         "",
+        f"{a24.get('basis', '')} The false-alarm rate per clean shift is not yet scored; several event types have a single example.",
+        "",
+    ]
+    if lead:
+        lines += [
+            "**Lead heat (Overview card).** " + lead["text"] + f" Hold {lead['hold_start'][11:16]}–{lead['hold_end'][11:16]}; "
+            f"excess windows " + ", ".join(f"{w['start'][11:16]}–{w['end'][11:16]}" for w in lead.get("excess_windows") or []) + f" ({num(lead.get('excess_kwh'), 1)} kWh). "
+            f"{lead['scenario_note']}",
+            "",
+        ]
+    lines += [
         "## 4. Savings estimated on the twin (simulated)",
         "",
-        f"Whole-facility daily regression in the style of IPMVP Option C. Baseline: the metering-only period. Reporting: {window['start']} to {window['end']}, "
-        "all measures in place, with realistic slippage (the compressor is left on about one night in ten, holding time still varies).",
+        f"Whole-facility daily regression in the style of IPMVP Option C. Baseline {g(m, 'baseline_period', 'start')} to {g(m, 'baseline_period', 'end')}; "
+        f"reporting {g(m, 'reporting_period', 'start')} to {g(m, 'reporting_period', 'end')}. {g(m, 'labels', 'twin', default='')}",
         "",
-        "| Item | Value |",
-        "| --- | --- |",
-        f"| Model | kWh/day = {model['intercept']:,.0f} + " + " + ".join(f"{c:,.1f} × {f}" for f, c in model["coef"].items()) + " |",
-        f"| Baseline days n / effective n (lag-1 autocorrelation {model['rho']:.2f}) | {model['n']} / {model['n_effective']:.1f} |",
-        f"| R² / CV(RMSE) / NMBE | {model['r2']:.4f} / {pct(model['cv_rmse'])} / {pct(model['nmbe'])} |",
-        f"| Prototype daily fit criteria | {'met' if model['ashrae']['cv_rmse_ok'] and model['ashrae']['nmbe_ok'] else 'not met'} |",
-        f"| Usable reporting days | {window['days']} |",
-        f"| Estimated avoided electricity | {num(verified['avoided_kwh'])} kWh, {pct(verified['avoided_pct'])} of the adjusted baseline (30-day equivalent {num(window.get('kwh_30d_equivalent'))} kWh) |",
-        f"| Regression uncertainty, 90% | ±{num(verified['absolute_uncertainty_kwh_90'])} kWh (±{pct(verified['fractional_uncertainty_90'], 0)}) |",
-        f"| Estimated value of the avoided electricity | {lakh(verified['avoided_rs'])} at each day's simulated TN energy rate |",
+        *table(["Item", "Value"], [
+            ["Model", f"kWh/day = {num(model.get('intercept'))} + " + " + ".join(f"{c:,.1f} × {f}" for f, c in (model.get("coef") or {}).items())],
+            ["Baseline days n / effective n′ (lag-1 ρ, " + str(model.get("rho_method", "")) + ")", f"{model.get('n', '—')} / {num(model.get('n_effective'), 1)} (ρ {num(model.get('rho'), 3)}, {model.get('lag1_pairs', '—')} pairs)"],
+            ["VIF of the selected drivers", ", ".join(f"{k} {num(v, 1) if isinstance(v, (int, float)) else v}" for k, v in (model.get("vif") or {}).items() if k != "provenance")
+             + " (liquid tonnes and the production-day flag are structurally collinear: idle days have zero tonnes)"],
+            ["R² / training CV(RMSE) / NMBE", f"{num(model.get('r2'), 4)} / {pct(model.get('cv_rmse'), 2)} / {pct(model.get('nmbe'), 2)}"],
+            ["Chronological holdout on the baseline", f"out-of-sample CV {pct(g(m, 'holdout', 'out_of_sample_cv'), 2)}, bias {pct(g(m, 'holdout', 'out_of_sample_bias'), 2)} ({g(m, 'holdout', 'train_days', default='—')} train / {g(m, 'holdout', 'test_days', default='—')} test days)"],
+            ["Usable reporting days", money.get("days", "—")],
+            ["Avoided electricity", f"{num(money.get('measured_kwh'))} kWh ({pct(verified.get('avoided_pct'), 2)} of the adjusted baseline)"],
+            ["90% regression-only band (kWh only)", f"±{num(g(money, 'kwh_band_90', 'absolute_kwh'))} kWh (±{pct(g(money, 'kwh_band_90', 'relative'), 2)}); range {num(g(money, 'kwh_range_90', 'low'))}–{num(g(money, 'kwh_range_90', 'high'))} kWh"],
+            ["Data-quality exclusions", g(m, "exclusions", "text", default="—") + " — by phase " + ", ".join(f"{k} {v}" for k, v in (g(m, 'exclusions', 'by_phase', default={})).items())
+             + "; by reason " + ", ".join(f"{k} {v}" for k, v in (g(m, 'exclusions', 'by_reason', default={})).items())],
+        ]),
         "",
-        "**Data-quality gate.** A day is used only if at least 95% of its minutes have meter data, its detected heats explain at least 97% of furnace kWh "
-        f"and at least 90% of heats are logged. {len(excluded)} days were excluded" + (": " + "; ".join(f"{d['date']} ({d['reason']})" for d in excluded) + "." if excluded else "."),
+        "**Money basis (R2-D6).** " + (money.get("basis") or "Insufficient data."),
         "",
-        "**Uncertainty.** The band uses the ASHRAE Guideline 14 form with autocorrelation, ΔE/E = 1.26·t·CV·√[(n/n′)(1+2/n′)(1/m)]/F. "
-        "It covers regression error only: meter error, non-routine changes and the twin's own simplifications are not in it.",
+        *table(["Quantity", "₹", "kWh", "Definition"], [
+            ["Measured", rs(money.get("measured_rs")), num(money.get("measured_kwh")), money.get("measured_label", "—")],
+            ["30-day equivalent (run-rate)", rs(money.get("run_rate_rs_30d")), num(money.get("run_rate_kwh_30d")), money.get("run_rate_formula", "—")],
+            ["Annualised", rs(money.get("annual_rs_yr")), num(money.get("annual_kwh_yr")), money.get("annualisation", "—")],
+            ["Conservative sensitivity, per month", rs(money.get("conservative_rs_month")), "—", money.get("conservative_label", "—")],
+            ["Conservative sensitivity, annualised", rs(money.get("conservative_rs_yr")), "—", f"{pct(money.get('conservative_change'), 1)} against the run-rate"],
+        ]),
         "",
-        f"**Why kWh per tonne in the model ({model['coef'].get('liquid_t', 0):,.0f}) is below the furnace's own ~615–650 kWh/t.** "
-        "Part of each heat's energy is fixed per heat (ramp, holding, lid losses), and the number of heats moves almost in step with tonnes. "
-        "With only 10–13 heats a day, that per-heat energy is absorbed by the production-day term; heats per day was rejected as a second driver because it is collinear with tonnes "
-        "(variance inflation above 10) and flipped the tonne coefficient negative. The adjusted baseline is unaffected; the coefficient should not be read as furnace SEC.",
+        money.get("band_note", "") + " " + money.get("invoice_rule", ""),
         "",
-        "**The twin is cleaner than a real plant.** A daily CV(RMSE) of a few per cent is far tighter than a real foundry would show; "
-        "expect a wider band on site (compare section 1).",
+        "**Twin phase statistics** (per production day; good tonnes at an assumed 65% yield, not measured):",
+        "",
+        *table(["Phase", "Production days", "Heats/day", "Liquid t/day", "Good t/day", "Starts before 06:00", "Ends after 22:00", "Mean hold", f"Heats over {num(g(m, 'phase_statistics', 'nominal_cycle_min'))} min"],
+               [[k, p.get("production_days"), num(p.get("heats_per_day"), 2), num(p.get("liquid_t_per_day"), 2), num(p.get("good_t_per_day"), 2),
+                 p.get("starts_before_shift"), p.get("ends_after_shift"), f"{num(p.get('mean_hold_min'), 1)} min", p.get("heats_over_nominal_cycle")]
+                for k, p in phases.items()]),
+        "",
+        f"{g(m, 'phase_statistics', 'wording', default='')} Rule for the last column: {g(m, 'phase_statistics', 'over_cycle_rule', default='—')}.",
+        "",
+        "Sub-meter engineering estimates (per 30 days, not additive to the whole-facility estimate):",
+        "",
+        *table(["Channel", "kWh / 30 days", "₹ / 30 days", "Normalisation"], [[x["measure"], num(x.get("kwh_30d")), rs(x.get("rs_month")), x.get("normalisation", "")] for x in m.get("by_measure", [])]),
         "",
     ]
     if rec:
         lines += [
-            "### Reconciliation with the annual model (TN tariff)",
+            "### Reconciliation with the annual model (TN tariff, per 30 days)",
             "",
-            "| Per 30 days | Annual model (base case) | Estimated on the twin |",
-            "| --- | --- | --- |",
-            f"| Energy saved | {num(rec['modelled_kwh_month'])} kWh | {num(rec['verified_kwh_month'])} kWh ({pct(rec['verified_share'], 0)}) |",
-            f"| Value of energy measures | {lakh(rec['energy_measures_rs_month_modelled'])} | {lakh(rec['verified_rs_month'])} |",
-            *[f"| {x['measure']} | {lakh(x['rs_month_modelled'])} | Not a kWh saving. Checked from the {x['verified_by'][0].lower() + x['verified_by'][1:]} |" for x in rec.get("tariff_measures", [])],
+            *table(["Per 30 days", "Annual model (base case)", "Estimated on the twin"], [
+                ["Energy saved, all", f"{num(rec.get('modelled_kwh_30d'))} kWh", f"{num(rec.get('verified_kwh_30d'))} kWh ({pct(rec.get('verified_share'), 0)})"],
+                ["of which operational measures", f"{num(rec.get('modelled_operational_kwh_30d'))} kWh", f"({pct(rec.get('verified_share_of_operational'), 0)} of operational)"],
+                ["of which cooling that moves with the heat plan", f"{num(rec.get('modelled_scheduling_cooling_kwh_30d'))} kWh", "included in the twin total"],
+                ["Value of energy measures", rs(rec.get("energy_measures_rs_30d_modelled")), rs(rec.get("verified_rs_30d"))],
+                *[[x["measure"], rs(x.get("rs_30d_modelled")), "Not a kWh saving: " + x["verified_by"]] for x in rec.get("tariff_measures", [])],
+            ]),
             "",
-            rec["note"],
+            f"Period convention: {rec.get('period', '')}. {rec.get('note', '')}",
             "",
         ]
     lines += [
         "## 5. Heat scheduler (modelled)",
         "",
-        "A mixed-integer programme (scipy / HiGHS) on 10-minute slots with mould-readiness, floor-buffer, power-supply and per-slot contract-demand constraints. "
-        f"Each heat uses the twin's furnace physics: a {cyc['minutes']}-minute cycle including the tap (p75 of simulated heats) with "
-        f"per-slot power {', '.join(f'{x:,.0f}' for x in cyc['profile_kw'])} kW ({num(cyc['kwh_per_heat'], 1)} kWh per heat).",
+        f"Mixed-integer programme (scipy / HiGHS) on {sched['inputs']['slot_minutes']}-minute slots with mould-readiness, floor-buffer, power-supply and per-slot contract-demand constraints "
+        f"(contract demand × assumed PF {num(sched['inputs'].get('power_factor'), 3)} = {num(sched['inputs'].get('contract_demand_kw'), 1)} kW). "
+        f"Heat cycle: {cyc.get('rounding_policy') or str(cyc['minutes']) + ' min'}; per-slot kW {', '.join(f'{x:,.0f}' for x in cyc['profile_kw'])} ({num(cyc['kwh_per_heat'], 1)} kWh per heat). "
+        f"{sched['inputs'].get('mould_basis', '')}",
         "",
-        f"**The saving is measured against a fair reference.** The reference is the {ref['method']}, under the same constraints. "
-        "The plant's usual start hours on their own are not a valid plan with a real heat cycle: "
+        f"The reference is the {ref['method']}, under the same constraints; the plant's usual start hours alone are not a valid plan: "
         + "; ".join(ref.get("configured_violations") or ["none"]) + ".",
         "",
-        "| Next production day | Value |",
-        "| --- | --- |",
-        f"| Day | {sched.get('day_label') or sched['day']}" + (f" (rolled from {sched['rolled_from']}, a non-production day)" if sched.get("rolled_from") else "") + " |",
-        f"| Heats | {sched['inputs']['n_heats']} |",
-        f"| Reference plan | {'feasible' if ref['feasible'] else 'infeasible'} |",
-        f"| Solver status / time | {res['status']} / {res['solve_ms']:.0f} ms |",
-        f"| Peak-band starts moved | {res['heats_moved_out_of_peak']} |",
-        f"| Energy-cost saving vs the reference | ₹{num(res['saving_rs'])}/day (₹{num((sched.get('annual_saving_rs') or 0) / 1e5, 1)} lakh/yr) |",
+        *table(["Next production day", "Value"], [
+            ["Day", (sched.get("day_label") or sched["day"]) + (f" (rolled from {sched['rolled_from']}, a non-production day)" if sched.get("rolled_from") else "")],
+            ["Heats / reference plan", f"{sched['inputs']['n_heats']} / {'feasible' if ref['feasible'] else 'infeasible'}"],
+            ["Solver status / time", f"{res['status']} / {res['solve_ms']:.0f} ms"],
+            ["Plan id", f"`{sched['plan_id']}` (expires {sched.get('expires_at', '—')})"],
+            ["Saving vs the reference", f"{rs(res.get('saving_rs'), 2)}/day ({lakh(sched.get('annual_saving_rs'))}/yr at {num(bridge.get('production_days'))} days)"],
+            ["Arithmetic (napkin)", expl.get("napkin", "—")],
+        ]),
         "",
-        f"Under the TN tariff both peaks ({peaks}) fall inside the 06:00–22:00 two-shift day, and {sched['inputs']['n_heats']} heats of {cyc['minutes']} minutes need most of it, "
-        "so some heats must melt in a peak band. Scheduling is therefore worth far less here than in Round 1 (one evening peak, 60-minute heats). "
-        "The MILP's optimum equals the Round-1 hourly dynamic programme on the cross-check cases.",
+        "**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; "
+        f"day {sens.get('day', '—')}, computed once and cached{', ' + num(sens.get('computed_ms', 0) / 1000, 1) + ' s' if sens.get('computed_ms') else ''}):",
         "",
-        "## 6. Annual model and the savings ladder (modelled)",
+        *table(["Case", "Status", "₹/day", "Peak kWh moved", "Mould sets/h", "Note"],
+               [[r["label"], r["status"], rs(r.get("saving_rs_day")), num(r.get("peak_kwh_moved"), 1), num(r.get("mould_sets_per_hour"), 3), r.get("note", "")]
+                for r in sens.get("rows", [])]),
         "",
-        "| Scenario | Bill saving / yr | Bill reduction | kWh saved | t CO₂ saved | Payback (all capex) |",
-        "| --- | --- | --- | --- | --- | --- |",
-        *[f"| {s['label']} | {lakh(s['bill_saved_rs'])} | {pct(s['bill_saved_pct'])} | {num(s['kwh_saved'])} | {num(s['t_co2_saved'])} | {num(s['payback_months'], 1)} months |" for s in impact["scenarios"]],
+        f"Custom solves on this server (session-scoped): 10 heats → {d['custom_10']['result']['status']}, {rs(d['custom_10']['result'].get('saving_rs'))}/day; "
+        f"{d['custom_10']['inputs'].get('mould_basis', '')} 13 heats → {d['custom_13']['result']['status']}: {g(d, 'custom_13', 'infeasible', 'reason', default='—')}.",
         "",
-        "TN measures (sequential attribution, each credited only with its incremental saving):",
+        "### ToD bridge: daily saving × production days to the annual ToD measure",
         "",
-        "| Measure | kWh / yr | ₹ / yr |",
-        "| --- | --- | --- |",
-        *[f"| {x['measure']} | {num(x['kwh_saved'])} | {lakh(x['rs_saved'])} |" for x in impact["scenarios_measures"]["tn_ht"]],
+        *table(["Item", "₹/yr", "Basis"], [[i["item"], rs(i["rs_yr"]), i["basis"]] for i in bridge.get("items", [])]
+               + [["**Total = annual ToD measure**", f"**{rs(bridge.get('annual_tod_measure_rs'))}**", f"reconciles: {bridge.get('reconciles')}; {num(bridge.get('annual_tod_measure_kwh'))} kWh/yr of cooling moves with the plan"]]),
         "",
-        "Power-factor tuning is worth ₹0 on a TN HT bill while PF stays at or above the penalty threshold, and demand reductions below the "
-        f"{num(t['demand_floor_kva'])} kVA billing floor save nothing. The Round-1 figures used an illustrative kVAh tariff with a single evening peak and are kept only for reproducibility.",
+        "## 6. Annual model, capex and the savings ladder (modelled)",
         "",
-        "Each rung of the savings ladder answers a different question; they are not added together:",
+        *table(["Scenario", "Bill saving / yr", "Bill reduction", "kWh saved", "t CO₂ saved", "Payback (all-in)"],
+               [[s["label"], lakh(s["bill_saved_rs"]), pct(s["bill_saved_pct"]), num(s["kwh_saved"]), num(s["t_co2_saved"]), months(s.get("payback_months"))] for s in impact["scenarios"]]
+               + [[impact["proposed_bands"]["label"], lakh(impact["proposed_bands"]["bill_saved_rs"]), pct(g(impact, "proposed_bands", "summary", "bill_saved_pct")),
+                   num(g(impact, "proposed_bands", "summary", "kwh_saved")), num(g(impact, "proposed_bands", "summary", "t_co2_saved")),
+                   months(g(impact, "proposed_bands", "summary", "payback_months_all_capex"))]]),
         "",
-        "| Rung | ₹ / yr | Basis |",
-        "| --- | --- | --- |",
-        *[f"| {x['label']} | {lakh(x['value_rs_yr'])}" + _range(x) + f" | {x['basis']} |" for x in impact["ladder"]],
+        f"Proposed bands: ToD measure {lakh(impact['proposed_bands'].get('tod_measure_rs'))}/yr; {impact['proposed_bands'].get('status', '')}. The live preset is unchanged.",
         "",
-        f"Monte Carlo: {impact['monte_carlo']['label']}. {impact['monte_carlo']['basis']} "
-        "Its P50 sits below the base case because the draws assume only partly sustained operating gains (mode 90%, range 60–100%).",
+        "TN measures (sequential attribution):",
         "",
-        f"Scale-up: {impact['scale']['method']} Result: {num(impact['scale']['gwh_yr'])} GWh, {num(impact['scale']['t_co2_yr'])} t CO₂ and ₹{num(impact['scale']['rs_crore_yr'])} crore a year.",
+        *table(["Measure", "kWh / yr", "₹ / yr"], [[x["measure"], num(x["kwh_saved"]), lakh(x["rs_saved"])] for x in impact["scenarios_measures"]["tn_ht"]]),
         "",
-        "## 7. Carbon worksheet (simulated)",
+        "Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):",
         "",
-        "| Product | CN | CBAM embedded (direct + pig-iron precursor) | Other upstream (FeSi/FeSiMg, not CBAM) | Electricity (indirect) | Total | kWh / t good |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
-        *[f"| {p['product']} | {p['cn_code']} | {num(p['cbam_embedded_t_co2_per_t'], 3)} | {num(p.get('other_upstream_t_co2_per_t'), 3)} | {num(p['indirect_t_co2_per_t'], 3)} | {num(p['total_t_co2_per_t'], 3)} | {num(p['electricity_kwh_per_t'])} |" for p in products.values()],
+        *table(["After-run", "Cooling measure ₹/yr", "ToD measure ₹/yr", "Total ₹/yr"],
+               [[f"{x['after_run_h']:g} h", lakh(x["cooling_measure_rs"]), lakh(x["tod_measure_rs"]), lakh(x["bill_saved_rs"])] for x in impact.get("cooling_after_run", [])]),
         "",
-        f"t CO₂ per t good casting, last 30 days. Grid factor: {sg.get('grid_ef_source') or num(sg['grid_ef_t_per_mwh'], 3)}. "
-        "For iron and steel goods CBAM counts direct and relevant precursor emissions; electricity is reported separately for the buyer's Scope 3. "
-        "The precursor share comes from an assumed charge mix, so the CBAM-relevant figure is not yet measured: logging the charge make-up per heat is a pilot item. "
-        "The CN heading check is illustrative and is not a customs classification. This is a worksheet, not a CBAM declaration: actual embedded values need determination and verification under the CBAM rules.",
+        f"**Capex** ({capex.get('price_list', '')}; Schneider lines at MRP, every other line a planning assumption, no quote):",
         "",
-        "## 8. Tariff used",
+    ]
+    kit_rows = []
+    for key, kit in (capex.get("kits") or {}).items():
+        for part in kit["components"]:
+            kit_rows.append([kit["label"], f"{part['item']} ({part['ref']})", part["qty"], rs(part["mrp_rs"]), rs(part["line_mrp_rs"]), "Schneider MRP"])
+        low, high = kit["installed_range_rs"]
+        kit_rows.append([f"**{kit['label']}**", "MRP total / installed planning figure", "", rs(kit["mrp_rs"]), f"**{rs(kit['installed_planning_rs'])}** (range {rs(low)}–{rs(high)})", kit["installed_label"]])
+    kit_rows += [["Savings bundle", x["item"], "", "", rs(x["rs"]), x["label"]] for x in capex.get("savings_bundle", [])]
+    kit_rows += [["Compliance (not credited to TN savings)", x["item"], "", "", rs(x["rs"]), f"{x['label']}; {x['note']}"] for x in capex.get("compliance_items", [])]
+    lines += [
+        *table(["Group", "Line", "Qty", "Unit MRP", "Amount", "Label"], kit_rows),
         "",
-        f"**{t['name']}**: billed in {t['billing_unit']} at ₹{t['energy_rs_per_unit']:.2f}; demand ₹{t['demand_rs_per_kva_month']:,.0f}/kVA-month on the higher of the 15-minute MD and "
-        f"{pct(t['demand_floor_share'], 0)} of sanctioned demand ({num(t['demand_floor_kva'])} kVA); PF penalty only below {t['pf_penalty_below']}. ToD bands: "
-        + ", ".join(f"{b['start_hour']:02.0f}–{b['end_hour']:02.0f} ×{b['multiplier']:.2f}" for b in t["bands"]) + ".",
+        *table(["Capex basis", "₹", "Payback (TN annual model)"], [
+            ["All-in: Full kit + savings bundle + compliance (headline)", rs(g(capex, "payback_basis", "all_in_rs")), months(pay.get("all_in_months"))],
+            ["Full kit + savings bundle", rs(g(capex, "payback_basis", "savings_bundle_plus_full_kit_rs")), months(pay.get("savings_bundle_months"))],
+            ["All-in, conservative scenario", rs(g(capex, "payback_basis", "all_in_rs")), months(pay.get("conservative_all_in_months"))],
+            ["Zero plan principal (kit + savings bundle)", rs(capex.get("zero_financed_rs")), "—"],
+        ]),
         "",
-        f"Source: {t.get('source', '—')}. {t.get('note', '')} Confirm every element against the current TNERC tariff order and the plant's own bill before quoting rupees.",
+        "The savings ladder (each rung answers a different question; they are not added):",
         "",
-        "## 9. Automated tests",
+        *table(["Rung", "₹ / yr", "Low", "High", "Basis"], [[x["label"], lakh(x["value_rs_yr"]), lakh(x.get("low_rs_yr")), lakh(x.get("high_rs_yr")), x["basis"]] for x in impact["ladder"]]),
+        "",
+        f"Monte Carlo: {impact['monte_carlo']['label']}; P10 / P50 / P90 {lakh(g(impact, 'monte_carlo', 'bill_saved_rs', 'p10'))} / {lakh(g(impact, 'monte_carlo', 'bill_saved_rs', 'p50'))} / {lakh(g(impact, 'monte_carlo', 'bill_saved_rs', 'p90'))}; "
+        f"all-in payback P50 {months(g(impact, 'monte_carlo', 'payback_months_all_capex', 'p50'))}; P(payback < 12 months) {pct(impact['monte_carlo'].get('prob_payback_under_12_months'))}. "
+        f"{impact['monte_carlo'].get('basis', '')} {impact['monte_carlo'].get('peak_multiplier_note', '')}",
+        "",
+        f"Scale-up: {g(impact, 'scale', 'presentation', 'text', default='—')} (conservative: {g(impact, 'scale', 'conservative', 'presentation', 'text', default='—')}). "
+        f"Per site about {num(g(impact, 'scale', 'presentation', 'per_site_mwh_saved'))} MWh/yr; 10 sites about {g(impact, 'scale', 'presentation', 'per_10_sites_gwh_saved', default='—')} GWh/yr. {impact['scale']['method']}",
+        "",
+        "## 7. Pro and Zero on the twin run-rate (modelled)",
+        "",
+        f"{g(com, 'pro', 'basis', default='')} {g(com, 'zero', 'basis', default='')} {com.get('invoice_rule', '')}",
+        "",
+        *table(["Plan / case", "Saving ₹/month", "Payback or recovery", "36-month result"], [
+            ["Pro, 30-day equivalent", rs(pro_run.get("saving_rs_month")), f"{months(pro_run.get('payback_months_all_in'))} all-in; {months(pro_run.get('payback_months_savings_bundle'))} kit + bundle",
+             f"net after all-in capex {lakh(g(pro_run, 'cash_36m', 'net_after_all_in_rs'))}"],
+            ["Pro, conservative (excluded days earn nothing)", rs(pro_cons.get("saving_rs_month")), f"{months(pro_cons.get('payback_months_all_in'))} all-in; {months(pro_cons.get('payback_months_savings_bundle'))} kit + bundle",
+             f"net after all-in capex {lakh(g(pro_cons, 'cash_36m', 'net_after_all_in_rs'))}"],
+            ["Zero, 30-day equivalent", rs(zero_run.get("saving_rs_month")), f"financier recovers {lakh(zero_run.get('financed_capex_rs'), 1)} in {months(zero_run.get('recovery_months'))}",
+             f"invoice {rs(zero_run.get('invoice_rs_month'))}/month; financier net {lakh(g(zero_run, 'cash_36m', 'financier_net_rs'))}; plant keeps {lakh(g(zero_run, 'cash_36m', 'plant_keeps_rs'))}"],
+            ["Zero, conservative", rs(zero_cons.get("saving_rs_month")), f"{months(zero_cons.get('recovery_months'))}",
+             f"financier net {lakh(g(zero_cons, 'cash_36m', 'financier_net_rs'))}"],
+            [f"Zero lender downside, {pct(g(lender, 'downside', 'shortfall'), 0)} shortfall", rs(lender.get("saving_rs_month")), months(g(lender, "downside", "recovery_months")),
+             f"surplus {lakh(g(lender, 'downside', 'surplus_rs'))}; break-even shortfall {pct(lender.get('break_even_shortfall'), 0)}"],
+            [f"Zero lender downside, conservative + {pct(g(lender_cons, 'downside', 'shortfall'), 0)} shortfall", rs(lender_cons.get("saving_rs_month")), months(g(lender_cons, "downside", "recovery_months")),
+             f"surplus {lakh(g(lender_cons, 'downside', 'surplus_rs'))}"],
+        ]),
+        "",
+        f"{com.get('scope', '')} {lender.get('basis', '')}",
+        "",
+        "## 8. Owner options, not in the headline (modelled)",
+        "",
+        "**Contract-demand right-sizing** (" + (cd.get("basis") or "—") + ")",
+        "",
+        *table(["Candidate CD", f"Complete months ({', '.join(cd.get('months_used', []))})", "Levy risk", "Including the current month", "Levy risk"],
+               [[f"{num(k)} kVA", f"{lakh(r['saving_rs_yr'])}/yr", "yes" if r["levy_risk"] else "no",
+                 f"{lakh(g(rows_cd_now, k, 'saving_rs_yr'))}/yr", "yes" if g(rows_cd_now, k, "levy_risk") else "no"] for k, r in rows_cd.items()]),
+        "",
+        "Monthly MD: " + ", ".join(f"{x['month']} {num(x['md_kva'], 1)} kVA{'' if x['complete'] else ' (to date)'}" for x in cd.get("monthly_md", [])) + ". " + cd.get("current_month_note", ""),
+        "",
+        f"**Green tariff** ({g(owner, 'green_tariff', 'source', default='')}): {rs(g(owner, 'green_tariff', 'extra_rs_per_kwh'), 2)}/kWh extra, {rs(g(owner, 'green_tariff', 'rs_per_t_co2'))} per t CO₂, "
+        f"{lakh(g(owner, 'green_tariff', 'annual_extra_rs'), 1)}/yr on {num(g(owner, 'green_tariff', 'annual_kwh'))} kWh. {g(owner, 'green_tariff', 'scope', default='')}",
+        "",
+        "## 9. Renewables screening (modelled)",
+        "",
+        *table(["Open access (solar, 09–17)", "No rooftop", f"After {num(oa_roof.get('rooftop_kwp'))} kWp rooftop"], [
+            ["Covered kWh/yr (residual load in the supply hours)", num(oa.get("covered_kwh_yr")), num(oa_roof.get("covered_kwh_yr"))],
+            ["Avoided grid rate (load-weighted)", rs(oa.get("grid_rs_per_kwh"), 3), rs(oa_roof.get("grid_rs_per_kwh"), 3)],
+            ["Break-even generator tariff, before losses", rs(oa.get("break_even_generator_rs_per_kwh"), 2), rs(oa_roof.get("break_even_generator_rs_per_kwh"), 2)],
+            ["Same, if the additional surcharge applies", rs(oa.get("break_even_generator_with_as_rs_per_kwh"), 2), rs(oa_roof.get("break_even_generator_with_as_rs_per_kwh"), 2)],
+            ["CO₂ t/yr if green attributes are retired / not retired", f"{num(g(oa, 'co2', 'attributes_retired_t_yr'))} / {num(g(oa, 'co2', 'attributes_not_retired_t_yr'))}",
+             f"{num(g(oa_roof, 'co2', 'attributes_retired_t_yr'))} / {num(g(oa_roof, 'co2', 'attributes_not_retired_t_yr'))}"],
+        ]),
+        "",
+        f"Charges: wheeling {rs(oa.get('wheeling_rs_per_kwh'), 2)}, cross-subsidy surcharge {rs(oa.get('css_rs_per_kwh'), 2)}, additional surcharge {rs(oa.get('additional_surcharge_rs_per_kwh'), 2)} per kWh. "
+        f"{oa.get('break_even_note', '')} {oa_roof.get('residual_note') or ''} {d['renewables'].get('full_green_supply_note', '')}",
+        "",
+        "Rooftop notes: " + " ".join(a for a in g(d, "renewables", "solar", "assumptions", default=[]) if "network" in a.lower() or "madras" in a.lower()),
+        "",
+        "## 10. Carbon worksheets (simulated)",
+        "",
+        f"Canonical period: {sg.get('period_label', '—')}; data revision `{sg.get('data_revision', '—')}`. The Carbon page, its PDF and the share link use the same period and revision "
+        f"(PDF link: `{g(sg, 'share', 'pdf_url', default='—')}`).",
+        "",
+        *table(["Product", "CN", "Heats", "Good t", "kWh / t good", "CBAM embedded", "Other upstream", "Electricity", "Total", "Passport id"],
+               [[p["product"], p["cn_code"], g(p, "data_quality", "heats_matched", default="—"), num(p.get("good_t"), 1), num(p.get("electricity_kwh_per_t")),
+                 num(p.get("cbam_embedded_t_co2_per_t"), 3), num(p.get("other_upstream_t_co2_per_t"), 3), num(p.get("indirect_t_co2_per_t"), 3),
+                 num(p.get("total_t_co2_per_t"), 3), f"`{p.get('passport_id', '—')}`"] for p in pps.values()]),
+        "",
+        *table(["Product", "Charge mix (assumption)", "Pig-iron lever", "EU default (CN)", "With 2026 mark-up", "Default / worksheet"],
+               [[p["grade"], ", ".join(f"{k.replace('_', ' ')} {v:.0%}" for k, v in (g(p, "charge_mix", "shares", default={})).items()),
+                 g(p, "pig_iron_lever", "text", default="—"), num(g(p, "default_comparison", "default_t_co2e_per_t"), 3),
+                 num(g(p, "default_comparison", "default_with_markup_t_co2e_per_t"), 3), f"{num(g(p, 'default_comparison', 'ratio_default_to_worksheet'), 1)}×"] for p in pps.values()]),
+        "",
+        f"Default reference: {g(sg, 'default_comparison', 'source', default='—')} ({g(sg, 'default_comparison', 'jurisdiction', default='')}). "
+        f"{g(sg, 'default_comparison', 'markup_note', default='')} {g(sg, 'default_comparison', 'free_allocation_note', default='')} "
+        f"Importer threshold {num(g(sg, 'default_comparison', 'importer_threshold_t_per_year'))} t/yr; certificate sales from {g(sg, 'default_comparison', 'certificate_sales_from', default='—')}; "
+        f"first declaration by {g(sg, 'default_comparison', 'first_declaration_by', default='—')}. {g(sg, 'default_comparison', 'caveat', default='')}",
+        "",
+        "Direct-emission inventory (SG worksheet): " + "; ".join(f"{x['source']}: {'included' if x['included'] else 'not included'} ({x['basis']})" for x in sg.get("direct_inventory") or []) + ".",
+        "",
+        f"Unallocated auxiliary energy: {num(g(sg, 'coverage', 'aux_kwh_unallocated'))} kWh; unmatched furnace energy {num(g(sg, 'coverage', 'furnace_kwh_unmatched'))} kWh "
+        f"({pct(g(sg, 'coverage', 'share_furnace_kwh_matched'), 1)} matched). Grid factor: {sg.get('grid_ef_source', '—')}. "
+        "Baseline-phase comparison: " + ", ".join(f"{p['grade']} {num(p.get('total_t_co2_per_t'), 3)}" for p in d["passports_baseline"].values()) + " t CO₂/t good. "
+        "This is a worksheet, not a CBAM declaration: actual values need determination and verification under the CBAM rules.",
+        "",
+        "## 11. Tariff and the November bill (assumption, simulated)",
+        "",
+        f"**{t['name']}** ({t.get('status', '')}): {t['billing_unit']} at ₹{t['energy_rs_per_unit']:.2f}; demand ₹{t['demand_rs_per_kva_month']:,.0f}/kVA-month on max(15-minute MD, "
+        f"{pct(t['demand_floor_share'], 0)} of {num(plant['contract_demand_kva'])} kVA = {num(t['demand_floor_kva'])} kVA). ToD: "
+        + ", ".join(f"{b['start_hour']:02.0f}–{b['end_hour']:02.0f} ×{b['multiplier']:.2f}" for b in t["bands"]) + f". PF: {t.get('pf_rule') or '—'}",
+        "",
+        f"Source: {t.get('source', '—')}. {t.get('note', '')}",
+        "",
+        "November to the clock, from the bot's bill reply (same API data): " + " / ".join(x["text"].replace("\n", "; ") for x in g(d, "bill", "replies", default=[])[:1]),
+        "",
+        f"One PF assumption for kW ↔ kVA: {g(plant, 'pf_assumption', 'basis', default='—')}.",
+        "",
+        "## 12. Automated tests",
         "",
     ]
     if tests:
-        lines += ["| Suite | Passed | Total | Seconds |", "| --- | --- | --- | --- |",
-                  *[f"| {name} | {s['passed']} | {s['total']} | {s['seconds']} |" for name, s in tests.get("suites", {}).items()],
-                  "", f"Run at {tests['run_at']} on Python {tests.get('python', '—')} (`python scripts/test_report.py`).", ""]
+        lines += [*table(["Suite", "Passed", "Total", "Failed", "Seconds"], [[name, s.get("passed", "—"), s.get("total", "—"), s.get("failed", "—"), s.get("seconds", "—")]
+                                                                                  for name, s in (tests.get("suites") or {}).items() if isinstance(s, dict)]),
+                  "", f"A recorded internal run at {tests['run_at']} on Python {tests.get('python', '—')}, commit `{tests.get('base_commit') or '—'}`"
+                  + (" with uncommitted changes" if tests.get("dirty") else "") + " (`python scripts/test_report.py`).", ""]
     else:
         lines += ["Run `python scripts/test_report.py` to record a run.", ""]
     lines += [
-        "## 10. What this prototype does not prove",
+        "## 13. What this prototype does not prove",
         "",
-        "- **No Indian plant has run UrjaLens.** All foundry operating data comes from the digital twin. The DISCOM HT load-survey importer (`realdata.py`) is ready for a first pilot replay.",
-        "- **Output and quality are assumed, not measured.** The twin keeps heats, tonnes and a fixed 65% casting yield the same before and after; a pilot must log good tonnes and rejects.",
-        "- **The twin is less noisy than a real plant**, so its M&V uncertainty is optimistic (section 4).",
-        "- **Detective accuracy** is shown on injected events only; false alarms per shift on clean days are not yet scored.",
-        "- **Tariff and grid factor:** the TN HT details and the CEA v22 factor must be confirmed against the current TNERC order and the CEA publication.",
-        "- **Carbon precursors** come from an assumed charge mix; the CN heading check is not a customs classification.",
-        "- **Green open access** charges other than the published additional surcharge are placeholders that need a supplier quote.",
-        "- **WhatsApp copy** in Tamil, Hindi, Kannada and Telugu is machine-drafted and awaits native-speaker review (`docs/TRANSLATIONS.md`). "
-        "Business-initiated messages need Meta-approved templates (`docs/WHATSAPP_TEMPLATES.md`); they are drafted, not registered.",
+        "- **No Indian plant has run UrjaLens.** All foundry operating data comes from the digital twin of a simulated Coimbatore foundry.",
+        "- **Output and quality are assumed, not measured.** The twin draws its own job list; good tonnes use an assumed 65% casting yield. A pilot must log good tonnes, rejects and tap temperature.",
+        "- **The twin is less noisy than a real plant**, so its M&V band is optimistic (compare section 1).",
+        "- **Detective accuracy** is shown on injected events only; false alarms per clean shift are not yet scored.",
+        "- **Tariff:** T.O. 6 of 2025 rates; the FY2026-27 billed rate must be confirmed on the plant's own bill. Electricity tax is not included.",
+        "- **Capex:** Schneider lines are MRP from the price list; every other line is a planning assumption with no quote.",
+        "- **Carbon precursors** come from an assumed charge mix; CN classification needs a customs broker.",
+        "- **WhatsApp copy** in Tamil, Hindi, Kannada and Telugu awaits native-speaker review (`docs/TRANSLATIONS.md`).",
         "",
     ]
     return "\n".join(lines)
@@ -279,7 +540,7 @@ def main() -> None:
     parser.add_argument("--base", default="http://127.0.0.1:7860")
     args = parser.parse_args()
     target = ROOT / "docs" / "VALIDATION.md"
-    target.write_text(build(args.base.rstrip("/")), encoding="utf-8", newline="\n")
+    target.write_text(build(UrlApi(args.base)), encoding="utf-8", newline="\n")
     print(f"Wrote {target}")
 
 

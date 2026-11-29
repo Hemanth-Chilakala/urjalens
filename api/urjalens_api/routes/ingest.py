@@ -1,12 +1,14 @@
 import hmac
 import pandas as pd
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from .common import context, safe
+from .common import context, public_disabled, safe
 from .. import schemas
 router = APIRouter()
 
 
 def authorize(request: Request, x_api_key: str | None = Header(default=None)):
+    # The public demo never accepts readings, whatever key is configured.
+    public_disabled(request, "Ingest")
     expected = request.app.state.settings.ingest_api_key
     if not expected:
         raise HTTPException(403, "Ingest is disabled; configure INGEST_API_KEY")

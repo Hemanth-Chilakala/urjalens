@@ -141,3 +141,63 @@ def test_session_scoped_actions_reset_and_message_dedup(tmp_path):
         assert store.claim_message_id("wamid.1") is True
         assert store.claim_message_id("wamid.1") is False
         assert store.claim_message_id("wamid.2") is True
+
+
+def test_message_claims_move_processing_to_done_or_release(tmp_path):
+    with Store(tmp_path / "m.db") as store:
+        assert store.claim_message_id("m1") and store.message_status("m1") == "processing"
+        assert store.claim_message_id("m1") is False            # a retry while processing is a duplicate
+        store.release_message_id("m1")                         # dispatch failed: retryable
+        assert store.message_status("m1") is None and store.claim_message_id("m1")
+        store.complete_message_id("m1")
+        assert store.message_status("m1") == "done" and store.claim_message_id("m1") is False
+        store.release_message_id("m1")                         # a done message is never released
+        assert store.message_status("m1") == "done"
+        # A crashed worker's claim can be taken over after the stale timeout.
+        assert store.claim_message_id("m2")
+        assert store.claim_message_id("m2", stale_after_s=3600) is False
+        assert store.claim_message_id("m2", stale_after_s=0) is True
+        assert store.claim_message_id("") is True
+
+
+def test_processed_messages_migration_keeps_old_ids_done(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as conn:
+        conn.execute("CREATE TABLE processed_messages (message_id TEXT PRIMARY KEY, seen_at TEXT NOT NULL)")
+        conn.execute("INSERT INTO processed_messages VALUES ('old', '2026-01-01T00:00:00+00:00')")
+    conn.close()
+    with Store(path) as store:
+        assert store.message_status("old") == "done" and store.claim_message_id("old") is False
+
+
+def test_plans_supersede_scope_purge_and_idempotent_approval(tmp_path):
+    with Store(tmp_path / "p.db") as store:
+        args = ("2026-11-30", "r1", "inputs", "2026-11-30T06:00:00+05:30")
+        store.save_plan("public", "p1", *args, {"plan_id": "p1"}, computed_at="2026-11-28T20:00:00+05:30")
+        store.save_plan("demo-a", "p9", *args, {"plan_id": "p9"}, computed_at="2026-11-28T20:00:00+05:30")
+        assert store.get_plan("p1", ("public",))["payload"] == {"plan_id": "p1"}
+        assert store.get_plan("p9", ("public",)) is None and store.get_plan("p9", ("demo-a", "public"))["scope"] == "demo-a"
+        # Later clock wins; an earlier replay is superseded on arrival.
+        store.save_plan("public", "p2", *args, {"plan_id": "p2"}, computed_at="2026-11-28T20:05:00+05:30")
+        store.save_plan("public", "p0", *args, {"plan_id": "p0"}, computed_at="2026-11-28T10:00:00+05:30")
+        assert store.get_plan("p1", ("public",))["superseded_by"] == "p2"
+        assert store.get_plan("p0", ("public",))["superseded_by"] == "p2"
+        assert store.get_plan("p2", ("public",))["superseded_by"] is None
+        assert store.get_plan("p9", ("demo-a",))["superseded_by"] is None   # other scope untouched
+        # Approval is idempotent per (scope, day); another plan replaces it.
+        first, changed, replaced = store.approve_plan("demo-a", "2026-11-30", "p2", "2026-11-28T20:05:00+05:30", "Ravi")
+        assert changed and replaced is None and first["approved_by"] == "Ravi"
+        again, changed, _ = store.approve_plan("demo-a", "2026-11-30", "p2", "2026-11-28T20:06:00+05:30")
+        assert not changed and again == first
+        _, changed, replaced = store.approve_plan("demo-a", "2026-11-30", "p9", "2026-11-28T20:07:00+05:30")
+        assert changed and replaced == "p2" and store.plan_approval("demo-a", "2026-11-30")["plan_id"] == "p9"
+        store.reset_session("demo-a")
+        assert store.get_plan("p9", ("demo-a",)) is None and store.plan_approval("demo-a", "2026-11-30") is None
+        assert store.get_plan("p2", ("public",)) is not None
+        # Cap and TTL purge.
+        for i in range(5):
+            store.save_plan("public", f"c{i}", "2026-12-01", "r1", f"k{i}", None, {}, cap=3)
+        assert store.plan_count() == 3 and store.get_plan("c4", ("public",)) and store.get_plan("c0", ("public",)) is None
+        store.save_plan("public", "fresh", "2026-12-02", "r1", "k", None, {}, ttl_s=0)
+        assert store.plan_count() <= 1

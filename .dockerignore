@@ -1,6 +1,7 @@
 .git
 .venv
 **/__pycache__
+**/*.pyc
 **/.pytest_tmp*
 **/.pytest_cache
 **/node_modules
@@ -12,4 +13,6 @@ screenshots
 **/screenshots
 **/*screenshot*.png
 .env
+.env.*
+!.env.example
 web/dist

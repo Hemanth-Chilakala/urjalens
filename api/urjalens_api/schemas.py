@@ -96,6 +96,10 @@ class Health(Numeric):
     now: str
     readings_rows: int
     dataset: Literal["twin-v1"]
+    clock: dict[str, Any]
+    data_revision: str
+    public_demo: bool
+    heat_log_mode: Literal["preview", "commit"]
 
 
 class Plant(Numeric):
@@ -265,6 +269,11 @@ class ScheduleRequest(RequestBody):
     peak_multiplier: float | None = Field(default=None, gt=0, le=5)
     solar_multiplier: float | None = Field(default=None, gt=0, le=5)
     night_multiplier: float | None = Field(default=None, gt=0, le=5)
+
+
+class PlanApproval(RequestBody):
+    plan_id: str = Field(min_length=1, max_length=64, pattern=r"^[0-9a-f]+$")
+    approved_by: str | None = Field(default=None, max_length=120)
 
 
 class RenewablesRequest(RequestBody):
