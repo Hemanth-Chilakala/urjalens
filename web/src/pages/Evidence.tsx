@@ -1,7 +1,18 @@
-﻿import { useState } from "react";
-import { FlaskConical, Search, ShieldCheck, Terminal } from "lucide-react";
+﻿import { useState, type ReactNode } from "react";
+import {
+  AlertTriangle,
+  FlaskConical,
+  Search,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
 import { fixtureMode, useValidation } from "../api/client";
-import type { Validation } from "../api/types";
+import type {
+  Phase,
+  PhaseStatistics,
+  PhaseStats as PhaseStatsRow,
+  Validation,
+} from "../api/types";
 import {
   Card,
   Metric,
@@ -11,15 +22,31 @@ import {
   StackTable,
 } from "../components/ui";
 import { Plot } from "../components/charts";
-import { humanise, num, pct, rs } from "../lib/format";
+import {
+  dayRange,
+  humanise,
+  num,
+  pct,
+  rs,
+  sentence,
+  spct,
+  uiText,
+} from "../lib/format";
+import { PHONE, useMediaQuery } from "../lib/useMediaQuery";
 const COLLAPSED = 12;
 const commands = [
   "docker build -t urjalens .",
-  "docker run --rm -p 7860:7860 urjalens",
+  "docker run --rm -p 7860:7860 -e DEMO_AT=2026-11-28T20:05:00+05:30 -e PUBLIC_DEMO=1 urjalens",
   "",
   "pip install -e engine && python -m pytest -q engine/tests",
 ].join("\n");
-function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
+function Assumptions({
+  rows,
+  collapsed = COLLAPSED,
+}: {
+  rows: Validation["assumptions"];
+  collapsed?: number;
+}) {
   const [search, setSearch] = useState("");
   const [all, setAll] = useState(false);
   const needle = search.trim().toLowerCase();
@@ -29,7 +56,7 @@ function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
       )
     : rows;
   // Searching always shows every match; otherwise the register is collapsed.
-  const shown = needle || all ? matches : matches.slice(0, COLLAPSED);
+  const shown = needle || all ? matches : matches.slice(0, collapsed);
   return (
     <>
       <label className="search-field">
@@ -93,7 +120,7 @@ function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
             ? `${num(matches.length)} of ${num(rows.length)} assumptions match`
             : `Showing ${num(shown.length)} of ${num(rows.length)}`}
         </span>
-        {!needle && rows.length > COLLAPSED && (
+        {!needle && rows.length > collapsed && (
           <button aria-expanded={all} onClick={() => setAll(!all)}>
             {all ? "Show fewer" : `Show all ${num(rows.length)} assumptions`}
           </button>
@@ -102,8 +129,73 @@ function Assumptions({ rows }: { rows: Validation["assumptions"] }) {
     </>
   );
 }
+/** Long registers fold away on a phone (R2A: Evidence was 5,070 px tall). */
+function Collapsible({
+  phone,
+  label,
+  children,
+}: {
+  phone: boolean;
+  label: string;
+  children: ReactNode;
+}) {
+  if (!phone) return <>{children}</>;
+  return (
+    <details className="phone-collapse">
+      <summary>{label}</summary>
+      {children}
+    </details>
+  );
+}
+const PHASES: Phase[] = ["baseline", "adoption", "reporting"];
+/** R2-D14: the twin's phase statistics beside the result. */
+function PhaseStats({ s }: { s: PhaseStatistics }) {
+  const rows: [string, (p: PhaseStatsRow) => string][] = [
+    ["Production days", (p) => num(p.production_days)],
+    ["Heats per day", (p) => num(p.heats_per_day, 2)],
+    ["Liquid t per day", (p) => num(p.liquid_t_per_day, 2)],
+    ["Good t per day (assumed yield)", (p) => num(p.good_t_per_day, 2)],
+    ["Starts before 06:00", (p) => num(p.starts_before_shift)],
+    ["Ends after 22:00", (p) => num(p.ends_after_shift)],
+    ["Mean hold", (p) => `${num(p.mean_hold_min, 1)} min`],
+    [`Heats over the ${s.nominal_cycle_min}-min cycle`, (p) => num(p.heats_over_nominal_cycle)],
+  ];
+  return (
+    <Card
+      title="Twin phase statistics"
+      sub={`${uiText(s.wording)} Shift ${s.shift}; ${uiText(s.yield_label)}.`}
+      provenance="simulated"
+      className="section-gap"
+    >
+      <StackTable className="compact-stack">
+        <thead>
+          <tr>
+            <th>Per phase</th>
+            {PHASES.map((p) => (
+              <th key={p}>{sentence(p)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, f]) => (
+            <tr key={label}>
+              <td data-label="Measure">{label}</td>
+              {PHASES.map((p) => (
+                <td key={p} data-label={sentence(p)}>
+                  {s.phases[p] ? f(s.phases[p]!) : "—"}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </StackTable>
+      <p className="small">Over-cycle rule: {uiText(s.over_cycle_rule)}.</p>
+    </Card>
+  );
+}
 export default function Evidence() {
   const q = useValidation();
+  const phone = useMediaQuery(PHONE);
   return (
     <>
       <PageTitle
@@ -120,19 +212,32 @@ export default function Evidence() {
         }
       />
       <QueryView query={q}>
-        {(d) => (
+        {(d) => {
+          const hold = d.real_data.mv.holdout;
+          const fitOk =
+            d.real_data.mv.ashrae.cv_rmse_ok && d.real_data.mv.ashrae.nmbe_ok;
+          return (
           <>
-            <p className="evidence-lead">
-              <ShieldCheck size={18} />
-              <span>
-                <strong>
-                  Korean meter data: {num(d.real_data.dataset.rows)} readings ·
-                  daily fit CV(RMSE) {pct(d.real_data.mv.cv_rmse)} · no heat
-                  log
+            <div className="evidence-lead fit-missed" role="note">
+              <AlertTriangle size={20} />
+              <div>
+                <strong className="fit-missed-title">
+                  {d.real_data.mv.ashrae.cv_rmse_ok
+                    ? "Fit met"
+                    : "Fit missed"}
+                  : CV(RMSE) {pct(d.real_data.mv.cv_rmse)} vs{" "}
+                  {pct(d.real_data.mv.ashrae.limits.cv_rmse, 0)} threshold
                 </strong>
-                <ProvenanceTag value={d.real_data.provenance} />
-              </span>
-            </p>
+                <p>
+                  Real Korean steel-plant meter data, {num(d.real_data.dataset.rows)}{" "}
+                  readings, no heat log. {uiText(d.real_data.mv.cv_rmse_label)}.
+                  {hold &&
+                    ` Holdout: ${pct(hold.out_of_sample_cv, 2)} CV out of sample on the last ${num(hold.test_days)} days (bias ${spct(hold.out_of_sample_bias, 1)}), trained on the first ${num(hold.train_days)}.`}
+                </p>
+                <p className="small">{uiText(d.real_data.mv.wording)}</p>
+              </div>
+              <ProvenanceTag value={d.real_data.provenance} />
+            </div>
             <details className="method-box evidence-intro">
               <summary>How to read this page</summary>
               <p>
@@ -190,22 +295,14 @@ export default function Evidence() {
                 <div className="stat-list">
                   <div>
                     <span>
-                      {d.real_data.power_factor.pf_penalty_rs_yr != null
-                        ? "Tariff counterfactual: TN PF penalty / year"
-                        : "Tariff counterfactual: kVAh penalty / year"}
+                      Tariff counterfactual: TN PF compensation / year
                       <small>
-                        {d.real_data.power_factor.pf_penalty_rs_yr != null
-                          ? "TN HT PF rule (below 0.90) applied to the Korean readings' monthly PF"
-                          : "Indian kVAh tariff applied to Korean readings"}{" "}
+                        {uiText(d.real_data.power_factor.pf_penalty_rule_text)}.{" "}
+                        {uiText(d.real_data.power_factor.pf_penalty_basis)}{" "}
                         <ProvenanceTag value="modelled" />
                       </small>
                     </span>
-                    <strong>
-                      {rs(
-                        d.real_data.power_factor.pf_penalty_rs_yr ??
-                          d.real_data.power_factor.kvah_penalty_rs_yr,
-                      )}
-                    </strong>
+                    <strong>{rs(d.real_data.power_factor.pf_penalty_rs_yr)}</strong>
                   </div>
                   <div>
                     <span>M&V R²</span>
@@ -221,13 +318,22 @@ export default function Evidence() {
                   </div>
                   <div>
                     <span>Prototype daily fit criteria</span>
-                    <strong>
-                      {d.real_data.mv.ashrae.cv_rmse_ok &&
-                      d.real_data.mv.ashrae.nmbe_ok
-                        ? "Met"
-                        : "Not met"}
+                    <strong className={fitOk ? "" : "text-fail"}>
+                      {fitOk ? "Met" : "Missed"}
                     </strong>
                   </div>
+                  {hold && (
+                    <div>
+                      <span>
+                        Out-of-sample CV · holdout
+                        <small>
+                          {dayRange(hold.test_period.start, hold.test_period.end)} ·{" "}
+                          {num(hold.test_days)} days
+                        </small>
+                      </span>
+                      <strong>{pct(hold.out_of_sample_cv, 2)}</strong>
+                    </div>
+                  )}
                 </div>
               </div>
               {d.real_data.assumptions.length > 0 && (
@@ -299,8 +405,8 @@ export default function Evidence() {
                     <div>
                       <strong>
                         {d.round1_reproduced
-                          ? "Round-1 results reproduced"
-                          : "Round-1 check not passed"}
+                          ? "Legacy annual model reproduced exactly"
+                          : "Legacy annual-model check not passed"}
                       </strong>
                       <p>
                         Same configured assumptions; deterministic annual model.
@@ -312,12 +418,14 @@ export default function Evidence() {
                     <div>
                       <strong>
                         {d.tests
-                          ? `${d.tests.passed}/${d.tests.total} tests passed`
+                          ? `${d.tests.label}: ${num(d.tests.passed)} of ${num(d.tests.total)} passed`
                           : "Test-run result not supplied"}
                       </strong>
                       <p>
                         {d.tests
-                          ? `Last run ${d.tests.run_at}`
+                          ? `${Object.entries(d.tests.suites)
+                              .map(([k, s]) => `${k} ${num(s.passed)}/${num(s.total)}`)
+                              .join(" · ")} · ${d.tests.run_at}${d.tests.base_commit ? ` · commit ${d.tests.base_commit}${d.tests.dirty ? " plus uncommitted changes" : ""}` : ""}`
                           : "Use the commands below to run the current engine checks."}
                       </p>
                     </div>
@@ -325,12 +433,16 @@ export default function Evidence() {
                 </ul>
               </Card>
             </div>
+            {d.twin_phase_statistics && (
+              <PhaseStats s={d.twin_phase_statistics} />
+            )}
             <Card
               title="Waste detective detection rates"
               sub="Events recovered from labelled twin ground truth"
               provenance="simulated"
               className="section-gap"
             >
+              <Collapsible phone={phone} label={`Show ${Object.keys(d.detectives.by_type).length} event types`}>
               <StackTable className="compact-stack">
                 <thead>
                   <tr>
@@ -351,6 +463,7 @@ export default function Evidence() {
                   ))}
                 </tbody>
               </StackTable>
+              </Collapsible>
             </Card>
             <Card
               title="Assumptions register"
@@ -358,7 +471,9 @@ export default function Evidence() {
               provenance="assumption"
               className="section-gap"
             >
-              <Assumptions rows={d.assumptions} />
+              <Collapsible phone={phone} label={`Show the register (${num(d.assumptions.length)} inputs)`}>
+                <Assumptions rows={d.assumptions} collapsed={phone ? 6 : COLLAPSED} />
+              </Collapsible>
             </Card>
             <Card
               title="Run it yourself"
@@ -390,7 +505,8 @@ export default function Evidence() {
               </details>
             </Card>
           </>
-        )}
+          );
+        }}
       </QueryView>
     </>
   );

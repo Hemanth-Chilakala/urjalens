@@ -1,7 +1,28 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, MessageCircle } from "lucide-react";
-import { useOptimise, useRenewables, useSchedule } from "../api/client";
-import type { OptimiseRequest, Schedule } from "../api/types";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Loader2,
+  MessageCircle,
+  XCircle,
+} from "lucide-react";
+import {
+  ApiError,
+  useApproval,
+  useApprove,
+  useOptimise,
+  usePlant,
+  useRenewables,
+  useSchedule,
+  useSensitivity,
+} from "../api/client";
+import type {
+  OptimiseRequest,
+  PlanApproval,
+  Schedule,
+  ScheduleExplanation,
+  SensitivityRow,
+} from "../api/types";
 import {
   BandLegend,
   bandSummary,
@@ -14,22 +35,69 @@ import {
   ErrorCard,
   Metric,
   PageTitle,
+  ProvenanceTag,
   QueryView,
 } from "../components/ui";
 import { openSimulator } from "../components/WhatsApp";
-import { dayLabel, hour, num, rs, sentence } from "../lib/format";
+import {
+  dateTime,
+  dayLabel,
+  hour,
+  num,
+  pct,
+  rs,
+  sentence,
+  time,
+  uiText,
+} from "../lib/format";
 import { PHONE, useMediaQuery } from "../lib/useMediaQuery";
 const maxPeak = (s: Schedule) =>
   Math.max(
     1,
     ...s.bands.filter((b) => b.band === "peak").map((b) => b.multiplier),
   );
+/** One headline sentence from the explanation, e.g. "580 kWh of melting
+ * leaves the peak = 580 × ₹7.50 × 25% = ₹1,088/day". */
+function headline(x: ScheduleExplanation | null): string | null {
+  if (!x) return null;
+  const terms = x.terms.filter((t) => Math.abs(t.rs) > 0.5);
+  if (!terms.length)
+    return `No furnace energy leaves the peak band: ${rs(x.saving_rs ?? 0, false)}/day`;
+  const t = terms[0];
+  if (terms.length === 1 && t.band === "peak" && x.rs_per_kwh != null)
+    return `${num(t.kwh_moved_out)} kWh of melting leaves the peak = ${num(t.kwh_moved_out)} × ${rs(x.rs_per_kwh, false, 2)} × ${pct(t.multiplier - 1, 0)} = ${rs(x.saving_rs, false)}/day`;
+  return uiText(x.napkin);
+}
+/** Human text for the server's approval result (P3 plan store). */
+function approvalText(a: PlanApproval | undefined, error: unknown) {
+  if (a?.status === "approved")
+    return {
+      ok: true,
+      text: `Approved for ${dayLabel(a.day ?? "")} at ${dateTime(a.approved_at ?? "")} IST in this session${a.replaces ? `; replaces plan ${a.replaces}` : ""}.`,
+    };
+  if (a?.status === "already_approved")
+    return { ok: true, text: "Already approved: nothing changed (approval is idempotent)." };
+  if (error instanceof ApiError) {
+    const reason = (error.body as PlanApproval | null)?.reason;
+    const why: Record<string, string> = {
+      stale: "the data changed since this plan was computed (stale). Re-solve, then approve.",
+      expired: "its first planned start has passed (expired).",
+      superseded: "a newer plan for the same day and inputs exists (superseded).",
+      unknown: "this session cannot see that plan id.",
+    };
+    return { ok: false, text: `Not approved: ${why[reason ?? ""] ?? error.message}` };
+  }
+  if (error instanceof Error) return { ok: false, text: `Not approved: ${error.message}` };
+  return null;
+}
 function Workbench({
   initial,
   roofLimit,
+  shiftEnd,
 }: {
   initial: Schedule;
   roofLimit: number | null;
+  shiftEnd: number;
 }) {
   const phone = useMediaQuery(PHONE);
   const [inputs, setInputs] = useState<OptimiseRequest>(() => ({
@@ -38,13 +106,13 @@ function Workbench({
     mould_stock0: initial.inputs.mould_stock0,
     contract_demand_kva: initial.inputs.contract_demand_kva,
     solar_kwp: initial.inputs.solar_kwp,
-    power_supplies: initial.inputs.power_supplies,
     peak_multiplier: maxPeak(initial),
   }));
   const [result, setResult] = useState(initial);
-  // Inputs behind the displayed result; differs from `inputs` while stale.
+  // The inputs behind the displayed result; differs from `inputs` while stale.
   const [shownKey, setShownKey] = useState(() => JSON.stringify(inputs));
   const solve = useOptimise();
+  const approve = useApprove();
   const sequence = useRef(0);
   const lastInputs = useRef(JSON.stringify(inputs));
   useEffect(() => {
@@ -53,11 +121,23 @@ function Workbench({
     lastInputs.current = next;
     const ticket = ++sequence.current;
     const id = setTimeout(() => {
-      solve.mutate(inputs, {
+      // Only the changed inputs are sent: an n_heats in the request switches
+      // the server to mould supply matched to the heat count (disclosed).
+      const changed = Object.fromEntries(
+        Object.entries(inputs).filter(
+          ([k, v]) =>
+            v !==
+            (k === "peak_multiplier"
+              ? maxPeak(initial)
+              : initial.inputs[k as keyof Schedule["inputs"]]),
+        ),
+      ) as OptimiseRequest;
+      solve.mutate(changed, {
         onSuccess: (d) => {
           if (ticket !== sequence.current) return;
           setResult(d);
           setShownKey(next);
+          approve.reset();
         },
       });
     }, 450);
@@ -73,7 +153,7 @@ function Workbench({
   ][] = [
     ["n_heats", "Heats", 8, 14, 1, "heats"],
     ["buffer_max", "Mould buffer", 1, 6, 1, "heats"],
-    ["mould_stock0", "Initial mould stock", 0, 6, 1, "heats"],
+    ["mould_stock0", "Opening mould stock", 0, 6, 1, "heats"],
     ["contract_demand_kva", "Contract demand", 1200, 2400, 50, "kVA"],
     ["solar_kwp", "Rooftop solar", 0, roofLimit ?? 0, 25, "kWp"],
     ["peak_multiplier", "Peak tariff multiplier", 1, 1.6, 0.05, "×"],
@@ -81,25 +161,40 @@ function Workbench({
   const r = result.result;
   const stale = shownKey !== JSON.stringify(inputs);
   const pending = solve.isPending || stale;
-  const feasible = r.status !== "infeasible" && r.starts.length > 0;
+  const infeasible = result.infeasible ?? (r.status === "infeasible" ? { reason: "No feasible schedule under these limits." } : null);
+  const feasible = !infeasible && r.starts.length > 0;
   const planId = result.plan_id;
   const canSend = !pending && feasible && !!planId;
+  const ref = result.reference;
+  const savingShown = r.saving_rs != null && ref.feasible;
+  const cycle = result.heat_cycle;
+  const minutes = cycle.minutes;
+  const slot = result.inputs.slot_minutes;
+  const lastEnd = result.optimised_slots.at(-1)?.end;
+  const finishGap = lastEnd ? shiftEnd - hour(lastEnd) : null;
+  const sentence1 = feasible ? headline(result.explanation) : null;
+  const approval = approvalText(approve.data, approve.error);
+  // Server state of this exact plan in this session: shows a phone approval too.
+  const approvalState = useApproval(canSend ? planId : null).data;
+  const approvedText =
+    approvalState?.approved && approvalState.approved_at
+      ? `Approved ${
+          approvalState.approved_by?.startsWith("demo-")
+            ? "on the supervisor's phone (simulator)"
+            : approvalState.approved_by
+              ? `by ${approvalState.approved_by}`
+              : "on this page"
+        } at ${dateTime(approvalState.approved_at)} IST.`
+      : approvalState?.other_plan_approved
+        ? `Another plan (${approvalState.other_plan_approved}) is approved for this day in this session.`
+        : null;
   const sendHint = pending
     ? solve.isError
       ? "The displayed plan is stale: the last re-solve failed."
       : "Wait for the re-solve to finish."
     : !feasible
       ? "No feasible plan to send."
-      : !planId
-        ? "This solve has no plan id, so it cannot be sent."
-        : `Sends plan ${planId}, exactly as shown, to this browser’s simulator.`;
-  const ref = result.reference;
-  const savingShown = r.saving_rs != null && ref?.feasible !== false;
-  const cycle = result.heat_cycle;
-  const minutes = cycle?.minutes ?? result.inputs.heat_minutes;
-  const rolledFrom =
-    result.rolled_from ??
-    (result.day === initial.day ? initial.rolled_from : null);
+      : `Sends plan ${planId} to this tab’s simulator, exactly as shown.`;
   const sliders = (
     <div className="range-controls">
       {controls.map(([key, label, min, max, step, unit]) => (
@@ -127,6 +222,11 @@ function Workbench({
           </small>
         </label>
       ))}
+      <p className="small">
+        {result.inputs.mould_supply === "fixed"
+          ? `Mould supply fixed at ${num(result.inputs.mould_sets_per_hour, 2)} sets/h (default plan).`
+          : `Mould supply matched to the requested heat count: ${num(result.inputs.mould_sets_per_hour, 3)} sets/h (disclosed below).`}
+      </p>
       {roofLimit === null && (
         <p>Solar sizing is unavailable until the roof limit loads.</p>
       )}
@@ -154,47 +254,144 @@ function Workbench({
       )}
     </Card>
   );
-  const cycleNote = cycle ? (
-    <p className="cycle-note">
-      Heat cycle {num(cycle.minutes)} min incl. tap, from the twin’s furnace
-      physics; melt ~{num(cycle.melt_kw)} kW, hold ~{num(cycle.hold_kw)} kW
-      {result.inputs.slot_minutes
-        ? ` · ${num(result.inputs.slot_minutes)}-min slots`
-        : ""}
-      .
-    </p>
-  ) : null;
-  const planCard = (
+  // Date, result and the send/approve action in one place.
+  const summary = (
     <Card
-      title="Heat plan · reference and optimised"
+      title={result.next_production_day ?? `Next production day · ${dayLabel(result.day)}`}
       sub={
         pending
           ? "Solving updated constraints…"
-          : `Next production day · ${dayLabel(result.day, true)}`
+          : result.custom
+            ? "Custom solve from the constraints you set"
+            : "Default next-day plan"
       }
       provenance={result.provenance}
+      className="plan-summary"
     >
-      {rolledFrom && (
+      {result.rolled_from && (
         <p className="muted-note">
-          {dayLabel(rolledFrom)} is a non-production day; showing the next
-          production day.
+          {dayLabel(result.rolled_from)} is a non-production day; this is the
+          next production day.
         </p>
       )}
-      {cycleNote}
-      <Gantt
-        baseline={result.baseline_slots.map((s) => s.start)}
-        optimised={result.optimised_slots.map((s) => s.start)}
-        minutes={minutes}
-        bands={result.bands}
-      />
-      {r.status === "infeasible" && (
-        <p className="inline-error">
-          No feasible schedule. Increase contract demand or mould capacity, or
-          reduce heats.
+      {infeasible ? (
+        <div className="infeasible-box" role="status">
+          <XCircle size={18} />
+          <div>
+            <strong>No feasible plan for {num(result.inputs.n_heats)} heats</strong>
+            <p>{uiText(infeasible.reason)}</p>
+            <p className="small">
+              Nothing was stored or sent. Reduce heats, raise contract demand
+              or relax the mould limits.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="plan-headline">
+            {savingShown ? sentence1 : "Saving not shown: the reference plan breaks a constraint."}
+          </p>
+          <ul className="plan-facts">
+            <li>
+              <strong>{num(r.starts.length)}</strong> heats
+            </li>
+            <li>
+              <strong>{num(r.heats_moved_out_of_peak)}</strong> starts moved out
+              of peak
+            </li>
+            <li>
+              Last heat finishes <strong>{lastEnd ? time(lastEnd) : "—"}</strong>
+              {finishGap != null &&
+                ` (shift ends ${String(shiftEnd).padStart(2, "0")}:00${finishGap < 0 ? ", overruns" : ""})`}
+            </li>
+            <li>
+              <strong>{savingShown ? rs(r.saving_rs, false) : "—"}</strong>/day
+              vs the tariff-blind reference
+            </li>
+          </ul>
+          {result.explanation && (
+            <p className="small napkin">{uiText(result.explanation.text)}</p>
+          )}
+        </>
+      )}
+      <div className="send-row">
+        <button
+          className="primary"
+          disabled={!canSend}
+          onClick={() =>
+            planId && openSimulator({ button_id: `plan:${planId}` })
+          }
+        >
+          <MessageCircle size={16} />
+          Send to supervisor (simulator)
+        </button>
+        <button
+          disabled={!canSend || approve.isPending}
+          onClick={() => planId && approve.mutate({ plan_id: planId })}
+        >
+          {approve.isPending ? <Loader2 size={15} className="spin" /> : <CheckCircle2 size={15} />}
+          Approve this plan
+        </button>
+      </div>
+      <p className="small" role="status">
+        {sendHint}
+        {planId && feasible && result.expires_at
+          ? ` Approval closes at the first start, ${dateTime(result.expires_at)} IST.`
+          : ""}
+      </p>
+      {approval && !(approval.ok && approvedText) && (
+        <p className={`approval-status ${approval.ok ? "ok" : "fail"}`} role="status">
+          {approval.ok ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}
+          {approval.text}
+        </p>
+      )}
+      {approvedText && (
+        <p className={`approval-status ${approvalState?.approved ? "ok" : "fail"}`} role="status">
+          {approvalState?.approved ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}
+          {approvedText}
         </p>
       )}
     </Card>
   );
+  const cycleNote = (
+    <div className="cycle-note">
+      <p>
+        <strong>Cycle:</strong> p{num((cycle.quantile ?? 0.75) * 100)}{" "}
+        {num(cycle.quantile_minutes)} min rounded {cycle.rounding} to{" "}
+        {num(minutes)} min on {num(slot)}-minute slots ({num(cycle.melt_slots)}{" "}
+        melt, {num(cycle.hold_slots)} hold, {num(cycle.tap_slots)} tap; melt{" "}
+        {num(cycle.melt_kw)} kW, hold {num(cycle.hold_kw)} kW,{" "}
+        {num(cycle.kwh_per_heat, 1)} kWh/heat).
+      </p>
+      <p>
+        <strong>Moulds:</strong>{" "}
+        {result.inputs.mould_supply === "fixed"
+          ? "fixed supply. "
+          : "matched to the requested heat count (custom solve). "}
+        {uiText(result.inputs.mould_basis)}
+      </p>
+    </div>
+  );
+  const planCard = (
+    <Card
+      title="Heat plan · reference and optimised"
+      sub={`${dayLabel(result.day, true)} · ${num(minutes)}-min heats`}
+      provenance={result.provenance}
+    >
+      {cycleNote}
+      {feasible ? (
+        <Gantt
+          baseline={result.baseline_slots.map((s) => s.start)}
+          optimised={result.optimised_slots.map((s) => s.start)}
+          minutes={minutes}
+          bands={result.bands}
+        />
+      ) : (
+        <p className="empty">No plan to draw: the request is infeasible.</p>
+      )}
+    </Card>
+  );
+  const pf = result.inputs.power_factor;
   const loadCard = (
     <Card title="Production load and solar generation" provenance={result.provenance}>
       <Plot
@@ -240,33 +437,47 @@ function Workbench({
         ]}
         bands={todBands(result.bands)}
         reference={{
-          value: result.inputs.contract_demand_kva * 0.982,
-          label: "CD × assumed PF 0.982",
+          value: result.inputs.contract_demand_kw,
+          label: `CD × assumed PF ${num(pf, 3)} = ${num(result.inputs.contract_demand_kw)} kW`,
         }}
-        summary={`Base and furnace demand (per-slot heat profile), PV output and resulting grid demand. Contract demand converted to kW using the stated PF assumption. ${bandSummary(result.bands)}.`}
+        summary={`Base and furnace demand (${num(slot)}-minute heat profile), PV output and resulting grid demand. ${uiText(result.inputs.pf_basis)}. ${bandSummary(result.bands)}.`}
       />
       <BandLegend bands={result.bands} />
     </Card>
   );
-  const strip = (
-    <div className="schedule-strip" aria-label="Plan summary">
-      <div>
-        <strong>{num(result.inputs.n_heats)}</strong>
-        <span>heats · {num(minutes)}-min cycle</span>
-      </div>
-      <div>
-        <strong>{num(r.heats_moved_out_of_peak)}</strong>
-        <span>peak starts moved</span>
-      </div>
-      <div>
-        <strong>{savingShown ? rs(r.saving_rs, false) : "Not shown"}</strong>
-        <span>
-          {savingShown ? "/day vs reference" : "reference breaks a constraint"}
-        </span>
-      </div>
+  const metrics = (
+    <div className="metric-grid four section-gap">
+      <Metric
+        label="Energy-cost saving"
+        value={savingShown ? rs(r.saving_rs, false) : "Not shown"}
+        unit={savingShown ? "/day" : undefined}
+        note={
+          savingShown
+            ? "Against the tariff-blind reference plan"
+            : infeasible
+              ? "No feasible plan"
+              : "The reference plan breaks a constraint"
+        }
+      />
+      <Metric
+        label="Annualised saving"
+        value={savingShown ? rs(result.annual_saving_rs) : "Not shown"}
+        note="× 300 production days; schedule only, not additive to the twin estimate"
+      />
+      <Metric
+        label="Peak-band furnace energy moved"
+        value={num(result.explanation?.peak_kwh_moved)}
+        unit="kWh"
+        note={`${num(result.explanation?.heat_equivalents_moved, 2)} heat-equivalents of ${num(cycle.kwh_per_heat, 1)} kWh`}
+      />
+      <Metric
+        label="Solver status"
+        value={sentence(r.status)}
+        note={`${num(r.solve_ms)} ms · MILP / HiGHS`}
+      />
     </div>
   );
-  const referenceCard = ref ? (
+  const referenceCard = (
     <Card
       title="Reference plan"
       sub={sentence(ref.method)}
@@ -304,78 +515,12 @@ function Workbench({
         </div>
       </div>
     </Card>
-  ) : null;
-  const send = (
-    <Card
-      title={
-        r.status === "optimal"
-          ? `Solved to optimality in ${num(r.solve_ms)} ms (MILP, HiGHS)`
-          : `Solver: ${r.status}`
-      }
-      provenance={result.provenance}
-      className="section-gap"
-    >
-      {r.binding_constraints.length > 0 && (
-        <ul className="check-list">
-          {r.binding_constraints.map((c) => (
-            <li key={c}>
-              <CheckCircle2 size={16} />
-              {c}
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="send-row">
-        <button
-          className="primary"
-          disabled={!canSend}
-          onClick={() =>
-            planId && openSimulator({ button_id: `plan:${planId}` })
-          }
-        >
-          <MessageCircle size={16} />
-          Send this plan to the supervisor (simulator)
-        </button>
-        <p className="small" role="status">
-          {sendHint}
-        </p>
-      </div>
-    </Card>
-  );
-  const metrics = (
-    <div className="metric-grid four section-gap">
-      <Metric
-        label="Energy-cost saving"
-        value={savingShown ? rs(r.saving_rs, false) : "Not shown"}
-        unit={savingShown ? "/day" : undefined}
-        note={
-          savingShown
-            ? "Against the tariff-blind reference plan"
-            : "The reference plan breaks a constraint"
-        }
-      />
-      <Metric
-        label="Annualised saving"
-        value={savingShown ? rs(result.annual_saving_rs) : "Not shown"}
-        note="Schedule-only benefit; not additive to the twin estimate"
-      />
-      <Metric
-        label="Heats moved out of peak"
-        value={num(r.heats_moved_out_of_peak)}
-        note="Peak-band starts, reference minus optimised"
-      />
-      <Metric
-        label="Solver status"
-        value={sentence(r.status)}
-        note={`${num(r.solve_ms)} ms · MILP / HiGHS`}
-      />
-    </div>
   );
   return (
     <>
       {phone ? (
         <div className="stack">
-          {strip}
+          {summary}
           {planCard}
           {constraints}
           {loadCard}
@@ -384,6 +529,7 @@ function Workbench({
         <div className="scheduler-layout">
           {constraints}
           <div className="stack">
+            {summary}
             {planCard}
             {loadCard}
           </div>
@@ -396,8 +542,8 @@ function Workbench({
         </p>
       )}
       {metrics}
+      <SensitivityCard />
       {referenceCard}
-      {send}
       <details className="method-box section-gap">
         <summary>How the optimiser works</summary>
         <p>
@@ -405,23 +551,157 @@ function Workbench({
           the requested production.
         </p>
         <p>
-          <strong>Decision variables:</strong> choose the start slot and power
-          supply for each heat. Each heat uses a per-slot power profile: melt
-          power while melting, hold power while holding, zero at tap.
+          <strong>Decision variables:</strong> the start slot ({num(slot)}{" "}
+          min) and power supply of each heat. Each heat draws a per-slot
+          profile: melt power while melting, hold power while holding, zero at
+          tap.
         </p>
         <p>
-          <strong>Constraints:</strong> do not overlap heats on one supply, keep
-          enough moulds ready, respect mould storage, finish within the shift
-          and stay below contract demand. Solar reduces imported electricity; no
-          battery is assumed.
+          <strong>Constraints:</strong> no overlapping heats on one supply,
+          enough moulds ready, mould storage, finish within the shift, and
+          below contract demand × the assumed PF {num(pf, 3)} in every slot.
+          Solar reduces imported electricity; no battery is assumed.
         </p>
         <p>
           <strong>Reference:</strong> the same model with a flat tariff and an
           objective of staying close to the usual start hours. A saving is
           reported only when that reference is feasible.
         </p>
+        {r.binding_constraints.length > 0 && (
+          <ul className="check-list">
+            {r.binding_constraints.map((c) => (
+              <li key={c}>
+                <CheckCircle2 size={16} />
+                {c}
+              </li>
+            ))}
+          </ul>
+        )}
       </details>
     </>
+  );
+}
+const cell = (r?: SensitivityRow) =>
+  !r ? "—" : r.feasible && r.saving_rs_day != null ? rs(r.saving_rs_day, false) : "Infeasible";
+/** ₹/day of the default next-day plan, one input changed at a time. */
+function SensitivityCard() {
+  const q = useSensitivity();
+  const d = q.data;
+  const rows = d?.rows ?? [];
+  const g = (group: SensitivityRow["group"]) => rows.filter((r) => r.group === group);
+  const fixed = g("heats");
+  const matched = g("heats_matched");
+  const proposed = g("proposed_bands")[0];
+  return (
+    <Card
+      title="How sensitive is the saving?"
+      sub="₹/day of the default next-day plan, one input changed at a time, each against its own feasible reference"
+      provenance="modelled"
+      className="section-gap sensitivity-card"
+    >
+      {q.isPending || d?.status === "pending" ? (
+        <p className="pending-note" role="status">
+          <Loader2 size={15} className="spin" />
+          Computing the sensitivity table (about 15 s the first time on a cold
+          server). The rest of the page is ready.
+        </p>
+      ) : q.isError ? (
+        <ErrorCard error={q.error} retry={() => void q.refetch()} />
+      ) : (
+        <div className="sensitivity-grid">
+          <section>
+            <h3 className="sub-heading">Heat cycle</h3>
+            <div className="table-scroll">
+              <table className="sens-table">
+              <thead>
+                <tr>
+                  <th>Cycle</th>
+                  <th>₹/day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g("cycle").map((r) => (
+                  <tr key={r.label} className={r.cycle_min === 75 ? "primary-row" : undefined}>
+                    <td data-label="Cycle">
+                      {num(r.cycle_min)} min{r.cycle_min === 75 ? " (default: p75 71 min rounded up)" : ""}
+                    </td>
+                    <td data-label="₹/day">{cell(r)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </section>
+          <section>
+            <h3 className="sub-heading">Heats per day</h3>
+            <div className="table-scroll">
+              <table className="sens-table">
+              <thead>
+                <tr>
+                  <th>Heats</th>
+                  <th>Fixed 0.75 sets/h</th>
+                  <th>Matched n/16 sets/h</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fixed.map((r) => (
+                  <tr key={r.label} className={r.n_heats === 12 ? "primary-row" : undefined}>
+                    <td data-label="Heats">{num(r.n_heats)}</td>
+                    <td data-label="Fixed">{cell(r)}</td>
+                    <td data-label="Matched">
+                      {cell(matched.find((m) => m.n_heats === r.n_heats))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </section>
+          <section>
+            <h3 className="sub-heading">Opening mould stock</h3>
+            <div className="table-scroll">
+              <table className="sens-table">
+              <thead>
+                <tr>
+                  <th>Sets ready at 06:00</th>
+                  <th>₹/day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g("mould_stock").map((r) => (
+                  <tr key={r.label} className={r.mould_stock0 === 4 ? "primary-row" : undefined}>
+                    <td data-label="Sets">{num(r.mould_stock0)}</td>
+                    <td data-label="₹/day">{cell(r)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </section>
+          {proposed && (
+            <section>
+              <h3 className="sub-heading">Tariff bands</h3>
+              <div className="proposed-row">
+                <span className="chip warning">Proposed, not ordered</span>
+                <p>
+                  Peak 06–08 and 17–24, night rebate 00–05:{" "}
+                  <strong>{cell(proposed)}/day</strong>.{" "}
+                  {uiText(proposed.note)}. The live tariff is unchanged.
+                </p>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+      {d?.basis && <p className="small">{uiText(d.basis)} {d.base_load ? `${uiText(d.base_load)}.` : ""}</p>}
+      {d?.status === "ok" && (
+        <p className="small muted">
+          Computed once for plan day {dayLabel(d.day)}
+          {d.computed_ms != null ? ` in ${num(d.computed_ms / 1000, 1)} s` : ""}
+          {d.cache ? ` (${d.cache})` : ""}. <ProvenanceTag value="modelled" />
+        </p>
+      )}
+    </Card>
   );
 }
 function ViolationList({ items }: { items: string[] }): ReactNode {
@@ -430,7 +710,7 @@ function ViolationList({ items }: { items: string[] }): ReactNode {
       {items.map((v) => (
         <li key={v}>
           <AlertTriangle size={14} />
-          {v}
+          {uiText(v)}
         </li>
       ))}
     </ul>
@@ -439,11 +719,12 @@ function ViolationList({ items }: { items: string[] }): ReactNode {
 export default function Scheduler() {
   const q = useSchedule();
   const roof = useRenewables();
+  const plant = usePlant();
   return (
     <>
       <PageTitle
         title="Scheduler"
-        description="Next production day’s melting plan against ToD tariff, mould capacity and contract demand"
+        description="Next production day’s melting plan against the ToD tariff, mould capacity and contract demand"
         provenance="modelled"
       />
       <QueryView query={q}>
@@ -451,6 +732,7 @@ export default function Scheduler() {
           <Workbench
             initial={d}
             roofLimit={roof.data?.solar.roof_limit_kwp ?? null}
+            shiftEnd={plant.data?.shift.end_hour ?? 22}
           />
         )}
       </QueryView>

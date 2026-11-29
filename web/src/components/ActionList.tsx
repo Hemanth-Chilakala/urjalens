@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { ChevronDown, Check, X } from "lucide-react";
 import { useTimeseries, useUpdateAction } from "../api/client";
 import type { Finding } from "../api/types";
@@ -10,27 +11,62 @@ import {
   rs,
   sentence,
   time,
+  uiText,
 } from "../lib/format";
 import { Empty, ProvenanceTag, QueryView } from "./ui";
 import { Plot } from "./charts";
+/** Holding evidence names its heat and that heat's own SEC vs its grade
+ * practice target (R2-D12). */
+function heatEvidence(f: Finding) {
+  const e = f.evidence.find((x) => x.heat_id);
+  if (!e) return null;
+  const m = e.meta ?? {};
+  return {
+    heat: e.heat_id!,
+    text: [
+      `Heat ${e.heat_id}`,
+      m.grade,
+      m.hold_min != null
+        ? `hold ${num(m.hold_min)} min vs ${num(m.practice_hold_min)} practice`
+        : null,
+      m.sec_kwh_per_t != null
+        ? `${num(m.sec_kwh_per_t)} kWh/t vs ${m.grade ?? "grade"} target ${num(m.practice_target_kwh_per_t)}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
+const electricalProxy = (f: Finding) =>
+  f.detective === "compressor_leak" || /leak/i.test(f.root_cause);
 function Evidence({ finding }: { finding: Finding }) {
   const e = finding.evidence[0];
   if (!e) return <Empty>No evidence window attached to this finding.</Empty>;
+  // Daily occurrences repeat the same window text; show each window once.
+  const windows = [
+    ...new Map(
+      finding.evidence.map((x) => [`${x.start}|${x.detail}`, x]),
+    ).values(),
+  ];
   return (
     <>
       <p>
         {typeof finding.params.basis === "string"
-          ? finding.params.basis
+          ? uiText(finding.params.basis)
           : humanise(finding.root_cause)}
       </p>
-      {finding.evidence.map((e, i) => (
+      {windows.map((e, i) => (
         <p key={i}>
           <strong>
             {time(e.start)}–{time(e.end)}
           </strong>{" "}
-          · {e.detail} · {num(e.kwh)} kWh
+          · {uiText(e.detail)}
+          {e.kwh != null ? ` · ${num(e.kwh)} kWh` : ""}
         </p>
       ))}
+      {finding.price_basis && (
+        <p className="muted">₹/month: {uiText(finding.price_basis)}</p>
+      )}
       <EvidenceChart start={e.start} end={e.end} channel={e.channel} />
       <p className="muted">
         Detection confidence {pct(finding.confidence)} ·{" "}
@@ -80,6 +116,18 @@ export function ActionList({
 }) {
   const [expanded, setExpanded] = useState<string | null>(openId ?? null);
   const mutation = useUpdateAction();
+  // A link to one finding (Overview lead card) scrolls it into view once.
+  useEffect(() => {
+    if (!openId) return;
+    const id = setTimeout(
+      () =>
+        document
+          .getElementById(`action-${openId}`)
+          ?.scrollIntoView({ block: "center" }),
+      300,
+    );
+    return () => clearTimeout(id);
+  }, [openId]);
   return (
     <>
       {!actions.length && <Empty>No open actions. Nice work.</Empty>}
@@ -87,8 +135,13 @@ export function ActionList({
         {actions.map((a, i) => {
           const risk = a.kind === "risk";
           const seen = occurrenceLabel(a.occurrences, a.first_seen, a.last_seen);
+          const heat = heatEvidence(a);
           return (
-          <li key={a.id} className={risk ? "risk" : undefined}>
+          <li
+            key={a.id}
+            id={`action-${a.id}`}
+            className={risk ? "risk" : undefined}
+          >
             <div className="action-rank">{i + 1}</div>
             <div className="action-content">
               <div className="action-line">
@@ -96,6 +149,11 @@ export function ActionList({
                   {sentence(a.severity)}
                 </span>
                 {risk && <span className="chip risk-chip">Risk</span>}
+                {electricalProxy(a) && (
+                  <span className="chip neutral">
+                    Electrical proxy (no airflow measured)
+                  </span>
+                )}
                 <ProvenanceTag value={a.provenance} />
                 <span className="action-status">
                   {risk && a.status === "done" ? "Noted" : sentence(a.status)}
@@ -115,7 +173,14 @@ export function ActionList({
                 </strong>
               </div>
               {seen && <p className="occurrences">{seen}</p>}
-              <p>{a.body}</p>
+              <p>{uiText(a.body)}</p>
+              {heat && (
+                <p className="heat-evidence">
+                  <Link to={`/heats?heat=${encodeURIComponent(heat.heat)}`}>
+                    {heat.text}
+                  </Link>
+                </p>
+              )}
               <div className="action-controls">
                 <label className="sr-only" htmlFor={`assign-${a.id}`}>
                   Assign {a.title}

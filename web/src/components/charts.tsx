@@ -491,6 +491,7 @@ export function LoadChart({
   bands,
   now,
   cd,
+  cdLabel,
   annotations = [],
 }: {
   points: SeriesPoint[];
@@ -498,6 +499,8 @@ export function LoadChart({
   bands: Band[];
   now?: string;
   cd?: N;
+  /** Label of the contract-demand line, e.g. "CD × assumed PF 0.985 = 1,872 kW". */
+  cdLabel?: string;
   annotations?: { ts?: string; label: string }[];
 }) {
   // Earliest occurrence per label, in time order, at most four.
@@ -553,7 +556,7 @@ export function LoadChart({
         reference={
           cd == null
             ? undefined
-            : { value: cd, label: `CD equivalent ${num(cd)} kW` }
+            : { value: cd, label: cdLabel ?? `CD equivalent ${num(cd)} kW` }
         }
         summary={`15-minute incomer demand; actual readings end at the live clock, followed by today's plan. ${bandSummary(bands)}.`}
       />

@@ -1,5 +1,5 @@
 import { useImpact } from "../api/client";
-import type { Impact as ImpactData } from "../api/types";
+import type { Impact as ImpactData, Kit } from "../api/types";
 import {
   Card,
   Metric,
@@ -9,26 +9,124 @@ import {
   StackTable,
 } from "../components/ui";
 import { Plot } from "../components/charts";
-import { num, pct, rs } from "../lib/format";
-/** Scenarios from the API, or the Round-1 summary for older builds. */
-function scenarios(d: ImpactData) {
-  if (d.scenarios?.length) {
-    const order = (k: string) => (k === "tn_ht" ? 0 : k === "round1" ? 1 : 2);
-    return [...d.scenarios].sort((a, b) => order(a.key) - order(b.key));
-  }
-  return [
-    {
-      key: "round1",
-      label: "Round-1 illustrative tariff (legacy, reproducible)",
-      bill_rs: d.round1.baseline.total_cost_rs,
-      bill_saved_rs: d.round1.summary.bill_saved_rs,
-      bill_saved_pct: d.round1.summary.bill_saved_pct,
-      kwh_saved: d.round1.summary.kwh_saved,
-      t_co2_saved: d.round1.summary.t_co2_saved,
-      payback_months: d.round1.summary.payback_months_all_capex,
-      provenance: d.provenance,
-    },
-  ];
+import { months, num, pct, rs, uiText } from "../lib/format";
+const PLANNING = "planning assumption, no quote";
+function KitTable({ kit }: { kit: Kit }) {
+  return (
+    <section>
+      <h3 className="sub-heading">
+        {kit.label} · {rs(kit.mrp_rs, false)} MRP
+      </h3>
+      <StackTable className="compact-stack">
+        <thead>
+          <tr>
+            <th>Schneider item</th>
+            <th>Ref</th>
+            <th>Qty</th>
+            <th>Line MRP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {kit.components.map((c) => (
+            <tr key={c.key}>
+              <td data-label="Item">{c.item}</td>
+              <td data-label="Ref">{c.ref}</td>
+              <td data-label="Qty">{num(c.qty)}</td>
+              <td data-label="Line MRP">{rs(c.line_mrp_rs, false)}</td>
+            </tr>
+          ))}
+          <tr className="primary-row">
+            <td data-label="Item">Installed planning figure</td>
+            <td data-label="Ref">—</td>
+            <td data-label="Qty">—</td>
+            <td data-label="Line MRP">
+              {rs(kit.installed_planning_rs)}{" "}
+              <small>
+                range {rs(kit.installed_range_rs[0])}–{rs(kit.installed_range_rs[1])}
+              </small>
+            </td>
+          </tr>
+        </tbody>
+      </StackTable>
+      <p className="small">Installation, cabling and commissioning: {uiText(kit.installed_label)}.</p>
+    </section>
+  );
+}
+function Capex({ d }: { d: ImpactData }) {
+  const c = d.capex;
+  return (
+    <Card
+      title="Assumed capex"
+      sub={uiText(c.price_list)}
+      provenance="assumption"
+      className="section-gap"
+    >
+      <div className="grid-two">
+        <KitTable kit={c.kits.full} />
+        <KitTable kit={c.kits.starter} />
+      </div>
+      <div className="grid-two section-gap">
+        <section>
+          <h3 className="sub-heading">
+            Savings bundle · {rs(c.savings_bundle_rs)} · earns the TN savings
+          </h3>
+          <StackTable className="compact-stack">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>₹</th>
+                <th>Basis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.savings_bundle.map((x) => (
+                <tr key={x.item}>
+                  <td data-label="Item">
+                    {x.item}
+                    {x.measure && <small className="cell-sub">{x.measure}</small>}
+                  </td>
+                  <td data-label="₹">{rs(x.rs)}</td>
+                  <td data-label="Basis">{uiText(x.label || PLANNING)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </StackTable>
+        </section>
+        <section>
+          <h3 className="sub-heading">
+            Compliance items · {rs(c.compliance_rs)} · not credited to TN savings
+          </h3>
+          <StackTable className="compact-stack">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>₹</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.compliance_items.map((x) => (
+                <tr key={x.item}>
+                  <td data-label="Item">{x.item}</td>
+                  <td data-label="₹">{rs(x.rs)}</td>
+                  <td data-label="Note" className="wrap-cell">
+                    {uiText(x.note)} · {x.credited_to_tn_savings ? "credited" : "not credited to TN savings"} ·{" "}
+                    {uiText(x.label || PLANNING)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </StackTable>
+        </section>
+      </div>
+      <p className="small">
+        Totals: kit + savings bundle {rs(c.payback_basis.savings_bundle_plus_full_kit_rs)} ·
+        all-in {rs(c.payback_basis.all_in_rs)}. Schneider lines are MRP (an
+        invoice may not exceed MRP); every non-Schneider line is a planning
+        assumption with no quote. GST applies to the non-Schneider lines.
+      </p>
+    </Card>
+  );
 }
 export default function Impact() {
   const q = useImpact();
@@ -36,110 +134,183 @@ export default function Impact() {
     <>
       <PageTitle
         title="Impact"
-        description="Annual savings under the TN tariff, the assumed-draw range, sensitivity and a cluster scale-up"
+        description="Annual savings under the TN tariff, assumed capex and payback, the downside, and a cluster scenario"
         provenance="modelled"
       />
       <QueryView query={q}>
         {(d) => {
+          const tn = d.scenarios.find((s) => s.key === "tn_ht");
+          const legacy = d.scenarios.find((s) => s.key === "round1");
+          const sum = d.tn.summary;
+          const cons = d.tn.conservative;
           const m = d.monte_carlo;
-          const values = [
-            m.bill_saved_rs.p10,
-            m.bill_saved_rs.p50,
-            m.bill_saved_rs.p90,
-          ];
-          const drawsLabel =
-            m.label ?? `${num(m.draws)} of ${num(m.draws)} assumed draws`;
-          const max = Math.max(
-            ...d.tornado.map((t) => t.saving_high_rs ?? 0),
-            1,
-          );
-          const measures = d.scenarios_measures?.tn_ht ?? d.round1.measures;
-          const measuresTn = !!d.scenarios_measures?.tn_ht;
-          const ladderMax = Math.max(
-            ...(d.ladder ?? []).map((r) => r.high_rs_yr ?? r.value_rs_yr ?? 0),
-            1,
-          );
-          // P10 label left of its line, P90 right, P50 above: no collisions.
+          const values = [m.bill_saved_rs.p10, m.bill_saved_rs.p50, m.bill_saved_rs.p90];
+          const max = Math.max(...d.tornado.map((t) => t.saving_high_rs ?? 0), 1);
+          const measures = d.scenarios_measures.tn_ht ?? d.measures;
+          // The legacy Round-1 rung is shown only as the labelled history row.
+          const ladder = d.ladder.filter((r) => r.key !== "round1_modelled");
+          const ladderMax = Math.max(...ladder.map((r) => r.high_rs_yr ?? r.value_rs_yr ?? 0), 1);
           const anchors = ["end", "middle", "start"] as const;
+          const cd = d.owner_options?.contract_demand;
+          const gt = d.owner_options?.green_tariff;
           return (
             <>
-              <div className="metric-grid four">
-                {["P10 · downside", "P50 · central", "P90 · upside"].map(
-                  (l, i) => (
-                    <Metric
-                      key={l}
-                      label={l}
-                      value={rs(values[i])}
-                      unit="/year"
-                      note={`Annual bill saving · ${drawsLabel}`}
-                    />
-                  ),
-                )}
-                <Metric
-                  label="Share of assumed draws with payback < 12 months"
-                  value={pct(m.prob_payback_under_12_months)}
-                  note="Conditional on the assumed input ranges; not a guarantee"
-                />
-              </div>
-              {d.ladder?.length ? (
-                <Card
-                  title="Savings ladder"
-                  sub="Each figure answers a different question; they are not added together"
-                  provenance={d.provenance}
-                  className="section-gap"
-                >
-                  <ol className="ladder">
-                    {d.ladder.map((r) => (
+              <section className="card impact-hero">
+                <div className="impact-hero-main">
+                  <span className="eyebrow">
+                    TN model · {uiText(d.tn.tariff)}
+                  </span>
+                  <div className="hero-value">
+                    {rs(sum.bill_saved_rs)}
+                    <span>/year · {pct(sum.bill_saved_pct)} of the bill</span>
+                  </div>
+                  <p>
+                    {num(sum.kwh_saved)} kWh and {num(sum.t_co2_saved)} t CO₂ a
+                    year on the modelled annual plant, full sustained adoption.
+                  </p>
+                  <ProvenanceTag value="modelled" />
+                </div>
+                <dl className="impact-hero-facts">
+                  <div className="headline">
+                    <dt>Payback, all-in (headline)</dt>
+                    <dd>{months(d.paybacks.all_in_months)}</dd>
+                    <small>{rs(d.capex.payback_basis.all_in_rs)} incl. compliance items</small>
+                  </div>
+                  <div>
+                    <dt>Payback, kit + savings bundle</dt>
+                    <dd>{months(d.paybacks.savings_bundle_months)}</dd>
+                    <small>{rs(d.capex.payback_basis.savings_bundle_plus_full_kit_rs)}</small>
+                  </div>
+                  <div>
+                    <dt>Downside (conservative)</dt>
+                    <dd>{rs(cons.bill_saved_rs)}/yr</dd>
+                    <small>
+                      {pct(cons.bill_saved_pct)} · payback {months(d.paybacks.conservative_all_in_months)} all-in
+                    </small>
+                  </div>
+                </dl>
+              </section>
+              <Capex d={d} />
+              <Card
+                title="Savings ladder"
+                sub="Each figure answers a different question; they are not added together"
+                provenance={d.provenance}
+                className="section-gap"
+              >
+                <ol className="ladder">
+                  {ladder.map((r) => {
+                    const lo = r.low_rs_yr;
+                    const hi = r.high_rs_yr ?? r.value_rs_yr;
+                    return (
                       <li key={r.key}>
                         <div className="ladder-head">
-                          <strong>{r.label}</strong>
+                          <strong>{uiText(r.label)}</strong>
                           <ProvenanceTag value={r.provenance} />
                         </div>
                         <div className="ladder-value">
                           {rs(r.value_rs_yr)}
                           <small>/year</small>
-                          {r.low_rs_yr != null && r.high_rs_yr != null && (
+                          {lo != null && (
                             <small className="ladder-range">
-                              {rs(r.low_rs_yr)} – {rs(r.high_rs_yr)}
+                              {r.high_rs_yr != null
+                                ? `${rs(lo)} – ${rs(r.high_rs_yr)}`
+                                : `conservative low ${rs(lo)}`}
                             </small>
                           )}
                         </div>
                         <div className="ladder-track" aria-hidden="true">
-                          {r.low_rs_yr != null && r.high_rs_yr != null && (
+                          {lo != null && hi != null && (
                             <i
                               className="range"
                               style={{
-                                left: `${(r.low_rs_yr / ladderMax) * 100}%`,
-                                width: `${((r.high_rs_yr - r.low_rs_yr) / ladderMax) * 100}%`,
+                                left: `${(lo / ladderMax) * 100}%`,
+                                width: `${((hi - lo) / ladderMax) * 100}%`,
                               }}
                             />
                           )}
                           <i
                             className="point"
+                            style={{ left: `${((r.value_rs_yr ?? 0) / ladderMax) * 100}%` }}
+                          />
+                        </div>
+                        <p>{uiText(r.basis)}</p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </Card>
+              <div className="grid-two section-gap">
+                {d.bridge && (
+                  <Card
+                    title="Scheduler to annual ToD measure"
+                    sub="Daily scheduler saving × production days + the cooling interaction = the ToD line"
+                    provenance="modelled"
+                  >
+                    <p className="bridge-sum">
+                      {rs(d.bridge.daily_saving_rs, false)}/day ×{" "}
+                      {num(d.bridge.production_days)} days ={" "}
+                      {rs(d.bridge.daily_x_days_rs, false)} + cooling{" "}
+                      {rs(d.bridge.items.find((i) => /cooling/i.test(i.item))?.rs_yr ?? 0, false)} ={" "}
+                      <strong>{rs(d.bridge.annual_tod_measure_rs, false)}/yr</strong>
+                      {d.bridge.reconciles ? " (reconciles)" : " (does not reconcile)"}
+                    </p>
+                    <StackTable className="compact-stack">
+                      <thead>
+                        <tr>
+                          <th>Item</th>
+                          <th>₹/yr</th>
+                          <th>Basis</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {d.bridge.items.map((i) => (
+                          <tr key={i.item}>
+                            <td data-label="Item">{i.item}</td>
+                            <td data-label="₹/yr">{rs(Math.abs(i.rs_yr ?? 0) < 0.5 ? 0 : i.rs_yr, false)}</td>
+                            <td data-label="Basis" className="wrap-cell">{uiText(i.basis)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </StackTable>
+                  </Card>
+                )}
+                <Card
+                  title="Where the annual saving comes from"
+                  sub="Sequential attribution in the TN annual model"
+                  provenance={d.provenance}
+                >
+                  <div className="measure-bars">
+                    {measures.map((r) => (
+                      <div key={r.measure}>
+                        <span>{r.measure}</span>
+                        <div>
+                          <i
                             style={{
-                              left: `${((r.value_rs_yr ?? 0) / ladderMax) * 100}%`,
+                              width: `${Math.max(0, ((r.rs_saved ?? 0) / Math.max(...measures.map((v) => v.rs_saved ?? 0), 1)) * 100)}%`,
                             }}
                           />
                         </div>
-                        <p>{r.basis}</p>
-                      </li>
+                        <strong>{(r.rs_saved ?? 0) > 0 ? rs(r.rs_saved) : "₹0"}</strong>
+                      </div>
                     ))}
-                  </ol>
+                  </div>
                 </Card>
-              ) : null}
+              </div>
               <div className="grid-two section-gap">
                 <Card
                   title="Annual savings distribution"
-                  sub={`TN scenario · ${drawsLabel}`}
+                  sub={`TN scenario · ${m.label}`}
                   provenance={d.provenance}
                 >
+                  <div className="metric-grid three inset-metrics">
+                    {["P10", "P50", "P90"].map((l, i) => (
+                      <Metric key={l} label={l} value={rs(values[i])} unit="/yr" />
+                    ))}
+                  </div>
                   <Plot
                     data={m.histogram.counts.map((count, i) => ({
                       saving_lakh:
-                        (m.histogram.bin_edges[i] +
-                          m.histogram.bin_edges[i + 1]) /
-                        2 /
-                        1e5,
+                        (m.histogram.bin_edges[i] + m.histogram.bin_edges[i + 1]) / 2 / 1e5,
                       count,
                     }))}
                     x="saving_lakh"
@@ -153,9 +324,7 @@ export default function Impact() {
                         : undefined
                     }
                     unit="Draws"
-                    series={[
-                      { key: "count", label: "Assumed draws", type: "bar" },
-                    ]}
+                    series={[{ key: "count", label: "Assumed draws", type: "bar" }]}
                     markers={values.flatMap((v, i) =>
                       v == null
                         ? []
@@ -169,8 +338,14 @@ export default function Impact() {
                             },
                           ],
                     )}
-                    summary="X axis: annual bill saving in ₹ lakh. P10 is the lower outcome and P90 the upper outcome across the assumed input ranges."
+                    summary="X axis: annual bill saving in ₹ lakh across the assumed input ranges."
                   />
+                  <p className="small">
+                    {m.label}: {pct(m.prob_payback_under_12_months)} of them pay
+                    back all-in within 12 months. This describes the assumed
+                    ranges, not a probability for a real plant.{" "}
+                    {uiText(m.peak_multiplier_note)}
+                  </p>
                 </Card>
                 <Card
                   title="What moves the result?"
@@ -190,7 +365,7 @@ export default function Impact() {
                           <span
                             style={{
                               left: `${(Math.min(t.saving_low_rs ?? 0, t.saving_high_rs ?? 0) / max) * 100}%`,
-                              width: `${(Math.abs((t.saving_high_rs ?? 0) - (t.saving_low_rs ?? 0)) / max) * 100}%`,
+                              width: `${Math.max(0.6, (Math.abs((t.saving_high_rs ?? 0) - (t.saving_low_rs ?? 0)) / max) * 100)}%`,
                             }}
                           />
                         </div>
@@ -198,14 +373,92 @@ export default function Impact() {
                     ))}
                   </div>
                   <p className="small">
-                    Ranges isolate each assumption; they are not a joint
-                    confidence interval.
+                    Other inputs at their Monte Carlo mode (adoption 90%), so
+                    the bars centre below the TN base case. Ranges isolate each
+                    assumption; they are not a joint confidence interval.
                   </p>
                 </Card>
               </div>
+              {(cd || gt) && (
+                <Card
+                  title="Owner options · not in the headline"
+                  sub="Bill levers the owner can file for; not added to any saving above"
+                  provenance="modelled"
+                  className="section-gap"
+                >
+                  <div className="grid-two">
+                    {cd && (
+                      <section>
+                        <h3 className="sub-heading">
+                          Contract-demand right-sizing (now {num(cd.current_cd_kva)} kVA, floor{" "}
+                          {num(cd.current_floor_kva)} kVA)
+                        </h3>
+                        <StackTable className="compact-stack">
+                          <thead>
+                            <tr>
+                              <th>New CD</th>
+                              <th>Saving, complete months</th>
+                              <th>Incl. November to date</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {cd.rows.map((r, i) => {
+                              const inc = cd.including_current_month.rows[i];
+                              return (
+                                <tr key={r.contract_demand_kva}>
+                                  <td data-label="New CD">{num(r.contract_demand_kva)} kVA</td>
+                                  <td data-label="Complete months">
+                                    {rs(r.saving_rs_yr)}/yr{r.levy_risk ? " · levy risk" : ""}
+                                  </td>
+                                  <td data-label="Incl. November">
+                                    {inc ? `${rs(inc.saving_rs_yr)}/yr${inc.levy_risk ? " · levy risk" : ""}` : "—"}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </StackTable>
+                        <p className="small">
+                          Months used: {cd.months_used.join(", ")}. {uiText(cd.current_month_note)}
+                        </p>
+                        <p className="small">{uiText(cd.basis)}</p>
+                      </section>
+                    )}
+                    {gt && (
+                      <section>
+                        <h3 className="sub-heading">TNPDCL green tariff</h3>
+                        <div className="stat-list">
+                          <div>
+                            <span>Premium</span>
+                            <strong>
+                              +{pct(gt.premium_share, 0)} · {rs(gt.extra_rs_per_kwh, false, 2)}/kWh
+                            </strong>
+                          </div>
+                          <div>
+                            <span>Cost per t CO₂ (market-based)</span>
+                            <strong>{rs(gt.rs_per_t_co2, false)}</strong>
+                          </div>
+                          <div>
+                            <span>Whole load, per year</span>
+                            <strong>{rs(gt.annual_extra_rs)}</strong>
+                          </div>
+                        </div>
+                        <p className="small">{uiText(gt.scope)}</p>
+                        {d.proposed_bands && (
+                          <p className="small">
+                            <span className="chip warning">{uiText(d.proposed_bands.status)}</span>{" "}
+                            {uiText(d.proposed_bands.label)}: {rs(d.proposed_bands.bill_saved_rs)}/yr
+                            (ToD measure {rs(d.proposed_bands.tod_measure_rs)}). Scenario only.
+                          </p>
+                        )}
+                      </section>
+                    )}
+                  </div>
+                </Card>
+              )}
               <Card
                 title="Scenarios"
-                sub="TN HT tariff is the primary case; Round-1 is kept so its numbers stay reproducible"
+                sub="The TN tariff is the primary case"
                 provenance={d.provenance}
                 className="section-gap"
               >
@@ -217,138 +470,59 @@ export default function Impact() {
                       <th>Bill reduction</th>
                       <th>kWh saved</th>
                       <th>t CO₂ saved</th>
-                      <th>Payback</th>
+                      <th>Payback, all-in</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {scenarios(d).map((s) => (
-                      <tr key={s.key} className={s.key === "tn_ht" ? "primary-row" : undefined}>
-                        <td data-label="Scenario" className="wrap-cell">
-                          {s.label}
-                        </td>
-                        <td data-label="Bill saving / year">
-                          {rs(s.bill_saved_rs)}
-                        </td>
-                        <td data-label="Bill reduction">
-                          {pct(s.bill_saved_pct)}
-                        </td>
-                        <td data-label="kWh saved">{num(s.kwh_saved)}</td>
-                        <td data-label="t CO₂ saved">{num(s.t_co2_saved)}</td>
-                        <td data-label="Payback">
-                          {num(s.payback_months, 1)} months
-                        </td>
+                    {tn && (
+                      <tr className="primary-row">
+                        <td data-label="Scenario" className="wrap-cell">{uiText(tn.label)}</td>
+                        <td data-label="Bill saving / year">{rs(tn.bill_saved_rs)}</td>
+                        <td data-label="Bill reduction">{pct(tn.bill_saved_pct)}</td>
+                        <td data-label="kWh saved">{num(tn.kwh_saved)}</td>
+                        <td data-label="t CO₂ saved">{num(tn.t_co2_saved)}</td>
+                        <td data-label="Payback">{months(tn.payback_months_all_in ?? tn.payback_months)}</td>
                       </tr>
-                    ))}
+                    )}
+                    {legacy && (
+                      <tr className="history-row">
+                        <td data-label="Scenario" className="wrap-cell">
+                          Round-1 history · legacy reproduction on the illustrative kVAh tariff (not comparable)
+                        </td>
+                        <td data-label="Bill saving / year">{rs(legacy.bill_saved_rs)}</td>
+                        <td data-label="Bill reduction">{pct(legacy.bill_saved_pct)}</td>
+                        <td data-label="kWh saved">{num(legacy.kwh_saved)}</td>
+                        <td data-label="t CO₂ saved">{num(legacy.t_co2_saved)}</td>
+                        <td data-label="Payback">{months(legacy.payback_months)}</td>
+                      </tr>
+                    )}
                   </tbody>
                 </StackTable>
-                <details className="round1-details">
-                  <summary>Round-1 detail (legacy)</summary>
-                  <StackTable>
-                    <thead>
-                      <tr>
-                        <th>Case</th>
-                        <th>Bill saving / year</th>
-                        <th>Bill reduction</th>
-                        <th>Context</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td data-label="Case">Base case</td>
-                        <td data-label="Bill saving / year">
-                          {rs(d.round1.summary.bill_saved_rs)}
-                        </td>
-                        <td data-label="Bill reduction">
-                          {pct(d.round1.summary.bill_saved_pct)}
-                        </td>
-                        <td data-label="Context">
-                          {num(d.round1.baseline.sec_site_kwh_per_t_good)} →{" "}
-                          {num(d.round1.urjalens.sec_site_kwh_per_t_good)} kWh/t
-                          good
-                        </td>
-                      </tr>
-                      <tr>
-                        <td data-label="Case">Conservative</td>
-                        <td data-label="Bill saving / year">
-                          {rs(d.round1.conservative.bill_saved_rs)}
-                        </td>
-                        <td data-label="Bill reduction">
-                          {pct(d.round1.conservative.bill_saved_pct)}
-                        </td>
-                        <td data-label="Context">
-                          Lower implementation performance
-                        </td>
-                      </tr>
-                      {d.round1.tod_sensitivity.map((t, i) => (
-                        <tr key={i}>
-                          <td data-label="Case">ToD sensitivity</td>
-                          <td data-label="Bill saving / year">
-                            {rs(t.saving_rs)}
-                          </td>
-                          <td data-label="Bill reduction">
-                            {pct(t.saving_pct)}
-                          </td>
-                          <td data-label="Context">
-                            Solar ×{num(t.solar_mult, 2)} · peak ×
-                            {num(t.peak_mult, 2)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </StackTable>
-                </details>
               </Card>
               <Card
-                title="Where the annual saving comes from"
-                sub={`Sequential attribution in the annual model · ${measuresTn ? "TN HT scenario" : "Round-1 scenario"}`}
-                provenance={d.provenance}
-                className="section-gap"
-              >
-                <div className="measure-bars">
-                  {measures.map((r) => (
-                    <div key={r.measure}>
-                      <span>{r.measure}</span>
-                      <div>
-                        <i
-                          style={{
-                            width: `${Math.max(0, ((r.rs_saved ?? 0) / Math.max(...measures.map((v) => v.rs_saved ?? 0), 1)) * 100)}%`,
-                          }}
-                        />
-                      </div>
-                      <strong>
-                        {(r.rs_saved ?? 0) > 0 ? rs(r.rs_saved) : "₹0"}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-              <Card
-                title={`${num(d.scale.plants)} plants${d.scale.avg_plant_gwh != null ? ` × ${num(d.scale.avg_plant_gwh, 1)} GWh/yr average plant` : ""}`}
-                sub={
-                  d.scale.method ??
-                  "Linear replication of identical plants, not a fleet forecast"
-                }
-                provenance={d.scale.provenance ?? d.provenance}
+                title={d.scale.label}
+                sub={uiText(d.scale.method)}
+                provenance={d.scale.provenance}
                 className="section-gap scale-card"
               >
                 <div className="scale-grid">
                   <div>
-                    <strong>{num(d.scale.gwh_yr)}</strong>
+                    <strong>about {num(d.scale.presentation.gwh_saved)}</strong>
                     <span>GWh avoided / year</span>
                   </div>
                   <div>
-                    <strong>{num(d.scale.t_co2_yr)}</strong>
-                    <span>t CO₂ avoided / year</span>
+                    <strong>about {num(d.scale.presentation.kt_co2_saved)}</strong>
+                    <span>kt CO₂ avoided / year</span>
                   </div>
                   <div>
-                    <strong>₹{num(d.scale.rs_crore_yr)}</strong>
+                    <strong>about ₹{num(d.scale.presentation.rs_crore_saved)}</strong>
                     <span>crore saved / year</span>
                   </div>
                 </div>
                 <p className="small">
-                  Conservative scale: {num(d.scale.conservative.gwh_yr)} GWh ·{" "}
-                  {num(d.scale.conservative.t_co2_yr)} t CO₂ · ₹
-                  {num(d.scale.conservative.rs_crore_yr)} crore/year.
+                  Per site about {num(d.scale.presentation.per_site_mwh_saved)} MWh/yr;
+                  ten sites about {num(d.scale.presentation.per_10_sites_gwh_saved, 1)} GWh/yr.
+                  Conservative: {uiText(d.scale.conservative.presentation.text)}.
                 </p>
               </Card>
             </>

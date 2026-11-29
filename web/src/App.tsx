@@ -14,7 +14,7 @@ import {
   Play,
   X,
 } from "lucide-react";
-import { fixtureMode, usePlant } from "./api/client";
+import { fixtureMode, useHealth, usePlant } from "./api/client";
 import { Skeleton } from "./components/ui";
 import { WhatsApp, type SimulatorIntent } from "./components/WhatsApp";
 const Overview = lazy(() => import("./pages/Overview"));
@@ -41,7 +41,7 @@ const steps = [
   {
     route: "/",
     title: "Your plant, at a glance",
-    body: "Read the five operating KPIs, then follow the load against India’s time-of-day tariff. Every claim carries its source.",
+    body: "Start with one heat: a 36-minute hold, its energy, its cost and its owner. Then follow the load against the TN time-of-day tariff. Every figure carries its source.",
     target: "overview-load",
   },
   {
@@ -53,7 +53,7 @@ const steps = [
   {
     route: "/scheduler",
     title: "A production plan that respects constraints",
-    body: "Change heats, mould capacity, demand or solar. The optimiser finds a feasible lower-cost schedule, with its solver status exposed.",
+    body: "Change heats, mould capacity, demand or solar. The optimiser finds a feasible lower-cost schedule and shows the arithmetic behind the saving.",
     target: "schedule-controls",
   },
   {
@@ -83,6 +83,9 @@ const steps = [
 ];
 export default function App() {
   const plant = usePlant();
+  const health = useHealth();
+  const frozen =
+    health.data?.clock.mode === "frozen" ? health.data.clock.at : null;
   // null = closed; otherwise the panel is open with an optional message to send.
   const [chat, setChat] = useState<{ intent?: SimulatorIntent } | null>(null);
   const [menu, setMenu] = useState(false);
@@ -169,8 +172,20 @@ export default function App() {
           </div>
           <div className="topbar-right">
             {fixtureMode && <span className="fixture-badge">Fixture data</span>}
-            <time className="live-clock" dateTime={clock.toISOString()}>
-              <span className="online-dot" />
+            <time
+              className={`live-clock${frozen ? " frozen" : ""}`}
+              dateTime={frozen ?? clock.toISOString()}
+              title={
+                frozen
+                  ? "The public demo runs on a frozen clock (DEMO_AT): every page, PDF and bot reply shows the same moment."
+                  : undefined
+              }
+            >
+              {frozen ? (
+                <span className="clock-label">Demo clock</span>
+              ) : (
+                <span className="online-dot" />
+              )}
               {new Intl.DateTimeFormat("en-IN", {
                 timeZone: "Asia/Kolkata",
                 day: "2-digit",
@@ -179,7 +194,7 @@ export default function App() {
                 hour: "2-digit",
                 minute: "2-digit",
                 hour12: false,
-              }).format(clock)}{" "}
+              }).format(frozen ? new Date(frozen) : clock)}{" "}
               IST
             </time>
             <button

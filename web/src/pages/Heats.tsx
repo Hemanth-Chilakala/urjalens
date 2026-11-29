@@ -1,10 +1,20 @@
 ﻿import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowRight, ArrowUpDown, Search } from "lucide-react";
 import { useHeat, useHeats, useMV } from "../api/client";
 import type { Heat, Heats as HeatsResponse } from "../api/types";
 import { Card, Drawer, Metric, PageTitle, QueryView } from "../components/ui";
 import { paddedDomain, Plot } from "../components/charts";
-import { date, duration, humanise, num, pct, rs, time } from "../lib/format";
+import {
+  date,
+  duration,
+  humanise,
+  num,
+  pct,
+  rs,
+  time,
+  uiText,
+} from "../lib/format";
 function Detail({ id, onClose }: { id: string; onClose: () => void }) {
   const q = useHeat(id);
   return (
@@ -58,6 +68,13 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
                 summary={`Grade practice target ${num(d.benchmark_sec_kwh_per_t)} kWh/t liquid. Holding waste estimate ${num(d.waste_kwh)} kWh.`}
               />
             </Card>
+            <p className="small">
+              {num(d.heat.kwh)} kWh ÷ {num(d.heat.tonnes, 2)} t liquid tapped ={" "}
+              {num(d.heat.sec_kwh_per_t)} kWh/t against the{" "}
+              {d.heat.grade ?? "grade"} practice target{" "}
+              {num(d.benchmark_sec_kwh_per_t)} kWh/t. Waste:{" "}
+              {uiText(d.waste_basis)}.
+            </p>
           </>
         )}
       </QueryView>
@@ -123,11 +140,77 @@ function Trend({ data }: { data: HeatsResponse["trend"] }) {
     </QueryView>
   );
 }
+/** Compact preview of the longest hold: date, grade, hold, kWh/t vs target
+ * and the liquid-tonne denominator (R2A, Heats). */
+function HoldPreview({
+  h,
+  rule,
+  onOpen,
+}: {
+  h: Heat;
+  rule: number;
+  onOpen: () => void;
+}) {
+  const over =
+    h.sec_kwh_per_t != null && h.target_sec_kwh_per_t
+      ? h.sec_kwh_per_t / h.target_sec_kwh_per_t - 1
+      : null;
+  return (
+    <div className="hold-preview">
+      <button className="inspect-link" onClick={onOpen}>
+        <Search size={14} />
+        Inspect the longest hold today: H{h.heat_no ?? "—"} ·{" "}
+        {num(h.hold_min)} min at {time(h.start)}
+        <ArrowRight size={14} />
+      </button>
+      <dl className="hold-facts">
+        <div>
+          <dt>Heat</dt>
+          <dd>
+            {h.heat_id}
+            <small>{date(h.start)}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Grade</dt>
+          <dd>{h.grade ?? "Not logged"}</dd>
+        </div>
+        <div>
+          <dt>Hold</dt>
+          <dd>
+            {num(h.hold_min)} min
+            <small>flag above {num(rule)} min</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Specific energy</dt>
+          <dd>
+            {num(h.sec_kwh_per_t)} kWh/t
+            <small>
+              vs target {num(h.target_sec_kwh_per_t)}
+              {over != null && ` (${over >= 0 ? "+" : ""}${pct(over, 0)})`}
+            </small>
+          </dd>
+        </div>
+        <div>
+          <dt>Denominator</dt>
+          <dd>
+            {num(h.tonnes, 2)} t liquid
+            <small>{num(h.kwh)} kWh ÷ tonnes tapped</small>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
 export default function Heats() {
   const q = useHeats();
+  const [params, setParams] = useSearchParams();
   const [sort, setSort] = useState<keyof Heat>("start");
   const [asc, setAsc] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const selected = params.get("heat");
+  const setSelected = (id: string | null) =>
+    setParams(id ? { heat: id } : {}, { replace: true });
   const [limit, setLimit] = useState(PAGE);
   const rows = useMemo(
     () =>
@@ -169,15 +252,11 @@ export default function Heats() {
           return (
           <>
             {longest && (
-              <button
-                className="inspect-link"
-                onClick={() => setSelected(longest.heat_id)}
-              >
-                <Search size={14} />
-                Inspect the longest hold today: H{longest.heat_no ?? "—"} ·{" "}
-                {num(longest.hold_min)} min at {time(longest.start)}
-                <ArrowRight size={14} />
-              </button>
+              <HoldPreview
+                h={longest}
+                rule={d.flag_rules.long_hold_min}
+                onOpen={() => setSelected(longest.heat_id)}
+              />
             )}
             <Card
               title="120-day specific energy trend"

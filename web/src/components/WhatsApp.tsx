@@ -1,7 +1,7 @@
 ﻿import { useModalFocus } from "../lib/useModalFocus";
 import { useEffect, useRef, useState } from "react";
 import { Send, X, ShieldCheck } from "lucide-react";
-import { sessionId, useMessages, useSimulate } from "../api/client";
+import { useMessages, useSessionId, useSimulate } from "../api/client";
 import type { BotMessage, Language } from "../api/types";
 import { time } from "../lib/format";
 import { QueryView, ProvenanceTag } from "./ui";
@@ -19,6 +19,13 @@ export function openSimulator(intent?: SimulatorIntent) {
   );
 }
 const autoBriefKey = (phone: string) => `urjalens-auto-brief:${phone}`;
+/** Button label, text sent (R2-D16: kg format, "next day" wording). */
+const quickReplies: [string, string][] = [
+  ["Daily brief", "brief"],
+  ["Log heat H 7 SG 1450", "H 7 SG 1450"],
+  ["Next day plan", "plan"],
+  ["Help", "help"],
+];
 function Markup({ text }: { text: string }) {
   return (
     <>
@@ -38,8 +45,8 @@ export function WhatsApp({
   intent?: SimulatorIntent;
 }) {
   useModalFocus();
-  // D10: the simulator phone is this browser's demo session.
-  const phone = sessionId();
+  // The simulator phone is this tab's server-issued demo session id.
+  const phone = useSessionId();
   const q = useMessages(phone);
   const send = useSimulate();
   const [lang, setLang] = useState<Language>("en");
@@ -53,7 +60,7 @@ export function WhatsApp({
   // history opened for the first time in this session, one daily brief so the
   // phone is never blank.
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !phone) return;
     const mark = () => {
       try {
         localStorage.setItem(autoBriefKey(phone), "1");
@@ -81,7 +88,7 @@ export function WhatsApp({
     }
   }, [intent, q.data, phone, lang, send]);
   const submit = (value: string, button = false) => {
-    if (!value.trim() || send.isPending) return;
+    if (!value.trim() || send.isPending || !phone) return;
     send.mutate({
       phone,
       lang,
@@ -208,31 +215,21 @@ export function WhatsApp({
             <div ref={bottom} />
           </div>
           <div className="quick-start">
-            {[
-              "Daily brief",
-              "Log heat H7 SG 1.45",
-              "Tomorrow’s plan",
-              "Help",
-            ].map((c) => (
+            {quickReplies.map(([label, sends]) => (
               <button
-                key={c}
-                disabled={send.isPending}
-                onClick={() =>
-                  submit(
-                    c === "Log heat H7 SG 1.45"
-                      ? "H 7 SG 1.45"
-                      : c === "Tomorrow’s plan"
-                        ? "plan"
-                        : c === "Daily brief"
-                          ? "brief"
-                          : "help",
-                  )
-                }
+                key={label}
+                disabled={send.isPending || !phone}
+                onClick={() => submit(sends)}
               >
-                {c}
+                {label}
               </button>
             ))}
           </div>
+          <p className="preview-note">
+            A heat logged here is a demo preview: only this session’s bot sees
+            it. It is not written to the plant log, so the Heats page and
+            other visitors see no change.
+          </p>
           {send.isError && (
             <p className="inline-error" role="alert">
               Message not sent. {send.error.message}
@@ -264,9 +261,9 @@ export function WhatsApp({
           </form>
         </div>
         <p className="panel-footnote">
-          Simulator only. Its phone is this browser’s demo session ({phone}), so
-          other visitors do not see these messages. Nothing is sent to a real
-          WhatsApp number.
+          Simulator only. Its phone is this tab’s demo session
+          {phone ? ` (${phone})` : ""}, so other visitors do not see these
+          messages. Nothing is sent to a real WhatsApp number.
         </p>
       </aside>
     </div>

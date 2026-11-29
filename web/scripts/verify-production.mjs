@@ -16,7 +16,18 @@ const sessionHeaders = new Set();
 await page.route("**/api/**", async (route) => {
   const url = new URL(route.request().url());
   requests.push(url.pathname);
-  sessionHeaders.add(route.request().headers()["x-demo-session"] ?? "missing");
+  if (url.pathname === "/api/demo/session") {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        token: "demo-0123456789abcdef01234567.0123456789abcdef0123456789abcdef",
+        session_id: "demo-0123456789abcdef01234567",
+        header: "X-UrjaLens-Session",
+      }),
+    });
+    return;
+  }
+  sessionHeaders.add(route.request().headers()["x-urjalens-session"] ?? "missing");
   if (url.pathname === "/api/overview" && fail) {
     await route.fulfill({
       status: 503,
@@ -26,7 +37,11 @@ await page.route("**/api/**", async (route) => {
     return;
   }
   const body = route.request().postDataJSON() ?? undefined;
-  const data = await fixtureRequest(url.pathname.slice(4) + url.search, body);
+  const data = await fixtureRequest(
+    url.pathname.slice(4) + url.search,
+    body,
+    "demo-0123456789abcdef01234567",
+  );
   if (url.pathname === "/api/overview") {
     data.kpis[0].value = null;
     data.kpis[0].display = "NaN";
@@ -50,9 +65,9 @@ await expect(
 await expect(page.locator(".kpi-value").first()).toContainText("—");
 expect(requests).toContain("/api/overview");
 expect(requests).toContain("/api/plant");
-// D10: every request carries the same per-browser session header.
+// P3: every request carries the one server-issued session token.
 expect(sessionHeaders.size).toBe(1);
-expect([...sessionHeaders][0]).toMatch(/^demo-[0-9a-f]{12}$/);
+expect([...sessionHeaders][0]).toMatch(/^demo-[0-9a-f]{24}\.[0-9a-f]{32}$/);
 const bundles = readdirSync("dist/assets")
   .filter((f) => f.endsWith(".js") || f.endsWith(".css"))
   .map((file) => {
@@ -72,7 +87,7 @@ const result = {
     "No fixture badge or fixture modules in default build",
     "503 error details and retry",
     "Null KPI renders em dash",
-    "Every request sends one X-Demo-Session demo-<12 hex> header",
+    "Every request sends one server-issued X-UrjaLens-Session token",
   ],
   requests,
   session_header: [...sessionHeaders][0],
