@@ -2,7 +2,7 @@
 
 **Status: drafts. None of these templates is registered with Meta, and no code sends them yet.** The copy is machine-drafted and awaits the same native-speaker review as [TRANSLATIONS.md](TRANSLATIONS.md).
 
-**Sample values:** every number in the variable tables and sample blocks below comes from an earlier build of the simulated plant. All of them are **to be refreshed from the final evidence capture** before registration or any document quotes them.
+**Sample values:** every number in the variable tables and sample blocks below comes from the frozen evidence capture (`docs/evidence/bot_transcripts.md` and `docs/evidence/api/*.json`, demo clock 28 Nov 2026 20:05 IST, data revision `rc5ebbfe8bff09a4`). They describe the **simulated** demo plant, not a real one.
 
 ## Why templates are needed
 
@@ -44,9 +44,9 @@ What the bot does (`api/urjalens_api/bot`):
 - Category **Utility**: each message is an update about the plant's own energy account, not a promotion.
 - Body ≤ 1,024 characters. Quick-reply button text ≤ 25 characters. No header; footer `UrjaLens` (≤ 60).
 - The body starts and ends with fixed text, variables are never adjacent, and each variable is a single line (Meta rejects newlines and tabs inside variables).
-- Positional variables `{{1}}` … in Meta syntax. Every submission needs sample values; the samples below are from an earlier build and are to be refreshed from the final evidence capture.
+- Positional variables `{{1}}` … in Meta syntax. Every submission needs sample values; the samples below come from the frozen evidence capture (simulated plant).
 - Send only to phones that have opted in (see [Opt-in](#opt-in)).
-- Numbers use Western digits with Indian grouping, for kWh as for rupees (`3,77,683 kWh`, `₹1,23,456`). Dates use the bot's local short date (`short_date`), e.g. `Mon 30 Nov`, `திங்கள் 30 நவம்பர்`.
+- Numbers use Western digits with Indian grouping, for kWh as for rupees (`3,77,546 kWh`, `₹2,89,476`). Dates use the bot's local short date (`short_date`), e.g. `Mon 30 Nov`, `திங்கள் 30 நவம்பர்`.
 - Quick-reply **payloads are set at send time** (`components: [{type: "button", sub_type: "quick_reply", index: "0", parameters: [{type: "payload", payload: "approve:<plan_id>"}]}]`), so one registered button can carry a plan id or finding id.
 - Language codes: `en`, `ta`, `hi`, `kn`, `te`.
 
@@ -58,14 +58,14 @@ What the bot does (`api/urjalens_api/bot`):
 
 The brief leads with the figure the supervisor controls (R2K14): furnace kWh per liquid tonne against the grade targets. The plant-level kWh per good tonne and its baseline stay in the in-session brief behind *Full brief*. The site target is an owner figure and appears only in the owner's weekly summary.
 
-| Variable | Meaning | Source | Sample (to be refreshed from the final evidence capture) |
+| Variable | Meaning | Source | Sample (sample from the frozen evidence capture) |
 | --- | --- | --- | --- |
 | `{{1}}` | Plant name | `plant().name` | Sri Murugan Castings |
 | `{{2}}` | Last production day, local short date | `daily_brief().date` | Fri 27 Nov |
-| `{{3}}` | Furnace kWh per liquid tonne on that day | `furnace_kwh_per_t_liquid` | 612 |
+| `{{3}}` | Furnace kWh per liquid tonne on that day | `furnace_kwh_per_t_liquid` | 611 |
 | `{{4}}` | Grade targets, kWh per liquid tonne | `furnace_targets_kwh_per_t` | FG 600, SG 625 |
-| `{{5}}` | Wasted on that day | `wasted_rs` | ₹9,750 |
-| `{{6}}` | Top current alert, one line in the recipient's language | first of `top_actions`, rendered by `_finding` | 15-min demand 1,821 kVA: demand-charge risk ₹67,000/month |
+| `{{5}}` | Wasted on that day | `wasted_rs` | ₹3,006 |
+| `{{6}}` | Top current alert, one line in the recipient's language | first of `top_actions`, rendered by `_finding` | 15-min demand 1,824.5 kVA: demand-charge risk if repeated ₹69,611/month |
 | `{{7}}` | Data label | `provenance` → `source_*` | Demo · simulated data |
 
 **Buttons (quick reply):** Full brief → `brief` · Today's actions → `actions`
@@ -78,14 +78,14 @@ The brief leads with the figure the supervisor controls (R2K14): furnace kWh per
 | kn | \*ದಿನದ ವರದಿ\* · {{1}}<br>ಕೊನೆಯ ಪ್ರೊಡಕ್ಷನ್ ದಿನ: {{2}}<br>ಫರ್ನೇಸ್: {{3}} kWh/t ಕರಗಿದ ಲೋಹ (ಗ್ರೇಡ್ ಗುರಿ {{4}})<br>ವ್ಯರ್ಥ: {{5}}<br>ಮುಖ್ಯ ಎಚ್ಚರಿಕೆ: {{6}}<br>ಡೇಟಾ: {{7}}. ವಿವರಗಳಿಗೆ ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. | ಪೂರ್ಣ ವರದಿ · ಇಂದಿನ ಕೆಲಸ |
 | te | \*రోజు రిపోర్ట్\* · {{1}}<br>చివరి ప్రొడక్షన్ రోజు: {{2}}<br>ఫర్నేస్: {{3}} kWh/t కరిగిన లోహం (గ్రేడ్ లక్ష్యాలు {{4}})<br>వృథా: {{5}}<br>ముఖ్య అలర్ట్: {{6}}<br>డేటా: {{7}}. వివరాలకు కింది బటన్ నొక్కండి. | పూర్తి రిపోర్ట్ · ఈరోజు పనులు |
 
-**Sample (en), numbers to be refreshed from the final evidence capture:**
+**Sample (en), from the frozen evidence capture (simulated):**
 
 ```text
 *Daily brief* · Sri Murugan Castings
 Last production day: Fri 27 Nov
-Furnace: 612 kWh/t liquid (grade targets FG 600, SG 625)
-Wasted: ₹9,750
-Top alert: 15-min demand 1,821 kVA: demand-charge risk ₹67,000/month
+Furnace: 611 kWh/t liquid (grade targets FG 600, SG 625)
+Wasted: ₹3,006
+Top alert: 15-min demand 1,824.5 kVA: demand-charge risk if repeated ₹69,611/month
 Data: Demo · simulated data. Tap a button for details.
 UrjaLens
 [Full brief] [Today's actions]
@@ -95,13 +95,13 @@ UrjaLens
 
 **Category:** Utility · **Sent:** 20:00 before each production day, or when the Scheduler's "Send to supervisor" is used outside the service window · **Recipient:** supervisor (approval), owner (copy)
 
-| Variable | Meaning | Source | Sample (to be refreshed from the final evidence capture) |
+| Variable | Meaning | Source | Sample (sample from the frozen evidence capture) |
 | --- | --- | --- | --- |
 | `{{1}}` | Plan day, local short date | `tomorrow_plan(plan_id).day` | Mon 30 Nov |
 | `{{2}}` | Number of heats | `n_heats` | 12 |
-| `{{3}}` | Start times | `starts` (HH:MM, space-separated) | 06:00 07:10 08:20 09:30 10:40 11:50 13:00 14:10 15:20 16:30 17:40 18:50 |
+| `{{3}}` | Start times | `starts` (HH:MM, space-separated) | 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50 |
 | `{{4}}` | Mould readiness | `mould_ready` (as in the bot's `plan_moulds` line) | 4 heats ready by 06:00, then 1 every ~80 min |
-| `{{5}}` | Saving per day, or "not estimated" | `saving_rs_day` | ₹7,024 |
+| `{{5}}` | Saving per day, or "not estimated" | `saving_rs_day` | ₹1,088 |
 | `{{6}}` | Data label | `provenance` | model estimate |
 
 **Buttons (quick reply):** Approve → `approve:<plan_id>` · View plan → `plan:<plan_id>`
@@ -116,13 +116,13 @@ The plan day may be after a closed Sunday, so the title says "Production plan" a
 | kn | \*ಪ್ರೊಡಕ್ಷನ್ ಪ್ಲಾನ್ · {{1}}\*<br>{{2}} ಹೀಟ್‌ಗಳು. ಆರಂಭ: {{3}}<br>ಮೋಲ್ಡ್: {{4}}<br>ಅಂದಾಜು ಉಳಿತಾಯ: ದಿನಕ್ಕೆ {{5}} ({{6}}).<br>ಶಿಫ್ಟ್‌ಗೆ ಮೊದಲು ಒಪ್ಪಿಗೆ ನೀಡಿ ಅಥವಾ ಬದಲಿಸಿ. | ಒಪ್ಪಿಗೆ · ಪ್ಲಾನ್ ನೋಡಿ |
 | te | \*ప్రొడక్షన్ ప్లాన్ · {{1}}\*<br>{{2}} హీట్‌లు. ప్రారంభం: {{3}}<br>మోల్డ్‌లు: {{4}}<br>అంచనా ఆదా: రోజుకు {{5}} ({{6}}).<br>షిఫ్ట్‌కు ముందే ఆమోదించండి లేదా మార్చండి. | ఆమోదం · ప్లాన్ చూడండి |
 
-**Sample (ta), numbers to be refreshed from the final evidence capture:**
+**Sample (ta), from the frozen evidence capture (simulated; plan `3e6c01e2eaf23165`):**
 
 ```text
 *உற்பத்தி திட்டம் · திங்கள் 30 நவம்பர்*
-12 ஹீட்கள். தொடக்கம்: 06:00 07:10 08:20 09:30 10:40 11:50 13:00 14:10 15:20 16:30 17:40 18:50
+12 ஹீட்கள். தொடக்கம்: 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50
 மோல்டுகள்: 06:00-க்குள் 4 ஹீட்டுக்கு தயார், பிறகு ~80 நிமிடத்துக்கு 1
-கணித்த சேமிப்பு: நாளுக்கு ₹7,024 (மாடல் கணிப்பு).
+கணித்த சேமிப்பு: நாளுக்கு ₹1,088 (மாடல் கணிப்பு).
 ஷிஃப்ட்டுக்கு முன் ஒப்புதல் தாருங்கள் அல்லது மாற்றுங்கள்.
 UrjaLens
 [ஒப்புதல்] [திட்டத்தைப் பார்]
@@ -132,12 +132,12 @@ UrjaLens
 
 **Category:** Utility · **Sent:** when a detective fires above the alert threshold · **Recipient:** supervisor
 
-| Variable | Meaning | Source | Sample (to be refreshed from the final evidence capture) |
+| Variable | Meaning | Source | Sample (sample from the frozen evidence capture) |
 | --- | --- | --- | --- |
-| `{{1}}` | When, local short date and time | evidence end | Mon 30 Nov, 14:30 |
-| `{{2}}` | Finding, one line in the recipient's language | `_finding(finding, lang)` | Compressor on without production: 40 kW for 8 h. Switch off when safe. |
+| `{{1}}` | When, local short date and time | evidence end | Sat 28 Nov, 08:48 |
+| `{{2}}` | Finding, one line in the recipient's language | `_finding(finding, lang)` | Hold reached 36 min; target 7. Please check the cause (e.g. moulds not ready) before the next heat. |
 | `{{3}}` | Money label: potential saving (`kind == "opportunity"`) or demand-charge risk if repeated (`kind == "risk"`) | `action_body` / `risk_body` wording | Potential saving |
-| `{{4}}` | ₹ per month | `rs_per_month` | ₹12,345 |
+| `{{4}}` | ₹ per month | `rs_per_month` | ₹8,031 |
 | `{{5}}` | Data label | `provenance` | Demo · simulated data |
 
 **Buttons (quick reply):** Show actions → `actions` · Assign → `assign:<finding id>`
@@ -154,12 +154,12 @@ The template has no Done button: a Done tap needs the action card, which the bot
 
 Labels for `{{3}}`: en *Potential saving* / *Demand-charge risk if repeated*; ta *சேமிக்கலாம்* / *மீண்டும் நடந்தால் டிமாண்ட் கட்டண அபாயம்*; hi *संभावित बचत* / *दोबारा हुआ तो डिमांड चार्ज का जोखिम*; kn *ಉಳಿಸಬಹುದು* / *ಮತ್ತೆ ಆದರೆ ಡಿಮಾಂಡ್ ಶುಲ್ಕದ ಅಪಾಯ*; te *ఆదా అవకాశం* / *మళ్లీ జరిగితే డిమాండ్ చార్జ్ ప్రమాదం*. If Meta rejects the label as a variable, register `waste_alert` and `demand_risk_alert` separately with the label as fixed text.
 
-**Sample (en), numbers to be refreshed from the final evidence capture:**
+**Sample (en), from the frozen evidence capture (simulated; heat 20261128-02):**
 
 ```text
-*Energy alert* · Mon 30 Nov, 14:30
-Compressor on without production: 40 kW for 8 h. Switch off when safe.
-Potential saving: ₹12,345/month
+*Energy alert* · Sat 28 Nov, 08:48
+Hold reached 36 min; target 7. Please check the cause (e.g. moulds not ready) before the next heat.
+Potential saving: ₹8,031/month
 Data: Demo · simulated data. Tap a button to act.
 UrjaLens
 [Show actions] [Assign]
@@ -169,18 +169,18 @@ UrjaLens
 
 **Category:** Utility · **Sent:** Monday 08:00 · **Recipient:** owner
 
-| Variable | Meaning | Source | Sample (to be refreshed from the final evidence capture) |
+| Variable | Meaning | Source | Sample (sample from the frozen evidence capture) |
 | --- | --- | --- | --- |
 | `{{1}}` | Plant name | `plant().name` | Sri Murugan Castings |
 | `{{2}}` | Week, local short dates | Monday–Saturday of the past week | Mon 23 Nov – Sat 28 Nov |
-| `{{3}}` | Electricity used | sum of daily kWh | 96,800 |
-| `{{4}}` | Estimated bill for the week | energy + pro-rata demand | ₹9,12,400 |
-| `{{5}}` | kWh per good tonne | ratio of sums over production days | 1,372 |
-| `{{6}}` | Plant target (set by owner) | `target_sec` | 1,357 |
-| `{{7}}` | Highest 15-min demand | max MD | 1,821 |
-| `{{8}}` | Billable demand so far this month | `bill().billable_kva` | 1,821 |
+| `{{3}}` | Electricity used | sum of daily kWh | 94,213 |
+| `{{4}}` | Estimated bill for the week | energy + pro-rata demand | ₹10,24,851 |
+| `{{5}}` | kWh per good tonne | ratio of sums over production days | 1,405 |
+| `{{6}}` | Plant target (set by owner) | `target_sec` | 1,400 |
+| `{{7}}` | Highest 15-min demand | max MD | 1,824.5 |
+| `{{8}}` | Billable demand so far this month | `bill().billable_kva` | 1,824 |
 | `{{9}}` | Open actions | count of open opportunities | 4 |
-| `{{10}}` | Savings estimated by M&V over the usable reporting days (the day count is `verified_days`) | `verified_saving_rs_month` | ₹2,70,320 |
+| `{{10}}` | Savings estimated by M&V over the usable reporting days (the day count is `verified_days`) | `verified_saving_rs_month` | ₹2,89,476 |
 | `{{11}}` | Data label | `provenance` | Demo · simulated data |
 
 **Buttons (quick reply):** Bill so far → `bill` · Daily brief → `brief`
@@ -193,19 +193,21 @@ UrjaLens
 | kn | \*ವಾರದ ವಿದ್ಯುತ್ ಸಾರಾಂಶ\* · {{1}}<br>ವಾರ: {{2}}<br>ವಿದ್ಯುತ್: {{3}} kWh · {{4}}<br>ಟನ್‌ಗೆ ವಿದ್ಯುತ್: {{5}} kWh/t (ಪ್ಲಾಂಟ್ ಗುರಿ {{6}})<br>ಗರಿಷ್ಠ ಡಿಮಾಂಡ್: {{7}} kVA (ಬಿಲ್ {{8}} kVAಗೆ)<br>ಬಾಕಿ ಕೆಲಸ: {{9}} · ಅಂದಾಜು ಉಳಿತಾಯ (M&V): {{10}}<br>ಡೇಟಾ: {{11}}. ವಿವರಗಳಿಗೆ ಬಟನ್ ಒತ್ತಿ. | ಇಲ್ಲಿಯವರೆಗಿನ ಬಿಲ್ · ದಿನದ ವರದಿ |
 | te | \*వారపు కరెంట్ సారాంశం\* · {{1}}<br>వారం: {{2}}<br>కరెంట్: {{3}} kWh · {{4}}<br>టన్నుకు కరెంట్: {{5}} kWh/t (ప్లాంట్ లక్ష్యం {{6}})<br>గరిష్ఠ డిమాండ్: {{7}} kVA (బిల్ {{8}} kVAకు)<br>పెండింగ్ పనులు: {{9}} · అంచనా ఆదా (M&V): {{10}}<br>డేటా: {{11}}. వివరాలకు బటన్ నొక్కండి. | ఇప్పటి వరకు బిల్ · రోజు రిపోర్ట్ |
 
-**Sample (en), numbers to be refreshed from the final evidence capture:**
+**Sample (en), from the frozen evidence capture (simulated):**
 
 ```text
 *Weekly energy summary* · Sri Murugan Castings
 Week: Mon 23 Nov – Sat 28 Nov
-Electricity: 96,800 kWh · ₹9,12,400
-Energy per tonne: 1,372 kWh/t (plant target 1,357)
-Max demand: 1,821 kVA (billed on 1,821 kVA)
-Open actions: 4 · Estimated savings (M&V): ₹2,70,320
+Electricity: 94,213 kWh · ₹10,24,851
+Energy per tonne: 1,405 kWh/t (plant target 1,400)
+Max demand: 1,824.5 kVA (billed on 1,824 kVA)
+Open actions: 4 · Estimated savings (M&V): ₹2,89,476
 Data: Demo · simulated data. Tap a button for details.
 UrjaLens
 [Bill so far] [Daily brief]
 ```
+
+How the weekly sample was put together: 79,345 kWh on 23–27 Nov (`api/mv.json` → `scatter`) plus 14,868 kWh on 28 Nov to the demo clock (bot `status` reply); the bill is that kWh at November's average energy rate (₹31,54,382 ÷ 3,77,546 kWh) plus 6/28 of November's ₹11,09,291 demand charge; kWh per good tonne is 23–27 Nov at the assumed 65% yield; the plant target 1,400 is an illustrative owner entry; MD and billable kVA are from the bill reply; open actions and M&V savings from `api/actions_24h.json` and the brief.
 
 Eleven variables is a high ratio for Meta's review. If it is rejected for "too many variables", drop `{{9}}` and `{{10}}` into the in-session reply behind the Daily brief button.
 
@@ -215,4 +217,4 @@ Eleven variables is a high ratio for Meta's review. If it is rejected for "too m
 2. Confirm the category stays Utility after Meta's review, and that the rate card still shows the utility price above.
 3. Build the sender: render variables from BotData in the recipient's language, set quick-reply payloads at send time, record the plan id as shown, and fall back to free-form messages when the service window is open.
 4. Collect recipient opt-in per phone (click-to-chat QR or a signed onboarding line naming UrjaLens, see [Opt-in](#opt-in)), keep the timestamp, and check `bot.opted_in(data, phone)` before every template send. Honour STOP.
-5. Refresh every sample value above from the final evidence capture.
+5. Re-check every sample value above against the evidence capture current at registration time.
