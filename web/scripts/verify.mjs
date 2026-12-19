@@ -73,7 +73,7 @@ await expect(page.locator(".demo-badge")).toHaveText(
 );
 await page.getByLabel("Product").selectOption("grey_fitting");
 await expect(page.locator("#carbon-passport")).toContainText("Grey-iron pipe fitting");
-await expect(page.locator("#carbon-passport")).toContainText("CN heading match (illustrative)");
+await expect(page.locator("#carbon-passport")).toContainText("CN 7307 11 90 · classification to be confirmed by a customs broker");
 await expect(page.locator(".unverified-banner")).toContainText("Simulated · unverified");
 checks.push({ interaction: "Header demo badge, carbon product selector, unverified banner", passed: true });
 await page.goto(`${base}/actions`);
@@ -140,10 +140,10 @@ checks.push({
 await page.goto(`${base}/scheduler`);
 await ready();
 const sendPlan = page.getByRole("button", {
-  name: "Send this plan to the supervisor (simulator)",
+  name: "Send to supervisor (simulator)",
 });
 await expect(sendPlan).toBeEnabled();
-await expect(page.locator(".cycle-note")).toContainText("Heat cycle 70 min");
+await expect(page.locator(".cycle-note")).toContainText("to 75 min");
 await page.locator("#n_heats").focus();
 await page.keyboard.press("ArrowRight");
 await expect(page.locator(".range-controls label").first()).toContainText(
@@ -151,27 +151,27 @@ await expect(page.locator(".range-controls label").first()).toContainText(
 );
 // The displayed solve is stale until the re-solve lands: sending is blocked.
 await expect(sendPlan).toBeDisabled();
-await page.waitForTimeout(900);
+await expect(page.locator(".infeasible-box")).toContainText("No feasible plan for 13 heats");
+await expect(sendPlan).toBeDisabled();
+for (let i = 0; i < 3; ++i) await page.locator("#n_heats").press("ArrowLeft");
+await expect(page.locator(".range-controls label").first()).toContainText("10 heats");
 await expect(sendPlan).toBeEnabled();
 await expect(
-  page.locator(".gantt").getByText("H13", { exact: true }).first(),
+  page.locator(".gantt").getByText("H10", { exact: true }).first(),
 ).toBeVisible();
-// 13 heats: the reference plan overruns 22:00, so no saving is claimed.
-await expect(
-  page.locator(".metric", { hasText: "Energy-cost saving" }),
-).toContainText("Not shown");
 await sendPlan.click();
 await expect(
   page.getByRole("dialog", { name: "UrjaLens WhatsApp assistant" }),
 ).toBeVisible();
-await expect(page.locator(".message").last()).toContainText("13 heats");
+await expect(page.locator(".message").last()).toContainText("Heat starts (10)");
 await expect(page.locator(".message").last()).toContainText(
-  "Supervisor approval",
+  "Custom plan sent from the Scheduler",
 );
+await expect(page.locator(".message").last().getByRole("button", {name: "Approve",exact:true})).toBeEnabled();
 await page.getByRole("button", { name: "Close WhatsApp panel" }).click();
 checks.push({
   interaction:
-    "Debounced solve; send disabled while stale; plan:<id> sends the displayed 13-heat plan; null saving shown as not shown",
+    "Sending blocked during solve and on infeasible 13 heats. Sends the displayed 10-heat plan.",
   passed: true,
 });
 await page.goto(`${base}/decarbonise`);
@@ -183,12 +183,12 @@ await page.locator("#solar-size").focus();
 await page.keyboard.press("ArrowLeft");
 await expect(page.locator(".solar-selector")).toContainText("300");
 await page.waitForTimeout(900);
-await expect(page.locator(".solar-selector")).toContainText("4,29,000");
+await expect(page.locator(".solar-selector")).toContainText("₹29.4 lakh");
 checks.push({ interaction: "Solar POST recalculation", passed: true });
 await page.goto(`${base}/`);
 await ready();
 await page.getByRole("button", { name: /Guided tour/ }).click();
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 8; i++) {
   await page.getByRole("button", { name: "Next screen" }).click();
   await page.waitForTimeout(250);
 }
@@ -198,7 +198,7 @@ expect(
   await page.evaluate(() => localStorage.getItem("urjalens-tour-seen")),
 ).toBe("1");
 checks.push({
-  interaction: "Seven-screen guided tour and remembered dismissal",
+  interaction: "Nine-screen guided tour and remembered dismissal",
   passed: true,
 });
 await page.setViewportSize({ width: 390, height: 844 });
@@ -212,27 +212,23 @@ await page.screenshot({
   path: "screenshots/overview-mobile-full.png",
   fullPage: true,
 });
-// Overview's schedule card sends its own plan id to the simulator.
-await page
-  .getByRole("button", { name: "Send this plan to the supervisor (simulator)" })
-  .click();
-await expect(page.locator(".message").last()).toContainText(
-  "Supervisor approval",
-);
-await page.getByRole("button", { name: "Close WhatsApp panel" }).click();
+// At the frozen clock today's plan has started and is no longer approvable.
+await expect(page.getByRole("button", { name: "Plan already started" })).toBeDisabled();
+await expect(page.getByRole("link", { name: "Plan the next production day" }).first()).toHaveAttribute("href","/scheduler");
 await page.getByRole("button", { name: "Open WhatsApp panel" }).click();
 await expect(page.locator(".message").first()).toBeVisible();
 await page.waitForTimeout(250);
 await page.screenshot({ path: "screenshots/whatsapp-390x844.png" });
 await page.locator("#bot-language").selectOption("ta");
 await page
-  .getByRole("button", { name: "Tomorrow’s plan", exact: true })
+  .getByRole("button", { name: "Next day plan", exact: true })
   .last()
   .click();
-await expect(page.locator(".message").last()).toContainText("திட்டம் தயார்");
+await expect(page.locator(".message").last()).toContainText("அடுத்த உற்பத்தி நாள்");
 await page.locator("#bot-message").fill("H 7 SG 1.45");
 await page.getByRole("button", { name: "Send message", exact: true }).click();
-await expect(page.locator(".message").last()).toContainText("logged");
+await expect(page.locator(".message").last()).toContainText("ஹீட் 7 பொருத்தப்பட்டது (முன்னோட்டம்)");
+await expect(page.locator(".message").last()).toContainText("SG500-7 · 1.45 t");
 await page.getByRole("button", { name: "Close WhatsApp panel" }).click();
 await page.getByRole("button", { name: "Toggle navigation" }).click();
 await page.getByRole("link", { name: "Evidence", exact: true }).click();
@@ -277,27 +273,29 @@ judge.on("console", (m) => {
   if (m.type() === "warning") warnings.push(m.text());
 });
 await judge.goto(`${base}/`);
-await judge.locator("h1").waitFor();
+await judge.getByRole("button", { name: "Plan already started" }).waitFor();
 const sessions = await Promise.all(
   [page, judge].map((p) =>
-    p.evaluate(() => localStorage.getItem("urjalens-demo-session")),
+    p.evaluate(() => JSON.parse(sessionStorage.getItem("urjalens-session") ?? "{}").session_id),
   ),
 );
-expect(sessions[0]).toMatch(/^demo-[0-9a-f]{12}$/);
-expect(sessions[1]).toMatch(/^demo-[0-9a-f]{12}$/);
+expect(sessions[0]).toMatch(/^demo-[0-9a-f]{24}$/);
+expect(sessions[1]).toMatch(/^demo-[0-9a-f]{24}$/);
 expect(sessions[0]).not.toBe(sessions[1]);
 await judge.getByRole("button", { name: "Open WhatsApp panel" }).click();
-await expect(judge.locator(".message").last()).toContainText("Daily brief");
-await expect(judge.locator(".message")).toHaveCount(2);
+await expect(judge.locator(".message.in .message-text")).toHaveText(["brief"]);
+await expect(judge.locator(".message.out").filter({hasText: "Daily brief"})).toHaveCount(1);
+await expect(judge.locator(".message").last()).toContainText("Hold reached 36 min");
+const firstBrief = await judge.locator(".message-text").allTextContents();
 await judge.screenshot({ path: "screenshots/whatsapp-first-open-390x844.png" });
 await judge.getByRole("button", { name: "Close WhatsApp panel" }).click();
 await judge.getByRole("button", { name: "Open WhatsApp panel" }).click();
 await judge.waitForTimeout(600);
-await expect(judge.locator(".message")).toHaveCount(2);
+await expect(judge.locator(".message-text")).toHaveText(firstBrief);
 await fresh.close();
 checks.push({
   interaction:
-    "Per-browser demo-<12 hex> sessions differ; first empty simulator open sends one brief",
+    "Per-tab sessions differ and the first empty simulator open sends one brief",
   passed: true,
 });
 writeFileSync(

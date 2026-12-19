@@ -68,7 +68,7 @@ Local copies of the downloaded files and their text extracts are in `SE/.vmwork/
 | # | Source | What it confirms | Kind |
 |---|---|---|---|
 | W1 | [Meta, getting opt-in (updated 16 Jun 2026)](https://developers.facebook.com/docs/whatsapp/overview/getting-opt-in) | A business may message a person only after that person gave their number and opted in to messages from that named business; the opt-in must state the business name; paper or in-person opt-in is allowed; opt-out must be honoured. | Primary |
-| W2 | [Meta, WhatsApp pricing (updated 18 Nov 2026)](https://developers.facebook.com/docs/whatsapp/pricing) | From 1 Oct 2026 each business phone number gets 1,000 free service messages per month (no roll-over); Meta charges from the 1,001st. Messages from users are free; templates are charged per delivered message by category and market. | Primary |
+| W2 | [Meta, WhatsApp Business Platform pricing](https://business.whatsapp.com/products/platform-pricing) | Market and message category determine template costs. Check the applicable rate card before a pilot. | Primary |
 | W3 | [PIB, DPDP Rules 2025 notified (Nov 2025)](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf) | The Digital Personal Data Protection Rules, 2025 were notified on 14 Nov 2025, operationalising the DPDP Act, 2023 (used for the consent clause in the LOI). | Primary |
 
 ## 7. Not re-checked here

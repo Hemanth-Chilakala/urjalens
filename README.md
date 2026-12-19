@@ -2,7 +2,9 @@
 
 **An energy copilot for Indian SME induction foundries.** UrjaLens detects heats from furnace power, matches it to a one-message WhatsApp heat log, prices each loss on the Tamil Nadu tariff with a named owner, plans the next production day's heats, estimates savings against a production-adjusted baseline, and prints a per-grade emissions worksheet with the CBAM boundary.
 
-> **Simulated data.** The prototype runs on a digital twin of a fictional Coimbatore foundry (Sri Murugan Castings: grey and SG iron, one 1.5 t crucible on a 1,200 kW medium-frequency supply, two shifts). No Indian plant has run UrjaLens, and there is no customer, pilot, letter of intent or lender. The only measured data is the public UCI Korean steel-plant dataset.
+> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The later start uses 90.2 kWh less. The links below describe the earlier reference build.
+
+The foundry is fictional. Sri Murugan Castings has a 1.5 t crucible, a 1,200 kW supply and two shifts. No Indian plant has run UrjaLens, and there is no customer, signed pilot or lender. [Public industrial readings](docs/INDEPENDENT_EVIDENCE.md) test import, aggregation and regression fit. All intervention outcomes are simulated.
 
 Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challenge 04: Smart Manufacturing (Industrial Energy & Process Efficiency). Solo entry by Hemanth Chilakala (team "The Singleton").
 
@@ -42,7 +44,7 @@ docker build --build-arg DEMO_AT=2026-11-28T20:05:00+05:30 -t urjalens .
 docker run --rm -p 7860:7860 -e PUBLIC_DEMO=1 urjalens      # open http://localhost:7860
 ```
 
-- `DEMO_AT` freezes "now" for every page, PDF, share link and bot reply. Without it the image still runs and builds the twin on start.
+- `DEMO_AT` freezes the reference plant. Factory Lab has its own simulation clock. Without this setting the image still runs and builds the twin on start.
 - `PUBLIC_DEMO=1` is the hosted setting: ingest and the WhatsApp webhook return 403, and simulator heat logs are previews seen only by that browser session.
 - Each browser tab gets its own server-issued session token (`X-UrjaLens-Session`); see `.env.example` for `SESSION_SECRET` and the other settings.
 - Cloud Run sets `PORT`; elsewhere the container listens on 7860. API docs: `/api/docs`.
@@ -65,7 +67,7 @@ DEMO_AT=2026-11-28T20:05:00+05:30 uvicorn urjalens_api.main:app --app-dir api --
 |---|---|---|
 | Engines | `engine/urjalens/` | Digital twin, heat detection, eight waste detectives, MILP heat scheduler, production-adjusted M&V (IPMVP Option C-style, prototype fit criteria CV(RMSE) ≤ 25% and NMBE within ±10%), emissions worksheet with the CBAM boundary, TN annual model, solar and open-access screening, UCI real-data checks |
 | API and bot | `api/` | FastAPI with the frozen demo clock, signed sessions, gateway ingest, WhatsApp webhook and simulator; the bot in English, Tamil, Hindi, Kannada and Telugu (machine-drafted; native review pending) |
-| Dashboard | `web/` | React + TypeScript, nine pages, works at 390 px |
+| Dashboard | `web/` | React + TypeScript, 13 views, checked at 390 px |
 | Gateway | `gateway/` | Edge-gateway simulator that posts one-minute readings to `/api/ingest` |
 | Evidence | `docs/evidence/` | API JSON, worksheet PDFs, screenshots at both widths, bot transcripts, gateway log, public-demo guards, all at the frozen clock ([README](docs/evidence/README.md)) |
 | Docs | `docs/` | [VALIDATION](docs/VALIDATION.md), [DESIGN](docs/DESIGN.md), [API](docs/API.md), [WhatsApp templates](docs/WHATSAPP_TEMPLATES.md) (drafts, not registered), [translations review sheet](docs/TRANSLATIONS.md) |
@@ -75,8 +77,10 @@ The legacy Round-1 simulation (`prototype/urjalens_sim.py`, an illustrative kVAh
 
 ## What this prototype does not prove
 
-No Indian plant has run UrjaLens. Output and quality are assumed (65% casting yield). The twin is less noisy than a real plant, so its savings band is optimistic. Detective false alarms per clean shift are not scored. Tariff rates must be confirmed on the plant's own bill. Non-Schneider capex has no quote. The WhatsApp templates are drafted, not registered. See [`docs/VALIDATION.md`](docs/VALIDATION.md) §13.
+No Indian plant has run UrjaLens. Output and quality are modelled. The reference twin assumes 65% good casting yield. [Synthetic stress tests](docs/STRESS_V2.md) expose missed peak events and data gaps. False alarms per real shift remain unknown. Confirm rates on the site's own bill and obtain quotes for installed costs. WhatsApp templates are drafts. See [the reference limitations](docs/VALIDATION.md) §13.
 
 ## Author and license
 
 Hemanth Chilakala, B.Tech Electronics & Computer Engineering, Amrita Vishwa Vidyapeetham, Bengaluru. Released under the [MIT License](LICENSE).
+
+Third-party data retain their own licences. See the [public data credits and transformations](docs/INDEPENDENT_EVIDENCE.md). Development of the new experiments used AI coding assistance.

@@ -6,7 +6,8 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { fixtureMode, useValidation } from "../api/client";
+import { fixtureMode, useOverview, useValidation } from "../api/client";
+import PublicEvidence from "../components/PublicEvidence";
 import type {
   Phase,
   PhaseStatistics,
@@ -194,6 +195,7 @@ function PhaseStats({ s }: { s: PhaseStatistics }) {
   );
 }
 export default function Evidence() {
+  const reference = useOverview();
   const q = useValidation();
   const phone = useMediaQuery(PHONE);
   return (
@@ -211,6 +213,7 @@ export default function Evidence() {
           </span>
         }
       />
+      <PublicEvidence heat={reference.data?.lead_heat} />
       <QueryView query={q}>
         {(d) => {
           const hold = d.real_data.mv.holdout;

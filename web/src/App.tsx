@@ -17,6 +17,11 @@ import {
 import { fixtureMode, useHealth, usePlant } from "./api/client";
 import { Skeleton } from "./components/ui";
 import { WhatsApp, type SimulatorIntent } from "./components/WhatsApp";
+import "./workbench.css";
+const FactoryLab = lazy(() => import("./pages/FactoryLab"));
+const EnergyXray = lazy(() => import("./pages/EnergyXray"));
+const Portfolio = lazy(() => import("./pages/Portfolio"));
+const Advisor = lazy(() => import("./pages/Advisor"));
 const Overview = lazy(() => import("./pages/Overview"));
 const Heats = lazy(() => import("./pages/Heats"));
 const Actions = lazy(() => import("./pages/Actions"));
@@ -28,6 +33,9 @@ const Impact = lazy(() => import("./pages/Impact"));
 const Evidence = lazy(() => import("./pages/Evidence"));
 const nav = [
   ["/", "Overview"],
+  ["/lab", "Factory lab"],
+  ["/xray", "Energy X-Ray"],
+  ["/advisor", "Advisor"],
   ["/heats", "Heats"],
   ["/actions", "Actions"],
   ["/scheduler", "Scheduler"],
@@ -35,9 +43,16 @@ const nav = [
   ["/carbon", "Carbon"],
   ["/decarbonise", "Decarbonise"],
   ["/impact", "Impact"],
+  ["/portfolio", "Portfolio"],
   ["/evidence", "Evidence"],
 ];
 const steps = [
+  {
+    route: "/lab",
+    title: "Can you prevent a costly hold?",
+    body: "Delay the moulds. Review the warning, respond as the supervisor and compare two outcomes for the same order. Check the quality and delivery limits before counting savings.",
+    target: "main",
+  },
   {
     route: "/",
     title: "Your plant, at a glance",
@@ -75,6 +90,12 @@ const steps = [
     target: "solar-planner",
   },
   {
+    route: "/xray",
+    title: "Start with a meter file",
+    body: "Use the example file to review tariff exposure and test a retrofit budget. Your own interval file stays in this browser.",
+    target: "main",
+  },
+  {
     route: "/evidence",
     title: "Audit the product’s claims",
     body: "See what runs on a digital twin, what was tested on real meter data, and which assumptions still need site validation.",
@@ -95,6 +116,16 @@ export default function App() {
     () => localStorage.getItem("urjalens-tour-seen") === "1",
   );
   const location = useLocation();
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const update = () => setOffline(!navigator.onLine);
+    window.addEventListener("offline", update);
+    window.addEventListener("online", update);
+    return () => {
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", update);
+    };
+  }, []);
   const navigate = useNavigate();
   useEffect(() => {
     const id = setInterval(() => setClock(new Date()), 1000);
@@ -117,7 +148,7 @@ export default function App() {
     const step = steps[tour];
     navigate(step.route);
     const id = setTimeout(() => {
-      document.getElementById(step.target)?.classList.add("tour-highlight");
+      if (step.target !== "main") document.getElementById(step.target)?.classList.add("tour-highlight");
     }, 500);
     return () => {
       clearTimeout(id);
@@ -177,7 +208,7 @@ export default function App() {
               dateTime={frozen ?? clock.toISOString()}
               title={
                 frozen
-                  ? "The public demo runs on a frozen clock (DEMO_AT): every page, PDF and bot reply shows the same moment."
+                  ? "The reference plant is frozen. Local experiments run independently."
                   : undefined
               }
             >
@@ -229,13 +260,20 @@ export default function App() {
           <button className="tour-button" onClick={() => setTour(0)}>
             <Play size={13} />
             {seen ? "Replay guided tour" : "Guided tour"}
-            <span>7 steps</span>
+            <span>{steps.length} steps</span>
           </button>
         </div>
       </header>
       <main id="main">
+        {offline && <div className="offline-ribbon" role="status">
+          Offline · Run a local experiment in <NavLink to="/lab">Factory lab</NavLink>, <NavLink to="/xray">Energy X-Ray</NavLink> or <NavLink to="/portfolio">Portfolio</NavLink>. Server data and messaging need a connection.
+        </div>}
         <Suspense fallback={<Skeleton />}>
           <Routes>
+            <Route path="lab" element={<FactoryLab />} />
+            <Route path="xray" element={<EnergyXray />} />
+            <Route path="portfolio" element={<Portfolio />} />
+            <Route path="advisor" element={<Advisor />} />
             <Route path="/" element={<Overview />} />
             <Route path="heats" element={<Heats />} />
             <Route path="actions" element={<Actions />} />
@@ -273,7 +311,7 @@ export default function App() {
         >
           <div className="tour-callout">
             <div className="tour-top">
-              <span>PRODUCT WALKTHROUGH · {tour + 1} OF 7</span>
+              <span>PRODUCT WALKTHROUGH · {tour + 1} OF {steps.length}</span>
               <button
                 autoFocus
                 onClick={closeTour}
@@ -296,9 +334,9 @@ export default function App() {
               </button>
               <button
                 className="primary"
-                onClick={() => (tour === 6 ? closeTour() : setTour(tour + 1))}
+                onClick={() => (tour === steps.length - 1 ? closeTour() : setTour(tour + 1))}
               >
-                {tour === 6 ? "Finish tour" : "Next screen"}
+                {tour === steps.length - 1 ? "Finish tour" : "Next screen"}
                 <ArrowRight size={14} />
               </button>
             </div>

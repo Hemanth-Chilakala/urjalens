@@ -1,5 +1,9 @@
 # Evaluate UrjaLens: one minute, or five
 
+**December review build.** In Factory Lab select **Replay a mould delay**, then **Yes, will delay** and **Whole day**. Compare the same delay with and without a later start. On the Evidence page, change the simulated delay from 60 to 90 minutes. Half of those longer cases fail the checks. The [walkthrough](../WORKBENCH.md) documents the limits and reproduction steps.
+
+## Earlier reference build
+
 **Open the live demo:** https://urjalens-516836776248.asia-south1.run.app · no login · Google Cloud Run (the first load after a quiet period can take a few seconds while the container starts).
 **If the host is slow or down:** the static evidence pack shows the same build: https://github.com/Hemanth-Chilakala/urjalens/tree/main/docs/evidence (API JSON, worksheet PDFs, screenshots at both widths, bot transcripts). The 3:35 video: https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing.
 

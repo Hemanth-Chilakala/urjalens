@@ -8,6 +8,8 @@
     "build": "tsc --noEmit \u0026\u0026 vite build",
     "typecheck": "tsc --noEmit",
     "verify": "node scripts/verify.mjs",
+    "verify:workbench": "node scripts/check-workbench.mjs",
+    "portable": "node scripts/portable.mjs",
     "format": "prettier --write src scripts index.html vite.config.ts tsconfig.json package.json README.md"
   },
   "dependencies": {

@@ -1,0 +1,5 @@
+{"schema":"urjalens.lab.ina219.v1","device_id":"lab-esp32-01","seq":1,"ts":"2026-11-28T19:50:05+05:30","bus_v":5.02,"shunt_mv":12.0,"current_ma":120.0,"power_mw":602.4,"overflow":false}
+{"schema":"urjalens.lab.ina219.v1","device_id":"lab-esp32-01","seq":2,"ts":"2026-11-28T19:50:25+05:30","bus_v":5.01,"shunt_mv":12.5,"current_ma":125.0,"power_mw":626.25,"overflow":false}
+{"schema":"urjalens.lab.ina219.v1","device_id":"lab-esp32-01","seq":3,"ts":"2026-11-28T19:50:45+05:30","bus_v":5.00,"shunt_mv":12.2,"current_ma":122.0,"power_mw":610.0,"overflow":false}
+{"schema":"urjalens.lab.ina219.v1","device_id":"lab-esp32-01","seq":4,"ts":"2026-11-28T19:51:05+05:30","bus_v":11.98,"shunt_mv":45.0,"current_ma":450.0,"power_mw":5391.0,"overflow":false}
+{"schema":"urjalens.lab.ina219.v1","device_id":"lab-esp32-01","seq":5,"ts":"2026-11-28T19:51:35+05:30","bus_v":11.96,"shunt_mv":46.0,"current_ma":460.0,"power_mw":5501.6,"overflow":false}

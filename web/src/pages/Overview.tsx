@@ -251,6 +251,9 @@ export default function Overview() {
           </Card>
         );
         const planId = d.schedule.plan_id;
+        // Approval expires at the first heat, even if later heats remain.
+        const canSendPlan = planId && d.schedule.optimised.length > 0 &&
+          d.schedule.optimised.every(start => Date.parse(start) > Date.parse(d.now));
         const schedule = (
           <Card
             title="Heat schedule"
@@ -268,14 +271,14 @@ export default function Overview() {
             <div className="schedule-actions">
               <button
                 className="primary"
-                disabled={!planId}
-                title={planId ? undefined : "This plan has no plan id"}
+                disabled={!canSendPlan}
                 onClick={() =>
                   planId && openSimulator({ button_id: `plan:${planId}` })
                 }
               >
                 <MessageCircle size={15} />
-                Send this plan to the supervisor (simulator)
+                {canSendPlan ? "Send this plan to the supervisor (simulator)"
+                  : planId && d.schedule.optimised.length ? "Plan already started" : "No plan to send"}
               </button>
               <Link to="/scheduler" className="text-link">
                 Plan the next production day
@@ -353,6 +356,12 @@ export default function Overview() {
                 {d.heats_today.planned} heats done
               </div>
             </PageTitle>
+            <Link className="lab-launch" to="/lab">
+              <Flame size={24} aria-hidden="true" />
+              <span><strong>Could you prevent the next furnace delay?</strong>
+              <small>Change mould readiness and see what happens to cost, quality and delivery in a separate simulation.</small></span>
+              <b>Run the factory lab <ArrowRight size={16} /></b>
+            </Link>
             <div className="lead-row">
               {d.lead_heat ? <LeadCard h={d.lead_heat} /> : null}
               <div className="lead-side">

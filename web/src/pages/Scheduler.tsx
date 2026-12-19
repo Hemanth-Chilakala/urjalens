@@ -39,6 +39,7 @@ import {
   QueryView,
 } from "../components/ui";
 import { openSimulator } from "../components/WhatsApp";
+import CarbonExperiment from "../dispatch/CarbonExperiment";
 import {
   dateTime,
   dayLabel,
@@ -738,6 +739,10 @@ export default function Scheduler() {
       </QueryView>
       {roof.isError && (
         <ErrorCard error={roof.error} retry={() => void roof.refetch()} />
+      )}
+      {/* Optional, separate experiment: collapsed until opened, never changes the plan above. */}
+      {q.data && (
+        <CarbonExperiment roofLimit={roof.data?.solar.roof_limit_kwp ?? null} />
       )}
     </>
   );

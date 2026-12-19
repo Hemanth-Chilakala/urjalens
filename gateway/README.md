@@ -1,4 +1,35 @@
-# Gateway simulator
+# UrjaLens Gateways
+
+This folder contains both:
+
+1. **Legacy twin simulator** (`gateway/simulate_gateway.py`) — retained unchanged for replaying deterministic digital-twin rows.
+2. **UrjaLens 2.0 read-only edge gateway & lab integration** (`gateway/edge/`, `gateway/demo.py`, `gateway/configs/`, `gateway/lab_esp32_ina219/`, `gateway/tests/`) — pure Python standard-library Modbus TCP emulator/client, durable SQLite WAL buffering, reconnect/deduplication, local health server, and optional safe low-voltage ESP32/INA219 lab adapter.
+
+Full documentation, safety boundaries, commissioning path, and limitations: [`docs/EDGE_LAB.md`](../docs/EDGE_LAB.md).
+
+---
+
+## UrjaLens 2.0 Edge Gateway Quickstart (Linux, zero external dependencies)
+
+Run from the repository root:
+
+```sh
+# 1. Run automated unit & end-to-end tests (stdlib only)
+python3 -m unittest discover -s gateway/tests -v
+
+# 2. Or run with pytest in the repo venv (includes real FastAPI /api/ingest integration test)
+.venv/bin/pytest gateway/tests -v
+
+# 3. Run the reproducible local end-to-end demo (emulator, write-rejection, outage buffering, reconnect, dedup, INA219 replay)
+python3 gateway/demo.py
+
+# 4. Validate a register mapping file
+python3 -m gateway.edge.cli validate-map --config gateway/configs/generic_emulator_map.json
+```
+
+---
+
+## Legacy Gateway Simulator (`simulate_gateway.py`)
 
 From the repository root (Git Bash):
 

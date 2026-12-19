@@ -1,0 +1,10 @@
+{
+  "name": "UrjaLens · Foundry energy",
+  "short_name": "UrjaLens",
+  "start_url": "/lab",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0b3d2e",
+  "background_color": "#f6f6f3",
+  "icons": [{"src":"/lens.svg","type":"image/svg+xml","sizes":"any"}]
+}

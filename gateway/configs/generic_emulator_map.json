@@ -1,0 +1,211 @@
+{
+  "name": "UrjaLens Generic Foundry Emulator Map (UNVERIFIED FOR REAL HARDWARE)",
+  "gateway_id": "urjalens-edge-emu-01",
+  "timezone": "Asia/Kolkata",
+  "mapping_status": "generic_emulator_unverified",
+  "verified_against_datasheet": false,
+  "source_reference": "Generic local emulator register layout ONLY (not a verified vendor register map). Replace addresses from official meter/Panel Server Modbus register lists before field commissioning.",
+  "poll_interval_s": 5.0,
+  "ingest_batch_size": 60,
+  "endpoints": [
+    {
+      "id": "local_emu",
+      "host": "127.0.0.1",
+      "port": 15020,
+      "timeout_s": 2.0,
+      "description": "Isolated loopback-only Modbus TCP emulator mirroring multi-unit Panel Server topology (M1..M9)"
+    }
+  ],
+  "channels": [
+    {
+      "channel": "incomer_kw",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 1,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 100,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M1-incomer-emu",
+          "note": "Generic emulator register: total active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "incomer_kvar",
+      "combine": "single",
+      "on_negative": "clamp_zero",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 1,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 102,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M1-incomer-emu",
+          "note": "Generic emulator register: total reactive power in var scaled to kvar; leading (<0) clamped to 0 for current [0,5000] ingest schema"
+        }
+      ]
+    },
+    {
+      "channel": "furnace",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 9,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M9-furnace-emu",
+          "note": "Generic emulator register: furnace active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "sand_plant",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 2,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M2-sand-plant-emu",
+          "note": "Generic emulator register: sand plant active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "fettling",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 3,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M3-fettling-emu",
+          "note": "Generic emulator register: fettling & shot blast active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "dust_collector",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 4,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M4-dust-collector-emu",
+          "note": "Generic emulator register: dust collector active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "lighting",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 5,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M5-lighting-emu",
+          "note": "Generic emulator register: lighting & fans active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "office",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 6,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M6-office-emu",
+          "note": "Generic emulator register: office & misc active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "compressor",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 7,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M7-compressor-emu",
+          "note": "Generic emulator register: air compressor active power in W scaled to kW"
+        }
+      ]
+    },
+    {
+      "channel": "cooling",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "local_emu",
+          "unit_id": 8,
+          "function_code": 3,
+          "address_base": 0,
+          "address": 200,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M8-cooling-emu",
+          "note": "Generic emulator register: cooling tower & coil pumps active power in W scaled to kW"
+        }
+      ]
+    }
+  ]
+}

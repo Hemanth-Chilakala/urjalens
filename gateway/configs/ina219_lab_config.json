@@ -1,0 +1,9 @@
+{
+  "name": "UrjaLens Low-Voltage DC Bench Lab Proof (ESP32 + INA219)",
+  "gateway_id": "urjalens-lab-ina219-01",
+  "timezone": "Asia/Kolkata",
+  "target_channel": "office",
+  "bench_scale_factor": 1.0,
+  "max_bus_v": 26.0,
+  "safety_note": "EXTRA-LOW VOLTAGE DC ONLY (<= 12 V DC recommended, <= 26 V DC absolute INA219 limit, <= 3.2 A). NEVER connect to AC mains. Measures DC active power only; does not measure AC PF, kvar, or THD."
+}

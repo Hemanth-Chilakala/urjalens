@@ -1,0 +1,78 @@
+/* Carbon-aware solar experiment: only what the shared styles do not cover. */
+.dispatch-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.dispatch-setup section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.dispatch-filters {
+  padding-bottom: 0;
+}
+.dispatch-input {
+  border: 1px solid #d9dbd4;
+  border-radius: 6px;
+  background: #fff;
+  color: #3b4d3e;
+  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 8px;
+  width: 84px;
+}
+.dispatch-input.wide {
+  width: 220px;
+  max-width: 100%;
+}
+.dispatch-windows td {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.dispatch-row-actions {
+  display: flex;
+  gap: 4px;
+}
+.dispatch-row-actions .icon-button {
+  width: 28px;
+  min-height: 28px;
+}
+.dispatch-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: #3b4d3e;
+}
+.dispatch-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 7px;
+  vertical-align: -1px;
+}
+.dispatch-plans .chip {
+  margin-left: 6px;
+}
+.dispatch-wrap {
+  white-space: normal;
+}
+.dispatch-charts > div {
+  min-width: 0;
+}
+.dispatch-stale {
+  opacity: 0.55;
+}
+.dispatch-list {
+  font-size: 12px;
+  color: #52514e;
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.dispatch-list li + li {
+  margin-top: 4px;
+}

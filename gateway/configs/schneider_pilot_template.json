@@ -1,0 +1,225 @@
+{
+  "name": "Schneider EasyLogic PM2230 + PowerTag via PAS600 Commissioning Template (POPULATE BEFORE USE)",
+  "gateway_id": "plant-lt-01",
+  "timezone": "Asia/Kolkata",
+  "mapping_status": "template_requires_datasheet_verification",
+  "verified_against_datasheet": false,
+  "source_reference": "TEMPLATE ONLY — populate integer register addresses, address_base (0 or 1), data_type, word order, and scale factors from the official Schneider Electric EasyLogic PM2230 Modbus Register List and EcoStruxure Panel Server PAS600 / PowerTag Modbus User Guide during commissioning.",
+  "poll_interval_s": 5.0,
+  "ingest_batch_size": 60,
+  "endpoints": [
+    {
+      "id": "pas600_a",
+      "host": "192.0.2.11",
+      "port": 502,
+      "timeout_s": 3.0,
+      "description": "Group A Panel Server PAS600 (RFC 5737 documentation IP — replace with site static IP): M1 PM2230 on RS-485 + M9 (and M9b if 12-pulse) PowerTag Rope 2000 A"
+    },
+    {
+      "id": "pas600_b",
+      "host": "192.0.2.12",
+      "port": 502,
+      "timeout_s": 3.0,
+      "description": "Group B Panel Server PAS600 (replace IP): M2 Rope 600 A + M3..M6 PowerTag F160"
+    },
+    {
+      "id": "pas600_c",
+      "host": "192.0.2.13",
+      "port": 502,
+      "timeout_s": 3.0,
+      "description": "Group C Panel Server PAS600 (replace IP): M7..M8 PowerTag F160"
+    }
+  ],
+  "channels": [
+    {
+      "channel": "incomer_kw",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_a",
+          "unit_id": 1,
+          "function_code": 3,
+          "address_base": 1,
+          "address": 3060,
+          "data_type": "float32_be",
+          "scale": 1.0,
+          "offset": 0.0,
+          "device_tag": "M1-PM2230",
+          "note": "PM2230 Active Power Total, kW, read-only FLOAT32. Schneider FA279161, Public_PM2xxx_PMC Register List_v1001, row 221. Confirm address base and word order on the installed firmware."
+        }
+      ]
+    },
+    {
+      "channel": "incomer_kvar",
+      "combine": "single",
+      "on_negative": "clamp_zero",
+      "sources": [
+        {
+          "endpoint_id": "pas600_a",
+          "unit_id": 1,
+          "function_code": 3,
+          "address_base": 1,
+          "address": 3068,
+          "data_type": "float32_be",
+          "scale": 1.0,
+          "offset": 0.0,
+          "device_tag": "M1-PM2230",
+          "note": "PM2230 Reactive Power Total, kvar, read-only FLOAT32. Schneider FA279161 v1001, row 225. Confirm address base and word order. Leading kvar is clamped by this template for the unsigned ingest schema."
+        }
+      ]
+    },
+    {
+      "channel": "furnace",
+      "combine": "sum",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_a",
+          "unit_id": 101,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M9-PowerTag-Rope-2000A",
+          "note": "Fill virtual slave ID and Total Active Power register from PAS600 commissioned Modbus table; for 6-pulse use 1 source with combine='single', for 12-pulse add second source M9b with combine='sum'"
+        }
+      ]
+    },
+    {
+      "channel": "sand_plant",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_b",
+          "unit_id": 102,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M2-PowerTag-Rope-600A",
+          "note": "Fill from PAS600-B Modbus table"
+        }
+      ]
+    },
+    {
+      "channel": "fettling",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_b",
+          "unit_id": 103,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M3-PowerTag-F160",
+          "note": "Fill from PAS600-B Modbus table"
+        }
+      ]
+    },
+    {
+      "channel": "dust_collector",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_b",
+          "unit_id": 104,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M4-PowerTag-F160",
+          "note": "Fill from PAS600-B Modbus table"
+        }
+      ]
+    },
+    {
+      "channel": "lighting",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_b",
+          "unit_id": 105,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M5-PowerTag-F160",
+          "note": "Fill from PAS600-B Modbus table"
+        }
+      ]
+    },
+    {
+      "channel": "office",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_b",
+          "unit_id": 106,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M6-PowerTag-F160",
+          "note": "Fill from PAS600-B Modbus table"
+        }
+      ]
+    },
+    {
+      "channel": "compressor",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_c",
+          "unit_id": 107,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M7-PowerTag-F160",
+          "note": "Fill from PAS600-C Modbus table"
+        }
+      ]
+    },
+    {
+      "channel": "cooling",
+      "combine": "single",
+      "on_negative": "reject",
+      "sources": [
+        {
+          "endpoint_id": "pas600_c",
+          "unit_id": 108,
+          "function_code": 3,
+          "address_base": 1,
+          "address": null,
+          "data_type": "float32_be",
+          "scale": 0.001,
+          "offset": 0.0,
+          "device_tag": "M8-PowerTag-F160",
+          "note": "Fill from PAS600-C Modbus table"
+        }
+      ]
+    }
+  ]
+}

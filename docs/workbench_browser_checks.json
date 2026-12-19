@@ -1,0 +1,117 @@
+{
+  "checks": [
+    {
+      "route": "overview",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 3
+    },
+    {
+      "route": "heats",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 2
+    },
+    {
+      "route": "actions",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 0
+    },
+    {
+      "route": "scheduler",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 5
+    },
+    {
+      "route": "savings",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 11
+    },
+    {
+      "route": "carbon",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 5
+    },
+    {
+      "route": "decarbonise",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 9
+    },
+    {
+      "route": "impact",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 2
+    },
+    {
+      "route": "evidence",
+      "width": 1440,
+      "height": 900,
+      "scrollWidth": 1440,
+      "charts": 3
+    },
+    {
+      "interaction": "Explicit development PDF download",
+      "passed": true
+    },
+    {
+      "interaction": "Header demo badge, carbon product selector, unverified banner",
+      "passed": true
+    },
+    {
+      "interaction": "Risk card (chip, Noted), occurrences, assign, evidence query, mark done",
+      "passed": true
+    },
+    {
+      "interaction": "Heat sort and phase trace drawer",
+      "passed": true
+    },
+    {
+      "interaction": "Heats table paging (25 rows + show more)",
+      "passed": true
+    },
+    {
+      "interaction": "Assumptions collapsed to 12, search across all, show all",
+      "passed": true
+    },
+    {
+      "interaction": "Sending blocked during solve and on infeasible 13 heats. Sends the displayed 10-heat plan.",
+      "passed": true
+    },
+    {
+      "interaction": "Solar POST recalculation",
+      "passed": true
+    },
+    {
+      "interaction": "Nine-screen guided tour and remembered dismissal",
+      "passed": true
+    },
+    {
+      "interaction": "Mobile navigation, WhatsApp language, quick replies and heat log",
+      "passed": true
+    },
+    {
+      "interaction": "All nine routes checked at phone width with no page overflow",
+      "passed": true
+    },
+    {
+      "interaction": "Per-tab sessions differ and the first empty simulator open sends one brief",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "warnings": []
+}
