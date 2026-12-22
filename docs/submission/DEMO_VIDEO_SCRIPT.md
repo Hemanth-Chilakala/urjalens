@@ -1,30 +1,20 @@
-# UrjaLens demo video: what the film shows and where its numbers come from
+# UrjaLens demo film
 
-**Watch:** https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing · length **3:35** (the form asks for 3–5 minutes) · 1080p H.264.
+[Watch the 4:17 walkthrough](https://urjalens-516836776248.asia-south1.run.app/demo.html) · 1080p · [English subtitles](../release/UrjaLens_Demo.srt)
 
-- **All data in the film is simulated.** The plant (Sri Murugan Castings, Coimbatore) is fictional; every foundry number comes from the digital twin, captured with the demo clock frozen at **28 Nov 2026 20:05 IST** (data revision `rc5ebbfe8bff09a4`, commit `5ef62a7`). The only measured data shown is the public UCI Korean steel-plant dataset (scene 8).
-- **Voice:** a Microsoft neural text-to-speech voice (`en-US-AndrewNeural`, rate −6%). It is not a human recording.
-- **Captions:** English captions are burned into the picture, and the same text ships as a separate `.srt` file (`UrjaLens_Demo.srt`). Captions use numerals; the voice reads numbers in words.
-- **Source of the film:** the narration file `SE/video/script/narration.json` (one `say` line and one `show` caption per chunk) and screenshots and JSON from the frozen evidence pack. This page describes the finished film; it is not a script to record from.
+The film combines the original narrated reference plant walkthrough with captioned experiments from December. The original narration uses the Microsoft Andrew neural voice. The new segments use instrumental audio. The WhatsApp conversations are simulations.
 
-## Scene list
-
-Times are the caption times from `UrjaLens_Demo.srt`; the intro title (0:00–0:03) and the closing card (3:30–3:35) carry no narration.
-
-| # | Time | What is on screen | Narration (`say`, as spoken) |
-|---|---|---|---|
-| 1 | 0:03–0:18 | Black, then the furnace power trace of heat 20261128-02 draws left to right; the hold band glows amber; counter "36 min"; badge "Simulated Coimbatore foundry"; the UrjaLens title. | "This is one batch of molten iron in a simulated foundry in Coimbatore. The furnace held it hot for thirty-six minutes, waiting for moulds. Nobody saw it. The owner only sees one electricity bill a month." |
-| 2 | 0:19–0:34 | Overview dashboard (1440 px) with callouts on the site energy tile, the load chart with the two TN peak bands, and the action inbox. | "UrjaLens is an energy copilot for small induction foundries. It reads furnace and feeder power, detects heats from the furnace trace, prices the waste on the Tamil Nadu tariff, and gives the shift supervisor one clear action, on WhatsApp, in Tamil." |
-| 3 | 0:35–0:52 | Heats page: "Inspect longest hold"; the heat 2 trace with the 36-minute hold highlighted; 948 kWh, 660 vs 600 kWh/t, ₹748 on this heat. | "Heat two used six hundred and sixty kilowatt-hours per tonne of liquid iron, against a practice target of six hundred. The extra holding energy on this one heat is worth about seven hundred and fifty rupees. Repeated holds like it add up to about eight thousand rupees a month." |
-| 4 | 0:53–1:05 | Phone frame with the Tamil chat: the alert arrives, Assign, Production, the receipt. English gloss under each Tamil bubble. | "The supervisor gets the alert in Tamil, assigns it to Production, and the owner can see who has it. The power trace shows the hold. The supervisor checks the cause." |
-| 5 | 1:05–1:29 | Scheduler for Monday 30 Nov: reference and UrjaLens Gantt rows with the TN peak bands shaded; the energy leaving the evening peak highlighted; ₹1,088/day and the arithmetic line. | "For Monday, the scheduler plans twelve heats around mould readiness and the contract demand. Both plans are feasible, with the same heats. UrjaLens moves five hundred and eighty kilowatt-hours of melting out of the peak, worth about one thousand and ninety rupees a day. It is a modest number, because both Tamil Nadu peaks fall inside a two-shift day, and we show it as it is." |
-| 6 | 1:29–1:36 | "Send to supervisor"; the phone receives the same Monday plan (plan id 3e6c01e2eaf23165, 12 starts, ₹1,088/day) in Tamil; Approve; check mark. | "The supervisor receives exactly that plan on the phone, and approves it." |
-| 7 | 1:37–1:58 | Savings page: the cumulative avoided-kWh curve and its band; tiles 34,913 kWh, 9.1%, 26 usable days, range 29,987–39,839 kWh. | "Did it work? On the digital twin, over twenty-six usable days, the plant used about thirty-five thousand kilowatt-hours less than its production-adjusted baseline. That is nine point one percent, with a regression range of thirty thousand to forty thousand kilowatt-hours. The yield is assumed; a pilot must measure good castings and quality." |
-| 8 | 1:59–2:12 | Evidence page: "Fit missed: CV(RMSE) 37.9% vs 25% threshold"; the UCI Korean steel-plant load chart. | "We also tested the method on real meter data from a Korean steel plant. Without production records, the fit missed our threshold. That is why UrjaLens asks the supervisor for a ten-second heat log." |
-| 9 | 2:12–2:34 | Carbon page and the one-page worksheet PDF; zoom on the default-vs-actual box (EU default for India 3.859 t CO₂e/t against the worksheet's CBAM embedded 1.017); amber "not a declaration" banner. | "For the export buyer, UrjaLens prints a one-page emissions worksheet for each grade, with the CBAM boundary kept honest. The EU default for these fittings from India is about three point nine tonnes of carbon dioxide per tonne. The worksheet estimate is far lower, but a buyer can use actual values only after verification." |
-| 10 | 2:34–2:57 | Impact page: TN annual model ₹44.7 lakh/yr, 7.9% of the bill; capex stack (Full kit ₹7.0 L at Schneider India MRP, savings bundle ₹8.0 L, compliance ₹17.0 L); payback 8.7 months all-in. | "On the Tamil Nadu tariff, the annual model saves about forty-five lakh rupees a year, close to eight percent of the bill. All-in, with metering priced from Schneider's India list and the retrofits, it pays back in under nine months. The first step costs much less: a twenty-five thousand rupee Energy X-Ray from the utility's load-survey file." |
-| 11 | 2:57–3:13 | Single-line diagram: EasyLogic PM2230 at the incomer, PowerTag sensors on the furnace and feeders, one Panel Server per panel group, 4G edge adapter; "read-only" stamp. | "For a pilot, the metering is Schneider EasyLogic PM2230 at the incomer and PowerTag sensors on the furnace and feeders, through a Panel Server in each panel group. UrjaLens only reads. It never controls the furnace." |
-| 12 | 3:14–3:30 | Closing card: "No Indian plant has run UrjaLens yet", the ask, the live demo URL and GitHub link. | "No Indian plant has run UrjaLens yet. We are looking for one Coimbatore foundry for a read-only pilot: thirty days of bill and load-survey replay, then sensors. You can try the same plant, and the same heat, in the live demo." |
+| Start | What to watch |
+|---|---|
+| 0:00 | Heat 2 held for 36 minutes. The supervisor checks the cause in Tamil. |
+| 1:05 | [Factory Lab](https://urjalens-516836776248.asia-south1.run.app/lab) replays a separate shift. A later start for heat 3 saves 90.2 kWh while both shifts pour 12 heats. |
+| 1:35 | The next-day plan moves 580 kWh out of peak. Both plans meet the same constraints. |
+| 2:07 | The twin's production-adjusted savings and uncertainty range. |
+| 2:29 | The Korean steel-plant fit misses its target. Training error is 37.9% and holdout error is 27.95%. |
+| 2:42 | [Two public meter streams](../INDEPENDENT_EVIDENCE.md) test import accuracy. A separate [90-minute delay experiment](../WORKBENCH.md) shows why 15 of 30 pairs receive no savings credit. |
+| 2:54 | Grade-level emissions worksheet and verification limits. |
+| 3:16 | Annual model and the proposed Energy X-Ray. |
+| 3:40 | Proposed Schneider metering and the request for one pilot site. |
 
 ## Where the numbers come from
 
@@ -47,9 +37,4 @@ The film rounds some numbers for speech; the captions show the same rounding. Th
 | ₹7.0 L Full kit at Schneider India MRP | ₹5,15,603 MRP, ₹7.0 lakh installed planning figure (₹6.2–7.9 lakh) | sourced / assumption | §6 capex table |
 | ₹25,000 Energy X-Ray | planning price | assumption | `ENERGY_XRAY_SAMPLE.md` |
 
-## Notes for viewers
-
-- Scene 1 says the batch was "waiting for moulds". That is the cause the twin injected in this scenario; power alone shows only the hold, and scene 4 says the supervisor checks the cause.
-- The phone in scenes 4 and 6 is the in-app WhatsApp simulator, running the same bot code as the Meta webhook. No message goes to a real number, and no WhatsApp business number is registered.
-- The Tamil copy is machine-drafted and awaits native-speaker review.
-- The live demo uses the same frozen clock, so a judge can open https://urjalens-516836776248.asia-south1.run.app and find the same heat, plan and numbers.
+The published readings are attributed to Flynn, Murphy, Walsh and Riordan (2026), [CC BY 4.0](https://doi.org/10.5281/zenodo.19180972), and the [UCI steel dataset](../../data/public/uci_steel_industry/README.md). Foundry interventions, production and quality remain simulated. Tamil wording awaits native-speaker review.

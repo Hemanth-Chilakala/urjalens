@@ -147,6 +147,17 @@ def create_app(settings: Settings | None = None):
     for module in (health, plant, overview, timeseries, heats, actions, schedule, mv, carbon, renewables, impact, validation, ingest, whatsapp, demo):
         app.include_router(module.router, prefix="/api", tags=[module.__name__.rsplit(".", 1)[-1]])
 
+    @app.api_route("/UrjaLens_Demo.mp4", methods=["GET", "HEAD"], include_in_schema=False)
+    def demo_video():
+        path = settings.web_dist / "UrjaLens_Demo.mp4"
+        if not path.is_file():
+            raise HTTPException(404, "Demo video unavailable")
+        # Keep byte offsets stable for browser range requests and seeking.
+        return FileResponse(path, media_type="video/mp4", headers={
+            "Content-Encoding": "identity", "Cache-Control": "public, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+        })
+
     @app.get("/{path:path}", include_in_schema=False)
     def static(path: str):
         if path == "api" or path.startswith("api/"):

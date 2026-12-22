@@ -1,8 +1,10 @@
-# Evidence pack
+# November reference evidence
 
-These are real outputs of the UrjaLens prototype, captured on the dev VM from commit `5ef62a7` with the demo clock frozen at **Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`, `PUBLIC_DEMO=1`). The data revision is **`rc5ebbfe8bff09a4`**, the same revision the deployable Docker image reports. `docs/VALIDATION.md`, the Prototype-Round write-up, deck and video were built from these files, so every number in them can be traced to a file here.
+[December release](../release/) · [Meter data and sources](../INDEPENDENT_EVIDENCE.md) · [Paired simulations](../WORKBENCH.md)
 
-The demo plant is fictional and all foundry data is simulated by a digital twin. The plant does not melt on Sundays, so the next production day is Monday 30 Nov. The only measured data is the public UCI Korean steel-plant dataset used on the Evidence page.
+These are real outputs of the UrjaLens prototype, captured on the dev VM from commit `5ef62a7` with the demo clock frozen at **Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`, `PUBLIC_DEMO=1`). These files document the reference scenario for revision `rc5ebbfe8bff09a4`. The current code has its own data revision.
+
+The demo plant is fictional and all foundry data is simulated by a digital twin. The plant does not melt on Sundays, so the next production day is Monday 30 Nov. This snapshot includes a measured Korean steel-plant dataset. The December release adds two measured equipment streams.
 
 | Path | What it is |
 |---|---|

@@ -1,6 +1,6 @@
 # Prototype-Round submission documents
 
-Supporting documents for the YouNoodle submission, so they can be read from the repository. The write-up, deck and one-page architecture PDF are uploaded to YouNoodle and are not kept here. All foundry data is simulated (digital twin); numbers come from `../VALIDATION.md` and `../evidence/`.
+[Open the December release](../release/) for the deck, architecture, write-up, video, screenshots and offline experiments. All foundry operations are simulated. The [public sources](../INDEPENDENT_EVIDENCE.md) support meter analysis and engineering benchmarks.
 
 | File | What it is |
 |---|---|

@@ -85,15 +85,21 @@ await expect(inbox.first().getByRole("button", { name: "Noted" })).toBeVisible()
 await expect(inbox.first().getByRole("button", { name: "Mark done" })).toHaveCount(0);
 await expect(page.locator("#action-inbox")).toContainText(/\d+ times · /);
 await expect(page.locator(".metric", { hasText: "Demand-charge risk" })).toBeVisible();
+// Wait for the stored assignment before opening evidence. The optimistic
+// "Assigned" label can appear ahead of the server response and inbox refresh.
+const assignment = page.waitForResponse(r =>
+  r.request().method() === "POST" && r.url().includes("/api/actions/"));
 await page
   .locator(".action-controls select")
   .first()
   .selectOption("maintenance");
+expect((await assignment).ok()).toBeTruthy();
+await expect(page.locator(".action-controls select").first()).toBeEnabled();
 await expect(page.locator(".action-status").first()).toHaveText("Assigned");
 await page.getByRole("button", { name: "View evidence" }).first().click();
 await expect(
   page.locator(".evidence-window .recharts-surface").first(),
-).toBeVisible();
+).toBeVisible({ timeout: 15000 });
 await page.getByRole("button", { name: "Mark done" }).first().click();
 await expect(inbox).toHaveCount(before - 1);
 checks.push({

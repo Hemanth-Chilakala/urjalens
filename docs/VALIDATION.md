@@ -1,6 +1,6 @@
 # UrjaLens validation report
 
-**Simulated Coimbatore iron foundry.** All foundry operating data comes from the digital twin; no plant has run UrjaLens. The only measured data is the public Korean steel-plant dataset in section 1.
+**November reference report.** All foundry operating data comes from the digital twin. Section 1 uses measured Korean steel-plant data. See the [December experiments](WORKBENCH.md), [additional public data](INDEPENDENT_EVIDENCE.md) and [current software tests](test_report.json) for the updated release.
 
 | Field | Value |
 | --- | --- |

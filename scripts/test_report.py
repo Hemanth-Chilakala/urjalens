@@ -1,4 +1,4 @@
-"""Run the engine, API and bot test suites and record the result for the Evidence page.
+"""Run the engine, API (including bot), gateway and browser unit suites for Evidence.
 
 Usage (from the repo root):  python scripts/test_report.py
 Writes docs/test_report.json, which the API serves at /api/validation -> tests.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -20,8 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # name -> (working directory, extra pytest arguments)
 SUITES = {
     "engine": ("engine", []),
-    "api": ("api", ["--ignore=tests/bot"]),
-    "bot": ("api", ["tests/bot"]),
+    "api": ("api", []),
+    "gateway": (".", ["gateway/tests"]),
 }
 
 
@@ -31,7 +32,7 @@ def run(name: str) -> dict:
         xml = Path(tmp) / "junit.xml"
         cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={tmp}/bt", f"--junitxml={xml}", *extra]
         proc = subprocess.run(cmd, cwd=ROOT / cwd, capture_output=True, text=True)
-        if not xml.exists():
+        if proc.returncode or not xml.exists():
             raise SystemExit(f"{name}: pytest produced no report\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}")
         root = ET.parse(xml).getroot()
         nodes = [root] if root.tag == "testsuite" else root.findall("testsuite")
@@ -39,6 +40,20 @@ def run(name: str) -> dict:
         seconds = sum(float(n.get("time", 0)) for n in nodes)
         return dict(total=total, passed=total - failures - errors - skipped, failed=failures + errors, skipped=skipped,
                     seconds=round(seconds, 1), command=" ".join(["pytest", *extra]) + f"  (cwd {cwd}/)")
+
+
+def run_web() -> dict:
+    web = ROOT / "web"
+    tests = sorted(str(path.relative_to(web)) for pattern in
+                   ("tests/*.ts", "src/*/*.test.mjs", "src/lab/lab.test.ts") for path in web.glob(pattern))
+    proc = subprocess.run(["node", "--experimental-strip-types", "--test", "--test-reporter=tap", *tests],
+                          cwd=web, capture_output=True, text=True, encoding="utf-8")
+    stats = dict(re.findall(r"^# (tests|pass|fail|skipped|duration_ms) ([0-9.]+)", proc.stdout, re.M))
+    if proc.returncode or not stats.get("tests") or int(stats["tests"]) == 0:
+        raise SystemExit(f"Web tests failed\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}")
+    return dict(total=int(stats["tests"]), passed=int(stats["pass"]), failed=int(stats["fail"]),
+                skipped=int(stats["skipped"]), seconds=round(float(stats["duration_ms"]) / 1000, 1),
+                command="node --test tests/*.ts src/*/*.test.mjs src/lab/lab.test.ts (cwd web/)")
 
 
 def git(*args: str) -> str | None:
@@ -65,7 +80,12 @@ def source_revision() -> dict:
 
 
 def main() -> None:
-    suites = {name: run(name) for name in SUITES}
+    from concurrent.futures import ThreadPoolExecutor
+    # Suites use isolated temporary directories. Limit concurrency on small machines.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        pending = {name: pool.submit(run, name) for name in SUITES}
+        suites = {name: task.result() for name, task in pending.items()}
+    suites["web"] = run_web()
     rev = source_revision()
     report = dict(passed=sum(s["passed"] for s in suites.values()), total=sum(s["total"] for s in suites.values()),
                   failed=sum(s["failed"] for s in suites.values()), run_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
