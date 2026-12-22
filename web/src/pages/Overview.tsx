@@ -351,6 +351,7 @@ export default function Overview() {
               description="Simulated Coimbatore foundry · today’s operation against the TN time-of-day tariff"
               provenance="simulated"
             >
+              <a className="text-link" href="/demo.html">Watch demo (4:17)</a>
               <div className="date-label">
                 {dateTime(d.now)} IST · {d.heats_today.done} of{" "}
                 {d.heats_today.planned} heats done

@@ -1,15 +1,15 @@
 # Evaluate UrjaLens: one minute, or five
 
-**December review build.** In Factory Lab select **Replay a mould delay**, then **Yes, will delay** and **Whole day**. Compare the same delay with and without a later start. On the Evidence page, change the simulated delay from 60 to 90 minutes. Half of those longer cases fail the checks. The [walkthrough](../WORKBENCH.md) documents the limits and reproduction steps.
+**[Watch the 4:17 film](https://urjalens-516836776248.asia-south1.run.app/demo.html)** or [open Factory Lab](https://urjalens-516836776248.asia-south1.run.app/lab). In Factory Lab select **Replay a mould delay**, then **Yes, will delay** and **Whole day**. Compare the same delay with and without a later start. On the Evidence page, change the simulated delay from 60 to 90 minutes. Half of those longer cases fail the checks. The [walkthrough](../WORKBENCH.md) documents the limits and reproduction steps.
 
-## Earlier reference build
+## Reference plant
 
 **Open the live demo:** https://urjalens-516836776248.asia-south1.run.app · no login · Google Cloud Run (the first load after a quiet period can take a few seconds while the container starts).
-**If the host is slow or down:** the static evidence pack shows the same build: https://github.com/Hemanth-Chilakala/urjalens/tree/main/docs/evidence (API JSON, worksheet PDFs, screenshots at both widths, bot transcripts). The 3:35 video: https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing.
+**Offline fallback** · [Download the standalone HTML and screenshots](../release/). The [reference evidence](../evidence/) includes API responses, PDFs and five languages of simulator transcripts.
 
-Everything in the app is a **digital twin** of a fictional Coimbatore foundry (Sri Murugan Castings: grey and SG iron, one 1.5 t crucible on a 1,200 kW medium-frequency supply, two shifts 06:00–22:00, TNERC HT Tariff I). The header says "Demo plant · simulated data", and every number carries a provenance tag: **Measured** (real meter data), **Simulated** (twin), **Modelled** (annual model or optimiser), **Assumption** (configuration).
+The reference plant is a **digital twin** of a fictional Coimbatore foundry (Sri Murugan Castings: grey and SG iron, one 1.5 t crucible on a 1,200 kW medium-frequency supply, two shifts 06:00–22:00, TNERC HT Tariff I). The header says "Demo plant · simulated data", and every number carries a provenance tag: **Measured** (real meter data), **Simulated** (twin), **Modelled** (annual model or optimiser), **Assumption** (configuration).
 
-**The clock is frozen at Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`). Every page, PDF, share link and bot reply uses that moment, so the app shows the same numbers as the write-up, the deck and [`docs/VALIDATION.md`](https://github.com/Hemanth-Chilakala/urjalens/blob/main/docs/VALIDATION.md) whenever you open it.
+**The clock is frozen at Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`). Factory Lab uses a separate clock. Reference pages and simulator replies use the frozen time, so the app shows the same numbers as the write-up, the deck and [`docs/VALIDATION.md`](https://github.com/Hemanth-Chilakala/urjalens/blob/main/docs/VALIDATION.md) whenever you open it.
 
 **Sessions.** Each browser tab gets its own server-issued demo session. Your Assign, Approve or Send-to-phone clicks are visible only in your tab; another judge's clicks never change your view.
 
@@ -72,10 +72,10 @@ docker run --rm -p 7860:7860 -e PUBLIC_DEMO=1 urjalens      # open http://localh
 | Heat detection, detectives | P 99.4%, R 99.8%; 15 of 15 injected events | VALIDATION §2–3; `api/validation.json` |
 | Real-data fit | training CV(RMSE) 37.9%, holdout 27.95%: missed | VALIDATION §1 |
 | Emissions worksheet | CBAM embedded 1.017, total 2.172; EU default 3.859 | VALIDATION §10; `api/carbon_passport_last_30d.json`; `pdf/passport_last_30d.pdf` |
-| Screens and checks | 9 pages at 1440 and 390 px; two sessions; custom-plan handoff | `docs/evidence/screenshots/` and `report.json` |
+| Screens and checks | 13 views at desktop and phone widths | [December screenshots](../release/UrjaLens_Screenshots.zip) and [checks](../workbench_browser_checks.json) |
 | Bot | Five languages: brief, assign, plan, approve, heat-log preview, bill, STOP/START | `docs/evidence/bot_transcripts.md` |
 | Public-demo guards | ingest and webhook 403 | `docs/evidence/public_demo_guards.txt`, `gateway_ingest_log.txt` |
 
 ## What the prototype does not prove
 
-No Indian plant has run UrjaLens, and there is no customer, pilot, letter of intent or lender. Output and quality are assumed (65% yield). The twin is less noisy than a real plant. Detective false alarms per clean shift are not scored. The tariff rates must be confirmed on the plant's own bill. Non-Schneider capex has no quote. WhatsApp templates are drafted, not registered, and the non-English copy awaits native-speaker review.
+No Indian plant has run UrjaLens, and there is no customer, pilot, letter of intent or lender. Output and quality are assumed (65% yield). The twin is less noisy than a real plant. The separate stress study reports synthetic false alarms. Rates on real shifts remain unknown. The tariff rates must be confirmed on the plant's own bill. Non-Schneider capex has no quote. WhatsApp templates are drafted, not registered, and the non-English copy awaits native-speaker review.

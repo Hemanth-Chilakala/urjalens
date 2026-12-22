@@ -56,6 +56,6 @@ npm run verify:workbench
 npm run verify
 ```
 
-The December VM runs passed 266 engine, 1,181 API, 22 gateway and 103 web tests. The [reference-route browser checks](workbench_browser_checks.json) include plan delivery, mobile navigation and tab isolation. The stress targets above measure performance under perturbations and are reported separately. The earlier [recorded test report](test_report.json) belongs to the reference build.
+The [December VM run](test_report.json) passed 266 engine, 1,181 API including bot, 22 gateway and 103 web tests. The [reference-route browser checks](workbench_browser_checks.json) include plan delivery, mobile navigation and tab isolation. The stress targets above measure performance under perturbations and are reported separately. The reference report in VALIDATION.md records November's earlier run.
 
 The standalone HTML includes Factory Lab, Energy X-Ray, Portfolio and Public evidence. It runs from disk without network access. In the full production build the service worker caches the static shell only. The server's data, signed sessions and API calls still require connectivity.

@@ -2,7 +2,7 @@
 
 **An energy copilot for Indian SME induction foundries.** UrjaLens detects heats from furnace power, matches it to a one-message WhatsApp heat log, prices each loss on the Tamil Nadu tariff with a named owner, plans the next production day's heats, estimates savings against a production-adjusted baseline, and prints a per-grade emissions worksheet with the CBAM boundary.
 
-> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The later start uses 90.2 kWh less. The links below describe the earlier reference build.
+> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The later start uses 90.2 kWh less. [Run the experiment](https://urjalens-516836776248.asia-south1.run.app/lab) or [inspect the measured data](https://urjalens-516836776248.asia-south1.run.app/evidence).
 
 The foundry is fictional. Sri Murugan Castings has a 1.5 t crucible, a 1,200 kW supply and two shifts. No Indian plant has run UrjaLens, and there is no customer, signed pilot or lender. [Public industrial readings](docs/INDEPENDENT_EVIDENCE.md) test import, aggregation and regression fit. All intervention outcomes are simulated.
 
@@ -10,17 +10,19 @@ Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challe
 
 | | |
 |---|---|
-| ▶ Demo video (3:35) | https://drive.google.com/file/d/14dDXzQH_mxIluIP1Obe96Gk3rr7rG5CK/view?usp=sharing |
+| ▶ Demo video (4:17) | [Watch with English captions](https://urjalens-516836776248.asia-south1.run.app/demo.html) |
 | Live demo (no login; clock frozen at 28 Nov 2026 20:05 IST) | https://urjalens-516836776248.asia-south1.run.app |
 | Supporting documents (judge guide, BOM, tariff sheet, X-Ray sample, pilot plan) | [`docs/submission/`](docs/submission/) |
 | Evidence pack (static fallback) | [`docs/evidence/`](docs/evidence/) |
-| Every number and its basis | [`docs/VALIDATION.md`](docs/VALIDATION.md) |
+| Reference results | [`docs/VALIDATION.md`](docs/VALIDATION.md) |
+
+[Prototype slides, architecture, write-up, screenshots and offline demo](docs/release/) · [December walkthrough and test results](docs/WORKBENCH.md)
 
 ![Overview page at the frozen demo clock (simulated data)](docs/evidence/screenshots/overview-1440.png)
 
 ## Headline numbers
 
-From [`docs/VALIDATION.md`](docs/VALIDATION.md), generated from the running API at the frozen demo clock 28 Nov 2026 20:05 IST (data revision `rc5ebbfe8bff09a4`, commit `5ef62a7`).
+The November reference results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated from the running API at the frozen demo clock 28 Nov 2026 20:05 IST (data revision `rc5ebbfe8bff09a4`, commit `5ef62a7`).
 
 | Result | Value | Provenance |
 |---|---|---|
@@ -59,7 +61,7 @@ DEMO_AT=2026-11-28T20:05:00+05:30 uvicorn urjalens_api.main:app --app-dir api --
 (cd web && npm ci && npm run dev)                       # http://localhost:5173
 ```
 
-`python scripts/test_report.py` records a test run (the latest recorded internal run: 1,372 of 1,372 passed, commit `5ef62a7`), and `python scripts/validation_report.py` regenerates `docs/VALIDATION.md` from a running API.
+`python scripts/test_report.py` runs the engine, API including bot, gateway and web suites. [The December test report](docs/test_report.json) records 1,572 passing tests. The [independent stress study](docs/STRESS_V2.md) met 27 of 28 performance targets.
 
 ## Where things are
 
