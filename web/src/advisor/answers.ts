@@ -12,7 +12,7 @@ import type {
 } from "./types.ts";
 import type { Finding, Heat, Impact, Plant, Provenance } from "../api/types.ts";
 import { dayLabel, num, pct, rs, time } from "../lib/format.ts";
-import { channelDisplayName, cleanProse, fmtHeatLabel, fmtShortDate, heatDayIso, shiftIsoDate } from "./text.ts";
+import { actionText, channelDisplayName, findingBody, findingTitle, fmtHeatLabel, fmtShortDate, heatDayIso, shiftIsoDate } from "./text.ts";
 
 export interface Direct {
   title: string;
@@ -55,7 +55,7 @@ export function leakCheckLine(lang: AdvisorLang): string {
 
 /** The changes counted in the yearly saving, in plain words. */
 const MEASURE_NAMES: Record<string, Record<AdvisorLang, string>> = {
-  idle_switch_off: { en: "switching off idle machines", ta: "சும்மா ஓடும் இயந்திரங்களை நிறுத்துதல்" },
+  idle_switch_off: { en: "less idle running of machines", ta: "இயந்திரங்கள் சும்மா ஓடுவதைக் குறைத்தல்" },
   air_leaks: { en: "fixing air leaks", ta: "காற்று கசிவைச் சரிசெய்தல்" },
   cooling_interlock: { en: "running the cooling pumps only when needed", ta: "குளிரூட்டும் பம்புகளைத் தேவையானபோது மட்டும் இயக்குதல்" },
   furnace_holding_lid: { en: "shorter furnace waits and lid repair", ta: "ஃபர்னஸ் காத்திருப்பைக் குறைத்தல், மூடியைச் சரிசெய்தல்" },
@@ -101,13 +101,31 @@ function moneyFacts(i: Impact) {
     half: find("half_gross_saving"),
     study: study ? Number(study[1].replace(/,/g, "")) : null,
     monthly: p?.saas_rs_per_year != null ? p.saas_rs_per_year / 12 : null,
+    net,
   };
 }
+
+/** What the payback figure counts and leaves out. Shown with every answer that quotes a payback. */
+export function moneyScope(i: Impact, lang: AdvisorLang): string {
+  const f = moneyFacts(i);
+  const fee = rs(f.monthly, false);
+  const study = f.study != null ? rs(f.study, false) : null;
+  return lang === "ta"
+    ? `${rs(f.all)} முதலீட்டில் அடங்குபவை: முழு கிட், பழுதுநீக்கம், தேவைப்படக்கூடிய இணக்கப் பணி. ${study ? `${study} ஆய்வு தனி. ` : ""}நிதிச் செலவும் வரியும் சேரவில்லை. ஆண்டு சேமிப்பு மாதம் ${fee} மென்பொருள் கட்டணத்திற்கு முன்; திரும்பும் காலம் அதைக் கழித்த பின்.`
+    : `The ${rs(f.all)} covers the full kit, repairs and possible compliance work. ${study ? `The ${study} study is separate. ` : ""}Finance cost and tax are not included. The yearly saving is before the ${fee} a month software fee; the payback is after it.`;
+}
+
+const kwhPerTonne = (heats: Heat[]) => {
+  const weighed = heats.filter((h) => h.kwh != null && h.tonnes);
+  return weighed.reduce((sum, h) => sum + h.kwh!, 0) / weighed.reduce((sum, h) => sum + h.tonnes!, 0);
+};
 
 export function directAnswer(
   cls: ClassificationResult,
   lang: AdvisorLang,
   snap: PlantDataSnapshot,
+  /** The question as read by normalizeQuery, for the part a topic was asked about. */
+  norm = "",
 ): Direct | Missing | NoHeats | null {
   const ta = lang === "ta";
   const say = (en: string, tamil: string) => (ta ? tamil : en);
@@ -130,6 +148,15 @@ export function directAnswer(
     "Tamil Nadu high-tension tariff as published; check it against the plant's own bill.",
     "வெளியிடப்பட்ட தமிழ்நாடு HT கட்டணம்; ஆலையின் மின் ரசீதுடன் சரிபார்க்கவும்.",
   );
+
+  /** The next plan skips a day off: say so whenever tomorrow is asked about. */
+  const dayOff =
+    schedule?.rolled_from && concepts.includes("tomorrow")
+      ? say(
+          `Tomorrow, ${dayLabel(schedule.rolled_from)}, is not a production day; the next one is ${dayLabel(schedule.day)}.`,
+          `நாளை (${dayLabel(schedule.rolled_from)}) உற்பத்தி இல்லை; அடுத்த உற்பத்தி நாள் ${dayLabel(schedule.day)}.`,
+        )
+      : "";
 
   /* ---------- Hours and tariff ---------- */
 
@@ -202,7 +229,7 @@ export function directAnswer(
       if (ask === "cheap_hours")
         return { ...common, title: say(`Cheapest power: ${spans(night, lang)}`, `மலிவான மின்சாரம்: ${spans(night, lang)}`), summary: `${cheapLine} ${bestLine}`, bullets: [peakLine] };
       if (ask === "melt_when")
-        return { ...common, title: say("Best hours to melt", "உருக்கச் சிறந்த நேரம்"), summary: `${bestLine} ${peakLine}`, bullets: [cheapLine, ...extraLine, onlyAdvice] };
+        return { ...common, title: say("Best hours to melt", "உருக்கச் சிறந்த நேரம்"), summary: `${dayOff && `${dayOff} `}${bestLine} ${peakLine}`, bullets: [cheapLine, ...extraLine, onlyAdvice] };
       return {
         ...common,
         title: say(`Peak hours: ${spans(peak, lang)}`, `பீக் நேரம்: ${spans(peak, lang)}`),
@@ -277,7 +304,7 @@ export function directAnswer(
         : asked.length > 1
           ? say(`Power at ${clock(h)} and ${clock(asked[1])}`, `${clock(h)}, ${clock(asked[1])} மின் விலை`)
           : `${clock(h)}: ${band === "peak" ? say("peak hours", "பீக் நேரம்") : band === "night" ? say("cheap night hours", "மலிவான இரவு நேரம்") : say("normal hours", "சாதாரண நேரம்")}`,
-      summary: sentences.join(" ").replace(/^[a-z]/, (c) => c.toUpperCase()),
+      summary: [...sentences, dayOff].filter(Boolean).join(" ").replace(/^[a-z]/, (c) => c.toUpperCase()),
       bullets: [
         say(`Peak hours are ${spans(peak, lang)}; the cheapest hours are ${spans(night, lang)}.`, `பீக் நேரம் ${spans(peak, lang)}; மலிவான நேரம் ${spans(night, lang)}.`),
         onlyAdvice,
@@ -354,7 +381,7 @@ export function directAnswer(
           `${num(plant.tariff.demand_floor_kva)} kVA-க்குக் கீழ் கட்டணம் மாறாது; ரசீது கான்ட்ராக்டின் ${pct(plant.tariff.demand_floor_share, 0)}-ஐக் குறைந்தபட்சமாகக் கணக்கிடுகிறது.`,
         ),
         say("The utility can also add an excess-demand levy. That is not in this figure, so check your supply agreement.", "மின் வாரியம் கூடுதல் டிமாண்ட் அபராதமும் சேர்க்கலாம். அது இந்த எண்ணில் இல்லை; உங்கள் ஒப்பந்தத்தைப் பார்க்கவும்."),
-        say("Starting the sand plant and the furnace a few minutes apart keeps the peak down.", "மணல் ஆலையையும் ஃபர்னஸையும் சில நிமிட இடைவெளியில் தொடங்கினால் உச்சம் குறையும்."),
+        `${say("The peak grows when the sand plant and the furnace start together.", "மணல் ஆலையும் ஃபர்னஸும் ஒரே நேரத்தில் தொடங்கினால் உச்சம் கூடும்.")} ${actionText({ detective: "max_demand" }, lang)}`,
       ],
       uncertainty: say("One month's highest 15 minutes sets the charge. This is a risk, so it is never counted as a saving.", "ஒரு மாதத்தின் உச்ச 15 நிமிடமே கட்டணத்தை முடிவு செய்கிறது. இது ஆபத்து; சேமிப்பாகக் கணக்கிடப்படாது."),
     };
@@ -401,28 +428,28 @@ export function directAnswer(
 
     if (intent === "impact_annual") {
       const paybackLine = say(
-        `About ${num(m.payback_months_all_capex.p50, 1)} months to earn back the full ${rs(f.all)}, in the middle estimate.`,
-        `முழு ${rs(f.all)} முதலீடு திரும்ப நடு மதிப்பீட்டில் ${num(m.payback_months_all_capex.p50, 1)} மாதங்கள் ஆகும்.`,
+        `About ${num(m.payback_months_all_capex.p50, 1)} months to earn back the full ${rs(f.all)}, after the software fee, in the middle estimate.`,
+        `முழு ${rs(f.all)} முதலீடு திரும்ப, மென்பொருள் கட்டணம் கழித்து, நடு மதிப்பீட்டில் ${num(m.payback_months_all_capex.p50, 1)} மாதங்கள் ஆகும்.`,
       );
       const yearLine = say(
-        `About ${rs(m.bill_saved_rs.p50)} a year saved in the middle estimate, ${pct(m.bill_saved_pct.p50)} of the bill; 8 in 10 modelled cases fall between ${rs(m.bill_saved_rs.p10)} and ${rs(m.bill_saved_rs.p90)}.`,
-        `நடு மதிப்பீட்டில் ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)} சேமிப்பு (கட்டணத்தில் ${pct(m.bill_saved_pct.p50)}); 10-ல் 8 மாடல் கணக்குகள் ${rs(m.bill_saved_rs.p10)} முதல் ${rs(m.bill_saved_rs.p90)} வரை.`,
+        `About ${rs(m.bill_saved_rs.p50)} a year saved in the middle estimate, ${pct(m.bill_saved_pct.p50)} of the bill, before the software fee; 8 in 10 modelled cases fall between ${rs(m.bill_saved_rs.p10)} and ${rs(m.bill_saved_rs.p90)}.`,
+        `நடு மதிப்பீட்டில் ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)} சேமிப்பு (மின் கட்டணத்தில் ${pct(m.bill_saved_pct.p50)}), மென்பொருள் கட்டணத்திற்கு முன்; 10-ல் 8 மாடல் கணக்குகள் ${rs(m.bill_saved_rs.p10)} முதல் ${rs(m.bill_saved_rs.p90)} வரை.`,
       );
       const halfLine = f.half
         ? say(
-            `At half of the every-fix case, it saves ${rs(f.half.gross_saving_rs_yr)} a year and takes ${num(f.half.payback_months_all_in, 1)} months to pay back.`,
+            `At half of the every-fix case, it saves ${rs(f.half.gross_saving_rs_yr)} a year before the software fee and takes ${num(f.half.payback_months_all_in, 1)} months to pay back.`,
             `எல்லாத் திருத்தங்களின் பலனில் பாதி மட்டும் கிடைத்தால் ஆண்டுக்கு ${rs(f.half.gross_saving_rs_yr)}; முதலீடு திரும்ப ${num(f.half.payback_months_all_in, 1)} மாதங்கள்.`,
           )
         : "";
       const everyLine = f.every
         ? say(
-            `If every fix is kept up all year: ${rs(f.every.gross_saving_rs_yr)} a year and ${num(f.every.payback_months_all_in, 1)} months.`,
+            `If every fix is kept up all year: ${rs(f.every.gross_saving_rs_yr)} a year before the software fee, paid back in ${num(f.every.payback_months_all_in, 1)} months.`,
             `எல்லாத் திருத்தங்களும் ஆண்டு முழுவதும் தொடர்ந்தால்: ஆண்டுக்கு ${rs(f.every.gross_saving_rs_yr)}, ${num(f.every.payback_months_all_in, 1)} மாதங்கள்.`,
           )
         : "";
       const whyLine = say(
-        `The ${rs(f.all)} counts everything, including ${rs(f.compliance)} of compliance equipment that saves nothing in the model.`,
-        `எல்லாச் செலவும் சேர்க்கப்பட்டுள்ளது: ${rs(f.all)}-ல் ${rs(f.compliance)} இணக்க உபகரணங்கள்; மாடலில் அவை எதையும் சேமிக்காது.`,
+        `The ${rs(f.all)} includes ${rs(f.compliance)} for possible compliance work, which saves nothing in the model.`,
+        `${rs(f.all)}-ல் ${rs(f.compliance)} தேவைப்படக்கூடிய இணக்கப் பணிக்கானது; மாடலில் அது எதையும் சேமிக்காது.`,
       );
       const kitLine = f.kitMonths != null
         ? say(`Meters and repairs alone (${rs(f.kitAndRepairs)}) come back in ${num(f.kitMonths, 1)} months in the middle estimate.`, `மீட்டர், பழுதுநீக்கம் மட்டும் (${rs(f.kitAndRepairs)}) நடு மதிப்பீட்டில் ${num(f.kitMonths, 1)} மாதங்களில் திரும்பும்.`)
@@ -433,19 +460,55 @@ export function directAnswer(
         `The saving comes from ${num(parts.length)} changes; the largest are ${parts.slice(0, 2).map(label).join(" and ")}.`,
         `சேமிப்பு ${num(parts.length)} மாற்றங்களிலிருந்து வருகிறது; பெரியவை: ${parts.slice(0, 2).map(label).join(", ")}.`,
       );
-      const first = ask === "why_saving" && parts.length > 1 ? [sumLine, yearLine] : ask === "yearly_saving" ? [yearLine, paybackLine] : ask === "half_case" && halfLine ? [halfLine, paybackLine] : ask === "why_payback" ? [whyLine, kitLine] : [paybackLine, yearLine];
+      const p50 = num(m.payback_months_all_capex.p50, 1);
+      const lines: Partial<Record<string, readonly [title: string, summary: string]>> = {
+        after_fee: [
+          say("Yearly saving: before the fee. Payback: after it", "ஆண்டு சேமிப்பு: கட்டணத்திற்கு முன். திரும்பும் காலம்: கட்டணம் கழித்த பின்"),
+          say(
+            `The yearly saving of ${rs(m.bill_saved_rs.p50)} is before the software fee of ${rs(f.monthly, false)} a month. Take the fee off and about ${rs(f.net)} a year is left. The ${p50} month payback is already after the fee.`,
+            `ஆண்டு சேமிப்பு ${rs(m.bill_saved_rs.p50)} என்பது மாதம் ${rs(f.monthly, false)} மென்பொருள் கட்டணத்திற்கு முன்பு. கட்டணத்தைக் கழித்தால் ஆண்டுக்குச் சுமார் ${rs(f.net)} மீதம். ${p50} மாதம் திரும்பும் காலம் கட்டணத்தைக் கழித்த பின் வந்தது.`,
+          ),
+        ],
+        guarantee: [
+          say("No, the saving is not guaranteed", "இல்லை, சேமிப்புக்கு உத்தரவாதம் இல்லை"),
+          say(
+            `No. The saving and the payback are not guaranteed: they come from a model of a simulated plant, not from a real one. The middle estimate is ${rs(m.bill_saved_rs.p50)} a year before the software fee, and 8 in 10 modelled cases fall between ${rs(m.bill_saved_rs.p10)} and ${rs(m.bill_saved_rs.p90)}.`,
+            `இல்லை. சேமிப்புக்கும் திரும்பும் காலத்திற்கும் உத்தரவாதம் இல்லை: அவை மாதிரி ஆலையின் மாடல் கணிப்பு, உண்மையான ஆலையில் அளந்தவை அல்ல. நடு மதிப்பீடு மென்பொருள் கட்டணத்திற்கு முன் ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)}; 10-ல் 8 மாடல் கணக்குகள் ${rs(m.bill_saved_rs.p10)} முதல் ${rs(m.bill_saved_rs.p90)} வரை.`,
+          ),
+        ],
+      };
+      lines.not_counted = [
+        say("Finance cost and tax are not counted", "நிதிச் செலவும் வரியும் கணக்கில் இல்லை"),
+        say(
+          `No finance cost, loan interest or tax is in these figures. The ${p50} month payback is after the software fee only, so your accountant has to add the rest.`,
+          `கடன் வட்டி, நிதிச் செலவு, வரி எதுவும் இந்த எண்களில் இல்லை. ${p50} மாதம் என்பது மென்பொருள் கட்டணத்தை மட்டும் கழித்தது; மற்றவற்றை உங்கள் கணக்காளர் சேர்க்க வேண்டும்.`,
+        ),
+      ];
+      if (f.study != null && f.net && f.all != null)
+        lines.with_study = [
+          say("The study is on top of the payback figure", "ஆய்வுக் கட்டணம் முதலீட்டில் தனி"),
+          say(
+            `The ${rs(f.study, false)} study is not in the ${rs(f.all)}. With it, the total is ${rs(f.all + f.study, false)} and takes about ${num((f.all + f.study) / (f.net / 12), 1)} months to earn back, instead of ${p50}, in the middle estimate after the software fee.`,
+            `${rs(f.study, false)} ஆய்வு ${rs(f.all)}-ல் சேரவில்லை. அதையும் சேர்த்தால் மொத்தம் ${rs(f.all + f.study, false)}; மென்பொருள் கட்டணம் கழித்து நடு மதிப்பீட்டில் ${p50} மாதங்களுக்குப் பதில் சுமார் ${num((f.all + f.study) / (f.net / 12), 1)} மாதங்களில் திரும்பும்.`,
+          ),
+        ];
+      const own = lines[ask ?? ""];
+      const stop = say("A first study of your own meter file shows whether there is enough to save. If there is little, you stop there.", "முதலில் உங்கள் மீட்டர் கோப்பின் ஆய்வு சேமிக்க போதுமானது உள்ளதா என்று காட்டும். அதிகம் இல்லை என்றால் அங்கேயே நிறுத்தலாம்.");
+      const scope = moneyScope(impact, lang);
+      const first = own ? [own[1]] : ask === "why_saving" && parts.length > 1 ? [sumLine, yearLine] : ask === "yearly_saving" ? [yearLine, paybackLine] : ask === "half_case" && halfLine ? [halfLine, paybackLine] : ask === "why_payback" ? [whyLine, kitLine] : [paybackLine, yearLine];
       const rest = [paybackLine, yearLine, everyLine, halfLine, whyLine].filter((x) => x && !first.includes(x));
       return {
         title: say(
-          `Middle estimate: ${rs(m.bill_saved_rs.p50)} a year, paid back in ${num(m.payback_months_all_capex.p50, 1)} months`,
-          `நடு மதிப்பீடு: ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)}, ${num(m.payback_months_all_capex.p50, 1)} மாதங்களில் திரும்பும்`,
+          own?.[0] ?? `Middle estimate: ${rs(m.bill_saved_rs.p50)} a year, paid back in ${num(m.payback_months_all_capex.p50, 1)} months`,
+          own?.[0] ?? `நடு மதிப்பீடு: ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)}, ${num(m.payback_months_all_capex.p50, 1)} மாதங்களில் திரும்பும்`,
         ),
         summary: first.filter(Boolean).join(" "),
-        bullets: ask === "why_payback" ? [paybackLine, everyLine].filter(Boolean) : rest.slice(0, 4),
+        bullets: [scope, ...(ask === "guarantee" ? [stop, paybackLine] : own ? [halfLine] : ask === "why_payback" ? [paybackLine, everyLine] : rest.slice(0, 4)).filter(Boolean)],
         metrics: [
+          ...(ask === "with_study" && f.study != null && f.net && f.all != null ? [metric("Paid back in, with the study", "ஆய்வு உட்பட திரும்பும் காலம்", `${num((f.all + f.study) / (f.net / 12), 1)} ${say("months", "மாதங்கள்")}`, "modelled")] : []),
           metric("Paid back in", "திரும்பும் காலம்", `${num(m.payback_months_all_capex.p50, 1)} ${say("months", "மாதங்கள்")}`, "modelled"),
-          metric("Saved a year", "ஆண்டு சேமிப்பு", `${rs(m.bill_saved_rs.p50)} (${pct(m.bill_saved_pct.p50)})`, "modelled"),
-          metric("8 in 10 cases", "10-ல் 8 கணக்குகள்", `${num(m.payback_months_all_capex.p10, 1)}–${num(m.payback_months_all_capex.p90, 1)} ${say("months", "மாதங்கள்")}`, "modelled"),
+          metric("Saved a year, before the fee", "ஆண்டு சேமிப்பு, கட்டணத்திற்கு முன்", `${rs(m.bill_saved_rs.p50)} (${pct(m.bill_saved_pct.p50)})`, "modelled"),
+          metric("Payback in 8 of 10 cases", "திரும்பும் காலம், 10-ல் 8 கணக்குகள்", `${num(m.payback_months_all_capex.p10, 1)}–${num(m.payback_months_all_capex.p90, 1)} ${say("months", "மாதங்கள்")}`, "modelled"),
         ],
         provenances: modelled,
         uncertainty: notQuote,
@@ -466,14 +529,32 @@ export function directAnswer(
       `The plant buys the meters: about ${rs(starter, false)} installed for the starter kit, or ${rs(full, false)} for the full kit.`,
       `மீட்டர்களை ஆலை வாங்கும்: நிறுவலுடன் தொடக்க கிட் சுமார் ${rs(starter, false)}, முழு கிட் ${rs(full, false)}.`,
     );
+    if (ask === "kit_parts") {
+      const parts = kits.full.components;
+      const servers = parts.filter((c) => /server/i.test(c.item)).reduce((n, c) => n + c.qty, 0);
+      const meters = parts.reduce((n, c) => n + c.qty, 0) - servers;
+      const list = (k: typeof kits.full) => k.components.map((c) => `${num(c.qty)} x ${c.item}`).join(", ");
+      return {
+        title: say(`Full kit: ${num(meters)} meters and sensors`, `முழு கிட்: ${num(meters)} மீட்டர்கள், சென்சார்கள்`),
+        summary: say(
+          `The full kit has ${num(meters)} meters and sensors and ${num(servers)} Panel Servers that collect their readings. A site check with your electrician decides the exact places.`,
+          `முழு கிட்டில் ${num(meters)} மீட்டர்/சென்சார்களும் அவற்றின் அளவீடுகளைச் சேகரிக்க ${num(servers)} Panel Server-களும் உள்ளன. சரியான இடங்கள் உங்கள் மின்பணியாளருடன் நேரடி ஆய்வில் முடிவாகும்.`,
+        ),
+        bullets: [`${say("Full kit", "முழு கிட்")}: ${list(kits.full)}.`, `${say("Starter kit", "தொடக்க கிட்")}: ${list(kits.starter)}.`, kitPrice],
+        metrics: [metric("Full meter kit, installed", "முழு மீட்டர் கிட்", rs(full, false), "assumption"), metric("Starter meter kit, installed", "தொடக்க மீட்டர் கிட்", rs(starter, false), "assumption")],
+        provenances: ["assumption"],
+        uncertainty: say("A planning list from the published price list, not a quote. No plant has installed it yet.", "வெளியிடப்பட்ட விலைப் பட்டியலிலிருந்து திட்டமிடல் பட்டியல்; மேற்கோள் அல்ல. எந்த ஆலையும் இன்னும் நிறுவவில்லை."),
+        evidenceLinks: links,
+      };
+    }
     return {
       title: say(`Price: ${f.study != null ? `${rs(f.study, false)}, then ` : ""}${rs(f.monthly, false)} a month`, `விலை: ${f.study != null ? `${rs(f.study, false)}, பிறகு ` : ""}மாதம் ${rs(f.monthly, false)}`),
       summary: ask === "kit_price" ? `${kitPrice} ${feeLine}` : `${feeLine} ${kitPrice}`,
       bullets: [
         say("The study needs no hardware and no shutdown. If there is little to save, you stop there.", "ஆய்வுக்கு உபகரணமோ ஆலை நிறுத்தமோ தேவையில்லை. சேமிக்க அதிகம் இல்லை என்றால் அங்கேயே நிறுத்தலாம்."),
         say(
-          `Everything together, with repairs (${rs(impact.capex.savings_bundle_rs, false)}) and compliance equipment (${rs(f.compliance, false)}): ${rs(f.all, false)}.`,
-          `பழுதுநீக்கம் (${rs(impact.capex.savings_bundle_rs, false)}), இணக்க உபகரணங்கள் (${rs(f.compliance, false)}) உட்பட மொத்தம்: ${rs(f.all, false)}.`,
+          `Full kit and repairs (${rs(impact.capex.savings_bundle_rs, false)}) with possible compliance work (${rs(f.compliance, false)}): ${rs(f.all, false)}. The study, the software fee, finance cost and tax are not in that total.`,
+          `முழு கிட், பழுதுநீக்கம் (${rs(impact.capex.savings_bundle_rs, false)}), தேவைப்படக்கூடிய இணக்கப் பணி (${rs(f.compliance, false)}): ${rs(f.all, false)}. ஆய்வு, மென்பொருள் கட்டணம், நிதிச் செலவு, வரி இதில் இல்லை.`,
         ),
         ...(zero?.zero?.run_rate?.share != null
           ? [say(`A no-upfront option is also modelled: it finances ${rs(zero.zero.principal_rs, false)} and takes ${pct(zero.zero.run_rate.share, 0)} of the estimated saving.`, `முன்பணம் இல்லாத திட்டமும் மாடலில் உள்ளது: ${rs(zero.zero.principal_rs, false)} நிதியுதவி, மதிப்பிடப்பட்ட சேமிப்பில் ${pct(zero.zero.run_rate.share, 0)} பங்கு.`)]
@@ -493,6 +574,41 @@ export function directAnswer(
 
   /* ---------- Heats ---------- */
 
+  if (ask === "first_heat" || ask === "by_day") {
+    const heats = snap.heats?.data?.heats;
+    if (!heats?.length) return { missing: ["heats"] };
+    const days = [...new Set(heats.map(heatDayIso))].sort();
+    const range = say(`${fmtShortDate(days[0])} to ${fmtShortDate(days.at(-1))}`, `${fmtShortDate(days[0])} முதல் ${fmtShortDate(days.at(-1))} வரை`);
+    const common = {
+      bullets: [] as string[],
+      metrics: [] as AdvisorMetric[],
+      provenances: ["simulated"] as Provenance[],
+      uncertainty: say("From the simulated foundry's heat log, weighed heats only.", "மாதிரி ஆலையின் ஹீட் பதிவு; எடை போட்ட ஹீட்கள் மட்டும்."),
+      evidenceLinks: [link("All heats", "அனைத்து ஹீட்கள்", "/heats")],
+    };
+    if (ask === "first_heat") {
+      const [a, b] = [true, false].map((first) => num(kwhPerTonne(heats.filter((h) => (h.heat_no === 1) === first))));
+      return {
+        ...common,
+        title: say("Why the first heat uses more", "முதல் ஹீட்டுக்கு ஏன் அதிக மின்சாரம்"),
+        summary: say(
+          `The first heat of a day starts in a cold furnace, so it uses more power. From ${range}, first heats used ${a} kWh a tonne and later heats ${b}.`,
+          `நாளின் முதல் ஹீட் குளிர்ந்த ஃபர்னஸில் தொடங்குவதால் அதிக மின்சாரம் எடுக்கிறது. ${range} முதல் ஹீட்கள் டன்னுக்கு ${a} kWh, மற்றவை ${b}.`,
+        ),
+      };
+    }
+    const byDay = days.map((d) => ({ d: fmtShortDate(d), v: kwhPerTonne(heats.filter((h) => heatDayIso(h) === d)) })).sort((x, y) => x.v - y.v);
+    const [low, high] = [byDay[0], byDay.at(-1)!];
+    return {
+      ...common,
+      title: say(`Lowest: ${low.d}. Highest: ${high.d}`, `குறைவு: ${low.d}. அதிகம்: ${high.d}`),
+      summary: say(
+        `From ${range}, the furnace used the least power for each tonne on ${low.d} (${num(low.v)} kWh) and the most on ${high.d} (${num(high.v)} kWh).`,
+        `${range} ஃபர்னஸ் டன்னுக்கு மிகக் குறைந்த மின்சாரம் எடுத்த நாள் ${low.d} (${num(low.v)} kWh); மிக அதிகம் ${high.d} (${num(high.v)} kWh).`,
+      ),
+    };
+  }
+
   if (intent === "heat_lookup" && (ask === "worst_heat" || ask === "best_heat")) {
     const heats = snap.heats?.data?.heats;
     if (!heats) return { missing: ["heats"] };
@@ -506,6 +622,7 @@ export function directAnswer(
     const many = Boolean(entities?.manyDays);
     const day = many ? heats : heats.filter((h) => heatDayIso(h) === wanted);
     if (!day.length) return { noHeats: wanted };
+    if (!day.some((h) => h.sec_kwh_per_t != null && h.target_sec_kwh_per_t)) return null;
     const when = many
       ? say(`from ${fmtShortDate(days[0])} to ${fmtShortDate(days.at(-1))}`, `${fmtShortDate(days[0])} முதல் ${fmtShortDate(days.at(-1))} வரை`)
       : wanted === today ? say("today", "இன்று") : say(`on ${fmtShortDate(wanted)}`, `${fmtShortDate(wanted)} அன்று`);
@@ -513,8 +630,9 @@ export function directAnswer(
       const label = fmtHeatLabel(h.heat_no, h.heat_id, lang);
       return many ? say(`${label} on ${fmtShortDate(heatDayIso(h))}`, `${fmtShortDate(heatDayIso(h))} ${label}`) : label;
     };
-    const over = (h: Heat) => (h.sec_kwh_per_t != null && h.target_sec_kwh_per_t ? h.sec_kwh_per_t / h.target_sec_kwh_per_t - 1 : -9);
-    const byOver = [...day].sort((a, b) => over(b) - over(a));
+    const over = (h: Heat) => h.sec_kwh_per_t! / h.target_sec_kwh_per_t! - 1;
+    // A heat nobody weighed has no energy per tonne, so it can be neither best nor worst.
+    const byOver = day.filter((h) => h.sec_kwh_per_t != null && h.target_sec_kwh_per_t).sort((a, b) => over(b) - over(a));
     const byHold = [...day].sort((a, b) => (b.hold_min ?? -1) - (a.hold_min ?? -1));
     const lead = !many && overview?.lead_heat && overview.lead_heat.heat_id.startsWith(wanted.replace(/-/g, "")) ? overview.lead_heat : null;
     const heatLink = (h: Heat) => link(many ? `Open ${name(h)}` : `Open ${name(h)} (${fmtShortDate(wanted)})`, many ? name(h) : `${name(h)} (${fmtShortDate(wanted)})`, `/heats?heat=${encodeURIComponent(h.heat_id)}`);
@@ -527,7 +645,8 @@ export function directAnswer(
       uncertainty: say("From the simulated foundry's heat log. The first heat of a day starts in a cold furnace, so it always uses more.", "மாதிரி ஆலையின் ஹீட் பதிவு. நாளின் முதல் ஹீட் குளிர்ந்த ஃபர்னஸில் தொடங்குவதால் எப்போதும் அதிகம் எடுக்கும்."),
     };
     // "Which heat used the most power" asks for units, not units per tonne.
-    const units = (concepts.includes("energy") || concepts.includes("kwh") || concepts.includes("costly")) && !concepts.includes("perton");
+    const askedHold = concepts.includes("hold") || /\b(wait\w*|longest|kaathiru\w*|kaath\w+|intezaa?r|ruk[iae])\b|காத்திரு/.test(norm);
+    const units = !askedHold && (concepts.includes("energy") || concepts.includes("kwh") || concepts.includes("costly")) && !concepts.includes("perton");
     const byUnits = [...day].filter((h) => h.kwh != null).sort((a, b) => (b.kwh ?? 0) - (a.kwh ?? 0));
     if (units && byUnits.length) {
       const least = ask === "best_heat";
@@ -550,7 +669,6 @@ export function directAnswer(
       return { ...common, title: say(`Best heat ${when}: ${name(b)}`, `${when} சிறந்த ஹீட்: ${name(b)}`), summary: say(`${name(b)} was the best heat ${when}: ${energy(b)}.`, `${name(b)} ${when} சிறந்த ஹீட்: ${energy(b)}.`), bullets: byOver.slice(-3).reverse().map(row), evidenceLinks: [heatLink(b), link("All heats", "அனைத்து ஹீட்கள்", "/heats")] };
     }
     const byEnergy = concepts.includes("perton");
-    const askedHold = concepts.includes("hold");
     const leadHeat = lead ? day.find((h) => h.heat_id === lead.heat_id) : undefined;
     const worst = askedHold ? byHold[0] : byEnergy || !leadHeat ? byOver[0] : leadHeat;
     const next = worst === byOver[0] ? byHold.find((h) => h !== worst) : byOver.find((h) => h !== worst);
@@ -570,8 +688,13 @@ export function directAnswer(
       : "";
     return {
       ...common,
-      title: say(`Worst heat ${when}: ${name(worst)}`, `${when} மோசமான ஹீட்: ${name(worst)}`),
-      summary: `${first} ${second}`.trim(),
+      title: askedHold ? say(`Longest wait ${when}: ${name(worst)}`, `${when} நீண்ட காத்திருப்பு: ${name(worst)}`) : say(`Worst heat ${when}: ${name(worst)}`, `${when} மோசமான ஹீட்: ${name(worst)}`),
+      summary: [
+        first,
+        second,
+        // Rupees are worked out for the longest wait of the day only.
+        many && /\b(money|rupees?|cost\w*|expensive|paisa|panam)\b|₹|பண|ரூபா/.test(norm) ? say("The log holds no rupees for each heat, so this ranks energy.", "பதிவில் ஹீட் வாரியாக ரூபாய் இல்லை; இது மின்சார வரிசை.") : "",
+      ].filter(Boolean).join(" "),
       bullets: [...new Set([worst, ...byOver.slice(0, 2), ...byHold.slice(0, 2)])].slice(0, 3).map(row),
       evidenceLinks: [heatLink(worst), link("All heats", "அனைத்து ஹீட்கள்", "/heats")],
     };
@@ -582,15 +705,16 @@ export function directAnswer(
     if (!heats?.length) return heats ? null : { missing: ["heats"] };
     const days = [...new Set(heats.map(heatDayIso))].sort();
     const tonnes = heats.reduce((sum, h) => sum + (h.tonnes ?? 0), 0);
-    const kwh = heats.reduce((sum, h) => sum + (h.kwh ?? 0), 0);
+    // Heats nobody weighed count in neither the energy nor the tonnes.
+    const perTonne = kwhPerTonne(heats);
     const longest = [...heats].sort((a, b) => (b.hold_min ?? -1) - (a.hold_min ?? -1))[0];
     const label = `${fmtHeatLabel(longest.heat_no, longest.heat_id, lang)}`;
     const range = say(`${fmtShortDate(days[0])} to ${fmtShortDate(days.at(-1))}`, `${fmtShortDate(days[0])} முதல் ${fmtShortDate(days.at(-1))} வரை`);
     return {
       title: say(`${range}: ${num(heats.length)} heats`, `${range}: ${num(heats.length)} ஹீட்கள்`),
       summary: say(
-        `From ${range} the plant made ${num(heats.length)} heats and ${num(tonnes, 1)} tonnes of liquid metal, using ${num(kwh / tonnes)} kWh a tonne in the furnace. The longest wait was ${label} on ${fmtShortDate(heatDayIso(longest))}, ${num(longest.hold_min)} minutes.`,
-        `${range} ${num(heats.length)} ஹீட்கள், ${num(tonnes, 1)} டன் உருகிய உலோகம்; ஃபர்னஸில் டன்னுக்கு ${num(kwh / tonnes)} kWh. நீண்ட காத்திருப்பு ${fmtShortDate(heatDayIso(longest))} ${label}: ${num(longest.hold_min)} நிமிடம்.`,
+        `From ${range} the plant made ${num(heats.length)} heats and ${num(tonnes, 1)} tonnes of liquid metal, using ${num(perTonne)} kWh a tonne in the furnace. The longest wait was ${label} on ${fmtShortDate(heatDayIso(longest))}, ${num(longest.hold_min)} minutes.`,
+        `${range} ${num(heats.length)} ஹீட்கள், ${num(tonnes, 1)} டன் உருகிய உலோகம்; ஃபர்னஸில் டன்னுக்கு ${num(perTonne)} kWh. நீண்ட காத்திருப்பு ${fmtShortDate(heatDayIso(longest))} ${label}: ${num(longest.hold_min)} நிமிடம்.`,
       ),
       bullets: [],
       metrics: [],
@@ -614,7 +738,7 @@ export function directAnswer(
     };
   }
 
-  if (ask === "used_today") {
+  if (ask === "used_today" || ask === "energy_split") {
     if (!overview) return { missing: ["overview"] };
     const points = overview.load.points.filter((p) => p.incomer_kw != null);
     const last = points.at(-1);
@@ -622,6 +746,25 @@ export function directAnswer(
     // 15-minute averages; the last block is still filling, so the total is rounded.
     const kwh = Math.round(points.reduce((sum, p) => sum + Number(p.incomer_kw) / 4, 0) / 100) * 100;
     const furnace = points.reduce((sum, p) => sum + Number(p.furnace_kw ?? 0) / 4, 0);
+    if (ask === "energy_split") {
+      const part = (n: number) => `${num(Math.round(n / 100) * 100)} kWh (${pct(n / kwh, 0)})`;
+      return {
+        title: say("Where today's power went", "இன்றைய மின்சாரம் எங்கே போனது"),
+        summary: say(
+          `Most of it went to the furnace: ${pct(furnace / kwh, 0)} of about ${num(kwh)} units (kWh) used today, from midnight to ${time(overview.now)}. The other machines, lights and office took the remaining ${pct(1 - furnace / kwh, 0)}.`,
+          `பெரும்பகுதி ஃபர்னஸுக்கு: இன்று நள்ளிரவு முதல் ${time(overview.now)} வரை பயன்படுத்திய சுமார் ${num(kwh)} யூனிட்டில் (kWh) ${pct(furnace / kwh, 0)}. மற்ற இயந்திரங்கள், விளக்குகள், அலுவலகம் மீதி ${pct(1 - furnace / kwh, 0)}.`,
+        ),
+        bullets: [],
+        metrics: [
+          metric("Furnace", "ஃபர்னஸ்", part(furnace), "simulated"),
+          metric("Everything else", "மற்றவை", part(kwh - furnace), "simulated"),
+          metric("Whole plant today", "இன்று மொத்த ஆலை", `${num(kwh)} kWh`, "simulated"),
+        ],
+        provenances: ["simulated"],
+        uncertainty: say("Added up from 15-minute averages on the simulated plant, so rounded.", "மாதிரி ஆலையின் 15 நிமிட சராசரிகளின் கூட்டல்; தோராயமானது."),
+        evidenceLinks: [link("Load today", "இன்றைய சுமை", "/#overview-load")],
+      };
+    }
     // Over half of the whole plant is more than any other machine can take.
     if (intent === "machine_ranking" && furnace <= kwh / 2) return null;
     if (intent === "machine_ranking") return {
@@ -652,6 +795,16 @@ export function directAnswer(
     return {
       title: say(`Metal melted ${on}: ${num(t, 1)} tonnes`, `${on} உருக்கிய உலோகம்: ${num(t, 1)} டன்`),
       summary: say(`${num(t, 1)} tonnes of liquid metal in ${num(day.length)} heats ${on}. That is before scrap and gating are removed.`, `${on} ${num(day.length)} ஹீட்களில் ${num(t, 1)} டன் உருகிய உலோகம். கழிவு நீக்கும் முன் உள்ள எடை.`),
+      // The report underneath is about today only.
+      ...(past
+        ? {
+            bullets: [],
+            metrics: [metric("Liquid metal", "உருகிய உலோகம்", `${num(t, 1)} t`, "simulated"), metric("Heats", "ஹீட்கள்", num(day.length), "simulated")],
+            provenances: ["simulated"] as Provenance[],
+            uncertainty: say("From the simulated foundry's heat log for that day.", "மாதிரி ஆலையின் அன்றைய ஹீட் பதிவு."),
+            evidenceLinks: [link("All heats", "அனைத்து ஹீட்கள்", "/heats")],
+          }
+        : {}),
     };
   }
 
@@ -667,7 +820,7 @@ export function directAnswer(
     const top = open[0];
     if (!top) return null;
     const machine = (f: Finding) => channelDisplayName(f.channel, snap.plant, snap.overview, lang);
-    const todo = (f: Finding) => (typeof f.params?.action === "string" ? f.params.action : cleanProse(f.title, lang));
+    const todo = (f: Finding) => actionText(f, lang);
     const total = (src?.totals ?? overview?.action_totals)?.open_rs_per_month;
     const risk = list.find((f) => f.kind === "risk");
     return {
@@ -692,11 +845,12 @@ export function directAnswer(
       ),
     };
 
-  if (ask === "plan_starts" || ask === "day_off") {
+  if (ask === "plan_starts" || ask === "plan_hours" || ask === "day_off") {
     if (!schedule) return { missing: ["schedule"] };
     const day = dayLabel(schedule.day);
     const skipped = schedule.rolled_from ? dayLabel(schedule.rolled_from) : null;
     const noWork = skipped ? say(`Tomorrow, ${skipped}, is not a production day.`, `நாளை (${skipped}) உற்பத்தி இல்லை.`) : "";
+    const named = concepts.includes("tomorrow") || concepts.includes("kal");
     if (ask === "day_off")
       return {
         title: skipped ? say("No heats tomorrow", "நாளை ஹீட் இல்லை") : say("Tomorrow is a production day", "நாளை உற்பத்தி நாள்"),
@@ -706,21 +860,51 @@ export function directAnswer(
       };
     const starts = schedule.result.starts;
     if (!starts?.length || schedule.infeasible) return null;
+    // The last start plus one heat, for this plan and for the plan that ignores the tariff.
+    const ends = (list: readonly string[]) => time(new Date(Date.parse(list[list.length - 1]) + schedule.heat_cycle.minutes * 60_000).toISOString());
+    const usual = schedule.result.baseline_starts;
+    const shift = plant?.shift;
+    if (ask === "plan_hours" && usual?.length && shift) {
+      const longer = Date.parse(starts[starts.length - 1]) > Date.parse(usual[usual.length - 1]);
+      const hours = `${clock(shift.start_hour)}–${clock(shift.end_hour)}`;
+      return {
+        title: longer ? say("The plan ends later than usual", "திட்டம் வழக்கத்தை விடத் தாமதமாக முடியும்") : say("The plan needs no extra hours", "திட்டத்திற்குக் கூடுதல் நேரம் தேவையில்லை"),
+        summary: say(
+          `The ${num(starts.length)} heats on ${day} run from ${time(starts[0])} to about ${ends(starts)}, inside the ${hours} shifts. A plan that ignores the power price would end at about ${ends(usual)}.`,
+          `${day} அன்று ${num(starts.length)} ஹீட்களும் ${time(starts[0])} முதல் சுமார் ${ends(starts)} வரை, ${hours} ஷிஃப்ட்டுகளுக்குள் முடியும். மின் விலையைக் கவனிக்காத திட்டம் சுமார் ${ends(usual)}-க்கு முடியும்.`,
+        ),
+        bullets: [onlyAdvice],
+      };
+    }
     return {
       title: say(`First heat on ${day}: ${time(starts[0])}`, `${day} முதல் ஹீட்: ${time(starts[0])}`),
-      summary: say(
+      summary: (named && noWork ? `${noWork} ` : "") + say(
         `The first heat starts at ${time(starts[0])} and the last of ${num(starts.length)} at ${time(starts[starts.length - 1])} on ${day}, the next production day.`,
         `அடுத்த உற்பத்தி நாளான ${day} அன்று முதல் ஹீட் ${time(starts[0])}, ${num(starts.length)} ஹீட்களில் கடைசி ${time(starts[starts.length - 1])}.`,
-      ) + (noWork ? ` ${noWork}` : ""),
+      ) + (noWork && !named ? ` ${noWork}` : ""),
       bullets: [say(`Planned starts: ${starts.map((s) => time(s)).join(", ")}.`, `திட்டமிட்ட தொடக்க நேரங்கள்: ${starts.map((s) => time(s)).join(", ")}.`), onlyAdvice],
     };
   }
+
+  /** Cards for the two comparisons below; the regression report covers other days and would not match. */
+  const perTonne = (was: string, now: string, change: string, days: number | null | undefined) => ({
+    metrics: [
+      metric("Before, per good tonne", "முன்பு, நல்ல டன்னுக்கு", `${was} kWh`, "simulated"),
+      metric("Now, per good tonne", "இப்போது, நல்ல டன்னுக்கு", `${now} kWh`, "simulated"),
+      metric(`Change over ${num(days)} days`, `${num(days)} நாட்களில் மாற்றம்`, change, "simulated"),
+    ],
+    bullets: [],
+    provenances: ["simulated"] as Provenance[],
+    uncertainty: say("Simulated plant. No real foundry has been measured yet.", "மாதிரி ஆலை; உண்மையான ஆலையில் இன்னும் அளக்கப்படவில்லை."),
+    evidenceLinks: [link("Open Savings", "சேமிப்பு விவரம்", "/savings#mv-verified"), link("What is real here", "எது உண்மை", "/evidence#evidence-real")],
+  });
 
   if (ask === "savings_proof") {
     const pair = overview?.sec_comparison?.primary;
     if (!pair?.value || !pair.baseline_value) return null;
     const less = pct(1 - pair.value / pair.baseline_value);
     return {
+      ...perTonne(num(pair.baseline_value), num(pair.value), `−${less}`, pair.days),
       title: say("How a saving is counted", "சேமிப்பு எப்படிக் கணக்கிடப்படுகிறது"),
       summary: say(
         `We divide the site's electricity by tonnes of good castings, so making less never counts as a saving. It fell from ${num(pair.baseline_value)} to ${num(pair.value)} kWh a tonne, ${less} less, on ${num(pair.days)} days with every heat weighed.`,
@@ -739,6 +923,7 @@ export function directAnswer(
     const size = pct(Math.abs(change));
     const better = change < 0;
     return {
+      ...perTonne(was, now, `${better ? "−" : "+"}${size}`, pair.days),
       title: better ? say(`Better: ${size} less power for each good tonne`, `முன்னேற்றம்: நல்ல டன்னுக்கு ${size} குறைந்த மின்சாரம்`) : say(`Not better: ${size} more power for each good tonne`, `முன்னேற்றம் இல்லை: நல்ல டன்னுக்கு ${size} அதிக மின்சாரம்`),
       summary: say(
         `${better ? "Yes" : "No"}: each tonne of good castings now takes ${now} kWh, against ${was} before, which is ${size} ${better ? "less" : "more"}. That compares ${num(pair.days)} recent days with ${num(pair.baseline_days)} earlier ones on the simulated plant.`,
@@ -757,8 +942,8 @@ export function directAnswer(
       ? {
           title: say(`${machine}: ran when it was not needed`, `${machine}: தேவையில்லாதபோது ஓடியது`),
           summary: say(
-            `${cleanProse(f.title, "en")}, which wastes about ${rs(f.rs_per_month, false)} a month. ${typeof f.params.action === "string" ? f.params.action : ""}`.trim(),
-            `${cleanProse(f.title, "ta")}; மாதம் சுமார் ${rs(f.rs_per_month, false)} வீண். ${typeof f.params.action === "string" ? f.params.action : ""}`.trim(),
+            `${findingTitle(f, "en")}, which wastes about ${rs(f.rs_per_month, false)} a month. ${actionText(f, "en")}`,
+            `${findingTitle(f, "ta", machine)}; மாதம் சுமார் ${rs(f.rs_per_month, false)} வீண். ${actionText(f, "ta")}`,
           ),
         }
       : {
@@ -774,16 +959,91 @@ export function directAnswer(
       .sort((a, b) => b.rs_per_month - a.rs_per_month)[0];
     if (f) {
       const machine = channelDisplayName(f.channel, snap.plant, snap.overview, lang);
-      const title = cleanProse(f.title, lang);
+      const title = findingTitle(f, lang, machine);
       return {
         title: say(`Why ${machine.toLowerCase()} is flagged`, `${machine}: எச்சரிக்கைக்குக் காரணம்`),
         summary: say(
-          `It is flagged because of this reading: ${title}. ${cleanProse(f.body, lang)} That is about ${rs(f.rs_per_month, false)} a month.`,
-          `இந்த அளவீட்டால் எச்சரிக்கை: ${title}. ${cleanProse(f.body, lang)} மாதம் சுமார் ${rs(f.rs_per_month, false)}.`,
+          `It is flagged because of this reading: ${title}. ${findingBody(f, lang)} That is about ${rs(f.rs_per_month, false)} a month. ${actionText(f, lang)}`,
+          `இந்த அளவீட்டால் எச்சரிக்கை: ${title}. ${findingBody(f, lang)} மாதம் சுமார் ${rs(f.rs_per_month, false)}. ${actionText(f, lang)}`,
         ),
       };
     }
   }
+
+  /* ---------- Parts of the carbon figure, solar at night, a yes on the phone ---------- */
+
+  if (ask === "carbon_split") {
+    const c = snap.carbon?.data;
+    if (!c) return { missing: ["carbon"] };
+    const { total_t_co2_per_t: total, indirect_t_co2_per_t: grid, precursor_t_co2_per_t: iron, direct_t_co2_per_t: lpg, other_upstream_t_co2_per_t: alloys } = c;
+    if (total == null || grid == null || iron == null || lpg == null || alloys == null) return null;
+    const parts = [
+      { re: /\b(electric\w*|power|bijli|minsaram|scope (2|two))\b|மின்/, en: "Electricity", ta: "மின்சாரம்", v: grid },
+      { re: /\b(pig ?iron|kachcha loha)\b|பிக் ?அயர்ன்/, en: "Pig iron", ta: "பிக் அயர்ன்", v: iron },
+      { re: /\b(ferro ?\w*|alloys?|fesi\w*|magnesium)\b/, en: "Ferroalloys", ta: "ஃபெரோ அலாய்", v: alloys },
+      { re: /\b(lpg|gas|preheat\w*|scope (1|one)|direct|fuel)\b|எல்பிஜி|எரிவாயு/, en: "LPG for ladle heating", ta: "லேடில் சூடாக்கும் LPG", v: lpg },
+    ].sort((a, b) => b.v - a.v);
+    const value = (v: number) => `${num(v, 3)} t (${pct(v / total, v / total < 0.1 ? 1 : 0)})`;
+    const whole = say(`${num(total, 3)} tonnes of CO₂ for each tonne of good ${c.grade} castings`, `ஒரு டன் நல்ல ${c.grade} வார்ப்புக்கு ${num(total, 3)} டன் CO₂`);
+    const mix = c.charge_mix;
+    const scrapFree = mix?.ef_t_co2_per_t?.steel_scrap === 0;
+    const asked = parts.filter((p) => p.re.test(norm));
+    const first = /\bscrap\b|ஸ்கிராப்/.test(norm) && mix
+      ? say(
+          `The full footprint is ${whole}, with scrap in the mix. Steel scrap is ${pct(mix.shares.steel_scrap, 0)} of the charge${scrapFree ? " and adds nothing, because the worksheet counts scrap as zero carbon" : ""}.`,
+          `ஸ்கிராப் உட்பட மொத்தம் ${whole}. சார்ஜில் ஸ்கிராப் ${pct(mix.shares.steel_scrap, 0)}${scrapFree ? "; பணித்தாள் ஸ்கிராப்பை பூஜ்ஜிய கார்பனாகக் கணக்கிடுவதால் அது எதையும் சேர்க்காது" : ""}.`,
+        )
+      : /\bscope (3|three)\b/.test(norm)
+        ? say(`The full ${whole} is what your buyer would count as their Scope 3.`, `மொத்த அளவான ${whole}, உங்கள் வாங்குபவரின் Scope 3 கணக்கில் சேரும்.`)
+        : asked.length
+          ? say(`${asked.map((p) => `${p.en}: ${value(p.v)}`).join("; ")} of the full ${whole}.`, `${asked.map((p) => `${p.ta}: ${value(p.v)}`).join("; ")}. மொத்தம் ${whole}.`)
+          : say(`${parts[0].en} is the largest part, ${value(parts[0].v)}, then ${parts[1].en.toLowerCase()}, ${value(parts[1].v)}, of the full ${whole}.`, `பெரிய பங்கு ${parts[0].ta}: ${value(parts[0].v)}; அடுத்து ${parts[1].ta}: ${value(parts[1].v)}. மொத்தம் ${whole}.`);
+    return {
+      title: say(`Carbon by source (${c.grade})`, `கார்பன்: எதிலிருந்து எவ்வளவு (${c.grade})`),
+      summary: first,
+      bullets: [
+        say("For the foundry, LPG is Scope 1, electricity is Scope 2, and pig iron and ferroalloys are Scope 3. Transport and diesel are not in this figure.", "ஆலைக்கு LPG Scope 1, மின்சாரம் Scope 2, பிக் அயர்ன், ஃபெரோ அலாய் Scope 3. போக்குவரத்து, டீசல் இதில் இல்லை."),
+      ],
+      metrics: parts.map((p) => metric(p.en, p.ta, value(p.v), c.provenance)),
+      provenances: [c.provenance, "assumption"],
+      uncertainty: say("Simulated and unverified worksheet. The charge mix is an assumption until the plant's own charge sheet replaces it.", "சரிபார்க்கப்படாத மாதிரிப் பணித்தாள். ஆலையின் சார்ஜ் பதிவு வரும் வரை சார்ஜ் கலவை ஓர் அனுமானம்."),
+      evidenceLinks: [link("Open the carbon worksheet", "கார்பன் பணித்தாள்", "/carbon#carbon-passport")],
+    };
+  }
+
+  if (intent === "carbon_cbam" && !ask && /\b(customs|submit\w*|declar\w*|certif\w*|verif\w*|accredited|official|audit\w*|authorit\w*|send|importer|legal\w*|compliant)\b|சுங்க|சான்றித/.test(norm))
+    return {
+      title: say("Not ready for customs", "சுங்கத்திற்கு அனுப்பத் தயாராக இல்லை"),
+      summary: say(
+        "No, not as it is: this worksheet uses simulated data and nobody has verified it, so it is not a CBAM report. The EU importer makes the declaration, with your plant's own checked figures.",
+        "இப்படியே அனுப்ப முடியாது: இந்தப் பணித்தாள் மாதிரித் தரவைப் பயன்படுத்துகிறது; யாரும் சரிபார்க்கவில்லை. எனவே இது CBAM அறிக்கை அல்ல. உங்கள் ஆலையின் சரிபார்த்த எண்களுடன் EU இறக்குமதியாளரே அறிவிப்பைச் செய்வார்.",
+      ),
+    };
+
+  if (intent === "decarbonise_solar" && /\b(night|batter\w+|after dark|sunset|raat|iravu)\b|இரவு|பேட்டரி/.test(norm)) {
+    const sel = snap.renewables?.data?.selected;
+    if (!sel) return { missing: ["renewables"] };
+    return {
+      title: say("Solar does not cover the night", "சோலார் இரவுக்கு உதவாது"),
+      summary: say(
+        `No: solar panels make nothing after dark, and no battery is modelled here, so night power still comes from the grid. The modelled ${num(sel.kwp)} kWp roof saves ${rs(sel.saving_rs_yr)} a year from daytime use.`,
+        `இல்லை: இருட்டிய பின் சோலார் எதுவும் தராது; இங்கே பேட்டரி கணக்கிடப்படவில்லை. இரவு மின்சாரம் கிரிட்டிலிருந்தே வரும். மாடலில் ${num(sel.kwp)} kWp கூரை சோலார் பகல் பயன்பாட்டில் ஆண்டுக்கு ${rs(sel.saving_rs_yr)} சேமிக்கிறது.`,
+      ),
+    };
+  }
+
+  if (ask === "phone_yes")
+    return {
+      title: say("A yes starts nothing", "ஆம் என்பது எதையும் இயக்காது"),
+      summary: say(
+        "No. A yes on the phone is only a reply to advice, and nothing is sent to the furnace or any other machine. In the lab it only changes the start time in the simulated plan.",
+        "இல்லை. போனில் ஆம் என்பது ஆலோசனைக்கான பதில் மட்டுமே; ஃபர்னஸுக்கோ வேறு இயந்திரத்திற்கோ எதுவும் அனுப்பப்படாது. ஆய்வகத்தில் அது மாதிரித் திட்டத்தின் தொடக்க நேரத்தை மட்டுமே மாற்றும்.",
+      ),
+      bullets: [
+        say("In a plant, the crew starts and stops the furnace themselves, under the site procedure.", "ஆலையில் பணியாளர்களே ஆலை நடைமுறைப்படி ஃபர்னஸை இயக்கி நிறுத்துவார்கள்."),
+        say("A yes pressed by mistake moves no equipment either.", "தவறுதலாக ஆம் அழுத்தினாலும் எந்த இயந்திரமும் மாறாது."),
+      ],
+    };
 
   /* ---------- Leak check ---------- */
 
@@ -797,6 +1057,7 @@ export function directAnswer(
       summary: ask === "why_missed" ? `${missed} ${leakCheckLine(lang)}.` : `${leakCheckLine(lang)}. ${say("So it can only ask for an inspection, and it is not switched on in this app.", "எனவே அது ஆய்வைக் கேட்க மட்டுமே முடியும்; இந்தச் செயலியில் அது இயக்கப்படவில்லை.")}`,
       bullets: [
         ...(ask === "why_missed" ? [] : [missed]),
+        say("This tested leak finding on one compressor. It says nothing about furnace savings.", "இது ஒரு கம்பிரசரில் கசிவைக் கண்டறிவதை மட்டுமே சோதித்தது; ஃபர்னஸ் சேமிப்பைப் பற்றி எதுவும் நிரூபிக்கவில்லை."),
         say("The rule was fixed before the second test and was not changed after seeing the result.", "இரண்டாவது சோதனைக்கு முன்பே விதி பூட்டப்பட்டது; முடிவைப் பார்த்த பிறகு மாற்றப்படவில்லை."),
         say("The compressor finding in this app is a separate, simpler estimate from power readings. It also needs an inspection.", "இந்தச் செயலியில் உள்ள கம்பிரசர் எச்சரிக்கை மின் அளவீட்டிலிருந்து வரும் தனி, எளிய மதிப்பீடு. அதற்கும் நேரடி ஆய்வு தேவை."),
       ],
@@ -871,19 +1132,64 @@ export function directAnswer(
         ["If there is little to save, you stop there. If there is, meters and a read-only trial follow."],
         ["சேமிக்க அதிகம் இல்லை என்றால் அங்கேயே நிறுத்தலாம். இருந்தால் மீட்டர்களும் படிக்க மட்டுமான சோதனையும் தொடரும்."],
       ],
+      safe_limit: [
+        "UrjaLens can't set a safe limit", "பாதுகாப்பு வரம்பை UrjaLens சொல்ல முடியாது",
+        "I can't tell you what is safe: this model cannot set a safe holding time, temperature or any other limit. Follow your site procedure and ask the responsible supervisor.",
+        "எது பாதுகாப்பானது என்று என்னால் சொல்ல முடியாது: பாதுகாப்பான காத்திருப்பு நேரம், வெப்பநிலை அல்லது வேறு எந்த வரம்பையும் இந்த மாடல் நிர்ணயிக்க முடியாது. உங்கள் ஆலை நடைமுறையைப் பின்பற்றுங்கள்; பொறுப்பான மேற்பார்வையாளரைக் கேளுங்கள்.",
+        ["The furnace maker and the lining supplier set the real limits for your furnace.", "Holding figures in UrjaLens are about energy cost only, never about safety."],
+        ["உங்கள் ஃபர்னஸின் உண்மையான வரம்புகளை அதன் தயாரிப்பாளரும் லைனிங் வழங்குநரும் நிர்ணயிப்பார்கள்.", "UrjaLens காட்டும் ஹோல்டிங் எண்கள் மின் செலவைப் பற்றியவை மட்டுமே; பாதுகாப்பைப் பற்றியவை அல்ல."],
+      ],
+      typed_text: [
+        "Your question stays in this browser", "உங்கள் கேள்வி இந்த உலாவியிலேயே இருக்கும்",
+        "What you type is answered inside this browser: it is not sent anywhere and not saved. Reload the page and it is gone.",
+        "இந்த உலாவிக்குள்ளேயே பதில் கிடைக்கிறது: நீங்கள் எழுதும் கேள்வி எங்கும் அனுப்பப்படாது, சேமிக்கப்படாது. பக்கத்தை மீண்டும் ஏற்றினால் அது மறைந்துவிடும்.",
+        ["The voice logger uses your browser's own speech service, which may send the sound to the browser's maker. UrjaLens keeps no audio.", "A heat log you choose to send to the WhatsApp simulator does go to the UrjaLens server."],
+        ["குரல் பதிவு உங்கள் உலாவியின் சொந்தக் குரல் சேவையைப் பயன்படுத்துகிறது; அது ஒலியை உலாவி நிறுவனத்திற்கு அனுப்பலாம். UrjaLens ஒலியை வைத்திருக்காது.", "வாட்ஸ்அப் சிமுலேட்டருக்கு நீங்கள் அனுப்பும் ஹீட் பதிவு UrjaLens சர்வருக்குச் செல்லும்."],
+      ],
+      no_reply: [
+        "No reply means no change", "பதில் இல்லை என்றால் மாற்றம் இல்லை",
+        "Nothing moves by itself: without a reply, the heat starts as planned and no saving is counted.",
+        "தானாக எதுவும் மாறாது: பதில் இல்லை என்றால் ஹீட் திட்டமிட்ட நேரத்திலேயே தொடங்கும்; சேமிப்பு எதுவும் கணக்கில் சேராது.",
+        ["Real supervisors have not tried it yet. A pilot would measure how often they reply."],
+        ["உண்மையான மேற்பார்வையாளர்கள் இன்னும் இதை முயற்சிக்கவில்லை. எத்தனை முறை பதிலளிக்கிறார்கள் என்பதைக் கள சோதனை அளக்கும்."],
+      ],
+      whatsapp_real: [
+        "No real WhatsApp messages", "உண்மையான வாட்ஸ்அப் செய்தி இல்லை",
+        "No. The WhatsApp screen here is a simulator, and nothing goes to a real WhatsApp number.",
+        "இல்லை. இங்குள்ள வாட்ஸ்அப் திரை ஒரு சிமுலேட்டர்; உண்மையான வாட்ஸ்அப் எண்ணுக்கு எதுவும் போகாது.",
+        ["To see the warning on your own phone, open this site's phone page with the room code from the lab. It needs no phone number."],
+        ["எச்சரிக்கையை உங்கள் போனில் பார்க்க, ஆய்வகம் தரும் அறைக் குறியீட்டுடன் இந்தத் தளத்தின் போன் பக்கத்தைத் திறக்கவும். போன் எண் தேவையில்லை."],
+      ],
+      offline: [
+        "If the internet drops", "இணையம் துண்டித்தால்",
+        "What is already open keeps working: the lab and this Advisor run in your browser on figures already loaded. The phone link stops until it is back, so reply on the lab screen.",
+        "ஏற்கனவே திறந்திருப்பது தொடர்ந்து வேலை செய்யும்: ஆய்வகமும் இந்த ஆலோசகரும் ஏற்றப்பட்ட எண்களுடன் உங்கள் உலாவியில் இயங்குகின்றன. இணைப்பு திரும்பும் வரை போன் இணைப்பு நிற்கும்; ஆய்வகத் திரையிலேயே பதிலளிக்கலாம்.",
+        ["Opening or reloading a page, the WhatsApp simulator and new heat plans need the internet.", "For a plant, the gateway is built to store readings and send them later. That has only been tested on an emulated meter."],
+        ["பக்கத்தைத் திறக்க அல்லது மீண்டும் ஏற்ற, வாட்ஸ்அப் சிமுலேட்டர், புதிய ஹீட் திட்டம் ஆகியவற்றுக்கு இணையம் தேவை.", "ஆலையில், கேட்வே அளவீடுகளைச் சேமித்து பின்னர் அனுப்பும்படி உருவாக்கப்பட்டது. இது மாதிரி மீட்டரில் மட்டுமே சோதிக்கப்பட்டது."],
+      ],
     };
+    // The same topic, asked about its other half.
+    const voice = texts.typed_text;
+    if (/\b(voice|audio|mic|microphone|recording|awaaz|kural)\b|குரல்|ஒலி/.test(norm))
+      texts.typed_text = ["The voice logger keeps no audio", "குரல் பதிவில் ஒலி சேமிக்கப்படாது", voice[4][0], voice[5][0], [voice[2], voice[4][1]], [voice[3], voice[5][1]]];
     const pick = texts[ask ?? ""];
     if (!pick) return null;
+    const lead =
+      ask === "schneider" && /\b(compet\w+|rivals?|alternatives?|similar|other (products?|tools?|vendors?|software|systems?))\b|போட்டி/.test(norm)
+        ? say("I hold no comparison with named rival products. ", "பெயர் குறிப்பிட்ட போட்டித் தயாரிப்புகளுடன் ஒப்பீடு இங்கே இல்லை. ")
+        : ask === "no_app" && /smart ?phone|\b(basic|feature|button|keypad|old|simple) (phone|mobile)|ஸ்மார்ட் ?போன்|சாதாரண (போன்|மொபைல்)/.test(norm)
+          ? say("The supervisor needs a phone that runs WhatsApp; the furnace operator needs nothing. ", "மேற்பார்வையாளருக்கு வாட்ஸ்அப் இயங்கும் போன் தேவை; ஃபர்னஸ் இயக்குபவருக்கு எதுவும் தேவையில்லை. ")
+          : "";
     return {
       title: say(pick[0], pick[1]),
-      summary: say(pick[2], pick[3]),
+      summary: lead + say(pick[2], pick[3]),
       bullets: ta ? pick[5] : pick[4],
       metrics: [],
       provenances: ["assumption"],
       uncertainty: say("UrjaLens is a prototype shown on a simulated foundry.", "UrjaLens ஒரு முன்மாதிரி; மாதிரி ஆலையில் காட்டப்படுகிறது."),
       evidenceLinks: ask === "how_to_start"
         ? [link("Try it on a meter file", "மீட்டர் கோப்பில் முயற்சிக்க", "/xray"), link("What it costs", "செலவு", "/impact")]
-        : ask === "no_app" || ask === "lining"
+        : ["no_app", "lining", "no_reply", "whatsapp_real", "offline"].includes(ask ?? "")
           ? [link("Run the shift yourself", "ஷிஃப்டை நீங்களே இயக்குங்கள்", "/lab"), link("See the evidence", "சான்றைப் பார்", "/evidence")]
           : [link("See the evidence", "சான்றைப் பார்", "/evidence#evidence-real")],
     };

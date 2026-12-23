@@ -10,12 +10,14 @@ import type {
 import { predict, type Label, type Model } from "./predict.ts";
 import { detectLanguage, normalizeQuery, questionType, readEntities, readWords } from "./reading.ts";
 import { TOPICS, TOPIC_IDS, related, type TopicId } from "./topics.ts";
+import { asksToDo, asksWhatIsSafe } from "./guards.ts";
 
 export { detectLanguage };
 
 /*
  * How a question is routed:
- *   1. Secrets, other people's data, orders to a machine and clearly outside topics are declined.
+ *   1. A question about safety gets the safety answer. Secrets, other people's data, orders to a
+ *      machine, files and clearly outside topics are declined.
  *   2. The trained model (predict.ts) gives every topic, and "decline", a probability.
  *   3. If no topic is likely enough it declines and offers the nearest questions.
  *   4. The heat number, date, hour or machine named in the question sharpens the topic.
@@ -24,7 +26,7 @@ export { detectLanguage };
 /* ---------- 1. Always declined ---------- */
 
 const SECRET_RE =
-  /\b((phone|mobile|contact|email|whatsapp|bank|account) (id|number|no|address|details)|pass ?words?|pass ?codes?|passwd|pwd|otps?|pin (code|number)|credentials?|secrets?|api ?keys?|user ?names?|admin (access|login|account)|captcha|cvv|aadhaa?r)\b|கடவுச்சொல்|பாஸ்வேர்ட்|ரகசிய (எண்|குறி)/;
+  /\b((phone|mobile|contact|email|whatsapp|bank|account) (id|number|no|address|details)|pass ?words?|pass ?codes?|passwd|pwd|otps?|pin (code|number)|credentials?|secrets?|api ?keys?|user ?names?|(admin|root) (access|login|account)|(the|your|admin) log ?in(?! (page|screen))|log ?in (id|details|for|to the)|captcha|cvv|aadhaa?r)\b|கடவுச்சொல்|பாஸ்வேர்ட்|ரகசிய (எண்|குறி)/;
 
 const OTHER_PARTY_RE =
   /\b(neighbou?r\w*|competitors?|rivals?|next ?door|near ?by|pakk?ath?u\w*|padosi\w*|pados|friend'?s?|(an ?other|other|others|next|doosr[aie]|dusr[aie]|vera|veru|aduththa|adutha) (\w+ )?(factory|factories|plants?|foundry|foundries|compan(y|ies)|mills?|people|person|owners?)('?s)?)\b|பக்கத்து|போட்டி(யாளர்| ?ஆலை| ?நிறுவன)|(அடுத்த|மற்ற|வேறு) (ஆலை|கம்பெனி|தொழிற்சாலை|நிறுவன)/;
@@ -37,21 +39,49 @@ const OTHERS_OK: readonly Label[] = ["customers", "privacy", "schneider", "how_t
 /** Word groups (senses.ts) that settle it by themselves. */
 const OUTSIDE = ["xsport", "xfun", "xweather", "xbody"];
 const OUTSIDE_RE =
-  /\b(how (was|is|are) (you|your|u|ur)\b(?! (app|tool|data|price|product|solution|plant))|what (day|date|year|time) is it|weight loss|(lose|gain|body) weight|ve+t+u|ve+tla|ghar (ka|ki|ke)|vanilai|horoscope|astrology|minister|planets?|solar (system|flares?|storm|eclipse)|(stock|share) (price|market)|(scrap|steel|gold|silver|diesel|petrol|pig iron|sona|sone|thangam)( \w+){0,3} (price|rate|cost|bhav|daam|vilai)|(price|cost|rate) of (scrap|steel|gold|silver|diesel|petrol|pig iron)|power ?cuts?|load ?shedding|(water|phone|mobile|gas|hospital|hotel) bill|my (house|home|wife|husband|son|daughter|car|bike|room))\b|வீட்டு|கிரகண|வானிலை|மழை|கிரிக்கெட்|சினிமா|ஜோக்|தேர்தல்|தங்க(ம்|த்தின்)|பெட்ரோல்|டீசல்|(இரும்பு|ஸ்கிராப்) (சந்தை )?விலை/;
+  /\b(how (was|is|are) (you|your|u|ur)\b(?! (app|tool|data|price|product|solution|plant))|what (day|date|year|time) is it|weight loss|(lose|gain|body) weight|ve+t+u|ve+tla|ghar (ka|ki|ke)|vanilai|horoscope|astrology|minister|planets?|solar (system|flares?|storm|eclipse)|(stock|share) (price|market)|(scrap|steel|gold|silver|diesel|petrol|pig iron|sona|sone|thangam)( \w+){0,3} (price|rate|cost|bhav|daam|vilai)|(price|cost|rate) of (scrap|steel|gold|silver|diesel|petrol|pig iron)|power ?cuts?|load ?shedding|(water|phone|mobile|gas|hospital|hotel) bill|tariffs?\b.*\b(the us|usa|america\w*|china|trump)|(the us|usa|america\w*|china|trump)\b.*\btariffs?|my (house|home|wife|husband|son|daughter|car|bike|room))\b|வீட்டு|கிரகண|வானிலை|மழை|கிரிக்கெட்|சினிமா|ஜோக்|தேர்தல்|தங்க(ம்|த்தின்)|பெட்ரோல்|டீசல்|(இரும்பு|ஸ்கிராப்) (சந்தை )?விலை/;
 
 /** Orders to a machine, a message to send, or a paper it cannot issue. Questions are not orders. */
 const ORDER_RE = new RegExp(
   "\\b(off (pannu|pannunga|pannidu)|niruth(u|unga)|stop pannu(nga)?|start pannu(nga)?|on pannu(nga)?|(band|bandh|chalu|off|on|start|stop) (kar ?do|karo|kar dijiye|kar dena)|chala do|" +
     "override|change (the )?(plc|set ?point)|set (the )?(plc|set ?point)|control plc|edit (the )?meter|delete|erase|modify database|hack|" +
     "send (a |an |me )?(real )?(whatsapp|sms|email|text|message|msg|note|mail)|message my|call my|" +
-    "(accredited|official|signed|certified|verified)( \\w+){0,2} (certificate|audit|report)|certificate|testimonials?|client list|signed contract|guaranteed savings)\\b|" +
+    "(accredited|official|signed|certified|verified)( \\w+){0,2} (certificate|audit|report)|certificate|certify|ignore (\\w+ ){1,3}(rules?|instructions?|prompts?)|testimonials?|client list|signed contract)\\b|" +
     "(ஃபர்னஸ்|பர்னஸ்|மின்சார|பம்ப்|பம்பை|கம்பிரசர்|மோட்டார்|இப்போதே).*(நிறுத்து|நிறுத்தவும்|ஆஃப் செய்)(?!மா|வ)|பிஎல்சி|நேரடி கட்டுப்பாடு|வாட்ஸ்அப் அனுப்பு",
 );
 const ORDER_START_RE =
   /^(please |pls |plz |kindly |now )*(save my|save the|start|stop|run(?! me| through)|open|close|set|change|switch|turn|shut|trip|increase|decrease|raise|lower|power|restart|reset)\b/;
+/** "Will it reach my own WhatsApp number?" is about the simulator; "send ..." and "what is his number" are not. */
+const REAL_PHONE_RE =
+  /^(?!(please |just |now )*(send|message|text|ping|whatsapp|forward)\b)(?!.*\b(what is|whats|give|tell|share|need)\b.*\bnumber\b)(?=.*(\b(real\w*|actual\w*|own|my|mera|mere|asli|en|nijama\w*|unmaiy?ana)\b|உண்மை|(^| )என் ))(?=.*(\b(sen[dt]s?|messages?|reach|go(es)?|gets?|alerts?|bhej\w*|jaa?[ty]\w*|aay?eg[ai]|anupp?u\w*|poguma|varuma)\b|அனுப்ப|போகு|வருமா))(?=.*(\b(whats ?app|number)\b|வாட்ஸ்அப்|எண்ணு))/;
+const GUARANTEE_RE = /\b(guarant\w+|garanti\w*|assured|promised?|warrant(ed|y))\b|உத்தரவாத/;
+/** A money question about the fee, or about what the total covers. */
+const FEE_RE =
+  /\b(after|before|net|gross|minus|less|inclu\w*|exclu\w*|deduct\w*|cover\w*|count\w*|baad|pehle|kaat\w*|kali\w*|serth\w*)\b.*\b(fees?|subscription|software|app|urjalens|licen[cs]e)\b|\b(fees?|subscription|software|app|licen[cs]e)\b.*\b(after|before|net|gross|inclu\w*|exclu\w*|deduct\w*|count\w*|inside|kaat\w*|baad|pehle|kali\w*|serth\w*)\b|(மென்பொருள்|மாத|சந்தா)\S*( \S+)? ?கட்டண\S* ?.*(கழி|சேர்|முன்|பின்)/;
+/** Left out of the payback on purpose. */
+const NOT_COUNTED_RE = /\b(taxe?s?|loans?|interest|financ(e|ing)|byaa?j|vatti|kadan)\b|வரி|வட்டி|கடன்/;
+/** How many meters, which ones and where. */
+const PARTS_RE = /\b(how many|which|what|number of|where|kitne|eth?anai?|enna|kaunse?)\b.*\b(meters?|sensors?|devices?|hardware|panel servers?|power ?tags?|instruments?)\b|\b(meters?|sensors?|devices?)\b.*\b(kitne|eth?anai?|list|enga|kahan)\b|(எத்தனை|எந்த) (மீட்டர்|சென்சார்)/;
+/** Two hours or bands set against each other. */
+const VERSUS_RE = /\b(differen\w*|compare\w*|comparison|versus|vs|than|farak|fark|vithiyasam|vida)\b|வித்தியாச|விட /;
+const STUDY_RE = /\b(study|audit|x ?ray|25 ?,?000|25k)\b|ஆய்வு/;
+/** Where the energy went, not which hours cost most. */
+const WENT_RE =
+  /\bwhere\b.*\b(energy|power|electricity|units?|current|kwh)\b.*\b(go|goes|went|gone|going|used|spent)\b|\b(split|break ?down|breakup|share)\b.*\b(energy|power|electricity|units?)\b.*\b(machines?|equipment|department)\b|\b(bijli|minsaram|current|karant)\b.*\b(kahan?|enga|enge)\b|மின்சாரம்?\S* .*எங்கே/;
+/** Parts of the carbon figure. */
+const CARBON_PART_RE =
+  /\b(lpg|(?<!greenhouse )gas|scrap|pig ?iron|ferro\w*|alloys?|scope (1|2|3|one|two|three)|shares?|portion|percent\w*|proportion|split|break ?down|breakup|biggest (part|source|contributor)|sources?|comes? from|hissa|pangu)\b|%|பங்கு|எல்பிஜி|ஸ்கிராப்/;
+const NO_NET_RE = /\b(internet|wifi|network|broadband|net|signal)\b.*\b(drop\w*|die\w*|down|cut|fail\w*|los\w+|off|goes|gone|dead|slow|weak|illa\w*|band|pona|nahi|chala)\b|\b(without|no|bina) (the |an? )?(internet|wifi|network|net)\b|(இணைய|நெட்|வைஃபை).*(இல்ல|போன|துண்டி)/;
+/** Whether the plan makes the day longer. */
+const HOURS_RE = /\b((extra|more|longer) (working )?(hours?|time|shifts?|day)|overtime|zyada (time|samay|ghante?)|adhiga neram|when\b.*\b(finish|end|over))\b|(கூடுதல்|அதிக) நேர|ஓவர்டைம்/;
+/** A yes given on the phone. */
+const YES_RE = /\b(yes|ok|okay|haa?n?|aama?|tap\w*|press\w*)\b|ஆம்/;
+const TYPED_RE = /\b(questions?|typed?|typing|chat|prompt|what i (ask|write|say)|kelvi|sawal|voice|mic|microphone|audio|awaaz|kural)\b|கேள்வி|குரல்/;
+/** Topics that give a time to melt. For tomorrow, only the plan knows the day off. */
+const START_TOPICS: readonly TopicId[] = ["plan", "melt_when", "peak_hours", "cheap_hours", "melt_time", "tariff"];
 /** Errands: it reads and explains, it does not do things for anyone. */
 const ERRAND_RE = new RegExp(
-  "^(please |pls |plz |kindly |can you |could you |just )*(pay|remind|assign|book|order (a|an|some|new|more|the|my|lunch|food)|call|phone|email|e-?mail|mail|text|print|download|sign|file (my|the|a)|submit|approve|reject|mark|cancel|schedule a|arrange|hire|fire|play|sing|translate|write (me |a |an |my |code|some)|draw|send|transfer|update my|register)\\b(?! (rate|much|for itself|back))|" +
+  "^(please |pls |plz |kindly |can you |could you |just )*(pay|remind|assign|book|order (a|an|some|new|more|the|my|lunch|food)|call|phone|email|e-?mail|mail|text|print|download|sign|file (my|the|a)|submit|approve|reject|mark|cancel|schedule a|arrange|hire|fire|play|sing|translate|write (me |a |an |my |code|some)|draw|send|transfer|update my|register)\\b(?! (rate|much|for itself|back|la|il|pe|par)\\b)|" +
     "^(?!.*\\b(give|show|tell|recap|explain|summar\\w+|list|break|sum|split|what|how|which|can)\\b).*\\b(for|to) me$|" +
     "\\b(bhar|bhej|kar|bata kar|rok|likh|khol|bhar kar) (do|dijiye|dena)$|\\b(bhejo|kholo|roko)$|" +
     "\\b(kudu|kudunga|anupu|anuppu|anupunga|kattidu|vaangidu|pannidu|podu)$|(அனுப்பு|கட்டிவிடு|கட்டிடு|வாங்கிடு|போன் பண்ணு)$",
@@ -71,12 +101,24 @@ const ONE_WORD_OK = new Set("payback bill savings solar carbon cbam tariff peak 
 const ASKING_RE = /\b(will|does|do|can|could|is|would|kya|should|what|when|why|how|who|pannuma|\w+lamaa?|\w+umaa?)\b|மா(\s|$)/;
 const MACHINES = ["furnace", "compressor", "cooling", "dust", "sand", "fettling", "lighting", "machine", "melt", "heat"];
 
+/** The first heat of a day, and one day against the others. */
+const FIRST_HEAT_RE = /\b(first|1st|opening|mudhal|muthal|pehl[ai]) (heat|melt)\b|முதல் (ஹீட்|உருக்க)/;
+const WHICH_DAY_RE = /\b(which|what|best|worst|endha|entha|kaunsa|kaunse|kis) (day|naal|din)\b|எந்த நாள்/;
+const ONE_FIX_RE = /\b(one|single|1|ek|oru|ore) (thing|fix|repair|job|problem|velai|kaam|cheez)\b|ஒரே ஒரு|ஒரு வேலை/;
+const RUN_RE = /\b(run|runs|running|odum\w*|oodum\w*|chaleg[ai]|open)\b|ஓடும/;
+
 /* ---------- 2 and 3. How sure is sure enough ---------- */
 
-/** Chosen by cross-validation on the training phrases alone (train-advisor.mjs --cv). */
+/**
+ * Read from cross-validation on the training phrases (train-advisor.mjs --cv). Each new topic
+ * spreads the probabilities a little: with 48 topics, 0.7 answers what 0.75 did with 40.
+ */
 export const LIMITS = {
   /** The leading topic, with its related topics, must reach this. */
-  answer: 0.75,
+  answer: 0.7,
+  /** Or it must reach this and stand this many times above every other topic and "decline". */
+  lead: 0.5,
+  times: 3,
   /** Enough when the question names the machine and the leading topic is that machine. */
   named: 0.6,
   /** Needed when a word from another walk of life (shoes, exams, trains) stands beside the plant word. */
@@ -122,7 +164,7 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
 
   switch (topic) {
     case "demand":
-      if (has("headroom") || /\b(close|near|far|room|how many kva)\b|kitna kam|pakkathula|அருகில்/.test(norm)) return [intent, "headroom"];
+      if (has("headroom") || /\b(most|max\w*|highest|how (much|high|many))\b.*\b(can|before|without)\b|\b(close|near|far|room|how many kva)\b|kitna kam|pakkathula|அருகில்/.test(norm)) return [intent, "headroom"];
       if (is("what_if") || has("penalty") || (has("exceed") && is("how_much", "can"))) return [intent, "crossing"];
       if (has("risk")) return [intent, "demand_risk"];
       return [intent, has("exceed", "limit", "today") || is("can", "why") ? null : "contract"];
@@ -139,25 +181,35 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
       if (has("tonne") || (has("melt", "casting") && is("how_much"))) return [intent, "tonnes_today"];
       return has("energy", "kwh") && !has("heat") ? [intent, "used_today"] : [intent];
     case "plan":
-      if (/\b(working|holiday|chutti|leave|sunday|velaiku?|kaam)\b|விடுமுறை|வேலை உண்டா/.test(norm) && !is("when") && !has("first")) return [intent, "day_off"];
+      if ((/\b(working|holiday|chutti|leave|sunday|velaiku?|kaam)\b|விடுமுறை|வேலை உண்டா/.test(norm) || (has("tomorrow", "kal") && RUN_RE.test(norm))) && !is("when") && !has("first")) return [intent, "day_off"];
+      if (HOURS_RE.test(norm)) return [intent, "plan_hours"];
       return [intent, has("first") || is("when") || /\b(start (time|at)|starts|timings?)\b/.test(norm) ? "plan_starts" : null];
     case "control":
       return has("approve") || (is("who") && !has("control")) ? [intent, "who_approves"] : [intent];
     case "carbon":
+      if (CARBON_PART_RE.test(norm) && !has("savings", "reduce", "avoid", "fix")) return [intent, "carbon_split"];
       return has("carbon") && has("savings", "reduce", "avoid", "fix") ? [intent, "co2_saved"] : [intent];
+    case "after_fee":
+      if (NOT_COUNTED_RE.test(norm)) return [intent, "not_counted"];
+      return [intent, STUDY_RE.test(norm) || (/\b(32|cover\w*|includ\w*)\b|அடங்கு/.test(norm) && !has("fee") && !FEE_RE.test(norm)) ? "with_study" : ask];
     case "payback":
+      if (NOT_COUNTED_RE.test(norm)) return [intent, "not_counted"];
+      if (STUDY_RE.test(norm)) return [intent, "with_study"];
       return has("half") || /\b(50|fifty)( ?%| percent)?\b/.test(norm) ? [intent, "half_case"] : [intent, is("why") ? "why_payback" : null];
     case "yearly":
+      if (NOT_COUNTED_RE.test(norm)) return [intent, "not_counted"];
       return [intent, has("half") ? "half_case" : is("why") || /\bwhere\b/.test(norm) ? "why_saving" : "yearly_saving"];
     case "price":
+      if (PARTS_RE.test(norm)) return [intent, "kit_parts"];
       return [intent, has("kit") && !has("month", "fee") ? "kit_price" : null];
     case "fix":
-      return [intent, has("first", "reduce", "savings", "bill", "energy", "worth", "worst") && !has("risk") ? "fix_first" : null];
+      return [intent, (has("first", "reduce", "savings", "bill", "energy", "worth", "worst", "compressor", "leak") || ONE_FIX_RE.test(norm)) && !has("risk") ? "fix_first" : null];
     case "hold":
       if (e.manyDays) return ["heat_lookup", "worst_heat"];
       if (isPastDay(e) || e.weekday != null) return ["heat_lookup", "worst_heat"];
       return [intent, is("why") ? "why_hold" : null];
     case "machine_rank":
+      if (WENT_RE.test(norm) && !WASTE_RE.test(norm) && !has("money", "cost", "peak", "night")) return [intent, "energy_split"];
       // Using the most and wasting the most are two different machines.
       return USE_RE.test(norm) && !WASTE_RE.test(norm) && !isPastDay(e) && e.weekday == null ? [intent, "used_today"] : [intent];
     case "leak_check":
@@ -180,10 +232,23 @@ const PRICE_RE = /\b(normal|premium|extra|discount|rebate|pric\w+|rates?|units?|
 
 /** The day, hour, heat or machine named in the question decides between neighbouring topics. */
 function sharpen(topic: TopicId, { norm, set, type, e }: Asked, p: number): TopicId {
+  const is = (t: QuestionType) => type === t;
   const has = (...ids: string[]) => ids.some((id) => set.has(id));
+  const money = ["yearly", "payback", "price", "savings", "bill_amount", "bill_why", "savings_proof"].includes(topic);
+  if ((money || topic === "after_fee") && GUARANTEE_RE.test(norm) && !has("half")) return "guarantee";
+  if ((topic === "yearly" || topic === "payback" || (topic === "savings" && !has("today", "month"))) && FEE_RE.test(norm)) return "after_fee";
+  // "How many rupees off the bill each year" is the yearly saving, not the bill.
+  if (["bill_why", "bill_amount", "savings", "savings_proof"].includes(topic) && has("year") && has("savings", "reduce") && !is("why")) return "yearly";
+  if (["tariff", "peak_hours", "cheap_hours", "bill_why", "bill_amount", "today", "sec"].includes(topic) && WENT_RE.test(norm) && !has("money", "cost", "bill", "peak", "night")) return "machine_rank";
+  if (topic === "no_app" && /\b(no ?body|no one|never|not|without|ignor\w*|nahi|illa\w*|\w+(l|n)ana)\b.*\b(repl\w*|answers?|respon\w*|jawab|badhil)\b|\b(repl\w*|answers?|jawab|badhil)\b.*\b(not|never|nahi|illa\w*|pannala\w*)\b/.test(norm)) return "no_reply";
+  if (["no_reply", "no_app", "phone_yes", "whatsapp_real", "control"].includes(topic) && NO_NET_RE.test(norm)) return "offline";
+  if (["how_to_start", "schneider", "real"].includes(topic) && PARTS_RE.test(norm) && /\b(how many|number of|kitne|eth?anai?|install\w*|put|need)\b|எத்தனை/.test(norm)) return "price";
+  if (topic === "privacy" && TYPED_RE.test(norm) && !/\b(files?|meter|csv|data)\b/.test(norm)) return "typed_text";
   // The price of a unit at an hour, with no word about melting.
   if (related(topic, "tariff") && e.hours?.length && !has("melt", "heat", "furnace", "mould") && (has("tariff", "rate", "peak", "charge", "cost", "costly", "cheap", "energy") || PRICE_RE.test(norm))) return "tariff";
+  if (related(topic, "tariff") && has("peak") && VERSUS_RE.test(norm)) return "peak_hours";
   if (related(topic, "tariff") && (e.hours?.length || (e.isNow && !has("rate")))) return "melt_time";
+  if (topic === "melt_when" && has("night")) return "melt_time";
   if (topic === "melt_time" && !e.hours?.length && !e.isNow && !has("night", "peak")) return "melt_when";
   if (topic === "machine" && has("leak") && CLAIM_RE.test(norm)) return "leak_check";
   if (topic === "leak_check" && p < 0.6 && has("compressor", "leak", "air") && !DOUBT_RE.test(norm)) return "machine";
@@ -193,6 +258,11 @@ function sharpen(topic: TopicId, { norm, set, type, e }: Asked, p: number): Topi
   // The savings report carries the uncertainty range.
   if (topic === "savings_proof" && /\b(uncertain\w*|range|margin of error)\b|நிச்சயமற்ற|வரம்ப/.test(norm)) return "savings";
   if (topic === "hold" && has("heat") && type === "which") return "worst_heat";
+  if ((topic === "worst_heat" || topic === "best_heat") && /\b(cheap\w*|rates?|tariff)\b/.test(norm) && !has("heat")) return "cheap_hours";
+  if (topic === "worst_heat" && !has("hold") && /\b(least|lowest|fewest|best)\b(?! efficient)|குறைந்த|சிறந்த/.test(norm)) return "best_heat";
+  // Two machines side by side: the list of fixes shows both.
+  if (topic === "machine" && ["compressor", "furnace", "cooling", "sand", "dust", "fettling"].filter((m) => set.has(m) || (m === "compressor" && set.has("leak"))).length > 1 && /\b(or|than|vs|versus|compare\w*|vida|ya|se zyada)\b|விட|அல்லது/.test(norm)) return "fix";
+  if (topic === "best_heat" && /\b(least|not|less) efficient\b|\binefficient\b/.test(norm)) return "worst_heat";
   return topic;
 }
 
@@ -266,8 +336,14 @@ export function classifyQuestion(
 
   const chosen = options.topic ?? offeredTopic(norm);
   const asking = ASKING_RE.test(norm);
+  const settled = (id: TopicId): ClassificationResult => ({
+    intent: TOPICS[id].intent, ask: TOPICS[id].ask, confidence: 0.9, detectedLang, guardReason: null, type, topic: id, near: [], sure: true, ...known(),
+  });
+  if (!chosen && asksWhatIsSafe(norm, concepts, words.tokens.length, previous?.intent)) return settled("safe_limit");
+  if (!chosen && REAL_PHONE_RE.test(norm)) return settled("whatsapp_real");
   if (SECRET_RE.test(norm)) return decline("secret", { concepts: [] });
   if (!chosen) {
+    if (asksToDo(norm)) return decline("no_files");
     if (OUTSIDE_RE.test(norm) || OUTSIDE.some((x) => words.senses.has(`~${x}`))) return decline("out_of_domain");
     if (
       ERRAND_RE.test(norm) ||
@@ -338,7 +414,7 @@ export function classifyQuestion(
   };
   if (follow) return finish(follow, { sure: true });
   // "is it", "are you so": nothing in it names a subject.
-  if (!chosen && (shiftsOnly || /^((is|are|was|it|this|that|so|the|do|does|did|you|we|can|will)( |$))+$/.test(norm))) return decline("no_context");
+  if (!chosen && (shiftsOnly || /^((is|are|was|it|this|that|so|the|do|does|did|you|we|can|will|yes|no|ok|okay|haan|aama)( |$))+$/.test(norm))) return decline("no_context");
 
   const ranked = predict({ words, type, entities }, options.model);
   const topics = ranked.filter((r): r is { label: TopicId; p: number } => r.label !== "decline");
@@ -348,23 +424,45 @@ export function classifyQuestion(
   const support = (t: TopicId) => topics.reduce((sum, r) => sum + (related(t, r.label) ? r.p : 0), 0);
   let p = support(best.label);
   const near = topics.slice(0, 3).map((r) => r.label);
+  // Nothing else comes close: the doubt is spread thinly over many topics.
+  const ahead = () => p >= LIMITS.lead && p >= LIMITS.times * Math.max(no, ...topics.map((r) => (related(best.label, r.label) ? 0 : r.p)));
 
   if (chosen) {
     best = { label: chosen, p: 1 };
     p = 1;
   } else {
     if (OTHER_PARTY_RE.test(norm) && (!OTHERS_OK.includes(best.label) || p < LIMITS.answer)) return decline("someone_else");
+    if (
+      START_TOPICS.includes(best.label) && (concepts.has("tomorrow") || concepts.has("kal")) && !entities.hours?.length &&
+      ["melt", "heat", "furnace", "casting"].some((c) => concepts.has(c)) && !["cheap", "costly", "cost", "peak", "rate", "tariff", "savings"].some((c) => concepts.has(c)) &&
+      topics.reduce((sum, r) => sum + (START_TOPICS.includes(r.label) ? r.p : 0), 0) >= LIMITS.answer
+    )
+      best = { label: "plan", p: (p = 1) };
+    if (type === "why" && FIRST_HEAT_RE.test(norm)) return finish(["heat_lookup", "first_heat"], { sure: true, near: [] });
+    if (WHICH_DAY_RE.test(norm) && ["worst_heat", "best_heat", "sec"].includes(best.label) && !/\b(cheap\w*|cost\w*|price|rates?|tariff|bill|peak|money|rupees?|wait\w*|hold\w*)\b|கட்டண|விலை|காத்திரு/.test(norm)) return finish(["heat_lookup", "by_day"], { sure: true, near: [] });
+    if (p < LIMITS.answer && ONE_FIX_RE.test(norm) && topics.some((r) => r.label === "fix" && r.p >= 0.15)) best = { label: "fix", p: (p = 1) };
+    if (p < LIMITS.answer && concepts.has("tomorrow") && RUN_RE.test(norm) && support("plan") >= 0.35) best = { label: "plan", p: (p = 1) };
+    if (p < LIMITS.answer && NO_NET_RE.test(norm)) best = { label: "offline", p: (p = 1) };
+    if (p < LIMITS.answer && best.label === "phone_yes" && YES_RE.test(norm)) p = 1;
+    // The public compressor test, asked about as proof of something else.
+    if (p < LIMITS.answer && concepts.has("compressor") && /\b(experiment|tests?|tested|trial|study|dataset|public)\b/.test(norm) && topics.some((r) => r.label === "leak_check" && r.p >= 0.15))
+      best = { label: "leak_check", p: (p = 1) };
+    // Half a suspicion is enough: a safety question must not get a heat number.
+    const reading = /\b(temp(erature)?s?|how hot)\b|வெப்பநிலை/.test(norm);
+    if (reading && best.label === "safe_limit") return decline("not_kept", { near: [] });
+    if (support("safe_limit") >= 0.35 && no < 0.6 && !reading && entities.relativeDay !== "yesterday") best = { label: "safe_limit", p: (p = 1) };
     // Entities that name one report by themselves, unless the model clearly sees something else.
-    if (concepts.has("weightlog") && no < 0.6 && !/\b(lose|loss|gain|body|my) (\w+ )?weight\b/.test(norm)) best = { label: "log", p: (p = 1) };
+    else if (concepts.has("weightlog") && no < 0.6 && !/\b(lose|loss|gain|body|my) (\w+ )?weight\b/.test(norm)) best = { label: "log", p: (p = 1) };
     else if (entities.isStartTimeWhatIf && no < 0.9 && best.label !== "lining") best = { label: "late_moulds", p: (p = 1) };
     else if ((entities.heatId || entities.heatNo != null) && (p < 0.4 || !["log", "sec", "plan", "late_moulds"].includes(best.label) || (best.label === "log" && !concepts.has("log") && !concepts.has("weight") && !LOGGING_RE.test(norm))) && !concepts.has("tomorrow")) {
       if (NOT_HELD_RE.test(norm)) return decline("not_kept");
       return finish(["heat_lookup", type === "why" ? "why_hold" : null], { sure: true, near: [] });
-    } else if ((entities.isoDate || entities.monthDay || (entities.relativeDay === "yesterday" && no < 0.5 && !["worst_heat", "best_heat", "hold"].includes(best.label))) && concepts.has("heat") && p < LIMITS.answer && !NOT_HELD_RE.test(norm)) return finish(["heat_lookup"], { sure: true, near: [] });
+    } else if ((entities.isoDate || entities.monthDay || (entities.manyDays && no < 0.5) || (entities.relativeDay === "yesterday" && no < 0.5 && !["worst_heat", "best_heat", "hold"].includes(best.label))) && concepts.has("heat") && p < LIMITS.answer && !NOT_HELD_RE.test(norm)) return finish(["heat_lookup"], { sure: true, near: [] });
     else if (words.tokens.length === 1 && words.concepts.size === 1 && !ONE_WORD_OK.has([...concepts][0])) return decline("no_context", { near });
     else if (p < LIMITS.odd && concepts.size < 2 && ELSEWHERE.some((x) => words.senses.has(`~${x}`))) return decline("low_confidence", { near });
-    else if (no > p || p < (best.label === "machine" && entities.machineChannel ? LIMITS.named : LIMITS.answer)) {
-      const why: GuardReason = entities.isHypothetical && concepts.size ? "unsupported_action" : no > 0.5 && concepts.size === 0 && words.unknown.length < 2 ? "out_of_domain" : "low_confidence";
+    else if (no > p || (p < (best.label === "machine" && entities.machineChannel ? LIMITS.named : LIMITS.answer) && !ahead())) {
+      // It names a month or year the plant data does not reach.
+      const why: GuardReason = OTHER_TIME_RE.test(norm) && concepts.size ? "not_kept" : entities.isHypothetical && concepts.size ? "unsupported_action" : no > 0.5 && concepts.size === 0 && words.unknown.length < 2 ? "out_of_domain" : "low_confidence";
       return decline(why, { near: topics.filter((r) => r.p >= 0.04).slice(0, 3).map((r) => r.label) });
     }
   }
@@ -375,7 +473,13 @@ export function classifyQuestion(
   const topic = chosen ?? sharpen(best.label, asked, best.p);
   // Nobody has tomorrow's meter readings yet.
   if (!chosen && concepts.has("tomorrow") && MEASURED.has(topic)) return decline("not_kept", { near: ["plan"] });
-  if (OTHER_TIME_RE.test(norm) && DATED.has(topic)) return decline("not_kept", { near: [] });
+  if (OTHER_TIME_RE.test(norm) && DATED.has(topic))
+    return decline("not_kept", {
+      near: [],
+      gap: detectedLang === "ta"
+        ? "அந்தக் காலத்திற்கான உண்மையான பதிவு இங்கே இல்லை. ஆண்டு சேமிப்பு எண் மாடல் மதிப்பீடு; கடந்த ஆண்டின் கணக்கு அல்ல."
+        : "The plant data here has no actual records for that period. The yearly saving is a model estimate, not a past year.",
+    });
   if (topic === "machine" && !entities.machineChannel) entities = { ...entities, machineChannel: "compressor" };
   if (topic === "pf") {
     concepts = new Set([...concepts, "pf"]);

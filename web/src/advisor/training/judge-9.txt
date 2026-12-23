@@ -62,7 +62,6 @@ renewal charges
 what savings did you assume in the roi calculation
 can this pay for itself within one financial year
 does the roi include the meters
-is the software fee inside the payback
 will i get my money back in a year
 [payback tg]
 meter selavayum sethu roi pottingala

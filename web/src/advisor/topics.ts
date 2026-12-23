@@ -58,6 +58,14 @@ export const TOPICS = {
   made_by: topic("about", "made_by", "who made UrjaLens", "UrjaLens-ஐ உருவாக்கியது யார்", "Who made this?", "இதை உருவாக்கியது யார்?"),
   no_app: topic("about", "no_app", "what the supervisor sees on the phone", "மேற்பார்வையாளருக்கு என்ன செய்தி வரும்", "Does the supervisor need an app?", "மேற்பார்வையாளருக்கு ஆப் தேவையா?"),
   how_to_start: topic("about", "how_to_start", "how to get started", "எப்படித் தொடங்குவது", "How do we get started?", "எப்படித் தொடங்குவது?"),
+  safe_limit: topic("about", "safe_limit", "what is safe at the furnace", "ஃபர்னஸில் எது பாதுகாப்பானது", "How long is it safe to hold molten metal?", "உருகிய உலோகத்தை எவ்வளவு நேரம் வைப்பது பாதுகாப்பானது?"),
+  after_fee: topic("impact_annual", "after_fee", "is the saving before or after the software fee", "சேமிப்பு மென்பொருள் கட்டணத்திற்கு முன்பா பின்பா", "Is the saving before or after the software fee?", "சேமிப்பு மென்பொருள் கட்டணத்திற்கு முன்பா பின்பா?"),
+  guarantee: topic("impact_annual", "guarantee", "is the saving guaranteed", "சேமிப்புக்கு உத்தரவாதம் உண்டா", "Is the saving guaranteed?", "சேமிப்புக்கு உத்தரவாதம் உண்டா?"),
+  typed_text: topic("about", "typed_text", "where your typed question goes", "நீங்கள் எழுதும் கேள்வி எங்கே போகிறது", "Where does my question go?", "நான் கேட்கும் கேள்வி எங்கே போகிறது?"),
+  phone_yes: topic("approval_control", "phone_yes", "what a yes on the phone does", "போனில் ஆம் என்றால் என்ன நடக்கும்", "Does a yes on the phone start the furnace?", "போனில் ஆம் என்றால் ஃபர்னஸ் தொடங்குமா?"),
+  no_reply: topic("about", "no_reply", "what happens if nobody replies", "யாரும் பதிலளிக்காவிட்டால் என்ன", "What if the supervisor ignores the message?", "மேற்பார்வையாளர் பதிலளிக்காவிட்டால் என்ன ஆகும்?"),
+  whatsapp_real: topic("about", "whatsapp_real", "does it message real WhatsApp numbers", "உண்மையான வாட்ஸ்அப் எண்ணுக்குச் செய்தி போகுமா", "Does it message real WhatsApp numbers?", "உண்மையான வாட்ஸ்அப் எண்ணுக்குச் செய்தி போகுமா?"),
+  offline: topic("about", "offline", "what if the internet drops", "இணையம் துண்டித்தால் என்ன", "What if the internet drops?", "இணையம் துண்டித்தால் என்ன ஆகும்?"),
 } as const satisfies Record<string, Topic>;
 
 export type TopicId = keyof typeof TOPICS;
@@ -80,5 +88,12 @@ const GROUPS: readonly (readonly TopicId[])[] = [
   ["product", "schneider"],
   // The bill answer names the machines that waste most.
   ["bill_why", "machine_rank"],
+  ["yearly", "after_fee", "guarantee"],
+  ["payback", "after_fee", "guarantee"],
+  ["price", "after_fee"],
+  ["privacy", "typed_text"],
+  ["control", "phone_yes"],
+  ["no_app", "no_reply"],
+  ["no_app", "whatsapp_real"],
 ];
 export const related = (a: TopicId, b: TopicId): boolean => a === b || GROUPS.some((g) => g.includes(a) && g.includes(b));

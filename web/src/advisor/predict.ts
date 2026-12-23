@@ -31,7 +31,7 @@ export interface Read {
 }
 
 /** How loudly each kind of evidence speaks; set by cross-validation on the training phrases. */
-export const SIZE = { word: 1, pair: 0.6, sound: 0.45, concept: 1.4, type: 0.6, both: 0.7, strange: 0.6 };
+export const SIZE = { word: 1, pair: 0.35, sound: 0.2, concept: 1.4, type: 0.6, both: 0.7, strange: 0.6 };
 
 /** Feature values of a question, before scaling. `known` says whether training ever saw a word. */
 export function features({ words, type, entities: e }: Read, known: (word: string) => boolean): Map<number, number> {

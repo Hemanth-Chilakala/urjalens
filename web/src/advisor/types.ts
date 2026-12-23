@@ -87,11 +87,16 @@ export type AdvisorAsk =
   | "tonnes_today"
   | "worst_heat"
   | "best_heat"
+  | "first_heat"
+  | "by_day"
   | "why_hold"
   | "why_payback"
   | "why_missed"
   | "fix_first"
   | "plan_starts"
+  | "plan_hours"
+  | "not_counted"
+  | "kit_parts"
   | "day_off"
   | "improving"
   | "why_saving"
@@ -110,7 +115,18 @@ export type AdvisorAsk =
   | "uses_ai"
   | "lining"
   | "no_app"
-  | "how_to_start";
+  | "how_to_start"
+  | "safe_limit"
+  | "after_fee"
+  | "guarantee"
+  | "typed_text"
+  | "phone_yes"
+  | "no_reply"
+  | "whatsapp_real"
+  | "offline"
+  | "carbon_split"
+  | "energy_split"
+  | "with_study";
 
 export type GuardReason =
   | "empty"
@@ -119,6 +135,10 @@ export type GuardReason =
   | "secret"
   | "someone_else"
   | "not_kept"
+  /** The question names something the answer would leave out; `gap` says what. */
+  | "not_covered"
+  /** A file or an errand was asked for. */
+  | "no_files"
   | "no_context"
   | "heat_mismatch"
   | "low_confidence"
@@ -173,6 +193,8 @@ export interface ClassificationResult {
   /** False when the wording left real doubt: the page then says how it read the question. */
   sure?: boolean;
   entities?: QueryEntities;
+  /** What is missing, in the visitor's language, when guardReason is "not_covered". */
+  gap?: string;
 }
 
 export interface EvidenceLink {

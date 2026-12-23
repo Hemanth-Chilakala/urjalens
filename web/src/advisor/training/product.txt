@@ -494,7 +494,6 @@ is it easy to use for shop floor people
 does it work in tamil
 do operators need training
 how is the plan sent to the shop floor
-what if the supervisor does not reply
 does it send a whatsapp message to the operator
 which languages does it support
 how do workers interact with it
@@ -505,7 +504,6 @@ will the shift in charge get an alert on the phone
 how are people on the floor informed
 do i need a computer for this
 does the operator need to log in
-what if the worker ignores the message
 is the message in local language
 how will the supervisor know what to do
 do we need to train our staff
@@ -516,7 +514,6 @@ worker ku puriyuma
 tamil la varuma message
 phone la enna varum
 operator ku epdi theriyum
-reply pannalana enna aagum
 training venuma
 use panna easy ah
 whatsapp la message varuma
@@ -526,7 +523,6 @@ supervisor ko app chahiye kya
 worker samajh payenge kya
 message kaise aayega
 kya hindi mein milega
-reply nahi kiya to kya hoga
 training chahiye kya
 phone pe kya aata hai
 use karna aasan hai kya
@@ -535,7 +531,6 @@ mazdoor ise chala payenge
 மேற்பார்வையாளருக்கு ஆப் தேவையா
 தொழிலாளர்களுக்கு இது புரியுமா
 தமிழில் செய்தி வருமா
-பதில் அனுப்பாவிட்டால் என்ன ஆகும்
 பயிற்சி தேவையா
 போனில் என்ன செய்தி வரும்
 பயன்படுத்த எளிதா

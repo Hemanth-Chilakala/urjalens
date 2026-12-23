@@ -1,7 +1,7 @@
 /** Names, dates and labels shared by the Advisor's answers. */
 import type { AdvisorLang, PlantDataSnapshot } from "./types.ts";
-import type { Heat, LeadHeat } from "../api/types.ts";
-import { humanise, num, time, uiText } from "../lib/format.ts";
+import type { Finding, Heat, LeadHeat } from "../api/types.ts";
+import { humanise, num, rs, time, uiText } from "../lib/format.ts";
 
 const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -96,4 +96,70 @@ export function channelDisplayName(
   const fromPlant = plant?.data?.channels.find((c) => c.id === channel)?.label;
   if (fromPlant) return fromPlant;
   return humanise(channel);
+}
+
+/**
+ * What to do about a finding. Never an order to switch or isolate anything: a person who is
+ * authorised for the work is asked to check it, under the site's own procedure.
+ */
+const TODO: Record<string, Record<AdvisorLang, string>> = {
+  max_demand: {
+    en: "Ask the supervisor to check whether the sand plant and furnace starts can be spaced apart, under the site procedure.",
+    ta: "மணல் ஆலை, ஃபர்னஸ் தொடக்கங்களுக்கு இடையே இடைவெளி விட முடியுமா என்று ஆலை நடைமுறைப்படி சரிபார்க்க மேற்பார்வையாளரைக் கேளுங்கள்.",
+  },
+  compressor_leak: {
+    en: "Ask authorised maintenance to look for air leaks and repair them, under the site procedure.",
+    ta: "காற்று கசிவைத் தேடி ஆலை நடைமுறைப்படி சரிசெய்ய, அனுமதி பெற்ற பராமரிப்புப் பணியாளரைக் கேளுங்கள்.",
+  },
+  off_shift_idle: {
+    en: "Ask authorised maintenance to check whether it needs to run outside working hours, under the site procedure.",
+    ta: "வேலை நேரத்திற்கு வெளியே இது ஓட வேண்டுமா என்று ஆலை நடைமுறைப்படி சரிபார்க்க, அனுமதி பெற்ற பராமரிப்புப் பணியாளரைக் கேளுங்கள்.",
+  },
+  furnace_holding: {
+    en: "Ask the supervisor to confirm the moulds are ready before the next heat.",
+    ta: "அடுத்த ஹீட்டுக்கு முன் மோல்டுகள் தயாரா என்று உறுதிசெய்ய மேற்பார்வையாளரைக் கேளுங்கள்.",
+  },
+  cooling_after_run: {
+    en: "Ask authorised maintenance to check how long cooling must run after a heat, against the furnace maker's requirement and the site procedure.",
+    ta: "ஹீட்டுக்குப் பின் குளிரூட்டல் எவ்வளவு நேரம் ஓட வேண்டும் என்பதை, ஃபர்னஸ் தயாரிப்பாளரின் தேவை, ஆலை நடைமுறை ஆகியவற்றுடன் சரிபார்க்க அனுமதி பெற்ற பராமரிப்புப் பணியாளரைக் கேளுங்கள்.",
+  },
+  power_factor: {
+    en: "Ask an authorised electrician to check the power factor panel, under the site procedure.",
+    ta: "பவர் ஃபேக்டர் பேனலை ஆலை நடைமுறைப்படி சரிபார்க்க, அனுமதி பெற்ற மின்பணியாளரைக் கேளுங்கள்.",
+  },
+};
+export const actionText = (f: Pick<Finding, "detective">, lang: AdvisorLang): string =>
+  (TODO[f.detective] ?? {
+    en: "Ask authorised maintenance to check it on site, under the site procedure.",
+    ta: "ஆலை நடைமுறைப்படி நேரில் சரிபார்க்க, அனுமதி பெற்ற பராமரிப்புப் பணியாளரைக் கேளுங்கள்.",
+  })[lang];
+
+/** The finding's title. The engine writes it in English, so the Tamil one is built from the same figures. */
+export function findingTitle(f: Finding, lang: AdvisorLang, machine = ""): string {
+  if (lang === "ta") {
+    const p = f.params as Record<string, unknown>;
+    const n = (key: string, digits = 0) => (typeof p?.[key] === "number" ? num(p[key] as number, digits) : null);
+    const from = typeof p?.start === "string" && typeof p?.end === "string" ? `${time(p.start)}–${time(p.end)}` : null;
+    const text =
+      f.detective === "max_demand" && n("max_kva") ? `15 நிமிட டிமாண்ட் ${n("max_kva")} kVA-ஐ எட்டியது`
+      : f.detective === "compressor_leak" && n("leak_pct") ? `கம்பிரசர் சுமையில் சுமார் ${n("leak_pct")}% காற்று கசிவாக இருக்கலாம்`
+      : f.detective === "off_shift_idle" && from ? `${machine || "இந்த இயந்திரம்"} உற்பத்தி இல்லாத ${from} நேரத்தில் ஓடியது`
+      : f.detective === "furnace_holding" && n("max_hold_min") ? `ஃபர்னஸ் ஹோல்டிங் ${n("max_hold_min")} நிமிடத்தை எட்டியது`
+      : f.detective === "cooling_after_run" && n("hours_run") ? `கடைசி ஹீட்டுக்குப் பின் குளிரூட்டல் ${n("hours_run", 1)} மணி நேரம் ஓடியது`
+      : f.detective === "power_factor" && n("day_pf") ? `பவர் ஃபேக்டர் ${n("day_pf", 2)} ஆகக் குறைந்தது`
+      : null;
+    if (text) return text;
+  }
+  return cleanProse(f.title, lang);
+}
+
+/** The finding's reading, without the engine's own action line. */
+export function findingBody(f: Finding, lang: AdvisorLang): string {
+  const p = f.params as Record<string, unknown>;
+  if (lang === "ta" && f.kind === "risk") return `மீண்டும் நடந்தால் மாதம் ${rs(f.rs_per_month, false)} டிமாண்ட் கட்டண ஆபத்து.`;
+  if (lang === "ta" && typeof p?.kw === "number" && typeof p?.hours === "number")
+    return `${num(p.kw)} kW, ${num(p.hours, 1)} மணி நேரம்${typeof p.rs_per_day === "number" ? `; அன்று ${rs(p.rs_per_day, false)}` : ""}.`;
+  const action = typeof p?.action === "string" ? p.action : "";
+  const body = (action ? (f.body ?? "").replace(action, "") : (f.body ?? "")).replace(/[\s·]+$/, "");
+  return body ? `${cleanProse(body, lang).replace(/\.$/, "")}.` : "";
 }
