@@ -211,7 +211,7 @@ export default function FactoryLab() {
               <li>{TARIFF.name}: ₹{TARIFF.energyRsPerKwh}/kWh, peak ×1.25 (06-10, 18-22), night ×0.95. Tariff notices in the lab are hypothetical.</li>
               <li>Grid CO₂ {GRID_EF_KG_PER_KWH} kg/kWh (CEA v22.0). Demand charges are compared against the 1,710 kVA billing floor, not monetised.</li>
               <li>Casting yield {(QUALITY.castingYield * 100).toFixed(1)}% of liquid metal before rejects (65% good at the 2% base reject). Rejects rise 0.04 points per hold minute beyond 20 min (illustrative; calibrate on the reject log).</li>
-              <li>Savings are credited only with the same or more heats and good castings, finished by 22:00 (or no extra overtime past 22:00) and no worse QA than the twin.</li>
+              <li>Savings are credited only when the order is finished by 22:00, no pour is outside the quality limits, good castings are the same or more, the site meter has no gap and the energy charge is lower.</li>
             </ul>
           </section>
           <section>

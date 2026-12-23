@@ -226,7 +226,7 @@ test("supervisor reply parser: English and Tamil", () => {
   assert.deepEqual(parseReply("Yes, will delay", "prestart_hold"), { decision: "accept" });
   assert.deepEqual(parseReply("only 15 minutes", "prestart_hold"), { decision: "modify", minutes: 15 });
   assert.deepEqual(parseReply("No, start as planned", "prestart_hold"), { decision: "reject" });
-  assert.deepEqual(parseReply("no problem", "compressor_idle"), { decision: "accept" });
+  assert.deepEqual(parseReply("no problem", "compressor_idle"), { decision: "unclear" });
   assert.deepEqual(parseReply("ஆம், தாமதிக்கிறேன்", "prestart_hold"), { decision: "accept" });
   assert.deepEqual(parseReply("௧௦ நிமிடம் மட்டும்", "prestart_hold"), { decision: "modify", minutes: 10 });
   assert.deepEqual(parseReply("இல்லை, இப்போது முடியாது", "air_leak"), { decision: "reject" });
@@ -244,7 +244,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["ok, go ahead", "compressor_idle", false, undefined, { decision: "accept" }],
     ["sure, please delay", "prestart_hold", false, 45, { decision: "accept" }],
     ["approve", "air_leak", false, undefined, { decision: "accept" }],
-    ["no problem", "prestart_hold", false, 45, { decision: "accept" }],
+    ["no problem", "prestart_hold", false, 45, { decision: "unclear" }],
     ["yes, adopt plan", "replan", true, undefined, { decision: "accept" }],
     ["Approve overtime", "replan", true, undefined, { decision: "overtime" }],
     ["yes, overtime", "replan", true, undefined, { decision: "overtime" }],
@@ -304,10 +304,32 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["15 minutes", "compressor_idle", false, undefined, { decision: "unclear" }],
     ["yes, furnace can't wait", "prestart_hold", false, 45, { decision: "unclear" }],
     ["no problem, don't delay", "prestart_hold", false, 45, { decision: "unclear" }],
+    // Never a yes: a "no" that lost its comma, another heat, "noted", or "start"
+    ["No!Problem!", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No!Issue ४५ मिनट", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No!Issue ௪௫ நிமிடம்", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["yes heat 99", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["heat 4: 15 minutes", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["ஹீட் ௪ சரி", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["हीट 2 ठीक है", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["noted", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["ok noted", "replan", true, undefined, { decision: "unclear" }],
+    ["OK, noted", "solar_dip", false, undefined, { decision: "accept" }],
+    ["noted OT", "replan", true, undefined, { decision: "unclear" }],
+    ["good ot", "replan", true, undefined, { decision: "unclear" }],
+    ["बढ़िया ओवरटाइम", "replan", true, undefined, { decision: "unclear" }],
+    ["ok start furnace", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["start pannunga", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["furnace on pannunga", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["भट्ठी शुरू करो", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["go ahead", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["podhum", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["ok, start later", "prestart_hold", false, 45, { decision: "accept" }],
+    ["हाँ, देर से शुरू करो", "prestart_hold", false, 45, { decision: "accept" }],
     // Tamil
     ["ஆம்", "prestart_hold", false, 45, { decision: "accept" }],
     ["சரி", "prestart_hold", false, 45, { decision: "accept" }],
-    ["பிரச்சனை இல்லை", "compressor_idle", false, undefined, { decision: "accept" }],
+    ["பிரச்சனை இல்லை", "compressor_idle", false, undefined, { decision: "unclear" }],
     ["இல்லை", "prestart_hold", false, 45, { decision: "reject" }],
     ["வேண்டாம்", "prestart_hold", false, 45, { decision: "reject" }],
     ["இல்லை, ஹீட் 3 இப்போது தொடங்கு", "prestart_hold", false, 45, { decision: "reject" }],
@@ -327,7 +349,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["aama", "prestart_hold", false, 45, { decision: "accept" }],
     ["sari", "prestart_hold", false, 45, { decision: "accept" }],
     ["ok, delay pannunga", "prestart_hold", false, 45, { decision: "accept" }],
-    ["prachanai illa", "air_leak", false, undefined, { decision: "accept" }],
+    ["prachanai illa", "air_leak", false, undefined, { decision: "unclear" }],
     ["overtime sari", "replan", true, undefined, { decision: "overtime" }],
     ["illa", "prestart_hold", false, 45, { decision: "reject" }],
     ["venda", "prestart_hold", false, 45, { decision: "reject" }],
@@ -349,7 +371,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["हाँ", "prestart_hold", false, 45, { decision: "accept" }],
     ["जी हाँ", "prestart_hold", false, 45, { decision: "accept" }],
     ["ठीक है", "compressor_idle", false, undefined, { decision: "accept" }],
-    ["कोई दिक्कत नहीं", "prestart_hold", false, 45, { decision: "accept" }],
+    ["कोई दिक्कत नहीं", "prestart_hold", false, 45, { decision: "unclear" }],
     ["ओवरटाइम मंज़ूर", "replan", true, undefined, { decision: "overtime" }],
     ["नहीं", "prestart_hold", false, 45, { decision: "reject" }],
     ["जी नहीं", "prestart_hold", false, 45, { decision: "reject" }],
@@ -373,7 +395,20 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
   ];
   assert.ok(cases.length >= 60);
   for (const [text, kind, allowOt, maxMin, expected] of cases) {
-    assert.deepEqual(parseReply(text, kind, allowOt, maxMin), expected, `reply: ${JSON.stringify(text)} (${kind})`);
+    assert.deepEqual(parseReply(text, kind, allowOt, maxMin, 3), expected, `reply: ${JSON.stringify(text)} (${kind})`);
+  }
+});
+
+test("no reply that says no, or names another heat, can earn the guided saving", () => {
+  const { seed, disruptions } = SCENES.signature;
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  assert.equal(adv.heatIndex, 2);
+  assert.ok(validateReply(adv, "yes heat 3").ok, "the right heat is fine");
+  const noes = ["no", "No", "NO!", "nope", "dont", "don't", "never", "not now", "இல்லை", "வேண்டாம்", "illa", "venda", "नहीं", "मत करो", "No!Problem!", "yes heat 99", "noted"];
+  const tails = ["", " 45", "!45 min", " problem", "!problem", ".Issue 45", " heat 3 45", ", ok", " yes", " sari", " ஆம்", " हाँ", " delay", " ४५ मिनट", "-45 நிமிடம்"];
+  for (const no of noes) for (const tail of tails) for (const text of [no + tail, `${tail} ${no}`]) {
+    const v = validateReply(adv, text);
+    assert.ok(!v.ok || v.decision.decision === "reject", `${JSON.stringify(text)} was read as ${v.ok && v.decision.decision}`);
   }
 });
 

@@ -74,7 +74,7 @@ function UpdateNotice() {
         boxShadow: "0 6px 20px -10px rgba(11, 61, 46, 0.45)",
       }}
     >
-      <span>New version ready.</span>
+      <span>New version ready. Reload to use it, also offline.</span>
       <button
         type="button"
         onClick={() => {
