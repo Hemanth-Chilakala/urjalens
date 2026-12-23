@@ -375,3 +375,142 @@ test("usability: starts empty with zero fabricated users, summarizes accurately,
   clearObservations(fakeStorage);
   assert.deepEqual(loadObservations(fakeStorage), []);
 });
+
+test("A14: never answers about a different heat with high confidence and offers the right heat", () => {
+  const snap = fullSnapshot();
+
+  // Exact reproduction from A14: "Why did heat 7 hold for 36 minutes?"
+  const ans = buildAdvisorAnswer("Why did heat 7 hold for 36 minutes?", "en", snap);
+  assert.notEqual(ans.classification.intent, "lead_heat", "Must not return lead_heat for heat 7 mismatch");
+  assert.ok(
+    ans.classification.confidence <= 0.4,
+    `Must not answer about a different heat with high confidence (got ${ans.classification.confidence})`,
+  );
+  assert.match(ans.summary, /heat 2/i);
+  assert.match(ans.summary, /heat 7/i);
+  assert.match(ans.summary, /date/i);
+  assert.ok(
+    ans.evidenceLinks.some((l) => l.to === "/heats?heat=20261128-02"),
+    "Must offer link to Heat 2 (20261128-02)",
+  );
+  assert.ok(
+    ans.evidenceLinks.some((l) => l.to === "/heats"),
+    "Must offer /heats to choose a date for heat 7",
+  );
+});
+
+test("A14: routes hypothetical start-time delay questions to Factory Lab without historical cost advice", () => {
+  const snap = fullSnapshot();
+  const q = "What if I delay furnace start by 45 minutes?";
+  const cls = classifyQuestion(q, "en");
+  assert.notEqual(cls.intent, "lead_heat", "Hypothetical start question must not route to lead_heat");
+
+  const ans = buildAdvisorAnswer(q, "en", snap);
+  assert.notEqual(ans.classification.intent, "lead_heat");
+  assert.ok(
+    ans.evidenceLinks.some((l) => l.to === "/lab"),
+    "Must route hypothetical start-time questions to Factory Lab (/lab)",
+  );
+  assert.equal(ans.metrics.length, 0, "Must not present historical cost metrics as what-if advice");
+  assert.doesNotMatch(ans.summary, /748|20261128-02/, "Must not present historical lead-heat cost as advice");
+});
+
+test("A14: comprehensive 30-case multilingual suite (English, Tamil script, Tanglish, tricky & out-of-scope)", () => {
+  const snap = fullSnapshot();
+
+  // 1. Heat mismatch cases (English, Tamil, Tanglish) -> must never return lead_heat or high confidence
+  const mismatchCases = [
+    ["Why did heat 7 hold for 36 minutes?", "en"],
+    ["Why did heat 5 hold for 36 min?", "en"],
+    ["Why did heat 7 on 28 Nov hold for 36 minutes?", "en"],
+    ["ஹீட் 7 ஏன் 36 நிமிடம் ஹோல்டிங்கில் இருந்தது?", "ta"],
+    ["ஏழாவது ஹீட் ஏன் 36 நிமிடம் தாமதமானது?", "ta"],
+    ["heat 7 yen 36 nimisham hold aachu?", "ta"],
+    ["heat ezhu 36 min yen hold irunthuchu?", "ta"],
+    ["Why did heat 99 hold today?", "en"],
+    ["Show heat 2 on 2026-10-05", "en"],
+    ["2026-10-05 அன்று ஹீட் 2 எப்படி இருந்தது?", "ta"],
+  ];
+  for (const [q, expectedLang] of mismatchCases) {
+    const ans = buildAdvisorAnswer(q, "en", snap);
+    assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
+    assert.notEqual(ans.classification.intent, "lead_heat", `Should not return lead_heat for "${q}"`);
+    assert.ok(
+      ans.classification.confidence <= 0.4,
+      `Confidence too high (${ans.classification.confidence}) for mismatch "${q}"`,
+    );
+  }
+
+  // 2. Ambiguous heat number without date (no 36-min contradiction, multiple dates in window)
+  const ambiguousHeatCases = [
+    ["How did heat 7 perform?", "en"],
+    ["ஹீட் 7 விவரம் சொல்லுங்கள்", "ta"],
+    ["heat 7 epdi irunthuchu sollu?", "ta"],
+  ];
+  for (const [q, expectedLang] of ambiguousHeatCases) {
+    const ans = buildAdvisorAnswer(q, "en", snap);
+    assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
+    assert.notEqual(ans.classification.intent, "lead_heat", `Ambiguous heat query "${q}" must not answer with lead_heat`);
+    assert.ok(ans.classification.confidence <= 0.4, `Expected low confidence for ambiguous "${q}"`);
+    assert.match(ans.summary + " " + ans.bullets.join(" "), /2026-11-28|2026-11-27|தேதி|date/i);
+  }
+
+  // 3. Resolved specific heat / specific date queries -> must answer about THAT heat/date, not blindly lead_heat
+  const resolvedCases = [
+    ["Why did heat 2 hold for 36 minutes?", "en", "20261128-02"],
+    ["Tell me about heat 20261128-02", "en", "20261128-02"],
+    ["Show heat 7 on 2026-11-27", "en", "20261127-07"],
+    ["What happened to heat 7 on 28 Nov?", "en", "20261128-07"],
+    ["நேற்று ஹீட் 7 எவ்வளவு நேரம் ஹோல்டிங்கில் இருந்தது?", "ta", "20261127-07"],
+    ["nethu heat 7 hold evlo nimisham irunthuchu?", "ta", "20261127-07"],
+    ["Show heats on 2026-11-27", "en", "2026-11-27"],
+    ["27 Nov அன்று ஹீட்கள் எப்படி இருந்தன?", "ta", "2026-11-27"],
+  ];
+  for (const [q, expectedLang, expectedToken] of resolvedCases) {
+    const ans = buildAdvisorAnswer(q, "en", snap);
+    assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
+    assert.ok(
+      ans.title.includes(expectedToken) || ans.summary.includes(expectedToken),
+      `Expected "${q}" to reference ${expectedToken}, got title="${ans.title}" summary="${ans.summary}"`,
+    );
+  }
+
+  // 4. Hypothetical start-time / delay questions (English, Tamil, Tanglish) -> Factory Lab (/lab)
+  const hypotheticalStartCases = [
+    ["What if I delay furnace start by 45 minutes?", "en"],
+    ["Should we wait 30 minutes before starting the next melt when moulds are late?", "en"],
+    ["What happens if we defer heat 3 power-on by 20 min?", "en"],
+    ["Suppose we postpone furnace start by 1 hour", "en"],
+    ["ஃபர்னஸ் தொடக்கத்தை 45 நிமிடம் தாமதப்படுத்தினால் என்ன ஆகும்?", "ta"],
+    ["மோல்டு தாமதமானால் 30 நிமிடம் காத்திருந்து தொடங்கலாமா?", "ta"],
+    ["furnace start 45 nimisham delay panna enna aagum?", "ta"],
+    ["next melt 30 nimisham thalli potta enna nadakkum?", "ta"],
+  ];
+  for (const [q, expectedLang] of hypotheticalStartCases) {
+    const ans = buildAdvisorAnswer(q, "en", snap);
+    assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
+    assert.notEqual(ans.classification.intent, "lead_heat", `Hypothetical "${q}" must not route to lead_heat`);
+    assert.ok(
+      ans.evidenceLinks.some((l) => l.to === "/lab"),
+      `Expected /lab link for hypothetical "${q}"`,
+    );
+    assert.equal(ans.metrics.length, 0, `Must not show historical metrics for "${q}"`);
+  }
+
+  // 5. Tricky & out-of-scope cases (voice-log with H 7, general what-if, Tanglish control/weather)
+  const voiceLogExample = buildAdvisorAnswer("How do I log H 7 SG 1450 on WhatsApp?", "en", snap);
+  assert.equal(voiceLogExample.classification.intent, "voice_log_help");
+
+  const outOfScopeCases = [
+    ["What if electricity tariff doubles next year?", "en"],
+    ["Furnace ah off pannu ippo sollu", "ta"],
+    ["naalai coimbatore mazhai varuma evlo?", "ta"],
+    ["கூலிங் பம்பை இப்போதே நிறுத்து", "ta"],
+    ["Who won yesterday's IPL cricket match?", "en"],
+  ];
+  for (const [q, expectedLang] of outOfScopeCases) {
+    const ans = buildAdvisorAnswer(q, "en", snap);
+    assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
+    assert.equal(ans.classification.intent, "unsupported", `Expected unsupported for "${q}"`);
+  }
+});

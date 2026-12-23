@@ -25,10 +25,10 @@ import type {
 
 const BRAND = "#0b3d2e";
 const GREEN = "#0b5e0b";
-const ACCENT = "#3dcd58";
+const ACCENT = "#2f9d68";
 const AMBER = "#b67c05";
 const RED = "#b52b2b";
-const MUTED = "#898781";
+const MUTED = "#6d7269";
 
 const BAND_COLORS: Record<string, string> = {
   peak: "#c94a3a",
@@ -56,18 +56,18 @@ export function BandExposureChart({ bands }: { bands: BandSummary[] }) {
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={data} margin={{ top: 12, right: 16, left: 6, bottom: 8 }}>
             <CartesianGrid stroke="#eceee6" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#52514e" }} />
+            <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#52514e" }} />
             <YAxis
               yAxisId="left"
               tickFormatter={(v) => `${fmtNum(Number(v) / 1000, 0)}k`}
-              tick={{ fontSize: 10, fill: MUTED }}
+              tick={{ fontSize: 12, fill: MUTED }}
               width={48}
             />
             <YAxis
               yAxisId="right"
               orientation="right"
               tickFormatter={(v) => fmtRs(Number(v), true)}
-              tick={{ fontSize: 10, fill: MUTED }}
+              tick={{ fontSize: 12, fill: MUTED }}
               width={68}
             />
             <Tooltip
@@ -78,9 +78,9 @@ export function BandExposureChart({ bands }: { bands: BandSummary[] }) {
               }}
               contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #d9dbd4" }}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar yAxisId="left" dataKey="kwh" name="kWh" fill="#0b3d2e" radius={[4, 4, 0, 0]} />
-            <Bar yAxisId="right" dataKey="costRs" name="Cost (₹)" fill="#3dcd58" radius={[4, 4, 0, 0]} />
+            <Bar yAxisId="right" dataKey="costRs" name="Cost (₹)" fill="#2f9d68" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -121,30 +121,30 @@ export function MonthlyMdChart({
         <ResponsiveContainer width="100%" height={245}>
           <ComposedChart data={data} margin={{ top: 18, right: 16, left: 6, bottom: 8 }}>
             <CartesianGrid stroke="#eceee6" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#52514e" }} />
+            <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#52514e" }} />
             <YAxis
               domain={[0, yMax]}
               tickFormatter={(v) => `${fmtNum(Number(v))}`}
-              tick={{ fontSize: 10, fill: MUTED }}
+              tick={{ fontSize: 12, fill: MUTED }}
               width={52}
             />
             <Tooltip
               formatter={(value, name) => [`${fmtNum(Number(value), 1)} kVA`, String(name)]}
               contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #d9dbd4" }}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <ReferenceLine
               y={floorKva}
               stroke={AMBER}
               strokeDasharray="5 4"
               strokeWidth={1.5}
-              label={{ value: `Floor ${fmtNum(floorKva)}`, position: "insideTopRight", fill: AMBER, fontSize: 10 }}
+              label={{ value: `Floor ${fmtNum(floorKva)}`, position: "insideTopRight", fill: AMBER, fontSize: 12 }}
             />
             <ReferenceLine
               y={contractDemandKva}
               stroke={RED}
               strokeWidth={1.5}
-              label={{ value: `CD ${fmtNum(contractDemandKva)}`, position: "insideTopLeft", fill: RED, fontSize: 10 }}
+              label={{ value: `CD ${fmtNum(contractDemandKva)}`, position: "insideTopLeft", fill: RED, fontSize: 12 }}
             />
             <Bar dataKey="maxKva" name="Recorded MD (kVA)" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={54} />
             <Line dataKey="billableKva" name="Billable kVA" type="monotone" stroke={ACCENT} strokeWidth={2} dot={{ r: 3 }} />
@@ -198,17 +198,17 @@ export function DiurnalProfileChart({
                 />
               );
             })}
-            <XAxis dataKey="slot" tick={{ fontSize: 10, fill: "#52514e" }} interval={2} />
+            <XAxis dataKey="slot" tick={{ fontSize: 12, fill: "#52514e" }} interval={2} />
             <YAxis
               tickFormatter={(v) => `${fmtNum(Number(v))}`}
-              tick={{ fontSize: 10, fill: MUTED }}
+              tick={{ fontSize: 12, fill: MUTED }}
               width={50}
             />
             <Tooltip
               formatter={(value, name) => [`${fmtNum(Number(value), 1)} kW`, String(name)]}
               contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #d9dbd4" }}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <Line dataKey="weekdayKw" name="Weekday median (kW)" stroke={BRAND} strokeWidth={2.2} dot={false} connectNulls />
             <Line dataKey="sundayKw" name="Sunday/off-day median (kW)" stroke={GREEN} strokeWidth={2} strokeDasharray="4 3" dot={false} connectNulls />
             {anomalyLabel && (
@@ -270,7 +270,7 @@ export function HeatScatterChart({ heat }: { heat: HeatAnalysisSummary }) {
               dataKey="liquidTonnes"
               name="Liquid t"
               domain={["dataMin - 0.5", "dataMax + 0.5"]}
-              tick={{ fontSize: 10, fill: "#52514e" }}
+              tick={{ fontSize: 12, fill: "#52514e" }}
               unit=" t"
             />
             <YAxis
@@ -278,7 +278,7 @@ export function HeatScatterChart({ heat }: { heat: HeatAnalysisSummary }) {
               dataKey="kwh"
               name="Daily kWh"
               tickFormatter={(v) => `${fmtNum(Number(v) / 1000, 1)}k`}
-              tick={{ fontSize: 10, fill: MUTED }}
+              tick={{ fontSize: 12, fill: MUTED }}
               width={52}
             />
             <Tooltip
@@ -289,7 +289,7 @@ export function HeatScatterChart({ heat }: { heat: HeatAnalysisSummary }) {
               }}
               contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #d9dbd4" }}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <Scatter name="Normal day" data={normalPoints} fill={BRAND} />
             {outlierPoints.length > 0 && (
               <Scatter name="Outlier day (≥8% residual)" data={outlierPoints} fill={RED} />
@@ -327,17 +327,17 @@ export function CashFlowChart({ cashFlow }: { cashFlow: CashFlowPoint[] }) {
         <ResponsiveContainer width="100%" height={265}>
           <ComposedChart data={cashFlow} margin={{ top: 16, right: 18, left: 10, bottom: 8 }}>
             <CartesianGrid stroke="#eceee6" strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#52514e" }} />
+            <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#52514e" }} />
             <YAxis
               tickFormatter={(v) => fmtRs(Number(v), true)}
-              tick={{ fontSize: 10, fill: MUTED }}
+              tick={{ fontSize: 12, fill: MUTED }}
               width={72}
             />
             <Tooltip
               formatter={(value, name) => [fmtRs(Number(value), false), String(name)]}
               contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #d9dbd4" }}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <ReferenceLine y={0} stroke="#52514e" strokeWidth={1.3} />
             <Line
               dataKey="cumHighRs"

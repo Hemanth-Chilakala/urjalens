@@ -314,6 +314,7 @@ export const DEFAULT_OVERLAP_RULES: OverlapRule[] = [
     co2PenaltyOverride: null,
     reason:
       "Both reduce off-shift idle compressor hours; deduction prevents double-counting manual SOP + automated stop.",
+    sampleOnly: true,
   },
   {
     id: "ov_shutdown_lighting",
@@ -324,6 +325,7 @@ export const DEFAULT_OVERLAP_RULES: OverlapRule[] = [
     co2PenaltyOverride: null,
     reason:
       "Both eliminate night lighting waste; timers still capture residual human-error savings.",
+    sampleOnly: true,
   },
   {
     id: "ov_leak_comp",
@@ -334,6 +336,7 @@ export const DEFAULT_OVERLAP_RULES: OverlapRule[] = [
     co2PenaltyOverride: null,
     reason:
       "Shorter compressor run hours reduce the total hours during which compressed-air leaks occur.",
+    sampleOnly: true,
   },
   {
     id: "ov_shift_cooling",
@@ -343,9 +346,15 @@ export const DEFAULT_OVERLAP_RULES: OverlapRule[] = [
     kwhPenaltyPerYear: 0,
     co2PenaltyOverride: 0,
     reason:
-      "Positive synergy (negative deduction): shifting heats to normal hours can slightly align cooling aux load outside peak rates.",
+      "Unentered sample synergy (disabled unless explicitly user-entered).",
+    sampleOnly: true,
+    userEntered: false,
   },
 ];
+
+function isUploadedOrSiteMeasure(m: RetrofitMeasure): boolean {
+  return /enter site estimate|custom|user-entered/i.test(m.sourceLabel);
+}
 
 export function computeMeasureCo2(
   m: RetrofitMeasure,
@@ -458,37 +467,128 @@ export function evaluatePortfolio(
       0,
     ) * realFactor;
 
+  // Track remaining realised savings per measure so deductions never exceed
+  // either measure's remaining savings after realisation, even across multiple rules.
+  const remainingRs = new Map<string, number>();
+  const remainingKwh = new Map<string, number>();
+  const remainingCo2 = new Map<string, number>();
+  for (const m of measures) {
+    remainingRs.set(m.id, Math.max(0, m.annualRsSaved * realFactor));
+    remainingKwh.set(m.id, Math.max(0, m.annualKwhSaved * realFactor));
+    remainingCo2.set(
+      m.id,
+      Math.max(0, computeMeasureCo2(m, assumptions.gridEfTonPerMwh) * realFactor),
+    );
+  }
+
   const appliedOverlaps: AppliedOverlap[] = [];
+  const seenPairs = new Set<string>();
   let overlapRsDeduction = 0;
   let overlapKwhDeduction = 0;
   let overlapCo2Deduction = 0;
 
   for (const rule of overlapRules) {
-    if (selSet.has(rule.measureA) && selSet.has(rule.measureB)) {
-      const mA = byId.get(rule.measureA);
-      const mB = byId.get(rule.measureB);
-      if (!mA || !mB) continue;
-      // Scale overlap deduction with realisation factor so savings stay consistent
-      const rsDed = rule.rsPenaltyPerYear * realFactor;
-      const kwhDed = rule.kwhPenaltyPerYear * realFactor;
-      const co2Ded =
-        (rule.co2PenaltyOverride != null
-          ? rule.co2PenaltyOverride
-          : (rule.kwhPenaltyPerYear / 1000) * assumptions.gridEfTonPerMwh) *
-        realFactor;
-      overlapRsDeduction += rsDed;
-      overlapKwhDeduction += kwhDed;
-      overlapCo2Deduction += co2Ded;
-      appliedOverlaps.push({
-        ruleId: rule.id,
-        labelA: mA.name,
-        labelB: mB.name,
-        rsDeduction: rsDed,
-        kwhDeduction: kwhDed,
-        co2Deduction: co2Ded,
-        reason: rule.reason,
-      });
+    if (rule.measureA === rule.measureB) continue;
+    if (!selSet.has(rule.measureA) || !selSet.has(rule.measureB)) continue;
+    const mA = byId.get(rule.measureA);
+    const mB = byId.get(rule.measureB);
+    if (!mA || !mB) continue;
+
+    // Sample interaction rules must never create or remove money on uploaded site measures.
+    if (
+      rule.sampleOnly &&
+      !rule.userEntered &&
+      (isUploadedOrSiteMeasure(mA) || isUploadedOrSiteMeasure(mB))
+    ) {
+      continue;
     }
+
+    // Deduplicate multiple rules targeting the same unordered measure pair.
+    const pairKey =
+      rule.measureA < rule.measureB
+        ? `${rule.measureA}::${rule.measureB}`
+        : `${rule.measureB}::${rule.measureA}`;
+    if (seenPairs.has(pairKey)) continue;
+
+    const hasNegativeComponent =
+      rule.rsPenaltyPerYear < 0 ||
+      rule.kwhPenaltyPerYear < 0 ||
+      (rule.co2PenaltyOverride != null && rule.co2PenaltyOverride < 0);
+
+    // Negative deductions (synergies) are forbidden unless explicitly user-entered.
+    if (hasNegativeComponent && !rule.userEntered) {
+      continue;
+    }
+
+    const remRsA = remainingRs.get(mA.id) ?? 0;
+    const remRsB = remainingRs.get(mB.id) ?? 0;
+    const remKwhA = remainingKwh.get(mA.id) ?? 0;
+    const remKwhB = remainingKwh.get(mB.id) ?? 0;
+    const remCo2A = remainingCo2.get(mA.id) ?? 0;
+    const remCo2B = remainingCo2.get(mB.id) ?? 0;
+
+    let rsDed = 0;
+    if (rule.rsPenaltyPerYear > 0) {
+      rsDed = Math.min(rule.rsPenaltyPerYear * realFactor, Math.min(remRsA, remRsB));
+      remainingRs.set(mA.id, Math.max(0, remRsA - rsDed));
+      remainingRs.set(mB.id, Math.max(0, remRsB - rsDed));
+    } else if (rule.rsPenaltyPerYear < 0 && rule.userEntered) {
+      // User-entered synergy still cannot invent cash from zeroed measures.
+      if (mA.annualRsSaved > 0 && mB.annualRsSaved > 0) {
+        rsDed = rule.rsPenaltyPerYear * realFactor;
+      }
+    }
+
+    let kwhDed = 0;
+    if (rule.kwhPenaltyPerYear > 0) {
+      kwhDed = Math.min(rule.kwhPenaltyPerYear * realFactor, Math.min(remKwhA, remKwhB));
+      remainingKwh.set(mA.id, Math.max(0, remKwhA - kwhDed));
+      remainingKwh.set(mB.id, Math.max(0, remKwhB - kwhDed));
+    } else if (rule.kwhPenaltyPerYear < 0 && rule.userEntered) {
+      if (mA.annualKwhSaved > 0 && mB.annualKwhSaved > 0) {
+        kwhDed = rule.kwhPenaltyPerYear * realFactor;
+      }
+    }
+
+    let co2Ded = 0;
+    if (rule.co2PenaltyOverride != null) {
+      if (rule.co2PenaltyOverride > 0) {
+        co2Ded = Math.min(rule.co2PenaltyOverride * realFactor, Math.min(remCo2A, remCo2B));
+        remainingCo2.set(mA.id, Math.max(0, remCo2A - co2Ded));
+        remainingCo2.set(mB.id, Math.max(0, remCo2B - co2Ded));
+      } else if (rule.co2PenaltyOverride < 0 && rule.userEntered) {
+        if (mA.annualRsSaved > 0 && mB.annualRsSaved > 0) {
+          co2Ded = rule.co2PenaltyOverride * realFactor;
+        }
+      }
+    } else if (kwhDed > 0) {
+      co2Ded = Math.min(
+        (kwhDed / 1000) * assumptions.gridEfTonPerMwh,
+        Math.min(remCo2A, remCo2B),
+      );
+      remainingCo2.set(mA.id, Math.max(0, remCo2A - co2Ded));
+      remainingCo2.set(mB.id, Math.max(0, remCo2B - co2Ded));
+    } else if (kwhDed < 0 && rule.userEntered) {
+      co2Ded = (kwhDed / 1000) * assumptions.gridEfTonPerMwh;
+    }
+
+    if (rsDed === 0 && kwhDed === 0 && co2Ded === 0) {
+      continue;
+    }
+
+    seenPairs.add(pairKey);
+    overlapRsDeduction += rsDed;
+    overlapKwhDeduction += kwhDed;
+    overlapCo2Deduction += co2Ded;
+    appliedOverlaps.push({
+      ruleId: rule.id,
+      labelA: mA.name,
+      labelB: mB.name,
+      rsDeduction: rsDed,
+      kwhDeduction: kwhDed,
+      co2Deduction: co2Ded,
+      reason: rule.reason,
+    });
   }
 
   const netAnnualRsSaved = grossAnnualRsSaved - overlapRsDeduction - totalOmRs;

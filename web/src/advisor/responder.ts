@@ -11,7 +11,7 @@ import type {
   EvidenceLink,
   PlantDataSnapshot,
 } from "./types.ts";
-import type { Provenance } from "../api/types.ts";
+import type { Heat, LeadHeat, Provenance } from "../api/types.ts";
 import {
   dateTime,
   dayLabel,
@@ -120,6 +120,125 @@ function defaultFollowUps(
     .map((p) => ({ label: p.label, question: p.question }));
 }
 
+function heatDayIso(h: Heat): string {
+  if (h.start && /^\d{4}-\d{2}-\d{2}/.test(h.start)) {
+    return h.start.slice(0, 10);
+  }
+  const m = h.heat_id.match(/^(\d{4})(\d{2})(\d{2})-/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : "";
+}
+
+function leadHeatDayIso(lead: LeadHeat): string {
+  const m = lead.heat_id.match(/^(\d{4})(\d{2})(\d{2})-/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : "";
+}
+
+function shiftIsoDate(iso: string, deltaDays: number): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + deltaDays));
+  const y = d.getUTCFullYear();
+  const mo = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const da = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${mo}-${da}`;
+}
+
+function buildSpecificHeatAnswer(
+  question: string,
+  lang: AdvisorLang,
+  classification: ClassificationResult,
+  heat: Heat,
+  lead: LeadHeat | null,
+  dataStamp: string,
+): AdvisorAnswer {
+  const day = heatDayIso(heat);
+  const isLead = lead != null && lead.heat_id === heat.heat_id;
+  const links: EvidenceLink[] = [
+    {
+      label:
+        lang === "ta"
+          ? `ஹீட் ${heat.heat_id} தடம் (/heats)`
+          : `Open Heat ${heat.heat_id} trace`,
+      to: `/heats?heat=${encodeURIComponent(heat.heat_id)}`,
+    },
+    {
+      label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "All Heats",
+      to: "/heats",
+    },
+  ];
+  if (isLead && lead.action_id) {
+    links.splice(1, 0, {
+      label: lang === "ta" ? "செயல் சான்று (/actions)" : "Inspect action evidence",
+      to: `/actions?finding=${encodeURIComponent(lead.action_id)}`,
+    });
+  }
+
+  const metrics: AdvisorMetric[] = [
+    {
+      label: lang === "ta" ? "ஹோல்டிங் நேரம்" : "Hold duration",
+      value: `${num(heat.hold_min)} min`,
+      provenance: "simulated",
+    },
+    {
+      label: lang === "ta" ? "ஹீட் SEC" : "Heat SEC",
+      value: `${num(heat.sec_kwh_per_t)} kWh/t (${heat.grade ?? "—"} target ${num(heat.target_sec_kwh_per_t)})`,
+      provenance: "simulated",
+    },
+    {
+      label: lang === "ta" ? "மொத்த / ஹோல்டிங் மின்சாரம்" : "Total / hold energy",
+      value: `${num(heat.kwh, 1)} kWh (${num(heat.kwh_hold, 1)} kWh hold)`,
+      provenance: "simulated",
+    },
+    {
+      label: lang === "ta" ? "ஷிஃப்ட் & பீக்" : "Shift & tariff band",
+      value: `Shift ${heat.shift} · ${heat.in_peak ? (lang === "ta" ? "பீக்" : "Peak") : lang === "ta" ? "சாதாரண" : "Off-peak"}`,
+      provenance: "simulated",
+    },
+  ];
+
+  const bullets: string[] = [
+    lang === "ta"
+      ? `ஹீட் ${heat.heat_id} (${day}, ஷிஃப்ட் ${heat.shift}, ${heat.grade ?? "—"}, ${num(heat.tonnes, 2)} t): ஹோல்டிங் ${num(heat.hold_min)} நிமிடம், மொத்த மின்சாரம் ${num(heat.kwh, 1)} kWh (ஹோல்டிங் ${num(heat.kwh_hold, 1)} kWh).`
+      : `Heat ${heat.heat_id} (${day}, Shift ${heat.shift}, ${heat.grade ?? "—"}, ${num(heat.tonnes, 2)} t): ${num(heat.hold_min)} min hold, ${num(heat.kwh, 1)} kWh total (${num(heat.kwh_hold, 1)} kWh in hold).`,
+    lang === "ta"
+      ? `SEC: ${num(heat.sec_kwh_per_t)} kWh/t (இலக்கு ${num(heat.target_sec_kwh_per_t)} kWh/t) · நிலை: ${heat.flag ? humanise(heat.flag) : "எச்சரிக்கை இல்லை"}.`
+      : `SEC: ${num(heat.sec_kwh_per_t)} kWh/t vs target ${num(heat.target_sec_kwh_per_t)} kWh/t · Flag: ${heat.flag ? humanise(heat.flag) : "none"}.`,
+  ];
+  if (isLead) {
+    bullets.push(
+      lang === "ta"
+        ? `இது இன்றைய முக்கிய ஹோல்டிங் கண்டறிதல்: இலக்கு ${num(lead.practice_hold_min)} நிமிடத்திற்கு மேல் ${num(lead.excess_kwh, 1)} kWh (${rs(lead.excess_rs, false)}) கூடுதல் வீண்.`
+        : `This is also today's lead holding finding: ${num(lead.excess_kwh, 1)} kWh (${rs(lead.excess_rs, false)}) above the ${num(lead.practice_hold_min)}-min practice hold.`,
+    );
+  }
+
+  return {
+    id: nextId(),
+    question,
+    lang,
+    classification,
+    title:
+      lang === "ta"
+        ? `ஹீட் ${heat.heat_id} (${day}): ${num(heat.hold_min)} நிமிட ஹோல்டிங் · ${num(heat.sec_kwh_per_t)} kWh/t`
+        : `Heat ${heat.heat_id} (${day}): ${num(heat.hold_min)} min hold · ${num(heat.sec_kwh_per_t)} kWh/t`,
+    summary:
+      lang === "ta"
+        ? `${day} அன்று ஹீட் ${num(heat.heat_no)} (${heat.heat_id}, ${heat.grade ?? "—"}) ${num(heat.hold_min)} நிமிடம் ஹோல்டிங்கில் இருந்தது; SEC ${num(heat.sec_kwh_per_t)} kWh/t (இலக்கு ${num(heat.target_sec_kwh_per_t)} kWh/t)${isLead ? `, கூடுதல் ஹோல்டிங் செலவு ${rs(lead.excess_rs, false)}` : ""}.`
+        : `On ${day}, Heat ${num(heat.heat_no)} (${heat.heat_id}, ${heat.grade ?? "—"}) held for ${num(heat.hold_min)} min with SEC ${num(heat.sec_kwh_per_t)} kWh/t (target ${num(heat.target_sec_kwh_per_t)} kWh/t)${isLead ? ` and ${rs(lead.excess_rs, false)} holding excess` : ""}.`,
+    bullets,
+    metrics,
+    provenances: ["simulated"],
+    uncertainty:
+      lang === "ta"
+        ? "கோயம்புத்தூர் மாதிரி டிஜிட்டல் ட்வின் தரவு (simulated); தளத்தில் உண்மையான மீட்டர் மற்றும் ஹீட் பதிவுடன் உறுதிப்படுத்த வேண்டும்."
+        : "Grounded in the simulated Coimbatore foundry digital-twin heat log; verify against real meter traces on site.",
+    dataStamp,
+    evidenceLinks: links,
+    suggestedFollowUps: defaultFollowUps(lang, "heat_lookup"),
+    missingEndpoints: [],
+  };
+}
+
 export function buildAdvisorAnswer(
   question: string,
   preferredLang: AdvisorLang,
@@ -134,6 +253,592 @@ export function buildAdvisorAnswer(
   const dataStamp = formatDataStamp(snapshot, lang);
 
   switch (classification.intent) {
+    case "lab_what_if": {
+      const delayMin = classification.entities?.delayMin ?? null;
+      const delayLabelEn = delayMin != null ? ` (${num(delayMin)} min)` : "";
+      const delayLabelTa = delayMin != null ? ` (${num(delayMin)} நிமிடம்)` : "";
+      return {
+        id: nextId(),
+        question,
+        lang,
+        classification,
+        title:
+          lang === "ta"
+            ? `கருதுகோள் தொடக்க நேர சோதனை${delayLabelTa} → Factory Lab`
+            : `What-if start-time question${delayLabelEn} → open Factory Lab`,
+        summary:
+          lang === "ta"
+            ? `ஃபர்னஸ் தொடக்கத்தைத் தாமதப்படுத்தினால்${delayLabelTa} மின் கட்டணம் மற்றும் ஹோல்டிங் இழப்பு எப்படி மாறும் என்பதை இந்த ஆலோசகர் பழைய ஹீட் செலவை வைத்து ஊகிக்காது. உங்கள் நேரத்தை நேரடியாகச் சோதிக்க Factory Lab (/lab) பக்கத்தைப் பயன்படுத்துங்கள்.`
+            : `This advisor does not use past holding-waste figures to answer hypothetical start-time delay questions${delayLabelEn}. Run the scenario interactively in Factory Lab (/lab) to compare waiting before power-on against holding losses and ToD tariff bands.`,
+        bullets:
+          lang === "ta"
+            ? [
+                "Factory Lab (/lab) பக்கத்தில் தொடக்கத் தாமதம், மோல்டு தயாராகும் நேரம், மற்றும் பீக்/சாதாரண டாரிஃப் மாற்றங்களைச் சோதிக்கலாம்.",
+                "பழைய ஹீட்டின் செலவு புதிய கருதுகோள் சூழலுக்குப் பொருந்தாது என்பதால் இங்கு வரலாற்று அளவுகள் காட்டப்படவில்லை.",
+              ]
+            : [
+                "Use Factory Lab (/lab) to test delaying furnace power-on when moulds are late and compare against terminal holding energy.",
+                "No historical heat cost metrics are shown here because past heat outcomes do not answer a hypothetical start-time change.",
+              ],
+        metrics: [],
+        provenances: ["modelled"],
+        uncertainty:
+          lang === "ta"
+            ? "Factory Lab முடிவுகள் மாதிரி கணக்கீடுகள்; தளத்தின் மோல்டு வரிசை மற்றும் உலோக வெப்பநிலை வரம்புகளுடன் சரிபார்க்க வேண்டும்."
+            : "Factory Lab runs a modelled comparison; confirm mould-line readiness and refractory constraints on the shop floor.",
+        dataStamp,
+        evidenceLinks: [
+          {
+            label: lang === "ta" ? "Factory Lab திற (/lab)" : "Open Factory Lab (/lab)",
+            to: "/lab",
+          },
+          {
+            label: lang === "ta" ? "நாளைய திட்டம் (/scheduler)" : "Next-day Scheduler",
+            to: "/scheduler",
+          },
+        ],
+        suggestedFollowUps: defaultFollowUps(lang, "lab_what_if"),
+        missingEndpoints: [],
+      };
+    }
+
+    case "heat_lookup": {
+      const entities = classification.entities;
+      const heatsData = snapshot.heats?.data;
+      const lead = snapshot.overview?.data?.lead_heat ?? null;
+      if (!heatsData && !lead) {
+        return missingDataAnswer(
+          question,
+          lang,
+          classification,
+          ["/api/heats", "/api/overview"],
+          Boolean(snapshot.heats?.isError || snapshot.overview?.isError),
+          snapshot.heats?.errorMessage ?? snapshot.overview?.errorMessage,
+          [{ label: lang === "ta" ? "ஹீட்கள் (/heats)" : "Open Heats", to: "/heats" }],
+          dataStamp,
+        );
+      }
+
+      const allHeats = heatsData?.heats ?? [];
+      const availableDays = [...new Set(allHeats.map(heatDayIso).filter(Boolean))].sort();
+      const todayIso =
+        snapshot.health?.data?.clock?.at?.slice(0, 10) ??
+        availableDays[availableDays.length - 1] ??
+        (lead ? leadHeatDayIso(lead) : "");
+
+      let targetDate: string | null = entities?.isoDate ?? null;
+      if (!targetDate && entities?.monthDay) {
+        const matchedDay = availableDays.find((d) => d.endsWith(`-${entities.monthDay}`));
+        targetDate = matchedDay ?? (todayIso ? `${todayIso.slice(0, 4)}-${entities.monthDay}` : null);
+      } else if (!targetDate && entities?.relativeDay === "yesterday" && todayIso) {
+        targetDate = shiftIsoDate(todayIso, -1);
+      } else if (!targetDate && entities?.relativeDay === "today" && todayIso) {
+        targetDate = todayIso;
+      }
+
+      const mismatchCls = (reason: "heat_mismatch" | "ambiguous", conf: number): ClassificationResult => ({
+        ...classification,
+        intent: "unsupported",
+        confidence: conf,
+        margin: 0,
+        guardReason: reason,
+      });
+
+      // 1. Explicit full heat ID (e.g. 20261128-02)
+      if (entities?.heatId) {
+        const exact = allHeats.find((h) => h.heat_id === entities.heatId);
+        if (exact) {
+          if (
+            entities.claimedHoldMin != null &&
+            (exact.hold_min == null || Math.abs(exact.hold_min - entities.claimedHoldMin) > 3)
+          ) {
+            const actualHold =
+              lead && lead.hold_min != null && Math.abs(lead.hold_min - entities.claimedHoldMin) <= 3
+                ? { heat_id: lead.heat_id, heat_no: lead.heat_no, hold_min: lead.hold_min }
+                : allHeats.find(
+                    (h) => h.hold_min != null && Math.abs(h.hold_min - entities.claimedHoldMin!) <= 3,
+                  ) ?? null;
+            const links: EvidenceLink[] = [
+              {
+                label: lang === "ta" ? `ஹீட் ${exact.heat_id} தடம் (/heats)` : `Open Heat ${exact.heat_id} trace`,
+                to: `/heats?heat=${encodeURIComponent(exact.heat_id)}`,
+              },
+            ];
+            if (actualHold && actualHold.heat_id !== exact.heat_id) {
+              links.unshift({
+                label:
+                  lang === "ta"
+                    ? `ஹீட் ${actualHold.heat_id} தடம் (${num(actualHold.hold_min)} நிமிடம்)`
+                    : `Open Heat ${actualHold.heat_id} (${num(actualHold.hold_min)} min hold)`,
+                to: `/heats?heat=${encodeURIComponent(actualHold.heat_id)}`,
+              });
+            }
+            links.push({ label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Browse all heats", to: "/heats" });
+            return {
+              id: nextId(),
+              question,
+              lang,
+              classification: mismatchCls("heat_mismatch", 0.25),
+              title:
+                lang === "ta"
+                  ? `ஹீட் ${exact.heat_id} — ஹோல்டிங் நேரம் பொருந்தவில்லை`
+                  : `Heat ${exact.heat_id} does not match a ${num(entities.claimedHoldMin)}-minute hold`,
+              summary:
+                lang === "ta"
+                  ? `ஹீட் ${exact.heat_id} ${num(entities.claimedHoldMin)} நிமிடம் அல்ல, ${num(exact.hold_min)} நிமிடம் மட்டுமே ஹோல்டிங்கில் இருந்தது.${actualHold ? ` ${num(actualHold.hold_min)} நிமிட ஹோல்டிங் ஹீட் ${num(actualHold.heat_no)} (${actualHold.heat_id})-க்கு உரியது.` : ""}`
+                  : `Heat ${exact.heat_id} held for ${num(exact.hold_min)} minutes, not ${num(entities.claimedHoldMin)} minutes.${actualHold ? ` The ${num(actualHold.hold_min)}-minute hold belongs to Heat ${num(actualHold.heat_no)} (${actualHold.heat_id}).` : ""}`,
+              bullets: [],
+              metrics: [],
+              provenances: ["simulated"],
+              uncertainty:
+                lang === "ta"
+                  ? "கேட்கப்பட்ட ஹீட்டும் தரவும் பொருந்தாததால் உயர் நம்பிக்கையில் பதில் வழங்கப்படவில்லை."
+                  : "Confidence was lowered because the requested heat does not match the hold duration in the plant snapshot.",
+              dataStamp,
+              evidenceLinks: links,
+              suggestedFollowUps: defaultFollowUps(lang, "unsupported"),
+              missingEndpoints: [],
+            };
+          }
+          return buildSpecificHeatAnswer(
+            question,
+            lang,
+            { ...classification, confidence: 0.94 },
+            exact,
+            lead,
+            dataStamp,
+          );
+        }
+        return {
+          id: nextId(),
+          question,
+          lang,
+          classification: mismatchCls("heat_mismatch", 0.2),
+          title:
+            lang === "ta"
+              ? `ஹீட் ${entities.heatId} தற்போதைய தரவில் இல்லை`
+              : `Heat ${entities.heatId} not found in the loaded snapshot`,
+          summary:
+            lang === "ta"
+              ? `தற்போதைய ஆலை தரவில் (${availableDays[0] ?? "—"} முதல் ${availableDays[availableDays.length - 1] ?? "—"} வரை) ஹீட் ${entities.heatId} இல்லை. வேறு ஹீட்டின் தரவை மாற்றிச் சொல்ல மாட்டேன்.`
+              : `Heat ${entities.heatId} is not present in the loaded plant window (${availableDays[0] ?? "—"} to ${availableDays[availableDays.length - 1] ?? "—"}). I will not substitute a different heat.`,
+          bullets: [],
+          metrics: [],
+          provenances: ["simulated"],
+          uncertainty:
+            lang === "ta"
+              ? "தரவில் இல்லாத ஹீட்டுக்குப் பதிலாக வேறு ஹீட் காட்டப்படாது."
+              : "No substitute heat is returned when the requested heat ID is absent.",
+          dataStamp,
+          evidenceLinks: [
+            ...(lead
+              ? [
+                  {
+                    label:
+                      lang === "ta"
+                        ? `முக்கிய ஹீட் ${lead.heat_id} (/heats)`
+                        : `Inspect lead Heat ${lead.heat_id}`,
+                    to: `/heats?heat=${encodeURIComponent(lead.heat_id)}`,
+                  },
+                ]
+              : []),
+            { label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Browse all heats", to: "/heats" },
+          ],
+          suggestedFollowUps: defaultFollowUps(lang, "unsupported"),
+          missingEndpoints: [],
+        };
+      }
+
+      // 2. Explicit heat number (e.g. heat 7, ஹீட் 7, ஏழாவது ஹீட், heat ezhu)
+      if (entities?.heatNo != null) {
+        const reqNo = entities.heatNo;
+        const candidates = targetDate
+          ? allHeats.filter((h) => h.heat_no === reqNo && heatDayIso(h) === targetDate)
+          : allHeats.filter((h) => h.heat_no === reqNo);
+
+        // 2a. Question asserts a specific hold duration (e.g. "Why did heat 7 hold for 36 minutes?")
+        if (entities.claimedHoldMin != null) {
+          const claimed = entities.claimedHoldMin;
+          const holdMatches = candidates.filter(
+            (h) => h.hold_min != null && Math.abs(h.hold_min - claimed) <= 3,
+          );
+          if (holdMatches.length === 1) {
+            return buildSpecificHeatAnswer(
+              question,
+              lang,
+              { ...classification, confidence: 0.92 },
+              holdMatches[0],
+              lead,
+              dataStamp,
+            );
+          }
+
+          // Mismatch: requested heat did not hold for claimed minutes
+          const actualHold =
+            lead && lead.hold_min != null && Math.abs(lead.hold_min - claimed) <= 3
+              ? { heat_id: lead.heat_id, heat_no: lead.heat_no, hold_min: lead.hold_min, day: leadHeatDayIso(lead) }
+              : (() => {
+                  const found = allHeats.find(
+                    (h) => h.hold_min != null && Math.abs(h.hold_min - claimed) <= 3,
+                  );
+                  return found
+                    ? { heat_id: found.heat_id, heat_no: found.heat_no, hold_min: found.hold_min, day: heatDayIso(found) }
+                    : null;
+                })();
+
+          const dateList = candidates.map(heatDayIso).slice(-4).join(", ");
+          const links: EvidenceLink[] = [];
+          if (actualHold) {
+            links.push({
+              label:
+                lang === "ta"
+                  ? `ஹீட் ${num(actualHold.heat_no)} (${actualHold.heat_id}) தடம்`
+                  : `Open Heat ${num(actualHold.heat_no)} (${actualHold.heat_id}) trace`,
+              to: `/heats?heat=${encodeURIComponent(actualHold.heat_id)}`,
+            });
+          }
+          if (candidates.length === 1) {
+            links.push({
+              label:
+                lang === "ta"
+                  ? `ஹீட் ${num(reqNo)} (${candidates[0].heat_id}) தடம்`
+                  : `Open Heat ${num(reqNo)} (${candidates[0].heat_id}) trace`,
+              to: `/heats?heat=${encodeURIComponent(candidates[0].heat_id)}`,
+            });
+          }
+          links.push({
+            label: lang === "ta" ? "அனைத்து ஹீட்கள் & தேதிகள் (/heats)" : "Choose date in Heats (/heats)",
+            to: "/heats",
+          });
+
+          const summaryEn = (() => {
+            const parts: string[] = [];
+            if (candidates.length === 0) {
+              parts.push(
+                `No Heat ${num(reqNo)}${targetDate ? ` on ${targetDate}` : ""} with a ${num(claimed)}-minute hold exists in the loaded snapshot.`,
+              );
+            } else if (candidates.length === 1) {
+              parts.push(
+                `Heat ${num(reqNo)} on ${heatDayIso(candidates[0])} (${candidates[0].heat_id}) held for ${num(candidates[0].hold_min)} minutes, not ${num(claimed)} minutes.`,
+              );
+            } else {
+              parts.push(
+                `None of the loaded Heat ${num(reqNo)} runs held for ${num(claimed)} minutes (Heat ${num(reqNo)} appears on ${candidates.length} dates: ${dateList}; specify a date to inspect one).`,
+              );
+            }
+            if (actualHold && actualHold.heat_no !== reqNo) {
+              parts.push(
+                `The ${num(actualHold.hold_min)}-minute hold belongs to Heat ${num(actualHold.heat_no)} (${actualHold.heat_id} on ${actualHold.day}), not Heat ${num(reqNo)}.`,
+              );
+            }
+            return parts.join(" ");
+          })();
+
+          const summaryTa = (() => {
+            const parts: string[] = [];
+            if (candidates.length === 0) {
+              parts.push(
+                `தற்போதைய தரவில்${targetDate ? ` ${targetDate} அன்று` : ""} ஹீட் ${num(reqNo)}-க்கு ${num(claimed)} நிமிட ஹோல்டிங் பதிவு இல்லை.`,
+              );
+            } else if (candidates.length === 1) {
+              parts.push(
+                `${heatDayIso(candidates[0])} அன்று ஹீட் ${num(reqNo)} (${candidates[0].heat_id}) ${num(claimed)} நிமிடம் அல்ல, ${num(candidates[0].hold_min)} நிமிடம் மட்டுமே ஹோல்டிங்கில் இருந்தது.`,
+              );
+            } else {
+              parts.push(
+                `ஹீட் ${num(reqNo)} எந்தத் தேதியிலும் ${num(claimed)} நிமிடம் ஹோல்டிங்கில் இல்லை (தேதிகள்: ${dateList}; குறிப்பிட்ட தேதியைக் குறிப்பிடுங்கள்).`,
+              );
+            }
+            if (actualHold && actualHold.heat_no !== reqNo) {
+              parts.push(
+                `${num(actualHold.hold_min)} நிமிட ஹோல்டிங் ஹீட் ${num(reqNo)}-க்கு அல்ல, ஹீட் ${num(actualHold.heat_no)} (${actualHold.heat_id}, ${actualHold.day})-க்கு உரியது.`,
+              );
+            }
+            return parts.join(" ");
+          })();
+
+          return {
+            id: nextId(),
+            question,
+            lang,
+            classification: mismatchCls("heat_mismatch", 0.25),
+            title:
+              lang === "ta"
+                ? `ஹீட் பொருந்தவில்லை: ஹீட் ${num(reqNo)} vs ${num(claimed)} நிமிட ஹோல்டிங்`
+                : `Heat mismatch: Heat ${num(reqNo)} did not hold for ${num(claimed)} minutes`,
+            summary: lang === "ta" ? summaryTa : summaryEn,
+            bullets:
+              candidates.length > 0
+                ? [
+                    lang === "ta"
+                      ? `கிடைக்கும் ஹீட் ${num(reqNo)} பதிவுகள்: ${candidates
+                          .slice(-4)
+                          .map((h) => `${heatDayIso(h)} (${num(h.hold_min)} நிமிடம்)`)
+                          .join(", ")}.`
+                      : `Recorded Heat ${num(reqNo)} holds in window: ${candidates
+                          .slice(-4)
+                          .map((h) => `${heatDayIso(h)} (${num(h.hold_min)} min)`)
+                          .join(", ")}.`,
+                  ]
+                : [],
+            metrics: [],
+            provenances: ["simulated"],
+            uncertainty:
+              lang === "ta"
+                ? "வேறு ஹீட்டின் தரவை உயர் நம்பிக்கையில் பதிலாக வழங்காமல் நிறுத்துகிறேன்; சரியான ஹீட் அல்லது தேதியை கீழே தேர்ந்தெடுக்கவும்."
+                : "Refusing to answer about a different heat with high confidence; open the matching heat trace or pick a date below.",
+            dataStamp,
+            evidenceLinks: links,
+            suggestedFollowUps: [
+              ...(actualHold
+                ? [
+                    {
+                      label:
+                        lang === "ta"
+                          ? `ஹீட் ${actualHold.heat_id} விவரம்`
+                          : `Inspect Heat ${actualHold.heat_id}`,
+                      question:
+                        lang === "ta"
+                          ? `ஹீட் ${actualHold.heat_id} ஏன் ${num(actualHold.hold_min)} நிமிடம் ஹோல்டிங்கில் இருந்தது?`
+                          : `Tell me about heat ${actualHold.heat_id}`,
+                    },
+                  ]
+                : []),
+              ...defaultFollowUps(lang, "unsupported").slice(0, 2),
+            ],
+            missingEndpoints: [],
+          };
+        }
+
+        // 2b. Zero matching heats for heatNo (+ optional date)
+        if (candidates.length === 0) {
+          const maxNo = allHeats.reduce((m, h) => Math.max(m, h.heat_no ?? 0), 0);
+          return {
+            id: nextId(),
+            question,
+            lang,
+            classification: mismatchCls("heat_mismatch", 0.2),
+            title:
+              lang === "ta"
+                ? `ஹீட் ${num(reqNo)}${targetDate ? ` (${targetDate})` : ""} தரவில் இல்லை`
+                : `Heat ${num(reqNo)}${targetDate ? ` on ${targetDate}` : ""} is not in the loaded data`,
+            summary:
+              lang === "ta"
+                ? `தற்போதைய ஆலை தரவில் (${availableDays[0] ?? "—"} – ${availableDays[availableDays.length - 1] ?? "—"}, ஹீட் எண் 1–${num(maxNo)}) ஹீட் ${num(reqNo)}${targetDate ? ` (${targetDate})` : ""} இல்லை. வேறு ஹீட்டை பதிலாகக் கொடுக்க மாட்டேன்.`
+                : `Heat ${num(reqNo)}${targetDate ? ` on ${targetDate}` : ""} is not in the loaded snapshot (dates ${availableDays[0] ?? "—"} to ${availableDays[availableDays.length - 1] ?? "—"}, heat numbers 1–${num(maxNo)}). I will not substitute another heat.`,
+            bullets: [],
+            metrics: [],
+            provenances: ["simulated"],
+            uncertainty:
+              lang === "ta"
+                ? "தரவில் இல்லாத ஹீட் அல்லது தேதிக்கு ஊகமான பதில் வழங்கப்படாது."
+                : "No substitute heat is returned when the requested heat or date is outside the snapshot.",
+            dataStamp,
+            evidenceLinks: [
+              ...(lead
+                ? [
+                    {
+                      label:
+                        lang === "ta"
+                          ? `முக்கிய ஹீட் ${lead.heat_id}`
+                          : `Open lead Heat ${lead.heat_id}`,
+                      to: `/heats?heat=${encodeURIComponent(lead.heat_id)}`,
+                    },
+                  ]
+                : []),
+              { label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Browse all heats", to: "/heats" },
+            ],
+            suggestedFollowUps: defaultFollowUps(lang, "unsupported"),
+            missingEndpoints: [],
+          };
+        }
+
+        // 2c. Exactly one matching heat -> answer accurately about THAT heat
+        if (candidates.length === 1) {
+          return buildSpecificHeatAnswer(
+            question,
+            lang,
+            { ...classification, confidence: 0.92 },
+            candidates[0],
+            lead,
+            dataStamp,
+          );
+        }
+
+        // 2d. Multiple dates have this heat number and user did not give a date -> clarify date
+        const sorted = [...candidates].sort((a, b) => heatDayIso(b).localeCompare(heatDayIso(a)));
+        const datesShown = sorted.slice(0, 6).map(heatDayIso).join(", ");
+        const latest = sorted[0];
+        return {
+          id: nextId(),
+          question,
+          lang,
+          classification: mismatchCls("ambiguous", 0.3),
+          title:
+            lang === "ta"
+              ? `ஹீட் ${num(reqNo)} பல தேதிகளில் உள்ளது — தேதியைக் குறிப்பிடுங்கள்`
+              : `Heat ${num(reqNo)} appears on ${num(sorted.length)} dates — which date?`,
+          summary:
+            lang === "ta"
+              ? `ஹீட் ${num(reqNo)} தற்போதைய தரவில் ${num(sorted.length)} தேதிகளில் உள்ளது (${datesShown}). தவறான நாளை ஊகிக்காமல் இருக்க, நீங்கள் பார்க்க விரும்பும் தேதியைக் குறிப்பிடுங்கள்.`
+              : `Heat ${num(reqNo)} appears on ${num(sorted.length)} dates in the loaded window (${datesShown}). Specify a date (for example, "Heat ${num(reqNo)} on ${heatDayIso(latest)}") so I show the exact heat instead of guessing.`,
+          bullets: sorted.slice(0, 4).map((h) =>
+            lang === "ta"
+              ? `${heatDayIso(h)} (${h.heat_id}): ${h.grade ?? "—"}, ஹோல்டிங் ${num(h.hold_min)} நிமிடம், SEC ${num(h.sec_kwh_per_t)} kWh/t.`
+              : `${heatDayIso(h)} (${h.heat_id}): ${h.grade ?? "—"}, ${num(h.hold_min)} min hold, SEC ${num(h.sec_kwh_per_t)} kWh/t.`,
+          ),
+          metrics: [],
+          provenances: ["simulated"],
+          uncertainty:
+            lang === "ta"
+              ? "தேதி குறிப்பிடப்படாததால் ஒரு குறிப்பிட்ட ஹீட்டைத் தேர்ந்தெடுக்கவில்லை."
+              : "Date not specified; refusing to guess which day's Heat you meant.",
+          dataStamp,
+          evidenceLinks: [
+            {
+              label:
+                lang === "ta"
+                  ? `சமீபத்திய ஹீட் ${latest.heat_id} (${heatDayIso(latest)})`
+                  : `Latest: Heat ${latest.heat_id} (${heatDayIso(latest)})`,
+              to: `/heats?heat=${encodeURIComponent(latest.heat_id)}`,
+            },
+            { label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Browse all heats (/heats)", to: "/heats" },
+          ],
+          suggestedFollowUps: sorted.slice(0, 3).map((h) => ({
+            label: `Heat ${num(reqNo)} (${heatDayIso(h)})`,
+            question:
+              lang === "ta"
+                ? `${heatDayIso(h)} அன்று ஹீட் ${num(reqNo)} எப்படி இருந்தது?`
+                : `Show heat ${num(reqNo)} on ${heatDayIso(h)}`,
+          })),
+          missingEndpoints: [],
+        };
+      }
+
+      // 3. Date-only query (e.g. "Show heats on 2026-11-27", "27 Nov அன்று ஹீட்கள் எப்படி இருந்தன?")
+      if (targetDate) {
+        const dayHeats = allHeats.filter((h) => heatDayIso(h) === targetDate);
+        if (dayHeats.length === 0) {
+          return {
+            id: nextId(),
+            question,
+            lang,
+            classification: mismatchCls("heat_mismatch", 0.2),
+            title:
+              lang === "ta"
+                ? `${targetDate} அன்று ஹீட் தரவு இல்லை`
+                : `No heats found on ${targetDate}`,
+            summary:
+              lang === "ta"
+                ? `தற்போதைய ஆலை தரவில் (${availableDays[0] ?? "—"} – ${availableDays[availableDays.length - 1] ?? "—"}) ${targetDate} தேதிக்கு ஹீட் பதிவுகள் இல்லை.`
+                : `No heats were recorded on ${targetDate} in the loaded plant window (${availableDays[0] ?? "—"} to ${availableDays[availableDays.length - 1] ?? "—"}).`,
+            bullets: [],
+            metrics: [],
+            provenances: ["simulated"],
+            uncertainty:
+              lang === "ta"
+                ? "தரவில் இல்லாத தேதிக்கு வேறு நாளின் எண்கள் காட்டப்படாது."
+                : "No substitute day is shown when the requested date is outside the snapshot.",
+            dataStamp,
+            evidenceLinks: [{ label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Open Heats", to: "/heats" }],
+            suggestedFollowUps: defaultFollowUps(lang, "unsupported"),
+            missingEndpoints: [],
+          };
+        }
+        const flagged = dayHeats.filter((h) => Boolean(h.flag));
+        const longestHold = [...dayHeats].sort(
+          (a, b) => (b.hold_min ?? -1) - (a.hold_min ?? -1),
+        )[0];
+        const secValues = dayHeats
+          .map((h) => h.sec_kwh_per_t)
+          .filter((v): v is number => v != null && Number.isFinite(v));
+        const avgSec =
+          secValues.length > 0
+            ? secValues.reduce((s, v) => s + v, 0) / secValues.length
+            : null;
+        return {
+          id: nextId(),
+          question,
+          lang,
+          classification: { ...classification, confidence: 0.9 },
+          title:
+            lang === "ta"
+              ? `${targetDate} ஹீட்கள்: ${num(dayHeats.length)} ஹீட்கள் (${num(flagged.length)} எச்சரிக்கை)`
+              : `Heats on ${targetDate}: ${num(dayHeats.length)} heats (${num(flagged.length)} flagged)`,
+          summary:
+            lang === "ta"
+              ? `${targetDate} அன்று மொத்தம் ${num(dayHeats.length)} ஹீட்கள் பதிவாகின (${num(flagged.length)} எச்சரிக்கை), சராசரி SEC ${num(avgSec, 1)} kWh/t. மிக நீண்ட ஹோல்டிங்: ஹீட் ${longestHold.heat_id} (${num(longestHold.hold_min)} நிமிடம்).`
+              : `On ${targetDate}, ${num(dayHeats.length)} heats ran (${num(flagged.length)} flagged) at an average SEC of ${num(avgSec, 1)} kWh/t. Longest hold was Heat ${longestHold.heat_id} (${num(longestHold.hold_min)} min).`,
+          bullets: dayHeats.slice(0, 5).map((h) =>
+            lang === "ta"
+              ? `ஹீட் ${num(h.heat_no)} (${h.heat_id}, ${h.grade ?? "—"}): ஹோல்டிங் ${num(h.hold_min)} நிமிடம், SEC ${num(h.sec_kwh_per_t)} kWh/t${h.flag ? ` · ${humanise(h.flag)}` : ""}.`
+              : `Heat ${num(h.heat_no)} (${h.heat_id}, ${h.grade ?? "—"}): ${num(h.hold_min)} min hold, SEC ${num(h.sec_kwh_per_t)} kWh/t${h.flag ? ` · ${humanise(h.flag)}` : ""}.`,
+          ),
+          metrics: [
+            {
+              label: lang === "ta" ? "மொத்த ஹீட்கள்" : "Heats on date",
+              value: `${num(dayHeats.length)} (${num(flagged.length)} flagged)`,
+              provenance: "simulated",
+            },
+            {
+              label: lang === "ta" ? "சராசரி SEC" : "Mean SEC",
+              value: `${num(avgSec, 1)} kWh/t`,
+              provenance: "simulated",
+            },
+            {
+              label: lang === "ta" ? "மிக நீண்ட ஹோல்டிங்" : "Longest hold",
+              value: `${longestHold.heat_id} (${num(longestHold.hold_min)} min)`,
+              provenance: "simulated",
+            },
+          ],
+          provenances: ["simulated"],
+          uncertainty:
+            lang === "ta"
+              ? "கோயம்புத்தூர் மாதிரி டிஜிட்டல் ட்வின் ஹீட் தரவு (simulated)."
+              : "Grounded in the simulated digital-twin heat log for the requested date.",
+          dataStamp,
+          evidenceLinks: [
+            {
+              label:
+                lang === "ta"
+                  ? `ஹீட் ${longestHold.heat_id} தடம்`
+                  : `Inspect Heat ${longestHold.heat_id} trace`,
+              to: `/heats?heat=${encodeURIComponent(longestHold.heat_id)}`,
+            },
+            { label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Open Heats", to: "/heats" },
+          ],
+          suggestedFollowUps: defaultFollowUps(lang, "heat_lookup"),
+          missingEndpoints: [],
+        };
+      }
+
+      return {
+        id: nextId(),
+        question,
+        lang,
+        classification: mismatchCls("ambiguous", 0.2),
+        title:
+          lang === "ta"
+            ? "குறிப்பிட்ட ஹீட் அல்லது தேதியை அடையாளம் காண முடியவில்லை"
+            : "Could not identify the specific heat or date",
+        summary:
+          lang === "ta"
+            ? "தயவுசெய்து ஹீட் எண் மற்றும் தேதியை (உதாரணம்: 2026-11-27 அன்று ஹீட் 7) குறிப்பிடுங்கள்."
+            : "Specify both a heat number and date (for example, \"Heat 7 on 2026-11-27\") to inspect an individual heat.",
+        bullets: [],
+        metrics: [],
+        provenances: ["simulated"],
+        uncertainty:
+          lang === "ta"
+            ? "தெளிவான ஹீட் அல்லது தேதி இல்லாமல் வேறு ஹீட் காட்டப்படாது."
+            : "Refusing to substitute a different heat without a clear heat/date match.",
+        dataStamp,
+        evidenceLinks: [{ label: lang === "ta" ? "அனைத்து ஹீட்கள் (/heats)" : "Open Heats", to: "/heats" }],
+        suggestedFollowUps: defaultFollowUps(lang, "unsupported"),
+        missingEndpoints: [],
+      };
+    }
+
     case "lead_heat": {
       const ov = snapshot.overview?.data;
       if (!ov) {
