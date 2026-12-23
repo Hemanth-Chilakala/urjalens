@@ -2,7 +2,7 @@ FROM node:22-slim AS web-build
 WORKDIR /source
 COPY web/package.json web/package-lock.json ./web/
 RUN cd web && npm ci
-COPY docs/paired_holds.json ./docs/paired_holds.json
+COPY docs/paired_holds.json docs/peak_holdout.json docs/peak_holdout_2.json ./docs/
 COPY web ./web
 RUN cd web && npm run build && node -e '\
   const fs = require("fs"), path = require("path"), zlib = require("zlib"); \

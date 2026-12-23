@@ -22,6 +22,8 @@ engine/tests
 docs/*
 !docs/test_report.json
 !docs/paired_holds.json
+!docs/peak_holdout.json
+!docs/peak_holdout_2.json
 diagrams
 gateway
 prototype
