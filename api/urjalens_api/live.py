@@ -87,6 +87,11 @@ def clean_text(text):
     return re.sub(r"\s+", " ", kept).strip()[:MAX_TEXT_LEN]
 
 
+def is_whole(text, words):
+    """False when cleaning or the length limit dropped anything: "yes" plus a thumbs-down is not "yes"."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", str(text or ""))).strip() == words
+
+
 @dataclass
 class Phone:
     token: str
@@ -381,7 +386,9 @@ class Hub:
                 raise LiveError(422, "empty", "Type a short reply, for example: yes, no or 15 minutes.")
             if sum(1 for x in r.replies.values() if x.status == "reading") >= MAX_TEXTS:
                 raise LiveError(429, "busy", "Many replies are waiting. Tap one of the buttons.", 2)
-            mine = Reply(phone.token, phone.label, None, words, "reading")
+            # A reply that lost something on the way never reaches the lab. The phone is asked again.
+            mine = (Reply(phone.token, phone.label, None, words, "reading") if is_whole(text, words)
+                    else Reply(phone.token, phone.label, None, "", "unclear"))
         r.replies[phone.token] = mine
         if option is not None:
             r.order += 1

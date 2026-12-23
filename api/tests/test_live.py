@@ -229,6 +229,17 @@ def test_text_is_cleaned_and_long_numbers_are_dropped():
     assert len(live.clean_text("a" * 500)) == live.MAX_TEXT_LEN
 
 
+@pytest.mark.parametrize("text", ["yes \U0001f44e", "\U0001f6ab45", "\u221245", "45%", "yes\uff1f", "yes 09:30:00", "yes heat 3/4",
+                                  "yes heat 3 & 4", "OT \U0001f44e ok", "yes call 98765 43210", "yes " + "please " * 20, "yes\u200b no"])
+def test_a_reply_that_lost_something_is_asked_again_and_never_relayed(hub, text):
+    room, phone = room_with(hub)
+    assert hub.reply(room, phone, "hold-2", text=text).status == "unclear"
+    assert hub.host_view(room)["round"]["texts"] == [] and room.round.decision is None
+    assert hub.phone_view(room, phone)["round"]["mine"] == {"option": None, "text": "", "status": "unclear"}
+    hub.reply(room, phone, "hold-2", text="  yes,  15 minutes ")
+    assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "yes, 15 minutes"}]
+
+
 def test_lab_screen_can_answer_and_then_phones_cannot(hub):
     room, phone = room_with(hub)
     hub.settle(room, "hold-2", "reject")
