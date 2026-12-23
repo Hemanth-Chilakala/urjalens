@@ -23,7 +23,8 @@
   "gaps_filled": 0,
   "heats_matched": 108,
   "heats_detected": 308,
-  "heats_matched_all_grades": 293,
+  "heats_matched_all_grades": 292,
+  "heats_unreconciled": 0,
   "meter_accuracy_class": "Class 0.5S incomer, Class 1 CTs (assumed kit spec)",
   "provenance": "simulated"
  },
@@ -32,10 +33,10 @@
   "For iron and steel, CBAM embedded = direct + precursor emissions. Only CBAM goods count as precursors (pig iron here). FeSi/FeSiMg are other upstream emissions, in the total footprint only. Indirect electricity is reported separately for buyers' Scope 3.",
   "Without actual values the EU importer declares default values. Actual values need determination under the CBAM methodology and third-party verification; this worksheet is neither. Default reference for CN 7307 19 10: 3.859 t CO2e/t (EU CBAM default value for India, European Commission default-values file v2 (per Implementing Regulation (EU) 2026/1740 correcting 2025/2621; informational copy), before the yearly mark-up); with the 10% 2026 mark-up 4.245.",
   "Grade SG500-7 charge mix (assumption; replace with the logged charge sheet): steel scrap 40%, foundry returns 32%, pig iron 25%, ferroalloys 3%. Pig-iron EF 2.53 t/t: EU CBAM default for CN 7201 pig iron from India (2.530 t CO2e/t, Commission default-values file v2); replace with the pig-iron supplier's verified actual. Ferroalloys: assumption (FeSi / FeSiMg, about 4 t CO2/t); not CBAM goods, reported as other upstream. Lever: +10 pp pig iron adds 0.40 t CO2 per t good (0.10 x EF 2.53 / ((1 - 3% melt loss) x 0.65 yield) = 0.401 t CO2 per t good). Melt loss 3% and casting yield 65% are assumptions; returns carry zero.",
-  "Heats are filtered to grade SG500-7. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. Matched heats explain 95.2% of furnace kWh; 12,803 kWh is unmatched and excluded. Unallocated auxiliary energy (months with no matched heat): 0 kWh.",
+  "Heats are filtered to grade SG500-7. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. Matched heats explain 95.2% of furnace kWh; 12,926 kWh is unmatched and excluded. Heat 20261109-08 is left out: the meter and the pour log disagree. Check 13:14 and 14:02 in the pour log. Its 123 kWh and 1.49 t (FG260) enter no product figure. Unallocated auxiliary energy (months with no matched heat): 0 kWh.",
   "Direct emissions inventory: LPG ladle preheat is the only configured source; induction melting is electric; carbon additions and other fuels are not modelled (see direct_inventory).",
   "Grid EF 0.675 t/MWh: CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh). Missing minutes are not filled. CN 7307 19 10: classification to be confirmed by a customs broker; the heading screen needs current Annex-I verification (7204 scrap excluded).",
-  "Pinned to data revision r502ded340c05e57 and the exact period above (end exclusive)."
+  "Pinned to data revision r67381f0d9ade5cd and the exact period above (end exclusive)."
  ],
  "heats": [
   {
@@ -720,12 +721,39 @@
  "grade": "SG500-7",
  "title": "Illustrative supplier emissions worksheet",
  "coverage": {
-  "heats_matched": 293,
+  "heats_matched": 292,
   "heats_detected": 308,
   "furnace_kwh": 267951.44072382466,
-  "furnace_kwh_matched": 255148.44856386498,
-  "furnace_kwh_unmatched": 12802.992159959686,
-  "share_furnace_kwh_matched": 0.9522189836883332,
+  "furnace_kwh_matched": 255024.97126457986,
+  "furnace_kwh_unmatched": 12926.469459244807,
+  "heats_unreconciled": 1,
+  "furnace_kwh_unreconciled": 123.47729928509224,
+  "tonnes_unreconciled": 1.4857086188562514,
+  "aux_kwh_unreconciled": 460.4149282054466,
+  "lpg_t_co2_unreconciled": 0.01358704377785211,
+  "excluded_heats": [
+   {
+    "heat_id": "20261109-08",
+    "start": "2026-11-09T14:02:00+05:30",
+    "start_time": "14:02",
+    "grade": "FG260",
+    "flag": "possible_split",
+    "kwh": 123.47729928509224,
+    "tonnes": 1.4857086188562514,
+    "kwh_per_t": 83.11003767357104,
+    "unweighed_neighbours": [
+     {
+      "heat_id": "20261109-07",
+      "start_time": "13:14",
+      "kwh": 766.5567586891655,
+      "provenance": "simulated"
+     }
+    ],
+    "reason": "Heat 20261109-08 is left out: the meter and the pour log disagree. Check 13:14 and 14:02 in the pour log.",
+    "provenance": "simulated"
+   }
+  ],
+  "share_furnace_kwh_matched": 0.9517581640004391,
   "aux_kwh_total": 131889.1651570903,
   "aux_kwh_unallocated": 0.0,
   "unallocated_months": [],
@@ -813,15 +841,15 @@
    "basis": "Not metered; assumed none here; confirm with fuel purchase records"
   }
  ],
- "data_revision": "r502ded340c05e57",
- "passport_id": "4a2516eba7ad",
+ "data_revision": "r67381f0d9ade5cd",
+ "passport_id": "6534a1901e08",
  "period": "last_30d",
  "period_label": "Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive)",
  "share": {
-  "pdf_url": "/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r502ded340c05e57",
-  "json_url": "/api/carbon/passport?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r502ded340c05e57",
+  "pdf_url": "/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r67381f0d9ade5cd",
+  "json_url": "/api/carbon/passport?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r67381f0d9ade5cd",
   "at": "2026-11-28T20:05:00+05:30",
-  "data_revision": "r502ded340c05e57",
+  "data_revision": "r67381f0d9ade5cd",
   "period": "last_30d",
   "product": "sg_fitting",
   "note": "Pinned: the PDF and JSON at this link use the same full-day period, clock and data revision as this page."

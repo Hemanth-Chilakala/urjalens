@@ -1,6 +1,6 @@
 {
  "provenance": "modelled",
- "plan_id": "da7f6e002323992e",
+ "plan_id": "9ac8852fedfc13f2",
  "day": "2026-11-30",
  "rolled_from": "2026-11-29",
  "inputs": {
@@ -137,7 +137,7 @@
   "saving_rs": 1087.5,
   "heats_moved_out_of_peak": 0,
   "binding_constraints": [],
-  "solve_ms": 662.5687449995894,
+  "solve_ms": 666.4737230021274,
   "reference_feasible": true,
   "reference_status": "optimal",
   "reference_violations": [],
@@ -1965,7 +1965,7 @@
   }
  ],
  "annual_saving_rs": 326250.0,
- "data_revision": "r502ded340c05e57",
+ "data_revision": "r67381f0d9ade5cd",
  "expires_at": "2026-11-30T06:00:00+05:30",
  "input_key": "0356599be5653b21",
  "day_label": "Mon 30 Nov",

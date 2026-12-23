@@ -1033,7 +1033,7 @@
    "2026-11-30T19:50:00+05:30"
   ],
   "solar_share": 0.08874844197107179,
-  "plan_id": "c42b0700fe318494",
+  "plan_id": "840ce212087ece51",
   "status": "ok",
   "note": "No extra scheduling value: the regular plan already runs heats from 06:00 to 21:05, so a solar-aware plan has nothing left to move. The 350 kWp system's own saving above is the full solar benefit.",
   "provenance": "modelled"

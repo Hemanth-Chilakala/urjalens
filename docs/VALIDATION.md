@@ -5,11 +5,11 @@
 | Field | Value |
 | --- | --- |
 | Demo clock | 2026-11-28 20:05 IST (mode `frozen`, DEMO_AT `2026-11-28T20:05:00+05:30`) |
-| Data revision | `r502ded340c05e57` |
+| Data revision | `r67381f0d9ade5cd` |
 | App version | 0.2.0 |
 | Git commit | `unknown` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-37d8d055b30e18abd3381a15` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-c0b3f2d25613b406dc8bf2c0` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -178,12 +178,12 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 663 ms |
-| Plan id | `da7f6e002323992e` (expires 2026-11-30T06:00:00+05:30) |
+| Solver status / time | optimal / 666 ms |
+| Plan id | `9ac8852fedfc13f2` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
 | Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.64 heat-equivalents of 905.3 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
-**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.5 s):
+**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.6 s):
 
 | Case | Status | ₹/day | Peak kWh moved | Mould sets/h | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -356,12 +356,12 @@ Rooftop notes: No network charge on self-consumed rooftop solar (Madras HC struc
 
 ## 10. Carbon worksheets (simulated)
 
-Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `r502ded340c05e57`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r502ded340c05e57`).
+Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `r67381f0d9ade5cd`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r67381f0d9ade5cd`).
 
 | Product | CN | Heats | Good t | kWh / t good | CBAM embedded | Other upstream | Electricity | Total | Passport id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 108 | 101.9 | 1,429 | 1.017 | 0.190 | 0.965 | 2.172 | `4a2516eba7ad` |
-| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 185 | 174.4 | 1,384 | 0.335 | 0.127 | 0.934 | 1.396 | `876887be75a5` |
+| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 108 | 101.9 | 1,429 | 1.017 | 0.190 | 0.965 | 2.172 | `6534a1901e08` |
+| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 184 | 173.5 | 1,389 | 0.335 | 0.127 | 0.937 | 1.399 | `d7d82d5c24e0` |
 
 | Product | Charge mix (assumption) | Pig-iron lever | EU default (CN) | With 2026 mark-up | Default / worksheet |
 | --- | --- | --- | --- | --- | --- |
@@ -372,7 +372,7 @@ Default reference: EU CBAM default value for India, European Commission default-
 
 Direct-emission inventory (SG worksheet): LPG ladle preheat: included (0.15 t CO2 per production day (configured assumption)); Induction melting: included (Electric: no on-site combustion; electricity is reported as indirect); Carbon additions to the charge (recarburiser): not included (Not modelled; add from the charge sheet if carbon additions are logged); Diesel generator / forklifts / other fuels: not included (Not metered; assumed none here; confirm with fuel purchase records).
 
-Unallocated auxiliary energy: 0 kWh; unmatched furnace energy 12,803 kWh (95.2% matched). Grid factor: CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh). Baseline-phase comparison: SG500-7 2.244, FG260 1.472 t CO₂/t good. This is a worksheet, not a CBAM declaration: actual values need determination and verification under the CBAM rules.
+Unallocated auxiliary energy: 0 kWh; unmatched furnace energy 12,926 kWh (95.2% matched). Heat 20261109-08 is left out: the meter and the pour log disagree. Check 13:14 and 14:02 in the pour log. Its 123 kWh and 1.49 t (FG260) enter no product figure. Grid factor: CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh). Baseline-phase comparison: SG500-7 2.244, FG260 1.472 t CO₂/t good. This is a worksheet, not a CBAM declaration: actual values need determination and verification under the CBAM rules.
 
 ## 11. Tariff and the November bill (assumption, simulated)
 

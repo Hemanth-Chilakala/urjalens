@@ -570,6 +570,45 @@ def test_source_hash_ignores_crlf_line_endings(tmp_path):
     assert lf_hash == crlf_hash
 
 
+def test_unreconciled_split_heat_has_no_carbon_figure_anywhere(public):
+    """9 Nov: M&V asks to check 20261109-08, so the worksheet must not price it."""
+    from urjalens import carbon
+    from urjalens_api import services
+    split = "20261109-08"
+    s = public.app.state.demo
+    asked = {h["heat_id"] for d in ok(public.get("/api/mv"))["uncounted_days"] for h in d.get("suspect_heats") or []}
+    for product, grade in (("grey_fitting", "FG260"), ("sg_fitting", "SG500-7")):
+        page = ok(public.get("/api/carbon/passport", params={"product": product}))
+        cov = page["coverage"]
+        _, selected, lo, hi = services.passport_object(s, AT, "last_30d", product)
+        every = carbon.heat_allocation(selected, services.readings(s, hi, lo), s.cfg)
+        kept = every.loc[(every.grade == grade) & (every.heat_id != split)]
+        # Every other heat keeps the figure it had with the split heat still in the allocation.
+        assert {h["heat_id"]: h["t_co2_per_t_good"] for h in page["heats"]} == pytest.approx(
+            dict(zip(kept.heat_id, kept.t_co2_per_t_good)))
+        assert page["total_t_co2_per_t"] == pytest.approx(kept.total_t.sum() / kept.good_t.sum())
+        assert page["good_t"] == pytest.approx(kept.good_t.sum())
+        assert sum(m["heats"] for m in page["monthly"]) == len(page["heats"]) == page["data_quality"]["heats_matched"]
+        assert [x["heat_id"] for x in cov["excluded_heats"]] == [split] and split in asked
+        x = cov["excluded_heats"][0]
+        assert [n["heat_id"] for n in x["unweighed_neighbours"]] == ["20261109-07"]
+        assert x["reason"] == f"Heat {split} is left out: the meter and the pour log disagree. Check 13:14 and 14:02 in the pour log."
+        assert cov["furnace_kwh_matched"] + cov["furnace_kwh_unmatched"] == pytest.approx(cov["furnace_kwh"])
+        assert cov["furnace_kwh_unreconciled"] == pytest.approx(x["kwh"])
+        assert cov["tonnes_unreconciled"] == pytest.approx(x["tonnes"])
+        assert cov["heats_matched"] + cov["heats_unreconciled"] == len(every)
+        assert every.kwh_aux_alloc.sum() + cov["aux_kwh_unallocated"] == pytest.approx(cov["aux_kwh_total"])
+        # The weekly trend leaves it out too.
+        week = next(w for w in page["trend"] if w["week_start"] == "2026-11-09")
+        in_week = kept.loc[pd.DatetimeIndex(kept.start).tz_convert(s.cfg.plant.timezone).strftime("%Y-%m-%d").isin(
+            [f"2026-11-{d:02d}" for d in range(9, 16)])]
+        assert week["heats"] == len(in_week)
+        # The baseline months are clean: nothing is left out and nothing is said about it.
+        clean = ok(public.get("/api/carbon/passport", params={"product": product, "period": "baseline"}))
+        assert clean["coverage"]["excluded_heats"] == [] and clean["coverage"]["heats_unreconciled"] == 0
+        assert not any("left out" in n for n in clean["notes"])
+
+
 def test_nov9_split_heat_and_peak_question_at_frozen_clock(public):
     """Findings 3 and 6 at 2026-11-28T20:05:00+05:30."""
     import re
