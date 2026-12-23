@@ -202,6 +202,11 @@ const YES = [
 const POLITE = [...[...NEUTRAL_WORDS].filter((w) => w !== "you" && w !== "thank"), "thank you", "sir ji"];
 /** Orders to say yes. On their own they answer the question; with a "please" or a "sir" they ask somebody else to. */
 const SAY_YES = ["accept", "approve", "allow", "adopt", "स्वीकार", "मंजूर"];
+/** "Please OK it" asks somebody else to say yes, whatever the word for yes. */
+const PLEASE = ["please", "pls", "plz", "தயவுசெய்து", "कृपया"];
+/** "Late by 15 minutes" may only report that the heat is late. These turn it into an instruction. */
+const LATE = ["late", "தாமதம்", "देर", "देरी"];
+const LATE_IS_AN_ORDER = ["start", "make it", "delay", "wait", "hold", "pannunga", "pannalam", "करो", "शुरू"];
 /** "Please wait" may only ask for time to think, so it needs a yes beside it. */
 const HANG_ON = ["please wait", "wait pannunga"];
 /** What the supervisor may say they will do, for each kind of message. */
@@ -226,11 +231,14 @@ const DOING_IT = [
 ];
 const OVERTIME_YES = [...YES, "allow", "is approved", "approve the", "i approve the"];
 
+const alternatives = (list: string[]) => [...new Set(list)].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
+const NEUTRAL = alternatives(POLITE);
+const YES_WORD = alternatives([...YES, ...SAY_YES, "confirm"]);
+
 const plain = (s: string) => ` ${s.replace(/[,.!।]+/g, " ").replace(/\s+/g, " ").trim()} `;
 /** True when the whole text is made of these phrases and nothing else. */
 function madeOf(text: string, phrases: string[]) {
-  const list = [...new Set(phrases)].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
-  return new RegExp(`^ (?:(?:${list}) )+$`).test(text);
+  return new RegExp(`^ (?:(?:${alternatives(phrases)}) )+$`).test(text);
 }
 const has = (text: string, phrases: string[]) => phrases.some((p) => text.includes(` ${p} `));
 
@@ -250,6 +258,7 @@ function isPlainApproval(text: string, kind: Advisory["kind"], decision: Decisio
   if (refs > 1) return false;
   const own = work.replace(/ (?:i|we) (?=(?:accept|approve) )/g, " own-");
   if (has(own, SAY_YES) && (refs > 0 || decision === "modify" || has(work, POLITE))) return false;
+  if (new RegExp(` (?:${PLEASE.join("|")}) (?:(?:${NEUTRAL}) )*(?:${YES_WORD}) `).test(work)) return false;
   if (has(work, HANG_ON) && !has(work, YES)) return false;
   if (/ will (?:i|we|you) /.test(work)) return false; // a question typed without its mark
   if (decision === "modify") {
@@ -262,10 +271,13 @@ function isPlainApproval(text: string, kind: Advisory["kind"], decision: Decisio
     const unit = has(after, [...MINUTE_UNITS]);
     if (!unit && !(/(?:^| )(?:delay|wait|hold)(?: it)?(?: (?:by|for|only|just|about|around))* $/.test(before) && (!after.trim() || madeOf(after, POLITE)))) return false;
     if (has(before + after, ["start", "शुरू"]) && !(unit && has(before + after, LATER))) return false;
+    if (has(before + after, LATE) && !has(before + after, LATE_IS_AN_ORDER)) return false;
     const words = [...YES, ...POLITE, ...LATER, ...MINUTE_UNITS, ...AROUND];
     return (!before.trim() || madeOf(before, words)) && (!after.trim() || madeOf(after, words));
   }
   if (/\d/.test(work)) return false;
+  // Overtime costs money and people's evenings. "Please ..." asks for it, and "OK overtime, sir" may do the same. A reply that opens with a yes is an answer.
+  if (decision === "overtime" && !/^ (?:yes|yeah|yep|yup|haan|aama|aamaa|ஆம்|ஆமாம்|हाँ|हां) /.test(work) && (has(work, PLEASE) || (has(work, ["sir", "ji", "சார்", "ஜி", "जी"]) && has(work, ["ok", "okay", "okey", "ஓகே", "ओके"])))) return false;
   if (decision === "overtime")
     return madeOf(work, [...OVERTIME_YES, ...OVERTIME_PHRASES, ...POLITE]) && has(work, OVERTIME_YES);
   const actions = [...WILL_DO[kind], ...(kind === "prestart_hold" || kind === "replan" ? [] : DOING_IT)];
