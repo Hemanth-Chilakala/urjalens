@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
+import { TabClaim } from "./tab";
 import type * as T from "./types";
 export const fixtureMode = import.meta.env.VITE_USE_FIXTURES === "1";
 export const SESSION_HEADER = "X-UrjaLens-Session";
@@ -14,11 +15,15 @@ export const SESSION_HEADER = "X-UrjaLens-Session";
  * (reads too, so this session sees its own action states, messages and
  * plans). session_id is the simulator phone. A 401 with session_required or
  * invalid_session (e.g. after a server restart) fetches a new token and the
- * request is retried once. */
+ * request is retried once. A reload keeps the session; a copied tab, which
+ * starts with a copy of this tab's sessionStorage, gets its own (./tab.ts). */
 const SESSION_KEY = "urjalens-session";
 type Session = Pick<T.DemoSession, "token" | "session_id">;
-let session: Session | null = readStored();
+let stored: Session | null = readStored();
+let session: Session | null = null;
 let pending: Promise<Session> | null = null;
+const tab = new TabClaim();
+tab.onLost = () => void ensureSession(session?.token).catch(() => {});
 const listeners = new Set<() => void>();
 function readStored(): Session | null {
   try {
@@ -37,6 +42,7 @@ function setSession(s: Session) {
   const changed = session?.session_id !== s.session_id;
   const renewed = changed && session !== null;
   session = s;
+  void tab.take(s.session_id);
   try {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
   } catch {
@@ -44,6 +50,12 @@ function setSession(s: Session) {
   }
   if (changed) listeners.forEach((l) => l());
   if (renewed) renewListeners.forEach((l) => l());
+}
+/** This tab's session from before a reload, unless another open tab is using it. */
+async function resumeSession(): Promise<Session | null> {
+  const s = stored;
+  stored = null;
+  return s && (await tab.take(s.session_id)) ? s : null;
 }
 async function issueSession(): Promise<Session> {
   if (fixtureMode) {
@@ -62,7 +74,7 @@ async function issueSession(): Promise<Session> {
  * another request already replaced it. */
 export function ensureSession(stale?: string): Promise<Session> {
   if (session && session.token !== stale) return Promise.resolve(session);
-  pending ??= issueSession()
+  pending ??= (stored ? resumeSession().then((s) => s ?? issueSession()) : issueSession())
     .then((s) => {
       setSession(s);
       return s;
