@@ -155,57 +155,57 @@ It is strict about savings.
 If the meter shows a heat that the log does not, that day does not count,
 
 40
-00:02:46,433 --> 00:02:49,433
-and UrjaLens asks for the missing entry.
+00:02:46,433 --> 00:02:49,800
+and UrjaLens asks the team to check the pour log.
 
 41
-00:02:50,533 --> 00:02:58,400
+00:02:50,900 --> 00:02:58,767
 On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
 
 42
-00:02:59,567 --> 00:03:04,533
+00:02:59,933 --> 00:03:04,900
 It starts with a ₹25,000 study of the foundry's own meter file.
 
 43
-00:03:04,533 --> 00:03:07,400
+00:03:04,900 --> 00:03:07,767
 Then Schneider meters, then repairs.
 
 44
-00:03:07,467 --> 00:03:11,767
+00:03:07,833 --> 00:03:12,133
 Our middle estimate is about ₹30 lakh saved a year.
 
 45
-00:03:11,833 --> 00:03:15,567
+00:03:12,200 --> 00:03:15,933
 That earns back the full cost in about 13 months.
 
 46
-00:03:15,633 --> 00:03:20,000
+00:03:16,000 --> 00:03:20,367
 If only half the full saving arrives, about 24 months.
 
 47
-00:03:21,267 --> 00:03:27,200
+00:03:21,633 --> 00:03:27,567
 The meters only read. They sit on the main supply, the furnace and the compressor.
 
 48
-00:03:27,300 --> 00:03:30,933
+00:03:27,667 --> 00:03:31,300
 Less electricity per tonne also means less carbon.
 
 49
-00:03:31,000 --> 00:03:37,500
+00:03:31,367 --> 00:03:37,867
 Europe's carbon border rule makes importers declare the emissions in many iron and steel goods.
 
 50
-00:03:38,667 --> 00:03:43,733
+00:03:39,033 --> 00:03:44,100
 We are looking for one foundry to try it, read-only, for 90 days.
 
 51
-00:03:43,767 --> 00:03:46,200
+00:03:44,133 --> 00:03:46,567
 Until then, scan this code.
 
 52
-00:03:46,267 --> 00:03:48,167
+00:03:46,633 --> 00:03:48,533
 The moulds are about to be late,
 
 53
-00:03:48,167 --> 00:03:50,233
+00:03:48,533 --> 00:03:50,600
 and you are the supervisor.
