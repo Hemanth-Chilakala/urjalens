@@ -1,198 +1,211 @@
 1
-00:00:03,100 --> 00:00:07,667
-One batch of molten iron in a Coimbatore foundry (simulated).
+00:00:00,467 --> 00:00:03,233
+This furnace is full of molten iron.
 
 2
-00:00:07,667 --> 00:00:11,733
-The furnace held it hot for 36 minutes, waiting for moulds.
+00:00:03,300 --> 00:00:05,333
+The moulds are not ready.
 
 3
-00:00:11,733 --> 00:00:13,033
-Nobody saw it.
+00:00:05,400 --> 00:00:11,833
+So it waits, and burns power, doing nothing. This one waited 36 minutes.
 
 4
-00:00:13,033 --> 00:00:16,333
-The owner only sees one electricity bill a month.
+00:00:11,900 --> 00:00:15,633
+The owner just sees one electricity bill a month.
 
 5
-00:00:19,067 --> 00:00:23,100
-UrjaLens: an energy copilot for small induction foundries.
+00:00:16,733 --> 00:00:22,833
+UrjaLens warns the shift supervisor before the melt begins, on their own phone, in Tamil.
 
 6
-00:00:23,100 --> 00:00:27,433
-It reads furnace and feeder power and detects heats from the furnace trace,
+00:00:22,867 --> 00:00:27,333
+And it only counts a saving if the foundry still pours the same metal.
 
 7
-00:00:27,433 --> 00:00:30,000
-prices the waste on the Tamil Nadu HT tariff,
+00:00:28,400 --> 00:00:31,667
+Here is our simulated foundry in Coimbatore.
 
 8
-00:00:30,000 --> 00:00:34,967
-and gives the shift supervisor one clear action, on WhatsApp, in Tamil.
+00:00:31,733 --> 00:00:35,533
+Scan the code, and your phone becomes the supervisor's.
 
 9
-00:00:36,267 --> 00:00:43,133
-Heat 2: 660 kWh per tonne of liquid iron, against a practice target of 600.
+00:00:36,667 --> 00:00:38,967
+Now we break the moulding line.
 
 10
-00:00:43,133 --> 00:00:48,333
-The extra holding energy on this one heat: about ₹750.
+00:00:41,667 --> 00:00:44,100
+The next melt has not started.
 
 11
-00:00:48,333 --> 00:00:52,500
-Repeated holds like it: about ₹8,000 a month.
+00:00:44,133 --> 00:00:48,900
+UrjaLens runs 400 possible outcomes, and sends one message.
 
 12
-00:00:53,800 --> 00:00:56,433
-The supervisor gets the alert in Tamil,
+00:00:49,033 --> 00:00:50,933
+The moulds will be late.
 
 13
-00:00:56,433 --> 00:00:58,033
-assigns it to Production,
+00:00:51,033 --> 00:00:55,000
+If the furnace is safe to idle, wait 45 minutes.
 
 14
-00:00:58,033 --> 00:01:00,000
-and the owner can see who has it.
+00:00:56,367 --> 00:01:02,633
+The supervisor checks the furnace, and decides: yes, no, or a different number of minutes.
 
 15
-00:01:00,000 --> 00:01:04,533
-The power trace shows the hold; the supervisor checks the cause.
+00:01:02,667 --> 00:01:04,167
+The plan moves.
 
 16
-00:01:05,000 --> 00:01:11,000
-Moulds delayed
-A separate simulated shift starts with a one-hour mould delay.
+00:01:04,233 --> 00:01:06,967
+UrjaLens never touches the controls.
 
 17
-00:01:11,000 --> 00:01:17,000
-A warning for heat 3
-The furnace is ready. The moulds will be late.
+00:01:08,133 --> 00:01:12,567
+Then the same shift runs twice, with and without that decision.
 
 18
-00:01:17,000 --> 00:01:23,000
-The operator decides
-The supervisor can read the alert in Tamil and accept or override it.
+00:01:12,633 --> 00:01:16,433
+The same 12 heats. The same quality checks.
 
 19
-00:01:23,000 --> 00:01:29,000
-Both shifts pour 12 heats
-We replay the same day with and without the change.
+00:01:16,500 --> 00:01:22,867
+The electricity charge is ₹913 lower, even after reheating the furnace.
 
 20
-00:01:29,000 --> 00:01:35,000
-90.2 kWh less
-The simulated bill falls by ₹1,404, including a shift out of peak hours.
+00:01:22,900 --> 00:01:26,700
+Most of that comes from melting outside the costly hours.
 
 21
-00:01:35,833 --> 00:01:41,500
-For Monday, the scheduler plans 12 heats around mould readiness and contract demand.
+00:01:28,133 --> 00:01:36,733
+One good example proves little. So we ran that same morning 120 times, from no breakdown to a long one.
 
 22
-00:01:41,500 --> 00:01:44,533
-Both plans are feasible, with the same heats.
+00:01:36,767 --> 00:01:40,100
+Every one of its 35 warnings paid off.
 
 23
-00:01:44,533 --> 00:01:48,967
-UrjaLens moves 580 kWh of melting out of the peak:
+00:01:40,167 --> 00:01:42,933
+The rest of the time, it stayed silent.
 
 24
-00:01:48,967 --> 00:01:51,767
-about ₹1,090 a day (580 kWh × ₹7.50 × 25%).
+00:01:43,000 --> 00:01:47,200
+15 shifts finished late either way, and get no credit.
 
 25
-00:01:51,767 --> 00:01:58,567
-Modest, because both Tamil Nadu peaks fall inside a two-shift day.
+00:01:47,267 --> 00:01:51,100
+At other times of day, a few warnings did not pay.
 
 26
-00:01:59,867 --> 00:02:04,767
-The supervisor receives exactly that plan, and approves it.
+00:01:51,167 --> 00:01:56,800
+Here, one cost ₹25 more. So UrjaLens claims nothing.
 
 27
-00:02:07,267 --> 00:02:08,333
-Did it work?
+00:01:58,100 --> 00:02:00,433
+One late mould is small.
 
 28
-00:02:08,333 --> 00:02:17,200
-On the digital twin, over 26 usable days: about 34,900 kWh less than the production-adjusted baseline.
+00:02:00,467 --> 00:02:02,700
+The rest of the plant is not.
 
 29
-00:02:17,200 --> 00:02:19,133
-That is 9.1%,
+00:02:02,800 --> 00:02:07,800
+Compressors, cooling and idle machines make up most of the yearly saving.
 
 30
-00:02:19,133 --> 00:02:23,300
-with a 90% regression range of 30,000 to 39,800 kWh.
+00:02:08,900 --> 00:02:11,633
+We also tried real compressor data.
 
 31
-00:02:23,300 --> 00:02:28,067
-Yield is assumed; a pilot must measure good castings and quality.
+00:02:11,633 --> 00:02:15,733
+The leak check caught 4 of 4 air leaks in the year we built it on,
 
 32
-00:02:29,367 --> 00:02:33,600
-We also tested the method on real meter data from a Korean steel plant.
+00:02:15,733 --> 00:02:18,900
+and 0 of 2 in a year it had never seen.
 
 33
-00:02:33,600 --> 00:02:37,067
-Without production records, the fit missed our threshold (CV 37.9% vs 25%).
+00:02:18,933 --> 00:02:25,067
+So a leak alert only asks for an inspection. It never counts as a saving.
 
 34
-00:02:37,067 --> 00:02:41,567
-That is why UrjaLens asks for a ten-second heat log.
+00:02:26,367 --> 00:02:29,400
+UrjaLens looks for 8 kinds of waste.
 
 35
-00:02:42,200 --> 00:02:48,200
-5,952 real readings
-Our browser and Python checks agree within 0.001 kWh across two meters.
+00:02:29,433 --> 00:02:33,833
+Air leaks, machines left running, melting in the costly hours.
 
 36
-00:02:48,200 --> 00:02:54,200
-When does it fail?
-A 90-minute delay pushed 15 of 30 runs outside our delivery or quality limits.
+00:02:33,900 --> 00:02:36,333
+Each one gets a price, an owner,
 
 37
-00:02:54,900 --> 00:03:02,700
-For the export buyer: a one-page emissions worksheet per grade, with the CBAM boundary kept honest.
+00:02:36,333 --> 00:02:38,767
+and a place in tomorrow's plan.
 
 38
-00:03:02,700 --> 00:03:09,033
-EU default for these fittings from India: about 3.9 t CO₂e per tonne.
+00:02:39,833 --> 00:02:42,033
+It is strict about savings.
 
 39
-00:03:09,033 --> 00:03:11,300
-The worksheet estimate is far lower,
+00:02:42,067 --> 00:02:46,433
+If the meter shows a heat that the log does not, that day does not count,
 
 40
-00:03:11,300 --> 00:03:15,567
-but actual values count only after verification.
+00:02:46,433 --> 00:02:49,433
+and UrjaLens asks for the missing entry.
 
 41
-00:03:16,867 --> 00:03:24,567
-On the Tamil Nadu tariff, the annual model saves about ₹44.7 lakh a year, 7.9% of the bill.
+00:02:50,533 --> 00:02:58,400
+On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
 
 42
-00:03:24,567 --> 00:03:31,267
-All-in, with metering at Schneider India list price and the retrofits: payback in under 9 months.
+00:02:59,567 --> 00:03:04,533
+It starts with a ₹25,000 study of the foundry's own meter file.
 
 43
-00:03:31,267 --> 00:03:38,667
-The first step: a ₹25,000 Energy X-Ray from the utility's load-survey file.
+00:03:04,533 --> 00:03:07,400
+Then Schneider meters, then repairs.
 
 44
-00:03:39,967 --> 00:03:50,867
-Pilot metering: Schneider EasyLogic PM2230 at the incomer, PowerTag sensors on the furnace and feeders, a Panel Server in each panel group.
+00:03:07,467 --> 00:03:11,767
+Our middle estimate is about ₹30 lakh saved a year.
 
 45
-00:03:50,867 --> 00:03:55,000
-UrjaLens only reads. It never controls the furnace.
+00:03:11,833 --> 00:03:15,567
+That earns back the full cost in about 13 months.
 
 46
-00:03:56,300 --> 00:03:58,933
-No Indian plant has run UrjaLens yet.
+00:03:15,633 --> 00:03:20,000
+If only half the full saving arrives, about 24 months.
 
 47
-00:03:58,933 --> 00:04:06,733
-We're looking for one Coimbatore foundry for a read-only pilot: 30 days of bill and load-survey replay, then sensors.
+00:03:21,267 --> 00:03:27,200
+The meters only read. They sit on the main supply, the furnace and the compressor.
 
 48
-00:04:06,733 --> 00:04:11,067
-Try the same plant, and the same heat, in the live demo.
+00:03:27,300 --> 00:03:30,933
+Less electricity per tonne also means less carbon.
+
+49
+00:03:31,000 --> 00:03:37,500
+Europe's carbon border rule makes importers declare the emissions in many iron and steel goods.
+
+50
+00:03:38,667 --> 00:03:43,733
+We are looking for one foundry to try it, read-only, for 90 days.
+
+51
+00:03:43,767 --> 00:03:46,200
+Until then, scan this code.
+
+52
+00:03:46,267 --> 00:03:48,167
+The moulds are about to be late,
+
+53
+00:03:48,167 --> 00:03:50,233
+and you are the supervisor.
