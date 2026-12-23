@@ -105,7 +105,7 @@ describe("CSV parsing, validation, and gap detection", () => {
       "timestamp,kwh,kvarh_lag,kvarh_lead",
       "2026-11-01 00:00,10,2,0",
       "2026-11-01 00:15,10,2,0",
-      "2026-11-01 00:15,99,2,0", // duplicate
+      "2026-11-01 00:15,99,2,0", // same time, different reading
       "bad-ts,10,2,0", // invalid
       "2026-11-01 01:00,10,2,0", // 2 missing blocks: 00:30 & 00:45
     ].join("\n");
@@ -115,6 +115,7 @@ describe("CSV parsing, validation, and gap detection", () => {
     assert.equal(parsed.validation.expectedBlocks, 5);
     assert.equal(parsed.validation.missingBlocks, 2);
     assert.equal(parsed.validation.duplicateCount, 1);
+    assert.equal(parsed.validation.conflictCount, 1, "10 and 99 kWh cannot both be right");
     assert.equal(parsed.validation.skippedCount, 1);
     assert.equal(parsed.validation.gaps.length, 1);
     assert.equal(parsed.validation.gaps[0].missingMinutes, 30);
