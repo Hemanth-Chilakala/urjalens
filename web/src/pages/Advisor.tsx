@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { lazy, Suspense, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertTriangle,
@@ -29,6 +29,7 @@ import { PageTitle, ProvenanceTag } from "../components/ui";
 import { openSimulator } from "../components/WhatsApp";
 import { SAMPLE_PROMPTS } from "../advisor/classifier.ts";
 import { buildAdvisorAnswer } from "../advisor/responder.ts";
+import { TOPICS, type TopicId } from "../advisor/topics.ts";
 import type {
   AdvisorAnswer,
   AdvisorIntentId,
@@ -63,35 +64,45 @@ const TOPIC_LABELS: Record<AdvisorIntentId, Record<AdvisorLang, string>> = {
   about: { en: "About UrjaLens", ta: "UrjaLens அறிமுகம்" },
   unsupported: { en: "Outside plant data", ta: "வரம்பிற்கு வெளியே" },
 };
-import {
-  UsabilityTrialPanel,
-  type TrialActivityCounters,
-} from "../advisor/UsabilityTrialPanel.tsx";
+import type { TrialActivityCounters } from "../advisor/UsabilityTrialPanel.tsx";
 import { VoiceHeatLogger } from "../advisor/VoiceHeatLogger.tsx";
 import "../advisor/advisor.css";
+
+/** Off by default, so it is only fetched when test mode is opened. */
+const UsabilityTrialPanel = lazy(() => import("../advisor/UsabilityTrialPanel.tsx").then((m) => ({ default: m.UsabilityTrialPanel })));
 
 interface AskedTurn {
   id: string;
   question: string;
   autoDetectLang: boolean;
+  /** Another reading the visitor picked for this question. */
+  topic?: TopicId;
 }
 
 function AnswerCard({
   answer,
+  picked,
+  onPickReading,
   onAskFollowUp,
   onEvidenceClick,
   onWhatsAppClick,
 }: {
   answer: AdvisorAnswer;
+  picked: boolean;
+  onPickReading: (topic: TopicId) => void;
   onAskFollowUp: (q: string) => void;
   onEvidenceClick: () => void;
   onWhatsAppClick: (intent: { text?: string; button_id?: string }) => void;
 }) {
   const isUnsupported = answer.classification.intent === "unsupported";
   const isTa = answer.lang === "ta";
+  const { topic, near = [], sure } = answer.classification;
+  const reading = !isUnsupported && topic && (picked || sure === false) ? TOPICS[topic].reading[answer.lang] : null;
 
   return (
     <article
+      id={answer.id}
+      tabIndex={-1}
       className={`adv-answer-card${isUnsupported ? " unsupported" : ""}`}
       aria-label={answer.title}
     >
@@ -108,6 +119,21 @@ function AnswerCard({
           </span>
         </span>
       </div>
+
+      {reading && (
+        <div className="adv-reading">
+          <span>
+            {isTa ? "இப்படிப் புரிந்துகொண்டேன்: " : "Answering: "}
+            <strong>{reading}</strong>
+          </span>
+          {near.length > 0 && <span>{isTa ? "இல்லையெனில்:" : "Or did you mean"}</span>}
+          {near.map((t) => (
+            <button key={t} type="button" className="adv-chip-btn" onClick={() => onPickReading(t)}>
+              {TOPICS[t].reading[answer.lang]}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="adv-answer-head">
         <h3>{answer.title}</h3>
@@ -239,136 +265,16 @@ export default function Advisor() {
     whatsappHandoffs: 0,
   });
 
-  const snapshot: PlantDataSnapshot = useMemo(
-    () => ({
-      health: {
-        data: health.data,
-        isPending: health.isPending,
-        isError: health.isError,
-        errorMessage: health.error?.message,
-      },
-      plant: {
-        data: plant.data,
-        isPending: plant.isPending,
-        isError: plant.isError,
-        errorMessage: plant.error?.message,
-      },
-      overview: {
-        data: overview.data,
-        isPending: overview.isPending,
-        isError: overview.isError,
-        errorMessage: overview.error?.message,
-      },
-      heats: {
-        data: heats.data,
-        isPending: heats.isPending,
-        isError: heats.isError,
-        errorMessage: heats.error?.message,
-      },
-      actions: {
-        data: actions.data,
-        isPending: actions.isPending,
-        isError: actions.isError,
-        errorMessage: actions.error?.message,
-      },
-      schedule: {
-        data: schedule.data,
-        isPending: schedule.isPending,
-        isError: schedule.isError,
-        errorMessage: schedule.error?.message,
-      },
-      mv: {
-        data: mv.data,
-        isPending: mv.isPending,
-        isError: mv.isError,
-        errorMessage: mv.error?.message,
-      },
-      carbon: {
-        data: carbon.data,
-        isPending: carbon.isPending,
-        isError: carbon.isError,
-        errorMessage: carbon.error?.message,
-      },
-      renewables: {
-        data: renewables.data,
-        isPending: renewables.isPending,
-        isError: renewables.isError,
-        errorMessage: renewables.error?.message,
-      },
-      impact: {
-        data: impact.data,
-        isPending: impact.isPending,
-        isError: impact.isError,
-        errorMessage: impact.error?.message,
-      },
-      validation: {
-        data: validation.data,
-        isPending: validation.isPending,
-        isError: validation.isError,
-        errorMessage: validation.error?.message,
-      },
-    }),
-    [
-      health.data,
-      health.isPending,
-      health.isError,
-      health.error,
-      plant.data,
-      plant.isPending,
-      plant.isError,
-      plant.error,
-      overview.data,
-      overview.isPending,
-      overview.isError,
-      overview.error,
-      heats.data,
-      heats.isPending,
-      heats.isError,
-      heats.error,
-      actions.data,
-      actions.isPending,
-      actions.isError,
-      actions.error,
-      schedule.data,
-      schedule.isPending,
-      schedule.isError,
-      schedule.error,
-      mv.data,
-      mv.isPending,
-      mv.isError,
-      mv.error,
-      carbon.data,
-      carbon.isPending,
-      carbon.isError,
-      carbon.error,
-      renewables.data,
-      renewables.isPending,
-      renewables.isError,
-      renewables.error,
-      impact.data,
-      impact.isPending,
-      impact.isError,
-      impact.error,
-      validation.data,
-      validation.isPending,
-      validation.isError,
-      validation.error,
-    ],
+  const slices = { health, plant, overview, heats, actions, schedule, mv, carbon, renewables, impact, validation };
+  const queries = Object.values(slices);
+  const snapshot = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(slices).map(([key, q]) => [key, { data: q.data, isPending: q.isPending, isError: q.isError, errorMessage: q.error?.message }]),
+      ) as PlantDataSnapshot,
+    queries.flatMap((q) => [q.data, q.isPending, q.isError, q.error]),
   );
 
-  const queries = [
-    health,
-    plant,
-    overview,
-    heats,
-    actions,
-    schedule,
-    mv,
-    carbon,
-    renewables,
-    impact,
-    validation,
-  ];
   const readyCount = queries.filter((q) => Boolean(q.data)).length;
   const errorCount = queries.filter((q) => q.isError).length;
 
@@ -379,6 +285,7 @@ export default function Advisor() {
       const answer = buildAdvisorAnswer(turn.question, lang, snapshot, {
         autoDetectLang: turn.autoDetectLang,
         previous: done[0]?.classification,
+        topic: turn.topic,
       });
       done.unshift({ ...answer, id: turn.id });
     }
@@ -398,6 +305,12 @@ export default function Advisor() {
     ]);
     setInput("");
     setTrialActivity((prev) => ({ ...prev, queries: prev.queries + 1 }));
+  };
+
+  /** Answers the same question again under another reading, and keeps the keyboard on that card. */
+  const pickReading = (id: string, topic: TopicId) => {
+    setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, topic } : t)));
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -432,7 +345,7 @@ export default function Advisor() {
           <span className="adv-badge-pill">
             <ShieldCheck size={12} aria-hidden="true" />
             {isTa
-              ? "சாதனத்தில் இயங்கும் · வெளிப்புற LLM இல்லை"
+              ? "உலாவியில் இயங்கும், வெளி AI இல்லை"
               : "Runs in your browser, no outside AI"}
           </span>
         }
@@ -505,6 +418,7 @@ export default function Advisor() {
       </div>
 
       {trialModeOpen && (
+        <Suspense fallback={null}>
         <UsabilityTrialPanel
           lang={lang}
           dataRevision={health.data?.data_revision ?? null}
@@ -519,6 +433,7 @@ export default function Advisor() {
           }
           onClose={() => setTrialModeOpen(false)}
         />
+        </Suspense>
       )}
 
       <div className="adv-layout">
@@ -536,7 +451,7 @@ export default function Advisor() {
                 </h2>
                 <p>
                   {isTa
-                    ? "இலகுவான உள்ளூர் நோக்க வகைப்படுத்தி · ஆங்கிலம் அல்லது தமிழில் கேளுங்கள்; தெரியாதவற்றை ஊகிக்காது"
+                    ? "ஒரு கேள்வியைத் தேர்ந்தெடுங்கள் அல்லது தட்டச்சு செய்யுங்கள். பதிலளிக்க முடியாதபோது அப்படியே சொல்லும்."
                     : "Pick a question or type your own. It says so when it cannot answer."}
                 </p>
               </div>
@@ -623,10 +538,12 @@ export default function Advisor() {
                 </div>
               ) : (
                 <div className="adv-thread" aria-live="polite">
-                  {answers.map((ans) => (
+                  {answers.map((ans, i) => (
                     <AnswerCard
                       key={ans.id}
                       answer={ans}
+                      picked={Boolean(turns[i]?.topic)}
+                      onPickReading={(topic) => pickReading(ans.id, topic)}
                       onAskFollowUp={(q) => submitQuestion(q, false)}
                       onEvidenceClick={() =>
                         setTrialActivity((prev) => ({
@@ -673,6 +590,12 @@ export default function Advisor() {
                   {isTa
                     ? "மற்ற பக்கங்களில் உள்ள அதே ஆலை எண்களை மட்டுமே காட்டும்; தரவு இல்லாவிட்டால் வெளிப்படையாகச் சொல்லும்."
                     : "It reads the same figures as the other pages. If one is missing, it says so."}
+                </li>
+                <li>
+                  <strong>{isTa ? "கேள்வியைப் புரிந்துகொள்ளும் விதம்:" : "How it reads a question."}</strong>{" "}
+                  {isTa
+                    ? "எங்கள் சொந்த மாதிரிக் கேள்விகளில் பயிற்சி பெற்ற ஒரு சிறிய உரை வகைப்படுத்தி தலைப்பைத் தேர்வு செய்கிறது; எண்கள் ஆலைத் தரவிலிருந்து வருகின்றன. அது தவறாகப் புரிந்துகொள்ளலாம்; உறுதியில்லாதபோது எப்படிப் புரிந்துகொண்டது என்று காட்டும்."
+                    : "A small text classifier trained on our own example questions picks the topic; the figures come from the plant data. It can misread a question, so when it is unsure it shows how it read yours."}
                 </li>
                 <li>
                   <strong>{isTa ? "ஆபத்து ≠ சேமிப்பு:" : "A risk is not a saving."}</strong>{" "}

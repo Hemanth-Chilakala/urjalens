@@ -13,6 +13,8 @@ import type {
   Validation,
 } from "../api/types.ts";
 
+import type { TopicId } from "./topics.ts";
+
 export type AdvisorLang = "en" | "ta";
 
 export type MachineChannel =
@@ -90,6 +92,7 @@ export type AdvisorAsk =
   | "fix_first"
   | "plan_starts"
   | "day_off"
+  | "improving"
   | "why_saving"
   | "why_machine"
   | "off_hours"
@@ -115,8 +118,6 @@ export type GuardReason =
   | "secret"
   | "someone_else"
   | "not_kept"
-  | "partial"
-  | "spelling"
   | "no_context"
   | "heat_mismatch"
   | "low_confidence"
@@ -147,6 +148,10 @@ export interface QueryEntities {
   hours?: number[];
   /** The question says "now". */
   isNow?: boolean;
+  /** A named day of the week, 0 = Sunday. */
+  weekday?: number | null;
+  /** The question covers more than one day ("this week"). */
+  manyDays?: boolean;
 }
 
 export interface ClassificationResult {
@@ -159,8 +164,12 @@ export interface ClassificationResult {
   type?: QuestionType | null;
   /** Concepts found in the question. A follow-up such as "and yesterday?" adds to these. */
   concepts?: readonly string[];
-  /** For a decline: the plant word that was understood, or the likely spelling. */
-  heard?: string | null;
+  /** The topic the answer is about, and how it was chosen. */
+  topic?: TopicId | null;
+  /** Other topics the question may have meant, nearest first. */
+  near?: readonly TopicId[];
+  /** False when the wording left real doubt: the page then says how it read the question. */
+  sure?: boolean;
   entities?: QueryEntities;
 }
 

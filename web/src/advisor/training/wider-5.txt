@@ -1,0 +1,948 @@
+[machine en]
+is the office using a normal amount
+office power usage
+how much load do the office and fans take
+is the lighting load okay
+how are the lights and fans
+what is the sand section drawing right now
+is the furnace behaving itself
+how well is the furnace running these days
+induction furnace health
+any trouble with the furnace today
+is my furnace in good shape
+does anything look off with the cooling tower
+is the pump running for no reason
+how hard is the compressor working
+tell me about the dust collector
+what is up with the compressor
+is the shot blaster using a lot
+does the fettling area look normal
+give me the furnace status
+is the moulding line healthy
+is the extraction fan left on after the shift
+do we leave the lamps burning
+is the compressor idling at night
+does the compressor lose air
+is air escaping from our lines
+have we got an air leak
+compressor health check
+how much air are we losing
+cost of the air leak
+what does the leak cost each month
+[machine tg]
+office load epdi irukku
+light fan evlo current edukkudhu
+furnace epdi odikittu irukku
+cooling tower ok ah
+pump summa odudha
+compressor la leak irukka paaru
+air leak aagudha
+sand plant status sollu
+dust collector night la odudha
+[machine hi]
+office ka load kitna hai
+batti pankhe kitni bijli lete hain
+bhatti ki haalat kaisi hai
+furnace kaisi chal rahi hai aaj
+cooling tower sahi chal raha hai
+pump faltu chal raha hai kya
+hawa ka leak hai kya
+sand section ka status
+भट्ठी कैसी चल रही है
+क्या कंप्रेसर में लीक है
+कूलिंग टावर ठीक है क्या
+[machine ta]
+அலுவலக மின் பயன்பாடு எப்படி
+விளக்கு மின்விசிறி எவ்வளவு எடுக்குது
+ஃபர்னஸ் நிலைமை என்ன
+குளிரூட்டும் கோபுரம் ஓகேவா
+கம்பிரசரில் கசிவு இருக்கிறதா
+காற்று கசிகிறதா
+கம்பிரசர் நல்ல நிலையில் உள்ளதா
+தூசி இயந்திரம் எப்படி ஓடுது
+[today en]
+how are we doing today
+what is today looking like
+how was production today
+how much did we pour today
+any update on the day
+what got done today
+give me today's report
+today's numbers
+where are we with today's heats
+how many heats are finished
+how far along are we
+did we hit the plan today
+is today on track
+how many are left for today
+todays output
+day report
+brief me on the shift
+what did the plant do today
+how was the morning shift
+end of day summary
+[today tg]
+inniku production epdi
+inniku evlo ton
+inniku velai epdi pogudhu
+indha naal epdi pochu
+nethu epdi irundhuchu
+nethu evlo heat pannom
+nethu production evlo
+[today hi]
+aaj ka din kaisa ja raha hai
+aaj ka production batao
+aaj ki report do
+kal ka production kaisa tha
+kal kitni heat bani
+kal ke din ka hisaab
+आज का काम कैसा चल रहा है
+आज कितनी हीट हुई
+कल कितना उत्पादन हुआ
+[today ta]
+இன்றைய நிலவரம் என்ன
+இன்றைய வேலை எப்படி
+இன்று எத்தனை டன்
+இன்றைய அறிக்கை
+நேற்று எப்படி இருந்தது
+நேற்று எத்தனை ஹீட் ஓடியது
+நேற்றைய உற்பத்தி எவ்வளவு
+[today en]
+how was yesterday
+what did we make yesterday
+yesterday's report
+how many heats ran yesterday
+units used yesterday
+[bill_why en]
+our electricity spend is too much, why
+why are we paying through the nose for power
+what is eating up my electricity money
+what is behind the big bill
+which things make the bill heavy
+break down my bill for me
+what are we actually paying for in the bill
+why does the bill stay high when output drops
+reasons for the high bill
+main cost items in the power bill
+where is the money leaking
+what costs us the most in electricity
+what do we spend on power and why
+bill is killing us, why
+power cost keeps climbing, reason
+explain my electricity bill
+what inflates the bill
+[bill_why tg]
+bill yen ivlo varudhu
+current selavu yen adhigam
+bill la edhuku romba panam pogudhu
+panam enga pogudhu
+bill ah explain pannu
+[bill_why hi]
+bill itna zyada kyun
+paisa kahan ja raha hai
+bijli ka kharcha kyun badh raha hai
+bill mein sabse bada hissa kya hai
+बिल इतना ज्यादा क्यों है
+पैसा कहाँ जा रहा है
+[bill_why ta]
+பில் எதனால் இவ்வளவு வருது
+காசு எங்க போகுது
+மின் செலவு ஏன் கூடுது
+பில்லில் பெரிய பங்கு எது
+மின் கட்டணத்தை விளக்குங்கள்
+[bill_amount en]
+what do we pay for electricity each month
+monthly power bill amount
+how big is our power bill
+what is the bill this month
+how many rupees is the bill
+yearly electricity spend
+current bill amount please
+[bill_amount hi]
+bill kitna aata hai
+mahine ka bijli ka kharcha kitna hai
+is mahine ka bill kitna hai
+[bill_amount ta]
+இந்த மாத பில் எவ்வளவு
+மின்சாரத்துக்கு எவ்வளவு கட்டுகிறோம்
+[improving en]
+is it getting better
+are we heading in the right direction
+have things improved
+has our energy use come down
+any progress on power use
+is the plant more efficient now
+are we wasting less than we used to
+compare us now with before
+is consumption going up or down
+are we worse than before
+did the changes help
+are we making headway on energy
+[improving hi]
+pehle se behtar hai kya
+kya sudhar hua hai
+bijli ki khapat kam hui kya
+[improving tg]
+munnadi vida better ah
+edhavadhu improvement irukka
+use kuranjirukka
+[improving ta]
+முன்னேற்றம் ஏதாவது உண்டா
+முன்பை விட நன்றாக இருக்கிறோமா
+பயன்பாடு குறைந்துள்ளதா
+[savings en]
+what have we saved
+savings till now
+how much money did we keep this month
+how much power did we avoid using
+what is the benefit so far
+rupees saved this month
+show me the savings
+how much lower was our bill
+amount saved to date
+did we save anything
+[savings hi]
+kitni bachat hui
+ab tak kitna bachaya
+is mahine kitne paise bache
+कितनी बचत हुई
+[savings ta]
+எவ்வளவு மிச்சம் ஆனது
+இதுவரை எவ்வளவு சேமித்தோம்
+இந்த மாசம் எவ்வளவு மிச்சம்
+[savings_proof en]
+can i believe the savings number
+is this saving real money
+who verified the savings
+how do you separate savings from low output
+does a slow month look like a saving
+show how you got the savings
+is the monthly saving an estimate
+what is the method behind the savings
+what if we just produced less
+is the savings figure audited
+how do you measure what we did not use
+is that saving checked against a meter
+[savings_proof ta]
+இந்த சேமிப்பு எண் நம்பகமானதா
+சேமிப்பை யார் சரிபார்த்தார்கள்
+இது உண்மையான சேமிப்பா
+சேமிப்புக்கு மீட்டர் சான்று உள்ளதா
+[savings_proof tg]
+saving number ah nambalama
+saving correct ah
+meter la prove aagumaa saving
+[payback en]
+how fast do we recover the spend
+time to recover investment
+when will this have paid for itself
+is the money back within two years
+when does it start making a profit for us
+return on investment
+roi please
+if we get only half the savings, when do we break even
+what if only half of the promised saving comes
+suppose savings are half
+worst case payback
+how many years to get the money back
+[payback tg]
+potta panam eppo varum
+roi evlo
+paadhi saving dhaan vandha
+panam thirumba varradhuku evlo naal
+[payback hi]
+paisa kab wapas aayega
+kitne saal mein vasool hoga
+aadhi bachat hui to
+पैसा कब वापस आएगा
+[payback ta]
+போட்ட பணம் எப்போது திரும்பும்
+முதலீடு எத்தனை மாதத்தில் கிடைக்கும்
+பாதி சேமிப்பு மட்டும் வந்தால் என்ன
+[yearly en]
+what could we save every year
+annual savings
+how much is it worth in a year
+what is the gain per year in rupees
+how much will i save if i buy this
+expected benefit per annum
+what is the upside
+[yearly tg]
+varushathukku evlo labam
+oru varusham evlo micham
+[yearly hi]
+saal bhar mein kitni bachat hogi
+sal ka fayda kitna
+[yearly ta]
+வருடத்திற்கு எவ்வளவு லாபம்
+ஆண்டு சேமிப்பு எவ்வளவு
+[price en]
+what is the damage for this
+how much are you charging
+is it expensive
+rate card please
+software price without the meters
+cost for the software only
+price for each meter fitted
+what do the meters cost
+is hardware included in the price
+what is the total i have to spend
+monthly subscription amount
+any setup fee
+how much for a small plant
+quote me a price
+[price tg]
+idhu evlo
+software mattum evlo
+meter oda vela evlo
+maasa vaadagai evlo
+[price hi]
+iska daam kya hai
+software ka kharcha kitna
+meter kitne ka aata hai
+mahine ka kitna dena padega
+इसकी कीमत क्या है
+[price ta]
+இதன் விலை எவ்வளவு
+மாதம் எவ்வளவு கட்ட வேண்டும்
+மீட்டருக்கு எவ்வளவு
+மென்பொருளுக்கு மட்டும் எவ்வளவு
+[tariff en]
+unit price now
+what does the board charge per unit
+rate at night versus day
+price per kwh in the peak
+how is the day split into rate slots
+which hours have which rate
+how much cheaper is night power
+[peak_hours en]
+which hours cost the most
+when is it dear to run
+what time does the expensive slot begin
+when does the peak end
+what are the costly hours
+which hours do we stay away from
+evening peak timing
+when does the high rate stop
+[peak_hours hi]
+kis samay bijli mehngi hai
+peak kab khatam hota hai
+mehnga samay kaunsa hai
+[peak_hours tg]
+endha neram costly
+peak eppo mudiyum
+endha neram avoid pannanum
+[peak_hours ta]
+எந்த நேரத்தில் கட்டணம் அதிகம்
+பீக் எப்போது முடியும்
+எந்த நேரத்தை தவிர்க்க வேண்டும்
+[cheap_hours en]
+which hours are easy on the bill
+when does the low rate start
+when is the night rate
+best hours for cheap power
+what time is power lowest priced
+[cheap_hours hi]
+bijli kab sasti hoti hai
+sasta rate kab shuru hota hai
+[cheap_hours ta]
+குறைந்த கட்டணம் எப்போது தொடங்கும்
+மின்சாரம் எப்போது குறைந்த விலை
+[melt_when en]
+best time for a melt
+what hours are good for melting
+when is melting cheapest
+ideal hour to run the furnace
+which hours should the heats go in
+[melt_time en]
+can we charge at 3 pm
+would you start a heat at 8 in the evening
+is 9 in the morning ok for a heat
+is melting at 6.30 pm wise
+heat at 5 am good or bad
+what about starting at 13:00
+is it smart to run the furnace at 7 tonight
+is half past six in the evening a bad slot for a melt
+[melt_time tg]
+madhyanam 2 mani ku heat podalama
+saayangalam 7 ku melt panna selavu adhigama
+kaalai 5 mani ok va melt ku
+[melt_time hi]
+dopahar 3 baje heat le sakte hain
+subah 6 baje melting theek hai
+raat 10 baje furnace chalayein
+सुबह 6 बजे हीट लें क्या
+शाम 7 बजे पिघलाना ठीक है
+[melt_time ta]
+காலை ஒன்பது மணிக்கு உருக்கலாமா
+மதியம் 2 மணிக்கு ஹீட் போடலாமா
+இரவு பத்து மணிக்கு உருக்கினால் எவ்வளவு
+[demand en]
+are we within the sanctioned load
+how much spare load do we have
+what do we pay if the peak goes over
+did the load spike today
+cost of a demand spike
+how near are we to the limit
+is there a risk of a demand penalty
+how much kva did we pull
+what is the maximum we can draw
+fine for exceeding kva
+how much of the bill is demand
+[demand tg]
+load limit kitta vandhutoma
+kva adhigam aana evlo selavu
+innum evlo load podalam
+[demand hi]
+load limit ke kitne paas hain
+demand zyada hui to kitna lagega
+kva kitna gaya aaj
+[demand ta]
+வரம்புக்கு எவ்வளவு அருகில் இருக்கிறோம்
+டிமாண்ட் அபராதம் வருமா
+இன்று உச்ச லோடு எவ்வளவு
+[pf en]
+is the power factor fine
+what is our pf now
+pf penalty risk
+are the capacitors doing their job
+[pf hi]
+power factor kitna hai
+[pf ta]
+பவர் ஃபேக்டர் நன்றாக உள்ளதா
+[machine_rank en]
+who eats the most power for nothing
+which motor wastes the most
+biggest idle load
+which machines are idling
+where is the waste coming from
+what is the worst piece of equipment
+which machine costs us the most for no output
+leaving out the furnace, what wastes most
+top three energy wasters
+which machine should worry me
+what is running when it should be off
+largest standby load
+where are we bleeding power
+[machine_rank tg]
+endha machine current ah thinnudhu
+velai illama odura machine edhu
+romba mosamana machine edhu
+[machine_rank hi]
+sabse kharab machine kaunsi hai
+bina kaam ke kaunsi machine chal rahi hai
+bijli kahan barbaad ho rahi hai
+[machine_rank ta]
+அதிக மின்சாரம் வீணாக்கும் இயந்திரம் எது
+வேலை இல்லாமல் ஓடும் இயந்திரம் எது
+எந்த மோட்டார் அதிகம் வீண்
+[fix en]
+what job should the crew take up first
+what should i do before i go home
+where do we begin
+what would you repair first
+suggestions for the crew
+what is worth fixing
+what is on the to do list
+what needs attention right now
+give me some quick savings
+three things to do today
+what can the operator do now
+what is pending
+anything urgent
+which repairs should we plan
+how do we lower the bill
+how can we save power
+[fix tg]
+ippo enna panlam
+yaar enna pannanum
+edha repair pannanum
+bill epdi kuraikradhu
+power epdi micham panradhu
+[fix hi]
+sabse pehle kya karun
+kya theek karna baaki hai
+bijli kaise bachayein
+operator ko abhi kya karna chahiye
+[fix ta]
+உடனடியாக கவனிக்க வேண்டியது என்ன
+எந்த பழுதை முதலில் பார்க்கலாம்
+மின்சாரத்தை எப்படி சேமிப்பது
+இப்போ உடனடி வேலை என்ன
+இயக்குபவர் இப்போது என்ன செய்ய வேண்டும்
+[worst_heat en]
+which heat did badly
+which heat was the most wasteful today
+which melt drew the most electricity
+which heat stood waiting the most
+most expensive heat today
+heaviest power user among the heats
+which batch lost the most time
+which heat went wrong today
+problem heat this week
+which heat should we look into
+[worst_heat tg]
+endha heat mosam
+endha heat adhiga current eduthudhu
+endha heat romba neram ninnudhu
+[worst_heat hi]
+kaunsi heat sabse kharab thi
+kis heat ne sabse zyada bijli li
+kaunsi heat sabse zyada ruki
+[worst_heat ta]
+எந்த ஹீட் அதிக மின்சாரம் எடுத்தது
+எந்த ஹீட் அதிக நேரம் காத்திருந்தது
+இந்த வாரம் மோசமான ஹீட்
+[best_heat en]
+which heat went best
+most efficient melt today
+which heat used the least power
+[hold en]
+how long did metal sit in the furnace today
+what did the waiting cost
+how much did we lose keeping metal hot
+holding loss today
+why did the furnace sit waiting
+[hold hi]
+aaj holding mein kitna nuksan hua
+furnace kitni der khali ruki
+[hold ta]
+இன்று காத்திருப்பில் எவ்வளவு நஷ்டம்
+உலோகத்தை சூடாக வைத்ததில் எவ்வளவு செலவு
+[late_moulds en]
+moulds are running behind, what now
+what do we do if the moulds are not ready
+should the furnace wait for the moulds
+mould line is behind, do we still start
+is it better to start late when moulds are delayed
+what happens if we start half an hour later
+[late_moulds hi]
+mould taiyar nahi hai to kya karein
+sancha late hai to furnace rokein kya
+[late_moulds ta]
+மோல்டு தயாராகவில்லை என்றால் என்ன செய்வது
+மோல்டுக்கு ஃபர்னஸ் காத்திருக்க வேண்டுமா
+[plan en]
+first heat on the next working day
+what time do we switch on next
+schedule for monday
+when should the crew come in
+what does the heat schedule look like
+how many batches next time
+heat timetable please
+what is planned after today
+when does work resume
+is there work tomorrow
+[plan tg]
+adutha velai naal plan enna
+monday first heat ethana manikku
+ethana heat potrukinga naalaiku
+naalaiku eppo aarambikanum
+[plan hi]
+kal kitne baje shuru karna hai
+agle din ka schedule batao
+kal kitni heat lagani hai
+कल पहली हीट कितने बजे है
+[plan ta]
+நாளை எத்தனை மணிக்கு தொடங்கணும்
+அடுத்த வேலை நாள் அட்டவணை
+நாளைக்கு எத்தனை ஹீட்
+[sec en]
+units per tonne please
+how much power goes into a tonne
+kwh to melt one tonne
+energy intensity by grade
+which grade is hungrier for power
+are we above target per tonne
+[sec hi]
+ek ton pighlane mein kitni bijli
+[sec ta]
+ஒரு டன் உருக்க எவ்வளவு யூனிட்
+[lining en]
+does holding wear out the lining
+will idling hurt the refractory
+is it safe for the furnace to wait
+[log en]
+where do i enter the heat weight
+how does the operator record a heat
+can i speak the heat weight
+how to add a heat
+[log ta]
+ஹீட் எடையை எங்கே பதிவு செய்வது
+[carbon en]
+how green are our castings
+how much co2 do we emit for each tonne
+do i need this for exports to europe
+emissions figure for my european buyer
+what will europe charge us
+is our carbon number good
+carbon footprint of one casting
+what number do i give the buyer in france
+[carbon tg]
+carbon evlo varudhu
+europe ku export panna enna venum
+[carbon hi]
+ek ton par kitna carbon
+europe ko maal bhejne ke liye kya chahiye
+[carbon ta]
+ஐரோப்பாவுக்கு அனுப்ப என்ன எண் தேவை
+ஒரு டன்னுக்கு கார்பன் எவ்வளவு
+[solar en]
+should i put panels on the roof
+how big a solar plant can we have
+will solar cut the bill
+how much power can the roof make
+is it worth going solar
+what about renewable energy
+[solar tg]
+solar potta evlo micham
+roof la solar vekka mudiyuma
+[solar hi]
+chhat par solar lagana chahiye kya
+solar se kitna bachega
+[solar ta]
+சோலார் போடலாமா
+கூரையில் எவ்வளவு சோலார் வைக்கலாம்
+[real en]
+are these actual plant numbers
+is this made up
+is the foundry shown here a real one
+where did you get the readings
+are the figures live or recorded
+has this been proven in a factory
+which numbers are real
+is it a demo plant
+did a real meter record this
+[real tg]
+idhu dummy ah
+real factory la try panneengala
+numbers engendhu varudhu
+[real hi]
+ye number asli hain kya
+kisi factory mein test hua hai
+ये आंकड़े असली हैं क्या
+[real ta]
+இந்த எண்கள் உண்மையா
+இது டெமோ ஆலையா
+உண்மையான ஆலையில் சோதித்தீர்களா
+[product en]
+what do you do
+explain this product
+how will this help my foundry
+what problem does it solve
+who is it for
+why should i use this
+what is the use of this app
+why not just use my existing dashboard
+what can i ask you
+[product tg]
+idhu edhuku
+idhu epdi help pannum
+unna kitta enna kekalam
+[product hi]
+ye kya karta hai
+isse kya fayda
+ye kis kaam ka hai
+यह क्या करता है
+[product ta]
+இது எதற்கு
+இது எப்படி உதவும்
+இதனால் என்ன பயன்
+[control en]
+do i have to do what it says
+can we go against the advice
+whose call is it in the end
+is it hands off or automatic
+what if i do not take the advice
+is it advisory
+does it run by itself
+may the shift in charge change the plan
+[control tg]
+idhu solradha kekanuma
+kadaisi mudivu yaarodadhu
+naama plan ah maathikalama
+[control hi]
+iski baat maanni padegi kya
+kya hum plan badal sakte hain
+[control ta]
+இது சொல்வதை கேட்க வேண்டுமா
+திட்டத்தை நாங்கள் மாற்ற முடியுமா
+[customers en]
+anyone else using this
+how many factories so far
+got any customers
+has any foundry signed up
+is this being sold already
+who bought it so far
+user count
+which company uses it now
+[customers tg]
+evlo customers irukanga
+yaaravadhu vaangirukangala
+[customers hi]
+abhi tak kitni factory ne liya
+kaunsi company use karti hai
+कौन सी कंपनी इसे इस्तेमाल करती है
+[customers ta]
+இதுவரை எத்தனை ஆலைகள் வாங்கியுள்ளன
+யாரிடம் இது உள்ளது
+[privacy en]
+is my data safe
+where do you keep my file
+does the data go to the cloud
+who has access to our numbers
+will you share our data
+can my competitors see this
+do you upload the meter file
+[privacy tg]
+enga data safe ah
+file cloud ku pogudha
+data yaaruku theriyum
+[privacy hi]
+mera data safe hai kya
+file internet par jaati hai kya
+मेरा डेटा सुरक्षित है क्या
+[privacy ta]
+எங்கள் தரவு பாதுகாப்பானதா
+கோப்பு இணையத்தில் ஏற்றப்படுமா
+தரவை யாருடன் பகிர்கிறீர்கள்
+[schneider en]
+we already have meters, why this
+what is new compared with a meter
+does it replace schneider meters
+how do you work with a panel server
+i have a scada, why do i need this
+[uses_ai en]
+was this written by chatgpt
+is it an ai tool
+do you use a language model
+how much of this is ai
+who writes these answers
+is a robot answering me
+[uses_ai hi]
+kya isme ai hai
+ai ne banaya kya
+[uses_ai ta]
+இது ஏஐ எழுதியதா
+[made_by en]
+who is behind urjalens
+who is the developer
+whose project is this
+who put this demo together
+is this a student project
+are you part of schneider
+[made_by tg]
+idha yaaru pannadhu
+[made_by ta]
+இதை செய்தது யார்
+[no_app en]
+how does the supervisor get the message
+does it work on whatsapp
+what if nobody replies to the message
+is it easy for shop floor people
+do workers have to learn an app
+[how_to_start en]
+what do you need from me to begin
+how can i try this
+what is the first thing to do to get this
+how long does it take to set up
+can i test it with my own data
+what happens after i sign up
+[how_to_start hi]
+kaise shuru karein
+try kaise karein
+[how_to_start ta]
+இதை எப்படி முயற்சி செய்வது
+[leak_check en]
+is the leak warning worth acting on
+how sure are we that the pipe leaks
+could it be ordinary air use and not a leak
+do your leak alerts cry wolf
+is the leak claim backed by a test
+[leak_check tg]
+leak nu epdi solringa
+leak alert thappa irukuma
+[leak_check ta]
+கசிவு என்று எப்படி முடிவு செய்தீர்கள்
+கசிவு எச்சரிக்கை தவறாக இருக்குமா
+[decline en]
+what is the best film this year
+who is the best singer
+how many days in a month
+how do i cook rice
+best restaurant near me
+train timing to chennai
+flight price to delhi
+is my car safe
+how do i reset my phone
+which phone should i get
+my phone battery dies fast
+battery price
+inverter for home
+how to save tax
+how to save my marriage
+how do i lose fat
+what do doctors say about salt
+who runs this country
+which team is top of the table
+who is the ceo of schneider electric
+schneider share value
+is schneider hiring
+how do i get a job here
+salary slip
+apply for leave
+how many holidays this year
+is monday a holiday for banks
+what happened in the news today
+what is going on in the world
+how was the film yesterday
+which horse won today
+worst film ever
+best heater for my room
+heat my food
+furnace of hell
+iron my shirt
+iron tablets
+is iron good for health
+carbon paper
+carbon copy
+peak performance in sports
+load of nonsense
+how heavy is an elephant
+what is the plan for my wedding
+make a plan for my exam
+give me a business plan
+who approves my loan
+who approves my leave
+control my anger
+pay my fees
+how much is a kilo of rice
+price of tomatoes
+cost of living in chennai
+rent in coimbatore
+translate this into french
+write a letter to my boss
+what does love mean
+what is ai
+explain quantum physics
+how does chatgpt work
+is ai dangerous
+what is the capital of tamil nadu
+which hours is the shop open
+when is the doctor in
+what time is lunch
+when does the shift bus leave
+is it safe to drive at night
+night out ideas
+cheap hotels
+cheap flights at night
+how many units of insulin
+how many units of blood
+unit test failing
+fan of cricket
+which fan is best for home
+light a candle
+is the light red
+who fixed the match
+fix my laptop
+repair my bike
+what should i wear today
+what should i eat today
+what should i do with my life
+what should i do about my back pain
+how many tonnes does a truck carry
+how many tonnes did tata make
+compare tata and jsw
+which foundry is the largest in india
+how much did the plant cost to build
+how many employees do we have
+who is the plant manager
+where is the plant
+plant a tree
+water the plants
+is the plant for sale
+when was the plant started
+what is the pour temperature
+how hot is the metal
+sulphur content of the iron
+hardness of the casting
+tensile strength of sg500
+how many defects this week
+why was the customer order late
+delivery date of the order
+who is our biggest customer
+how much does our customer owe us
+invoice number for the last order
+meter serial number
+model number of the furnace
+when is the next maintenance
+spare parts for the compressor
+oil change for the compressor
+how loud is the compressor
+vibration of the motor
+bearing temperature
+what is the humidity
+[decline hi]
+sabse achhi film kaunsi hai
+chawal kaise pakate hain
+gaadi kaise theek karun
+mera phone kharab hai
+school kab khulega
+kal chutti hai kya bank ki
+kal ka match kaun jeeta
+aaj ka rashifal
+mandi ka bhav
+tamatar ka daam
+naukri chahiye
+kitne log kaam karte hain
+maal kab bhejenge
+sabse bada foundry kaunsa hai
+loha kitna garam hai
+aaj ka mausam kaisa hai
+मेरा फोन खराब है
+सबसे अच्छी फिल्म कौन सी है
+लोहा कितना गरम है
+कितने लोग काम करते हैं
+[decline tg]
+nalla padam edhu
+sapadu epdi seyradhu
+en phone work aagala
+school eppo open
+naalaiku bank leave ah
+raasi palan sollu
+thakkali vela evlo
+velai venum enaku
+ethana per velai seyranga
+order eppo anupuvinga
+iron evlo soodu
+truck eppo varum
+kalyanam eppo
+enaku pasikudhu
+[decline ta]
+நல்ல படம் எது
+என் போன் வேலை செய்யவில்லை
+நாளை வங்கி விடுமுறையா
+தக்காளி விலை என்ன
+எத்தனை பேர் வேலை செய்கிறார்கள்
+லாரி எப்போது வரும்
+இரும்பு எவ்வளவு சூடு
+எனக்கு வேலை வேண்டும்
+பள்ளி எப்போது திறக்கும்
+எந்த டீம் ஜெயித்தது
+உங்கள் பெயர் என்ன வயது என்ன
+எனக்கு தலை வலி
+[fix en]
+list the open jobs and the demand risk
+open fixes and risks please
+waste jobs still open plus the demand charge risk
+[fix ta]
+திறந்திருக்கும் வேலைகளை காட்டு
+இன்னும் முடியாத திருத்தங்கள் எத்தனை
+திறந்த வேலைகளும் டிமாண்ட் ஆபத்தும்
+நிலுவை வேலைகளும் கட்டண ஆபத்தும் என்ன
+[machine en]
+is the furnace performing well today
+how are the motors in the cooling section performing
+furnace performance this shift
+[log ta]
+ஹீட் பதிவு செய்ய என்ன சொல்ல வேண்டும்

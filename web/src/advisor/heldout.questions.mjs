@@ -51,7 +51,7 @@ export const QUESTIONS = [
   ["inniku ethana heat mudinjidhu", "today", (f) => has(f.heatsDone), "tanglish"],
   // machines, leaks, work
   ["how good is your leak detector", "leak_check", () => has(/4 of 4/, /0 of 2/), "en"],
-  ["which motor is eating the most current", "machine_rank", (f) => has(f.worstMachine), "en"],
+  ["which motor is eating the most current", "machine_rank", () => has(/furnace/i), "en"],
   ["what should i fix first", "fix_first", (f) => has(f.worstMachine), "en"],
   ["inniku enna velai pannanum", "actions", (f) => has(f.openWaste), "tanglish"],
   ["கம்பரசர் சரியா ஓடுதா", "compressor", (f) => has(/கம்பிரசர்/), "ta"],

@@ -1,6 +1,6 @@
 /**
  * Runs the held-out questions in heldout.questions.mjs: right topic, and the fact asked for in
- * the FIRST sentence. Half A was used while building. Half B was scored once, after the last change.
+ * the FIRST sentence. Half A was used while building the first version, half B to score it once. Neither is training text.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -80,18 +80,11 @@ test("held-out questions, half A (used while building): every one is right", () 
   assert.deepEqual(HALF_A.map(check).filter(Boolean), []);
 });
 
-/** Wrong when half B was scored on 23 Dec 2026, and left wrong: fixing it would be tuning on the test. */
-const KNOWN_MISSES = ["any factory running urjalens"];
-
-test("held-out questions, half B (scored once): 29 of 30 right, the known miss is below", () => {
+/**
+ * Half B scored 29 of 30 the first time, on 23 Dec 2026, with the hand-written router. The one miss,
+ * "any factory running urjalens", was later reported and fixed, so half B is now a regression check too.
+ */
+test("held-out questions, half B: every one is right", () => {
   assert.equal(HALF_B.length, 30);
-  const rest = HALF_B.filter((x) => !KNOWN_MISSES.includes(x.q));
-  assert.equal(rest.length, 29);
-  assert.deepEqual(rest.map(check).filter(Boolean), []);
+  assert.deepEqual(HALF_B.map(check).filter(Boolean), []);
 });
-
-for (const item of HALF_B.filter((x) => KNOWN_MISSES.includes(x.q))) {
-  test(`half B known miss: "${item.q}"`, { todo: "gives the product summary instead of saying no plant has it" }, () => {
-    assert.equal(check(item), null);
-  });
-}

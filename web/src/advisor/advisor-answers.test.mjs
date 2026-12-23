@@ -172,7 +172,7 @@ test("vocabulary: every listed word can be reached, and look-alike words never m
 });
 
 test("no pattern has lost its backslash", () => {
-  for (const f of ["classifier.ts", "responder.ts", "lexicon.ts", "answers.ts", "text.ts", "voiceHeatLog.ts", "usability.ts"]) {
+  for (const f of ["classifier.ts", "responder.ts", "lexicon.ts", "answers.ts", "text.ts", "voiceHeatLog.ts", "usability.ts", "reading.ts", "predict.ts", "script.ts", "followups.ts"]) {
     const src = readFileSync(new URL(f, import.meta.url), "utf8");
     // "s*", "s+", "d{2}", "bword" straight after a non-Latin letter or a bracket is a lost "\\".
     const bad = src.match(/\/[^/\n]*(?:[\u0B80-\u0BFF)\]]s[*+]|[^\\a-z]d[{+*]\d?|[^\\a-z\]]w[+*])[^/\n]*\/[a-z]*/g);

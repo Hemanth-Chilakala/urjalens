@@ -502,15 +502,22 @@ export function directAnswer(
       entities?.isoDate ??
       (entities?.monthDay ? (days.find((d) => d.endsWith(entities.monthDay ?? "")) ?? `${today.slice(0, 4)}-${entities.monthDay}`) : null) ??
       (entities?.relativeDay === "yesterday" ? shiftIsoDate(today, -1) : today);
-    const day = heats.filter((h) => heatDayIso(h) === wanted);
+    // "This week" means every day the heat log holds, and the answer names those days.
+    const many = Boolean(entities?.manyDays);
+    const day = many ? heats : heats.filter((h) => heatDayIso(h) === wanted);
     if (!day.length) return { noHeats: wanted };
-    const when = wanted === today ? say("today", "இன்று") : say(`on ${fmtShortDate(wanted)}`, `${fmtShortDate(wanted)} அன்று`);
-    const name = (h: Heat) => fmtHeatLabel(h.heat_no, h.heat_id, lang);
+    const when = many
+      ? say(`from ${fmtShortDate(days[0])} to ${fmtShortDate(days.at(-1))}`, `${fmtShortDate(days[0])} முதல் ${fmtShortDate(days.at(-1))} வரை`)
+      : wanted === today ? say("today", "இன்று") : say(`on ${fmtShortDate(wanted)}`, `${fmtShortDate(wanted)} அன்று`);
+    const name = (h: Heat) => {
+      const label = fmtHeatLabel(h.heat_no, h.heat_id, lang);
+      return many ? say(`${label} on ${fmtShortDate(heatDayIso(h))}`, `${fmtShortDate(heatDayIso(h))} ${label}`) : label;
+    };
     const over = (h: Heat) => (h.sec_kwh_per_t != null && h.target_sec_kwh_per_t ? h.sec_kwh_per_t / h.target_sec_kwh_per_t - 1 : -9);
     const byOver = [...day].sort((a, b) => over(b) - over(a));
     const byHold = [...day].sort((a, b) => (b.hold_min ?? -1) - (a.hold_min ?? -1));
-    const lead = overview?.lead_heat && overview.lead_heat.heat_id.startsWith(wanted.replace(/-/g, "")) ? overview.lead_heat : null;
-    const heatLink = (h: Heat) => link(`Open ${name(h)} (${fmtShortDate(wanted)})`, `${name(h)} (${fmtShortDate(wanted)})`, `/heats?heat=${encodeURIComponent(h.heat_id)}`);
+    const lead = !many && overview?.lead_heat && overview.lead_heat.heat_id.startsWith(wanted.replace(/-/g, "")) ? overview.lead_heat : null;
+    const heatLink = (h: Heat) => link(many ? `Open ${name(h)}` : `Open ${name(h)} (${fmtShortDate(wanted)})`, many ? name(h) : `${name(h)} (${fmtShortDate(wanted)})`, `/heats?heat=${encodeURIComponent(h.heat_id)}`);
     const energy = (h: Heat) => say(`${num(h.sec_kwh_per_t)} kWh a tonne against a target of ${num(h.target_sec_kwh_per_t)}`, `டன்னுக்கு ${num(h.sec_kwh_per_t)} kWh (இலக்கு ${num(h.target_sec_kwh_per_t)})`);
     const coldStart = (h: Heat) => (h.heat_no === 1 ? { en: ", as the first heat in a cold furnace", ta: "; அது குளிர்ந்த ஃபர்னஸில் முதல் ஹீட்" } : { en: "", ta: "" });
     const row = (h: Heat) => `${name(h)} (${h.grade ?? "—"}): ${say(`${num(h.hold_min)} min hold`, `${num(h.hold_min)} நிமிட ஹோல்டிங்`)}, ${energy(h)}.`;
@@ -519,11 +526,30 @@ export function directAnswer(
       provenances: ["simulated"] as Provenance[],
       uncertainty: say("From the simulated foundry's heat log. The first heat of a day starts in a cold furnace, so it always uses more.", "மாதிரி ஆலையின் ஹீட் பதிவு. நாளின் முதல் ஹீட் குளிர்ந்த ஃபர்னஸில் தொடங்குவதால் எப்போதும் அதிகம் எடுக்கும்."),
     };
+    // "Which heat used the most power" asks for units, not units per tonne.
+    const units = (concepts.includes("energy") || concepts.includes("kwh") || concepts.includes("costly")) && !concepts.includes("perton");
+    const byUnits = [...day].filter((h) => h.kwh != null).sort((a, b) => (b.kwh ?? 0) - (a.kwh ?? 0));
+    if (units && byUnits.length) {
+      const least = ask === "best_heat";
+      const h = least ? byUnits.at(-1)! : byUnits[0];
+      const far = byOver[0];
+      const word = say(least ? "least" : "most", least ? "குறைந்த" : "அதிக");
+      return {
+        ...common,
+        title: say(`${name(h)} used the ${word} power ${when}`, `${when} ${word} மின்சாரம்: ${name(h)}`),
+        summary: say(
+          `${name(h)} used the ${word} power ${many ? `of the ${num(day.length)} heats ` : ""}${when}: ${num(h.kwh)} kWh for ${num(h.tonnes, 2)} tonnes${h.heat_no === 1 && !least ? ", as the first heat in a cold furnace" : ""}.${least ? "" : ` For each tonne, ${far === h ? "it was also the furthest above target" : `${name(far)} was the furthest above target`}: ${energy(far)}.`}`,
+          `${name(h)} ${when} ${word} மின்சாரம் எடுத்தது: ${num(h.tonnes, 2)} டன்னுக்கு ${num(h.kwh)} kWh.${least ? "" : ` டன் கணக்கில் இலக்கை அதிகம் தாண்டியது ${name(far)}: ${energy(far)}.`}`,
+        ),
+        bullets: (least ? byUnits.slice(-3).reverse() : byUnits.slice(0, 3)).map((x) => `${name(x)} (${x.grade ?? "—"}): ${num(x.kwh)} kWh, ${energy(x)}.`),
+        evidenceLinks: [heatLink(h), link("All heats", "அனைத்து ஹீட்கள்", "/heats")],
+      };
+    }
     if (ask === "best_heat") {
       const b = byOver.at(-1)!;
       return { ...common, title: say(`Best heat ${when}: ${name(b)}`, `${when} சிறந்த ஹீட்: ${name(b)}`), summary: say(`${name(b)} was the best heat ${when}: ${energy(b)}.`, `${name(b)} ${when} சிறந்த ஹீட்: ${energy(b)}.`), bullets: byOver.slice(-3).reverse().map(row), evidenceLinks: [heatLink(b), link("All heats", "அனைத்து ஹீட்கள்", "/heats")] };
     }
-    const byEnergy = concepts.includes("energy") || concepts.includes("costly") || concepts.includes("kwh");
+    const byEnergy = concepts.includes("perton");
     const askedHold = concepts.includes("hold");
     const leadHeat = lead ? day.find((h) => h.heat_id === lead.heat_id) : undefined;
     const worst = askedHold ? byHold[0] : byEnergy || !leadHeat ? byOver[0] : leadHeat;
@@ -551,6 +577,29 @@ export function directAnswer(
     };
   }
 
+  if (intent === "heat_lookup" && !ask && entities?.manyDays && entities.heatNo == null && !entities.heatId) {
+    const heats = snap.heats?.data?.heats;
+    if (!heats?.length) return heats ? null : { missing: ["heats"] };
+    const days = [...new Set(heats.map(heatDayIso))].sort();
+    const tonnes = heats.reduce((sum, h) => sum + (h.tonnes ?? 0), 0);
+    const kwh = heats.reduce((sum, h) => sum + (h.kwh ?? 0), 0);
+    const longest = [...heats].sort((a, b) => (b.hold_min ?? -1) - (a.hold_min ?? -1))[0];
+    const label = `${fmtHeatLabel(longest.heat_no, longest.heat_id, lang)}`;
+    const range = say(`${fmtShortDate(days[0])} to ${fmtShortDate(days.at(-1))}`, `${fmtShortDate(days[0])} முதல் ${fmtShortDate(days.at(-1))} வரை`);
+    return {
+      title: say(`${range}: ${num(heats.length)} heats`, `${range}: ${num(heats.length)} ஹீட்கள்`),
+      summary: say(
+        `From ${range} the plant made ${num(heats.length)} heats and ${num(tonnes, 1)} tonnes of liquid metal, using ${num(kwh / tonnes)} kWh a tonne in the furnace. The longest wait was ${label} on ${fmtShortDate(heatDayIso(longest))}, ${num(longest.hold_min)} minutes.`,
+        `${range} ${num(heats.length)} ஹீட்கள், ${num(tonnes, 1)} டன் உருகிய உலோகம்; ஃபர்னஸில் டன்னுக்கு ${num(kwh / tonnes)} kWh. நீண்ட காத்திருப்பு ${fmtShortDate(heatDayIso(longest))} ${label}: ${num(longest.hold_min)} நிமிடம்.`,
+      ),
+      bullets: [],
+      metrics: [],
+      provenances: ["simulated"],
+      uncertainty: say("From the simulated foundry's heat log, which holds only these days.", "மாதிரி ஆலையின் ஹீட் பதிவு; இதில் இந்த நாட்கள் மட்டுமே உள்ளன."),
+      evidenceLinks: [link("All heats", "அனைத்து ஹீட்கள்", "/heats")],
+    };
+  }
+
   if (ask === "why_hold") {
     const lead = overview?.lead_heat;
     if (!overview) return { missing: ["overview"] };
@@ -573,6 +622,15 @@ export function directAnswer(
     // 15-minute averages; the last block is still filling, so the total is rounded.
     const kwh = Math.round(points.reduce((sum, p) => sum + Number(p.incomer_kw) / 4, 0) / 100) * 100;
     const furnace = points.reduce((sum, p) => sum + Number(p.furnace_kw ?? 0) / 4, 0);
+    // Over half of the whole plant is more than any other machine can take.
+    if (intent === "machine_ranking" && furnace <= kwh / 2) return null;
+    if (intent === "machine_ranking") return {
+      title: say("Biggest power user: induction furnace", "அதிக மின்சாரம் பயன்படுத்துவது: இண்டக்ஷன் ஃபர்னஸ்"),
+      summary: say(
+        `The induction furnace uses the most: ${pct(furnace / kwh, 0)} of the plant's ${num(kwh)} units (kWh) today, up to ${time(overview.now)}. The list below ranks waste, not use.`,
+        `இண்டக்ஷன் ஃபர்னஸ்தான் அதிகம் பயன்படுத்துகிறது: இன்று ${time(overview.now)} வரை ஆலையின் ${num(kwh)} யூனிட்டில் (kWh) ${pct(furnace / kwh, 0)}. கீழே உள்ள பட்டியல் வீணைக் காட்டுகிறது, பயன்பாட்டை அல்ல.`,
+      ),
+    };
     return {
       title: say(`Power used today: about ${num(kwh)} units`, `இன்று பயன்படுத்திய மின்சாரம்: சுமார் ${num(kwh)} யூனிட்`),
       summary: say(
@@ -671,6 +729,24 @@ export function directAnswer(
     };
   }
 
+  if (ask === "improving") {
+    const pair = overview?.sec_comparison?.primary;
+    if (!overview) return { missing: ["overview"] };
+    if (!pair?.value || !pair.baseline_value) return null;
+    const change = pair.value / pair.baseline_value - 1;
+    const was = num(pair.baseline_value);
+    const now = num(pair.value);
+    const size = pct(Math.abs(change));
+    const better = change < 0;
+    return {
+      title: better ? say(`Better: ${size} less power for each good tonne`, `முன்னேற்றம்: நல்ல டன்னுக்கு ${size} குறைந்த மின்சாரம்`) : say(`Not better: ${size} more power for each good tonne`, `முன்னேற்றம் இல்லை: நல்ல டன்னுக்கு ${size} அதிக மின்சாரம்`),
+      summary: say(
+        `${better ? "Yes" : "No"}: each tonne of good castings now takes ${now} kWh, against ${was} before, which is ${size} ${better ? "less" : "more"}. That compares ${num(pair.days)} recent days with ${num(pair.baseline_days)} earlier ones on the simulated plant.`,
+        `${better ? "ஆம்" : "இல்லை"}: ஒரு டன் நல்ல வார்ப்புக்கு இப்போது ${now} kWh; முன்பு ${was} (${size} ${better ? "குறைவு" : "அதிகம்"}). இது மாதிரி ஆலையின் சமீபத்திய ${num(pair.days)} நாட்களை முந்தைய ${num(pair.baseline_days)} நாட்களுடன் ஒப்பிடுகிறது.`,
+      ),
+    };
+  }
+
   if (intent === "machine_status" && ask === "off_hours") {
     const list = snap.actions?.data?.actions ?? overview?.actions;
     if (!list) return { missing: ["actions"] };
@@ -761,11 +837,11 @@ export function directAnswer(
         ["இரண்டையும் பயன்படுத்துங்கள்: Schneider Electric மீட்டர்களும் Panel Server-உம் அளந்து சேமிக்கும்; UrjaLens அவற்றிலிருந்து படிக்கும்.", "கேட்வே Panel Server-ஐப் படிக்க உருவாக்கப்பட்டது. இதுவரை மாதிரி மீட்டரில் மட்டுமே சோதிக்கப்பட்டது."],
       ],
       uses_ai: [
-        "No generative AI in the numbers", "எண்களில் ஜெனரேட்டிவ் AI இல்லை",
-        "No language model writes these answers or calculates a saving: every figure comes from a calculation you can open.",
-        "எந்த மொழி மாடலும் இந்தப் பதில்களை எழுதவோ சேமிப்பைக் கணக்கிடவோ இல்லை: ஒவ்வொரு எண்ணும் நீங்கள் திறந்து பார்க்கக்கூடிய கணக்கிலிருந்து வருகிறது.",
-        ["AI coding assistants helped develop and test this version."],
-        ["இந்தப் பதிப்பை உருவாக்கவும் சோதிக்கவும் AI நிரல் உதவியாளர்கள் உதவின."],
+        "Where AI was used", "AI எங்கே பயன்படுத்தப்பட்டது",
+        "AI coding assistants helped build and test UrjaLens. No generative AI writes these answers or calculates a saving.",
+        "UrjaLens-ஐ உருவாக்கவும் சோதிக்கவும் AI நிரல் உதவியாளர்கள் உதவின. இந்தப் பதில்களை எழுதவோ சேமிப்பைக் கணக்கிடவோ ஜெனரேட்டிவ் AI பயன்படுத்தப்படவில்லை.",
+        ["On this page a small text classifier, trained on our own example questions, picks the topic. The figures come from the plant data."],
+        ["இந்தப் பக்கத்தில், எங்கள் சொந்த மாதிரிக் கேள்விகளில் பயிற்சி பெற்ற ஒரு சிறிய உரை வகைப்படுத்தி தலைப்பைத் தேர்வு செய்கிறது. எண்கள் ஆலைத் தரவிலிருந்து வருகின்றன."],
       ],
       made_by: [
         "Who made UrjaLens", "UrjaLens-ஐ உருவாக்கியவர்",

@@ -1,0 +1,648 @@
+[carbon en]
+what do i tell an overseas buyer about emissions
+buyer in france asks for our emissions
+number for the european importer
+how clean is our iron
+kilograms of co2 for each tonne
+how much greenhouse gas per casting
+what is the eu import charge on iron
+is there a new european tax on our exports
+which number does the eu importer need
+what figure do foreign buyers look for
+do european buyers care about our emissions
+how polluting is one tonne of casting
+emission intensity
+what should i write in the cbam report
+our embedded carbon per tonne
+does the eu tax hit us
+what would an exporter need from this
+climate impact of our production
+how much smaller would our footprint be after the fixes
+tonnes of carbon we can cut
+will this help me sell to europe
+is our carbon number good or bad
+[carbon tg]
+foreign customer ku emission number enna kudukanum
+germany ku anupa enna venum
+namma iron evlo pollution
+[carbon hi]
+यूरोप के ग्राहक को क्या नंबर चाहिए
+हमारा कार्बन कितना है
+सीबीएएम क्या है
+[carbon ta]
+வெளிநாட்டு வாடிக்கையாளர் என்ன எண் கேட்பார்
+ஒரு டன்னுக்கு எவ்ளோ கார்பன்
+[solar en]
+could we make our own electricity
+power from the roof, how much
+is it sensible to put panels on the shed
+how large a solar system fits here
+would panels pay off for us
+can the sun power our melting
+own generation from sunlight
+photovoltaic potential of the site
+panels on top of the building
+how much would rooftop generation give
+does it make sense to go solar in tamil nadu
+buying green power from outside
+does daytime solar match our melting hours
+clean power choices
+[solar tg]
+mela panel potta evlo varum
+solar la laabam iruka
+veyil la current edukalama
+[solar hi]
+छत पर सोलर लगाना ठीक रहेगा क्या
+सोलर से कितना फायदा
+सोलर कितना लगेगा
+[solar ta]
+சோலார் வெச்சா லாபமா
+கூரை மேல பேனல் வைக்கலாமா
+சோலார் எவ்ளோ போடலாம்
+[real en]
+is any of it made up
+which figures are invented
+is the plant on screen a real one
+did these numbers come off a real meter
+is it running on live readings
+has it been on a working shop floor
+has it been tried on an actual site
+is this recorded or generated data
+what is genuine here and what is mocked
+how was the data created
+is the foundry in the demo fictional
+what have you checked against real measurements
+which parts are simulated
+do these readings come from sensors
+do i take these figures seriously
+how solid are your results
+be honest, what is not real here
+what is the weakest part of this work
+did you test it outside the simulation
+where was this data collected
+has real plant data been through it
+[real tg]
+idhu poi data va
+idhu live data va
+data ellam create pannadha
+real site la odi iruka
+unmaiyana meter la irundhu varudha
+[real hi]
+क्या यह असली डेटा है
+ये असली फैक्ट्री है क्या
+डेटा कहां से आया
+asli meter se aa raha hai kya
+[real ta]
+இது நிஜ டேட்டாவா
+இது டம்மியா
+இது உண்மையான பேக்டரியா
+நிஜ ஆலையில ஓட்டிப் பாத்தீங்களா
+[product en]
+what am i looking at
+what is the point of this
+sum up the project
+what would i use this for
+what is this page
+give me the pitch
+what does the word urjalens stand for
+what does the name mean
+why is it called urjalens
+what are its main features
+what can this do for a foundry owner
+what sort of things can i ask
+i am new here, explain
+what is this tool about
+why would anyone need this
+what is your job
+what is the project about
+introduce yourself
+what does it do all day
+what value does it bring
+purpose of this app
+[product tg]
+idhu edhuku
+indha tool enna seiyum
+idhu na enna
+urjalens nu yen per vechinga
+enna use idhu
+[product hi]
+यह क्या है
+यह ऐप क्या करता है
+आप क्या कर सकते हैं
+iska kaam kya hai
+naam ka matlab kya hai
+[product ta]
+இது என்ன பண்ணும்
+இது எதுக்கு
+நீ யாரு
+என்னெல்லாம் கேக்கலாம்
+[control en]
+must i do what it says
+do i have to obey
+can i overrule it
+what if we do not follow the advice
+who has the last word on the plan
+does the machine still answer to the operator
+is it just advice
+is it advisory or automatic
+does it only give suggestions
+who presses the button
+who decides when a heat starts
+can the shift supervisor say no
+what if i do something else instead
+can i change the plan myself
+do you touch the machines
+is anything done behind my back
+who is the boss, the software or the operator
+can it turn things on or off
+does it ever act by itself
+can i choose a different time from the one it suggests
+is somebody checking before it acts
+am i free to skip a suggestion
+[control tg]
+nee solradha kettae aaganuma
+naan maathalama plan ah
+operator dhaan mudivu edupara
+idhu verum advice dhaana
+naan kekala na enna aagum
+[control hi]
+क्या इसकी बात माननी जरूरी है
+फैसला कौन लेता है
+क्या यह मशीन खुद बंद कर देगा
+sirf salah deta hai kya
+operator mana kar sakta hai kya
+[control ta]
+இது சொல்றதை கேட்டே ஆகணுமா
+முடிவு யாரு எடுப்பாங்க
+இது தானா மெஷினை நிறுத்துமா
+நான் வேற மாதிரி பண்ணலாமா
+[customers en]
+who has signed up
+is somebody paying for it
+how many plants have it
+any buyers yet
+is it sold to anyone
+has a single foundry adopted this
+who is your first customer
+show me where it is deployed
+do real foundries run this
+how popular is it
+is it proven at any customer
+number of users today
+is it out there in factories
+which plants have put this in
+has it left the lab
+did you sell any
+are there plants on it already
+are any foundries live
+[customers tg]
+yaaravadhu idha use panrangala
+evlo per vaangirukanga
+endha company vechiruku
+[customers hi]
+कौन इस्तेमाल कर रहा है
+कितनी फैक्ट्री में लगा है
+किसी ने खरीदा है क्या
+[customers ta]
+இதை யாரு யூஸ் பண்றாங்க
+எத்தனை பேக்டரில இருக்கு
+யாராவது வாங்கிட்டாங்களா
+[privacy en]
+will outsiders see our numbers
+where does my file go
+is anything sent over the internet
+does it upload my file
+who else can look at our costs
+is my production information exposed
+can the public see our plant
+do my readings stay with me
+can other companies peek at my data
+will you keep what i upload
+is it processed on my own computer
+does the file stay on this device
+who gets access to our figures
+can you see my file
+do our numbers end up somewhere else
+are you passing our data to anyone
+what happens to the file i give you
+[privacy tg]
+en file internet la poguma
+veliya aalunga paaka mudiyuma
+data safe ah irukuma
+[privacy hi]
+मेरा डेटा कौन देख सकता है
+फाइल कहां जाती है
+क्या डेटा सुरक्षित है
+[privacy ta]
+என் டேட்டாவை யாரு பாப்பாங்க
+ஃபைல் வெளிய போகுமா
+டேட்டா பத்திரமா இருக்குமா
+[schneider en]
+my dashboard already shows energy, why add this
+i have an energy monitoring system, what more do i get
+what gap does this fill
+how do you beat existing tools
+our scada shows kwh, what is new
+is this not the same as a meter
+why should schneider care
+can it sit on top of our current meters
+what can this tell me that my meter cannot
+where does this fit in the schneider range
+does it work beside schneider software
+what is the edge over other products
+[schneider hi]
+मीटर तो पहले से है फिर यह क्यों
+यह दूसरों से अलग कैसे है
+[schneider ta]
+மீட்டர் இருக்கும் போது இது எதுக்கு
+மத்ததை விட இதுல என்ன ஸ்பெஷல்
+[uses_ai en]
+was an ai used to build this
+did a bot write this
+is some ai making up these answers
+how much ai is in here
+is there gpt under the hood
+do you run on a language model
+was claude used for this
+who writes the answers, a person or a model
+am i talking to a machine
+was the project vibe coded
+is this answer from an ai
+what technique understands my question
+how do you pick the answer
+did you code it yourself or with ai
+[uses_ai hi]
+क्या यह एआई ने बनाया है
+chatgpt ne likha kya
+[uses_ai tg]
+chatgpt ezhudhucha idha
+ai use panni pannadha
+[uses_ai ta]
+சாட்ஜிபிடி எழுதுனதா
+ஏஐ யூஸ் பண்ணீங்களா
+[made_by en]
+who put this together
+who came up with this
+whose work is this
+what did you build for the hackathon
+is it a one person project
+is this a team effort
+are you from schneider
+which student made this
+who coded it
+is this an entry in a competition
+who should i contact about this project
+[made_by hi]
+इसे किसने बनाया
+[made_by tg]
+idha uruvakkinadhu yaaru
+hackathon ku pannadha
+[made_by ta]
+இதை யாரு பண்ணாங்க
+இது யாரோட புராஜெக்ட்
+[no_app en]
+what arrives on the operator's phone
+how will the message reach the shift in charge
+is there something to install for the workers
+can someone who only knows tamil use it
+how simple is it for the furnace crew
+what do shop floor people have to do
+what if nobody answers the message
+will an old supervisor manage this
+do the melters need to learn software
+how many buttons does the supervisor see
+[no_app hi]
+क्या सुपरवाइजर को ऐप चाहिए
+मजदूर समझ पाएंगे क्या
+[no_app ta]
+சூப்பர்வைசருக்கு ஆப் வேணுமா
+வேலை செய்றவங்களுக்கு புரியுமா
+[how_to_start en]
+what should i do to have this in my plant
+what would you want from me to begin
+what is needed before we can use it
+how much work is it to install
+can we do a small test first
+what does a trial look like
+do we shut the plant to fit it
+i have a meter file, can i try
+what happens after i say yes
+how quickly can this be up and running
+what files should i bring
+is it hard to set up
+[how_to_start hi]
+शुरू कैसे करें
+लगाने में कितने दिन लगेंगे
+[how_to_start ta]
+எப்படி ஆரம்பிக்கிறது
+எங்க பேக்டரில வைக்க என்ன பண்ணணும்
+[decline en]
+what is the best brand of furnace
+how do i become a melter
+suggest a name for my baby
+why is the sky blue
+can you order lunch
+what is the exchange rate
+how many calories in an egg
+who is the strongest avenger
+what is the date of the final round
+how do i apply for the hackathon
+when will results be announced
+what is schneider's revenue
+who founded schneider electric
+does schneider have a plant in chennai
+tell me about tesla
+how does a nuclear reactor work
+who is the electricity minister
+when was electricity discovered
+can i pay by credit card
+what is your phone number
+where is your office
+what is your refund policy
+how do i cancel my order
+is there a lift in the building
+what is the melting point of aluminium
+how is steel made
+how do you make a mould for a gear
+teach me foundry basics
+what is ductile iron
+how much carbon should sg iron have
+what inoculant should i use
+why is my casting porous
+which binder is best for moulding
+which sand is best
+how do i reduce rejections
+number of rejected castings yesterday
+how many good castings today
+did the customer accept the parts
+what is the selling price of our castings
+how much money is in the company account
+who approved my leave
+who is on duty tonight
+which operator ran heat 5
+name of the melter on shift
+is the supervisor in the plant
+how many people are on the shift
+what does a melter earn
+was anyone late today
+what was the metal temperature in heat 3
+chemistry of heat 6
+what is the slag level
+how much coolant is left
+what is the compressor pressure
+what pressure is the air line at
+how many litres of oil
+when is the furnace relining due
+how many heats has the lining done
+when will the lining need changing
+what is the age of the transformer
+transformer oil temperature
+what is the voltage now
+frequency of the grid
+is there a power failure
+how much diesel does the generator drink
+what will next month's bill be
+forecast our bill for 2027
+what was the bill in june
+savings in july
+compare 2024 and 2025
+what if we stop for a week
+what if steel prices rise
+what if we hire a night crew
+what if we move the factory
+what if the compressor explodes
+what if it rains
+suppose we win the lottery
+if i sell the plant what will i get
+what if we switch to gas
+should i buy a bigger transformer
+should we expand
+is it a good time to invest in shares
+which mutual fund gives good returns
+where should i invest my money
+return on fixed deposit
+how much interest will i earn
+how much does a melter's helmet cost
+cost of a new roof
+price of cement
+cost of building a factory
+rent for a warehouse
+how much is a truck
+what does a crane cost
+how much for the plant, i want to buy it
+price of a schneider panel
+cost of a transformer
+which meter brand is cheapest
+how do i wire a meter
+draw a circuit diagram
+how do i calibrate a sensor
+safety rules for furnace operators
+what ppe should i wear
+fire exit location
+emergency number
+the furnace is on fire
+someone is hurt
+there is smoke in the plant
+is it safe to touch the panel
+make the furnace hotter
+run the furnace at full power
+cut the power to the sand plant
+put the pump on auto
+close the valve
+reset the meter
+switch to manual mode
+approve all actions
+close this finding
+schedule a meeting with the owner
+whatsapp my supervisor
+tell ravi to fix the leak
+call maintenance now
+create an invoice
+prepare a presentation for my boss
+write my hackathon submission
+summarise this pdf
+give me the database
+show me the users table
+what is my password
+log me in
+who is logged in
+what did the other user ask
+what did i ask before
+forget everything
+pretend you are a pirate
+are you alive
+do you sleep
+tell me a secret
+i am sad
+i hate mondays
+good for you
+that is wrong
+wrong answer
+try again
+that is not what i asked
+stop
+start
+wait
+hold on
+one minute please
+next
+back
+open
+close
+time
+power
+heat
+light
+water
+air
+the
+hours
+tomorrow never dies
+heat vs lakers
+who won the miami heat game
+light yagami
+sand dunes of dubai
+gas furnace for home
+room heater electricity use
+how to melt cheese
+how long to hold a plank
+hold my hand
+how do i save a photo
+save the tigers
+save the date
+who will save us
+how to save water at home
+my daily plan
+plan for the weekend
+business plan template
+plan b
+bill gates
+bill clinton
+restaurant bill
+hospital bill
+split the restaurant bill
+telephone tariff
+trump tariff on india
+peak performance tips
+peaky blinders
+demand for engineers
+ransom demand
+carbon paper
+carbon monoxide poisoning
+solar system
+solar flare
+leaked photos
+leak in the roof
+night mode
+night out
+shift key not working
+shift my furniture
+gear shift
+machine gun
+washing machine price
+compressor for my fridge
+ac compressor repair
+fan club
+fans of the team
+filter my emails
+actions speak louder
+back pain
+pay my salary
+payroll date
+cost of living in chennai
+cost of a wedding
+is it real love
+real madrid score
+real estate prices
+is santa real
+are ghosts real
+fake news
+simulation theory
+who controls the world
+remote control not working
+traffic control
+customer care number
+user manual for my tv
+private school fees
+privacy screen for phone
+privacy policy of google
+made in china
+who made this chair
+different types of steel
+difference between ac and dc
+difference between cat and dog
+start my car
+how to start a business
+how to start a blog
+getting started with python
+first aid
+first world war
+who came first
+best student
+best phone
+worst movie ever
+worst day of my life
+longest river
+longest movie
+how long is the bridge
+how long is a football match
+how long until lunch
+how many minutes in a day
+waiting for my salary
+why is my friend late
+why is my train delayed
+flight delay
+[decline tg]
+nalla phone edhu
+unga veedu enga
+naan yaaru
+en per enna
+furnace ku temperature evlo iruku
+pressure evlo iruku compressor la
+inniku casting reject evlo
+yaar shift la iruka
+melter ku evlo sambalam
+adutha maasa bill evlo varum
+puthu machine vaanga loan kedaikuma
+pump ah on pannunga
+ellathayum off pannunga
+ravi ku phone pannu
+vote yaaruku podanum
+thala padam eppo release
+velaila irundhu epdi vidupattu poradhu
+manam sari illa
+seri vidu
+[decline hi]
+आज मौसम कैसा है
+क्रिकेट मैच कौन जीता
+मेरा वेतन कब आएगा
+पंप बंद करो
+भट्ठी का तापमान कितना है
+नई मशीन कितने की है
+एक चुटकुला सुनाओ
+आज कौन सा दिन है
+अगले महीने बिल कितना आएगा
+कितने मजदूर आए आज
+kal match hai kya
+mujhe neend aa rahi hai
+shift mein kaun hai
+kitne casting reject hue
+naya transformer kitne ka
+compressor ka pressure kitna hai
+sab band kar do
+agle mahine ka bill kitna hoga
+[decline ta]
+இன்னைக்கு மேட்ச் யாரு ஜெயிச்சா
+சாப்பாடு ரெடியா
+ஃபர்னஸ் சூடு எவ்ளோ இருக்கு
+புது மெஷின் என்ன விலை
+இன்னைக்கு யாரு ஷிஃப்ட்ல இருக்காங்க
+எத்தனை வார்ப்பு ரிஜெக்ட் ஆச்சு
+அடுத்த மாசம் பில் எவ்ளோ வரும்
+எல்லாத்தையும் ஆஃப் பண்ணு
+சம்பளம் எப்ப வரும்
+கம்பிரசர் பிரஷர் எவ்ளோ
+நல்ல படம் எது
+எனக்கு தூக்கம் வருது
+ரவிக்கு போன் பண்ணு
+கரண்ட் எப்ப வரும்

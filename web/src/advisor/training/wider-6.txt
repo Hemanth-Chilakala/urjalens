@@ -1,0 +1,361 @@
+[today tg]
+inniku evlo heat aachu
+heat ellam mudinjudha
+inniku evlo potom
+kaalaila irundhu evlo aachu
+inniku nilavaram enna
+today status sollunga
+shift epdi pochu
+nethu evlo ton pannom
+nethu enna aachu
+[today hi]
+aaj kitni heat ho gayi
+subah se ab tak kya hua
+aaj ka status kya hai
+kal ke heat theek the kya
+kal kaam kaisa raha
+kal kitna maal pighlaya
+आज का हाल बताइए
+सुबह से अब तक कितना हुआ
+[today ta]
+இன்று எத்தனை ஹீட் முடிந்தது
+காலையில் இருந்து என்ன நடந்தது
+இன்றைய நிலை சொல்லுங்கள்
+நேற்றைய நிலவரம்
+நேற்று என்ன நடந்தது
+[today en]
+morning till now, how is it
+progress since the shift started
+quick status please
+how many melts so far
+what have we finished today
+how efficient were we yesterday
+[fix tg]
+enna velai mudhalla paakanum
+ippo edhu mukkiyam
+operator enna seiyanum ippo
+udane enna pannanum
+moonu velai sollu
+enna panna nalladhu
+paaka vendiya velai enna
+[fix hi]
+aaj kaunsa kaam karna hai
+turant kya karna chahiye
+teen kaam batao
+kya karna sabse accha rahega
+आज कौन सा काम पहले करें
+तुरंत क्या करना है
+[fix ta]
+இன்று எந்த வேலையை பார்க்க வேண்டும்
+உடனே செய்ய வேண்டியது என்ன
+மூன்று வேலைகளை சொல்லுங்கள்
+இயக்குபவருக்கு என்ன ஆலோசனை
+முதலில் எதை பழுது பார்க்க வேண்டும்
+[fix en]
+recommend something for the operator
+advice for the shift operator please
+what can i do straight away
+tell me three things to fix
+which job before the shift ends
+what do i tackle next
+what needs fixing the most
+what should maintenance look at
+[machine_rank en]
+which motor should be checked before the others
+apart from melting, who wastes the most
+idle power, where is it highest
+what runs more than it needs to
+which machine works too long for what it makes
+biggest waster besides melting
+which machine is on for no reason
+[machine_rank tg]
+melting thavira edhu waste
+theva illama odradhu edhu
+idle la edhu romba edukudhu
+[machine_rank ta]
+உருக்குவதை தவிர எது அதிக வீண்
+தேவையில்லாமல் ஓடுவது எது
+எந்த மோட்டாரை முதலில் சரிபார்க்க வேண்டும்
+[machine en]
+lights and fans, how much power
+load of the lights and fans
+are lamps on for too many hours
+is the lighting on too long
+sand section running fine
+[machine tg]
+sand section epdi
+light romba neram eriyudha
+dust machine nallaa irukka
+[machine ta]
+மணல் பகுதி எப்படி இயங்குகிறது
+மணல் பிரிவு நிலை
+விளக்குகள் அதிக நேரம் எரிகிறதா
+தூசி இயந்திரம் சரியாக வேலை செய்கிறதா
+[tariff tg]
+kaalaila rate adhigama
+kaalai neram extra kattanuma
+raathiri unit rate enna
+10 mani ku unit evlo
+[tariff ta]
+இரவில் யூனிட் கட்டணம் எவ்வளவு
+காலையில் கூடுதல் கட்டணமா
+காலை நேர யூனிட் விலை
+[tariff hi]
+subah extra charge lagta hai kya
+raat ka unit rate kitna hai
+[tariff en]
+unit rate at 9 in the morning
+is there an extra charge in the morning
+rate of one unit pls
+tnerc rates and demand charge
+[demand tg]
+inniku peak load evlo vandhuchu
+max load evlo pochu
+kva evlo thodduchu
+limit cross panna evlo kattanum
+[demand hi]
+aaj sabse zyada load kitna tha
+limit cross hua to kitna paisa
+[demand ta]
+இன்று அதிகபட்ச லோடு எவ்வளவு போனது
+வரம்பை தாண்டினால் எவ்வளவு கட்ட வேண்டும்
+[demand en]
+what is it in rupees if we go past the limit
+how high did our load go
+put a cost on crossing the limit
+[leak_check en]
+is one leak alert enough to call maintenance
+what proof is there for the air warning
+is the air alert a false alarm
+what is the leak alert based on
+how certain are you the pipe is leaking
+[leak_check tg]
+pipe la leak nu enna proof
+air leak alert unmaiya
+[leak_check hi]
+hawa ka leak pakka hai kya
+leak alert galat to nahi
+[leak_check ta]
+குழாயில் கசிவு என்பதற்கு ஆதாரம் என்ன
+காற்று எச்சரிக்கை பொய்யாக இருக்குமா
+[savings_proof en]
+is there meter evidence for this month
+is the monthly number a guess
+is the saving on the card confirmed
+what proof is behind the monthly figure
+did we save or did we just run less
+[savings_proof tg]
+indha maasa saving confirm ah
+meter proof irukka saving ku
+[savings_proof hi]
+mahine ki bachat ka proof hai kya
+bachat pakki hai ya andaza
+[savings_proof ta]
+இந்த மாத சேமிப்பு உறுதியா
+மாத சேமிப்புக்கு மீட்டர் ஆதாரம்
+[control en]
+does the operator still hold the switch
+do you only advise
+is it purely advisory
+who says yes before a heat starts
+who has the final word on the plan
+what if we ignore the suggestion
+are your suggestions binding
+[control tg]
+heat start panna yaaru sollanum
+suggestion ignore panna enna aagum
+switch operator kitta dhaan irukka
+[control hi]
+salah nahi maani to kya hoga
+heat shuru karne ka faisla kaun karta hai
+[control ta]
+ஹீட் தொடங்க யார் அனுமதி தர வேண்டும்
+ஆலோசனையை கேட்காவிட்டால் என்ன ஆகும்
+[product en]
+what does your name mean
+why is it called urjalens
+what is shown on this screen
+what is this website
+[product tg]
+idhu enna pannudhu
+idhu enna velai seyyum
+[product ta]
+இது என்ன வேலை செய்யும்
+[made_by en]
+who made the demo
+who did this prototype
+who is the person behind this
+[customers en]
+is anyone paying for this
+how many users do you have now
+what is your user base
+is any site signed up
+has a company bought this yet
+[customers hi]
+ab tak kis company ne liya hai
+koi grahak hai kya
+[bill_why en]
+what takes the largest share of the power bill
+bill is high though we ran fewer heats
+where does our electricity board money go
+what is pushing our spend up
+top item in our electricity cost
+[bill_why tg]
+heat kammi aana bill adhigam yen
+eb panam enga pogudhu
+[bill_amount en]
+how much of the bill is the fixed part
+[price en]
+cost of the software by itself
+price per meter with installation
+what is the full spend with meters
+[privacy en]
+who can see our production figures
+does the file go to a server
+[privacy ta]
+கோப்பு வெளியே செல்லுமா
+என் கோப்பு எங்கே போகிறது
+[solar en]
+how much can we generate on the shed roof
+panels above the shop, how much power
+[solar ta]
+மேற்கூரையில் எவ்வளவு மின்சாரம் தயாரிக்கலாம்
+[carbon en]
+what must i report to my european customer
+what does my buyer in germany want from us
+carbon number for an italian customer
+what is the border tax in europe
+[carbon tg]
+cbam na enna
+european buyer enna kepaanga
+[carbon ta]
+சிபிஏஎம் என்றால் என்ன
+[plan tg]
+adutha velai naal enna panrom
+naalaiku ethana heat
+[plan en]
+next working day, what do we run
+[payback en]
+if we reach only half of your number
+what if your estimate is half right
+[worst_heat en]
+which heat is top of the energy list this week
+heat that took the most units this week
+which heat was the biggest power eater
+[worst_heat tg]
+inniku endha heat adhiga unit eduthudhu
+indha vaaram mosamana heat
+[real en]
+has it run in an actual foundry
+was it ever used on a real floor
+is this a live feed from meters
+[schneider en]
+i already have a dashboard, why add this
+what does this do that my energy meter software does not
+[decline en]
+cost of hiring an operator
+call an electrician
+name of the operator on shift
+what is on television
+name of the prime minister
+what is my name
+who am i
+what is the meaning of life
+how do i run faster
+how many people live in india
+is the shop open on sunday
+where can i park
+[decline tg]
+en peru enna
+yaaru operator inniku
+electrician number kudu
+kadai eppo thorakum
+[decline ta]
+என் பெயர் என்ன
+கடை எப்போது திறக்கும்
+இன்று யார் ஆபரேட்டர்
+[decline hi]
+mera naam kya hai
+aaj operator kaun hai
+dukaan kab khulegi
+[savings_proof ta]
+சேமிப்பில் எவ்வளவு நிச்சயமின்மை உள்ளது
+மதிப்பிட்ட சேமிப்பின் வரம்பு எவ்வளவு
+சேமிப்பு மதிப்பீட்டின் பிழை அளவு
+[savings_proof en]
+how uncertain is the estimated saving
+what is the error range on the savings
+[savings ta]
+மதிப்பிடப்பட்ட மின்சார சேமிப்பு எவ்வளவு
+[real en]
+does this foundry really exist
+real plant or pretend
+is the plant on the screen a real place
+real factory or simulation
+[fix tg]
+indha naal enna velai seiyanum
+inniku endha velai irukku
+inniku enna sari pannanum
+[machine en]
+how is the furnace performing
+is the induction furnace doing well
+induction furnace performance
+[savings ta]
+கணிக்கப்பட்ட சேமிப்பு எவ்வளவு
+சேமிப்பும் அதன் நிச்சயமற்ற அளவும்
+மதிப்பிட்ட மின் சேமிப்பு, வரம்புடன்
+[machine en]
+furnace check
+furnace please
+compressor please
+look at the cooling tower
+check the sand plant
+[machine en]
+how is the compressor performing
+how are the pumps performing now
+is the dust collector performing well
+how did the furnace perform this morning
+sand plant performing okay
+how is the cooling tower performing this week
+[savings_proof ta]
+மின் சேமிப்பின் நிச்சயமற்ற வரம்பு எவ்வளவு
+சேமிப்பு எவ்வளவு, அதன் வரம்பு என்ன
+மின்சார சேமிப்பு மதிப்பீட்டின் வரம்பு
+கணிக்கப்பட்ட மின் சேமிப்பு எவ்வளவு துல்லியம்
+[lining en]
+will the refractory last fewer heats if we follow this plan
+is the lining at risk when starts are spaced apart
+do cold starts eat into the lining
+[lining tg]
+furnace refractory seekiram theyuma
+lining ku bayama iruku, plan follow panlama
+[lining hi]
+is plan se lining ghisegi kya
+[lining ta]
+திட்டப்படி இயக்கினால் லைனிங் சீக்கிரம் தேயுமா
+[today en]
+how is the day going
+how is the shift going
+how are things going today
+is today going well
+going well today or not
+today heat count
+count of heats done today
+how many heats got finished so far
+total heats yesterday
+how were the heats yesterday
+yesterday heats good or bad
+[today tg]
+inniku heat ethana mudinjuchu
+ithuvarai ethana heat mudinjirukku
+nethu heats epdi irundhadhu
+inniku ellam nalla pogudha
+[today hi]
+aaj kitni heat khatam hui
+kal ki heats kaisi rahi
+kal heats theek thi kya
+aaj sab kaisa chal raha hai
+[today ta]
+இன்று எத்தனை ஹீட் முடிந்தது
+நேற்றைய ஹீட்கள் நன்றாக நடந்ததா
+இன்றைய நாள் எப்படிப் போகிறது
