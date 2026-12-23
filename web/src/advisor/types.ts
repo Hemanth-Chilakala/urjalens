@@ -15,11 +15,27 @@ import type {
 
 export type AdvisorLang = "en" | "ta";
 
+export type MachineChannel =
+  | "furnace"
+  | "compressor"
+  | "cooling"
+  | "dust_collector"
+  | "sand_plant"
+  | "fettling"
+  | "lighting"
+  | "office"
+  | "incomer";
+
 export type AdvisorIntentId =
   | "lead_heat"
   | "heat_lookup"
   | "lab_what_if"
   | "actions_waste"
+  | "bill_drivers"
+  | "demand_charge"
+  | "machine_ranking"
+  | "machine_status"
+  | "today_summary"
   | "schedule_plan"
   | "savings_mv"
   | "heats_sec"
@@ -28,13 +44,80 @@ export type AdvisorIntentId =
   | "tariff_plant"
   | "evidence_limits"
   | "impact_annual"
+  | "price_capex"
+  | "product_overview"
+  | "approval_control"
   | "voice_log_help"
+  | "melt_time"
+  | "leak_check"
+  | "about"
   | "unsupported";
+
+/** What kind of answer the question wants. */
+export type QuestionType =
+  | "when"
+  | "how_long"
+  | "how_many"
+  | "how_much"
+  | "who"
+  | "can"
+  | "what_if"
+  | "which"
+  | "why"
+  | "how"
+  | "what";
+
+/** The precise thing asked inside a topic. It decides the first sentence of the answer. */
+export type AdvisorAsk =
+  | "peak_hours"
+  | "cheap_hours"
+  | "melt_when"
+  | "pf_rule"
+  | "bill_amount"
+  | "headroom"
+  | "crossing"
+  | "yearly_saving"
+  | "half_case"
+  | "co2_saved"
+  | "kit_price"
+  | "used_today"
+  | "tonnes_today"
+  | "worst_heat"
+  | "best_heat"
+  | "why_hold"
+  | "why_payback"
+  | "why_missed"
+  | "fix_first"
+  | "plan_starts"
+  | "day_off"
+  | "why_saving"
+  | "why_machine"
+  | "off_hours"
+  | "peak_share"
+  | "contract"
+  | "demand_risk"
+  | "define"
+  | "made_by"
+  | "savings_proof"
+  | "who_approves"
+  | "customers"
+  | "privacy"
+  | "schneider"
+  | "uses_ai"
+  | "lining"
+  | "no_app"
+  | "how_to_start";
 
 export type GuardReason =
   | "empty"
   | "out_of_domain"
   | "unsupported_action"
+  | "secret"
+  | "someone_else"
+  | "not_kept"
+  | "partial"
+  | "spelling"
+  | "no_context"
   | "heat_mismatch"
   | "low_confidence"
   | "ambiguous";
@@ -58,23 +141,26 @@ export interface QueryEntities {
   delayMin: number | null;
   /** True when the hypothetical asks about delaying/waiting furnace/melt start. */
   isStartTimeWhatIf: boolean;
-}
-
-export interface IntentScore {
-  intent: Exclude<AdvisorIntentId, "unsupported">;
-  score: number;
-  matchedTerms: string[];
+  /** Specific plant machine/channel mentioned in the question, if any. */
+  machineChannel?: MachineChannel | null;
+  /** Hours of the day named in the question ("7 pm" -> [19]; a bare "7" -> [7, 19]). */
+  hours?: number[];
+  /** The question says "now". */
+  isNow?: boolean;
 }
 
 export interface ClassificationResult {
   intent: AdvisorIntentId;
+  /** 0.9 for a routed question; lowered when the plant data contradicts it. */
   confidence: number;
-  margin: number;
   detectedLang: AdvisorLang;
-  matchedTerms: string[];
-  runnerUp: IntentScore | null;
   guardReason: GuardReason | null;
-  scores: IntentScore[];
+  ask?: AdvisorAsk | null;
+  type?: QuestionType | null;
+  /** Concepts found in the question. A follow-up such as "and yesterday?" adds to these. */
+  concepts?: readonly string[];
+  /** For a decline: the plant word that was understood, or the likely spelling. */
+  heard?: string | null;
   entities?: QueryEntities;
 }
 

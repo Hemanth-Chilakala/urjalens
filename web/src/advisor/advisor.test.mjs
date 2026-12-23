@@ -144,7 +144,7 @@ test("responder: grounds every answer in live API snapshot data with real eviden
     snap,
   );
   assert.equal(leadAns.classification.intent, "lead_heat");
-  assert.ok(leadAns.title.includes(C.overview.lead_heat.heat_id));
+  assert.ok(leadAns.title.includes(`Heat ${C.overview.lead_heat.heat_no}`));
   assert.ok(leadAns.summary.includes(String(C.overview.lead_heat.hold_min)));
   assert.ok(
     leadAns.evidenceLinks.some(
@@ -234,7 +234,8 @@ test("responder: reflects dynamic snapshot changes (proves no hardcoded figures)
     },
   };
   const ans = buildAdvisorAnswer("What is today's lead holding finding?", "en", customSnap);
-  assert.ok(ans.title.includes("20261201-09"));
+  assert.ok(ans.title.includes("Heat 9"));
+  assert.ok(ans.title.includes("1 Dec"));
   assert.ok(ans.summary.includes("44"));
   assert.ok(ans.summary.includes("1,234"));
   assert.ok(ans.evidenceLinks.some((l) => l.to === "/heats?heat=20261201-09"));
@@ -441,37 +442,44 @@ test("A14: comprehensive 30-case multilingual suite (English, Tamil script, Tang
     );
   }
 
-  // 2. Ambiguous heat number without date (no 36-min contradiction, multiple dates in window)
-  const ambiguousHeatCases = [
+  // 2. Bare heat number without date (no 36-min contradiction) -> answers for today's Heat 7 and offers other dates
+  const bareHeatCases = [
     ["How did heat 7 perform?", "en"],
     ["ஹீட் 7 விவரம் சொல்லுங்கள்", "ta"],
     ["heat 7 epdi irunthuchu sollu?", "ta"],
   ];
-  for (const [q, expectedLang] of ambiguousHeatCases) {
+  for (const [q, expectedLang] of bareHeatCases) {
     const ans = buildAdvisorAnswer(q, "en", snap);
     assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
-    assert.notEqual(ans.classification.intent, "lead_heat", `Ambiguous heat query "${q}" must not answer with lead_heat`);
-    assert.ok(ans.classification.confidence <= 0.4, `Expected low confidence for ambiguous "${q}"`);
-    assert.match(ans.summary + " " + ans.bullets.join(" "), /2026-11-28|2026-11-27|தேதி|date/i);
+    assert.equal(ans.classification.intent, "heat_lookup", `Bare heat query "${q}" should route to heat_lookup`);
+    assert.match(ans.title + " " + ans.summary, /28 Nov/i);
+    assert.ok(
+      ans.suggestedFollowUps.some((f) => /27 Nov/i.test(f.label)),
+      `Bare heat query "${q}" must offer earlier dates as follow-up buttons`,
+    );
   }
 
-  // 3. Resolved specific heat / specific date queries -> must answer about THAT heat/date, not blindly lead_heat
+  // 3. Resolved specific heat / specific date queries -> must answer about THAT heat/date with friendly labels & exact deep links
   const resolvedCases = [
-    ["Why did heat 2 hold for 36 minutes?", "en", "20261128-02"],
-    ["Tell me about heat 20261128-02", "en", "20261128-02"],
-    ["Show heat 7 on 2026-11-27", "en", "20261127-07"],
-    ["What happened to heat 7 on 28 Nov?", "en", "20261128-07"],
-    ["நேற்று ஹீட் 7 எவ்வளவு நேரம் ஹோல்டிங்கில் இருந்தது?", "ta", "20261127-07"],
-    ["nethu heat 7 hold evlo nimisham irunthuchu?", "ta", "20261127-07"],
-    ["Show heats on 2026-11-27", "en", "2026-11-27"],
-    ["27 Nov அன்று ஹீட்கள் எப்படி இருந்தன?", "ta", "2026-11-27"],
+    ["Why did heat 2 hold for 36 minutes?", "en", "Heat 2", "/heats?heat=20261128-02"],
+    ["Tell me about heat 20261128-02", "en", "Heat 2", "/heats?heat=20261128-02"],
+    ["Show heat 7 on 2026-11-27", "en", "27 Nov", "/heats?heat=20261127-07"],
+    ["What happened to heat 7 on 28 Nov?", "en", "28 Nov", "/heats?heat=20261128-07"],
+    ["நேற்று ஹீட் 7 எவ்வளவு நேரம் ஹோல்டிங்கில் இருந்தது?", "ta", "27 Nov", "/heats?heat=20261127-07"],
+    ["nethu heat 7 hold evlo nimisham irunthuchu?", "ta", "27 Nov", "/heats?heat=20261127-07"],
+    ["Show heats on 2026-11-27", "en", "27 Nov", "/heats"],
+    ["27 Nov அன்று ஹீட்கள் எப்படி இருந்தன?", "ta", "27 Nov", "/heats"],
   ];
-  for (const [q, expectedLang, expectedToken] of resolvedCases) {
+  for (const [q, expectedLang, expectedDisplay, expectedLink] of resolvedCases) {
     const ans = buildAdvisorAnswer(q, "en", snap);
     assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
     assert.ok(
-      ans.title.includes(expectedToken) || ans.summary.includes(expectedToken),
-      `Expected "${q}" to reference ${expectedToken}, got title="${ans.title}" summary="${ans.summary}"`,
+      ans.title.includes(expectedDisplay) || ans.summary.includes(expectedDisplay),
+      `Expected "${q}" to reference ${expectedDisplay}, got title="${ans.title}" summary="${ans.summary}"`,
+    );
+    assert.ok(
+      ans.evidenceLinks.some((l) => l.to === expectedLink),
+      `Expected "${q}" to link to ${expectedLink}`,
     );
   }
 
@@ -513,4 +521,69 @@ test("A14: comprehensive 30-case multilingual suite (English, Tamil script, Tang
     assert.equal(ans.lang, expectedLang, `Language mismatch for "${q}"`);
     assert.equal(ans.classification.intent, "unsupported", `Expected unsupported for "${q}"`);
   }
+});
+
+test("question findings (peak melting, to_confirm_rs): presented as questions to confirm and never added to totals", () => {
+  const baseSnap = fullSnapshot();
+  const baseOpenRs = Math.round(C.actions30d.totals.open_rs_per_month);
+  const syntheticQuestion = {
+    ...(C.actions30d.actions.find((a) => a.kind === "question") ?? C.actions30d.actions[0]),
+    id: "peak_melting:peak_melting:2026-11-24",
+    kind: "question",
+    channel: "furnace",
+    status: "open",
+    title: "Heat 10 melted in peak hours — were moulds ready earlier?",
+    body: "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+    rs_per_month: 8888,
+    to_confirm_rs: 576,
+  };
+  const qSnap = {
+    ...baseSnap,
+    actions: {
+      data: {
+        ...C.actions30d,
+        actions: [...C.actions30d.actions.filter((a) => a.kind !== "question"), syntheticQuestion],
+        totals: {
+          ...C.actions30d.totals,
+          questions: 1,
+          to_confirm_rs: 576,
+        },
+      },
+      isLoading: false,
+      isError: false,
+    },
+  };
+
+  for (const [q, lang] of [
+    ["What are the open actions?", "en"],
+    ["திறந்த வேலைகள் என்ன?", "ta"],
+  ]) {
+    const ans = buildAdvisorAnswer(q, lang, qSnap);
+    assert.equal(ans.classification.intent, "actions_waste");
+    const joined = [ans.title, ans.summary, ...ans.bullets, ...ans.metrics.map((m) => `${m.label} ${m.value}`)].join(" ");
+    assert.match(joined, lang === "ta" ? /கேள்வி|உறுதிப்படுத்த/ : /question to confirm/i);
+    assert.match(joined, /₹576/);
+    assert.doesNotMatch(joined, /8,888|8888/);
+    const summed = (baseOpenRs + 576).toLocaleString("en-IN");
+    assert.ok(!joined.includes(summed), `Must never add to_confirm_rs (576) into open_rs_per_month (${summed})`);
+  }
+
+  const rankAns = buildAdvisorAnswer("which machine wastes the most electricity", "en", qSnap);
+  assert.equal(rankAns.classification.intent, "machine_ranking");
+  const rankText = [rankAns.title, rankAns.summary, ...rankAns.bullets, ...rankAns.metrics.map((m) => m.value)].join(" ");
+  assert.match(rankText, /question to confirm/i);
+  assert.doesNotMatch(rankText, /8,888|8888/);
+
+  const furnAns = buildAdvisorAnswer("check furnace", "en", qSnap);
+  assert.equal(furnAns.classification.intent, "machine_status");
+  const furnText = [furnAns.title, furnAns.summary, ...furnAns.bullets, ...furnAns.metrics.map((m) => `${m.label} ${m.value}`)].join(" ");
+  assert.match(furnText, /question to confirm/i);
+  assert.match(furnText, /₹576/);
+  assert.doesNotMatch(furnText, /8,888|8888/);
+
+  const billAns = buildAdvisorAnswer("why is my electricity bill so high", "en", qSnap);
+  assert.equal(billAns.classification.intent, "bill_drivers");
+  const billText = [billAns.title, billAns.summary, ...billAns.bullets].join(" ");
+  assert.match(billText, /question to confirm/i);
+  assert.doesNotMatch(billText, /8,888|8888/);
 });

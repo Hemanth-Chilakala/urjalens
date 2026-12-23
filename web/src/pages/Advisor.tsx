@@ -9,7 +9,6 @@ import {
   MessageCircle,
   RefreshCw,
   Send,
-  ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -32,9 +31,38 @@ import { SAMPLE_PROMPTS } from "../advisor/classifier.ts";
 import { buildAdvisorAnswer } from "../advisor/responder.ts";
 import type {
   AdvisorAnswer,
+  AdvisorIntentId,
   AdvisorLang,
   PlantDataSnapshot,
 } from "../advisor/types.ts";
+
+const TOPIC_LABELS: Record<AdvisorIntentId, Record<AdvisorLang, string>> = {
+  lead_heat: { en: "Holding waste", ta: "ஹோல்டிங் வீண்" },
+  heat_lookup: { en: "Heat check", ta: "ஹீட் விவரம்" },
+  lab_what_if: { en: "Factory Lab", ta: "Factory Lab" },
+  actions_waste: { en: "Open actions", ta: "திறந்த வேலைகள்" },
+  bill_drivers: { en: "Bill drivers", ta: "கட்டண காரணங்கள்" },
+  demand_charge: { en: "Demand risk", ta: "டிமாண்ட் ஆபத்து" },
+  machine_ranking: { en: "Machine waste", ta: "இயந்திர வீண்" },
+  machine_status: { en: "Machine check", ta: "இயந்திர நிலை" },
+  today_summary: { en: "Today", ta: "இன்று" },
+  schedule_plan: { en: "Heat plan", ta: "உற்பத்தி திட்டம்" },
+  savings_mv: { en: "Savings", ta: "சேமிப்பு" },
+  heats_sec: { en: "Energy per tonne", ta: "டன்னுக்கு மின்சாரம்" },
+  carbon_cbam: { en: "Carbon", ta: "கார்பன்" },
+  decarbonise_solar: { en: "Solar & clean power", ta: "சோலார்" },
+  tariff_plant: { en: "Tariff", ta: "மின் கட்டணம்" },
+  evidence_limits: { en: "Real vs simulated", ta: "உண்மை vs மாதிரி" },
+  impact_annual: { en: "Payback & annual", ta: "பேபேக்" },
+  price_capex: { en: "Pricing", ta: "விலை" },
+  product_overview: { en: "About UrjaLens", ta: "UrjaLens அறிமுகம்" },
+  approval_control: { en: "Control & approval", ta: "அனுமதி & கட்டுப்பாடு" },
+  voice_log_help: { en: "Heat log", ta: "ஹீட் பதிவு" },
+  melt_time: { en: "Melting hours", ta: "உருக்கும் நேரம்" },
+  leak_check: { en: "Leak check", ta: "கசிவு சோதனை" },
+  about: { en: "About UrjaLens", ta: "UrjaLens அறிமுகம்" },
+  unsupported: { en: "Outside plant data", ta: "வரம்பிற்கு வெளியே" },
+};
 import {
   UsabilityTrialPanel,
   type TrialActivityCounters,
@@ -76,7 +104,7 @@ function AnswerCard({
           <span
             className={`adv-intent-tag${isUnsupported ? " unsupported" : ""}`}
           >
-            {answer.classification.intent.replace(/_/g, " ")}
+            {TOPIC_LABELS[answer.classification.intent][answer.lang]}
           </span>
         </span>
       </div>
@@ -114,19 +142,17 @@ function AnswerCard({
         </ul>
       )}
 
-      <div className="adv-uncertainty" role="note">
-        {isUnsupported ? (
-          <ShieldAlert size={15} aria-hidden="true" />
-        ) : (
+      {!isUnsupported && answer.uncertainty && (
+        <div className="adv-uncertainty" role="note">
           <Info size={15} aria-hidden="true" />
-        )}
-        <div>
-          <strong>
-            {isTa ? "நிச்சயமற்ற தன்மை & வரம்பு: " : "What is uncertain: "}
-          </strong>
-          {answer.uncertainty}
+          <div>
+            <strong>
+              {isTa ? "நிச்சயமற்ற தன்மை & வரம்பு: " : "What is uncertain: "}
+            </strong>
+            {answer.uncertainty}
+          </div>
         </div>
-      </div>
+      )}
 
       {answer.evidenceLinks.length > 0 && (
         <div className="adv-evidence-row">
@@ -162,7 +188,13 @@ function AnswerCard({
       {answer.suggestedFollowUps.length > 0 && (
         <div className="adv-followups">
           <span className="adv-evidence-label">
-            {isTa ? "அடுத்து கேட்கலாம்" : "Try next"}
+            {isUnsupported
+              ? isTa
+                ? "கேட்கக்கூடிய கேள்விகள்"
+                : "Questions I can answer"
+              : isTa
+                ? "அடுத்து கேட்கலாம்"
+                : "Try next"}
           </span>
           {answer.suggestedFollowUps.map((f) => (
             <button
@@ -179,12 +211,6 @@ function AnswerCard({
 
       <div className="adv-stamp-line">
         <span>{answer.dataStamp}</span>
-        {answer.classification.matchedTerms.length > 0 && (
-          <span>
-            {isTa ? "பொருந்திய சொற்கள்: " : "Matched cues: "}
-            {answer.classification.matchedTerms.slice(0, 5).join(", ")}
-          </span>
-        )}
       </div>
     </article>
   );
@@ -346,16 +372,18 @@ export default function Advisor() {
   const readyCount = queries.filter((q) => Boolean(q.data)).length;
   const errorCount = queries.filter((q) => q.isError).length;
 
-  const answers = useMemo(
-    () =>
-      turns.map((turn) => ({
-        ...buildAdvisorAnswer(turn.question, lang, snapshot, {
-          autoDetectLang: turn.autoDetectLang,
-        }),
-        id: turn.id,
-      })),
-    [turns, lang, snapshot],
-  );
+  // Newest first on screen, but read oldest first: "why?" uses the question just before it.
+  const answers = useMemo(() => {
+    const done: AdvisorAnswer[] = [];
+    for (const turn of [...turns].reverse()) {
+      const answer = buildAdvisorAnswer(turn.question, lang, snapshot, {
+        autoDetectLang: turn.autoDetectLang,
+        previous: done[0]?.classification,
+      });
+      done.unshift({ ...answer, id: turn.id });
+    }
+    return done;
+  }, [turns, lang, snapshot]);
 
   const submitQuestion = (raw: string, autoDetectLang = true) => {
     const cleaned = raw.trim();
@@ -397,7 +425,7 @@ export default function Advisor() {
         title={isTa ? "ஆற்றல் ஆலோசகர்" : "Energy Advisor"}
         description={
           isTa
-            ? "சாதனத்திலேயே இயங்கும் ஆங்கிலம்/தமிழ் ஆலோசகர் · தற்போதைய ஆலை API தரவு, சான்று இணைப்புகள் மற்றும் தெளிவான நிச்சயமற்ற குறிப்புகளுடன்"
+            ? "ஆங்கிலம் அல்லது தமிழில் ஆலைத் தரவு பற்றிக் கேளுங்கள். ஒவ்வொரு பதிலும் எண்கள், ஆதாரம் மற்றும் நிச்சயமற்ற குறிப்புகளைக் காட்டும்."
             : "Ask about the plant in English or Tamil. Every answer shows its numbers, where they come from and what is uncertain."
         }
         badge={
@@ -450,7 +478,7 @@ export default function Advisor() {
           />
           <strong>
             {isTa
-              ? `ஆலை API தரவு: ${readyCount}/${queries.length} தயார்`
+              ? `ஆலைத் தரவு: ${readyCount}/${queries.length} தயார்`
               : readyCount === queries.length ? "Plant data loaded" : `Loading plant data: ${readyCount} of ${queries.length}`}
           </strong>
           {health.data && (
@@ -551,7 +579,7 @@ export default function Advisor() {
                   placeholder={
                     isTa
                       ? "ஆங்கிலம் அல்லது தமிழில் கேளுங்கள் (உதா: நாளைய திட்டம் எவ்வளவு சேமிக்கும்?)"
-                      : "Ask in English or Tamil (e.g. What is today's lead holding waste?)"
+                      : "Ask in English or Tamil (e.g. Can I melt at 7 pm?)"
                   }
                 />
                 <button
@@ -567,7 +595,7 @@ export default function Advisor() {
               <div className="adv-helper-line">
                 <span>
                   {isTa
-                    ? "எந்த வெளிப்புற AI API அழைப்பும் இல்லை · தமிழ் உரை உள்ளீடு தானாகத் தமிழ் பதிலைத் தரும்."
+                    ? "தமிழில் தட்டச்சு செய்தால் தமிழிலேயே பதில் வரும்."
                     : "Type in Tamil script and it answers in Tamil."}
                 </span>
                 <span>
@@ -588,7 +616,7 @@ export default function Advisor() {
                           : "Choose a question above to begin."}
                       </strong>{" "}
                       {isTa
-                        ? "ஒவ்வொரு பதிலும் நேரடி API எண்கள், மூல முத்திரை (Simulated / Modelled / Measured / Assumption), நிச்சயமற்ற வரம்பு மற்றும் செயலிக்குள் உள்ள சான்று இணைப்புகளைக் காட்டும்."
+                        ? "ஒவ்வொரு பதிலும் எண்கள் வந்த பக்கத்திற்கான நேரடி இணைப்பைக் காட்டும்."
                         : "Each answer links to the page its numbers come from."}
                     </div>
                   </div>
@@ -643,7 +671,7 @@ export default function Advisor() {
                 <li>
                   <strong>{isTa ? "தரவு ஆதாரம்:" : "Plant data only."}</strong>{" "}
                   {isTa
-                    ? "தற்போதைய UrjaLens API கொக்கிகளிலிருந்து வரும் எண்களை மட்டுமே காட்டும்; API கிடைக்காவிட்டால் ஊகிக்காது."
+                    ? "மற்ற பக்கங்களில் உள்ள அதே ஆலை எண்களை மட்டுமே காட்டும்; தரவு இல்லாவிட்டால் வெளிப்படையாகச் சொல்லும்."
                     : "It reads the same figures as the other pages. If one is missing, it says so."}
                 </li>
                 <li>
