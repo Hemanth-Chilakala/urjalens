@@ -57,7 +57,7 @@ export const USABILITY_TASKS: readonly UsabilityTaskDef[] = [
   {
     id: "T4",
     title: {
-      en: "T4 · Tamil query & unsupported-question check",
+      en: "T4 · Tamil query & out-of-scope question check",
       ta: "T4 · தமிழ் கேள்வி & ஆதரிக்கப்படாத கேள்வி சோதனை",
     },
     prompt: {
@@ -65,7 +65,7 @@ export const USABILITY_TASKS: readonly UsabilityTaskDef[] = [
       ta: "தமிழில் ஒரு ஆலை கேள்வியையும், ஒரு ஆலைக்கு அப்பாற்பட்ட கேள்வியையும் கேட்டு பாதுகாப்பான பதிலைச் சரிபார்க்கவும்.",
     },
     expectedCheck: {
-      en: "Participant verifies grounded Tamil answer and transparent unsupported-question refusal.",
+      en: "Participant verifies grounded Tamil answer and friendly out-of-scope decline.",
       ta: "பங்கேற்பாளர் தமிழ் பதிலையும், ஆதரிக்கப்படாத கேள்விக்கான நேர்மையான மறுப்பையும் உறுதிசெய்கிறார்.",
     },
   },

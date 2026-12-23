@@ -285,7 +285,7 @@ export function VoiceHeatLogger({
           </div>
           <p>
             {lang === "ta"
-              ? "குரல் பதிவு நீங்கள் தொடங்கும்போது மட்டுமே இயங்கும். UrjaLens ஒலியைப் பதிவு செய்யாது அல்லது சேமிக்காது. ஆனால் உலாவியின் Web Speech API (Chrome/Edge) உரையாக மாற்ற உலாவி நிறுவனத்தின் பேச்சு சேவையைப் பயன்படுத்தலாம். கீழே கைமுறை உள்ளீடு எப்போதும் உள்ளது."
+              ? "குரல் பதிவு நீங்கள் தொடங்கும்போது மட்டுமே இயங்கும். UrjaLens ஒலியைப் பதிவு செய்யாது அல்லது சேமிக்காது. ஆனால் உங்கள் உலாவி (Chrome/Edge) உரையாக மாற்ற உலாவி நிறுவனத்தின் பேச்சு சேவையைப் பயன்படுத்தலாம். கீழே கைமுறை உள்ளீடு எப்போதும் உள்ளது."
               : "It listens only after you press Start. UrjaLens keeps no audio, but your browser may send it to its maker’s speech service. Typing below needs no microphone."}
           </p>
           <label className="adv-consent-row">
