@@ -26,6 +26,8 @@ export function GuidedPath({
       if (el || ++tries > 40) clearInterval(id);
       if (!el) return;
       el.classList.add("path-target");
+      if (stop.unfold)
+        document.querySelector(stop.unfold)?.setAttribute("open", "");
       // Bring the target up only when the visitor has not scrolled already.
       if (window.scrollY < 5 && el.getBoundingClientRect().top > innerHeight * 0.6)
         el.scrollIntoView({ block: "start" });

@@ -6,15 +6,16 @@ import type {
 } from "./types.ts";
 
 /**
- * TNERC HT Tariff I (industries and factories), T.O. No. 6 of 2025, dated 30 Jun 2025.
+ * TNERC HT Tariff I (industries and factories), T.O. No. 7 of 2026, in force from 1 Jul 2026
+ * with the same rates as T.O. No. 6 of 2025.
  * Grounded in docs/submission/TN_TARIFF_SHEET.md.
  * Provenance is "assumption" because rates must be confirmed on the plant's own HT bill.
  */
 export const TN_HT_2025_26: TariffConfig = {
   id: "tn_ht_2025_26",
-  name: "TNERC HT Tariff I (T.O. 6 of 2025)",
+  name: "TNERC HT Tariff I (T.O. 7 of 2026)",
   sourceNote:
-    "FY2025-26 rates: ₹7.50/kWh (§3.1.2), ₹608/kVA/month with 90% CD floor (§3.1.1.7, §3.1.2), 15-min MD (§3.1.1.8), peak +25% 06–10 & 18–22 (§3.1.1.9), night −5% 22–05 (§3.1.1.10), PF tiers below 0.90 (§3.1.1.6), grid EF 0.675 t CO₂/MWh (CEA v22.0 Table S). Electricity tax excluded. Confirm FY2026-27 billed rate on your HT bill.",
+    "FY2026-27 rates, unchanged from T.O. 6 of 2025: ₹7.50/kWh (§3.1.2), ₹608/kVA/month with 90% CD floor (§3.1.1.7, §3.1.2), 15-min MD (§3.1.1.8), peak +25% 06–10 & 18–22 (§3.1.1.9), night −5% 22–05 (§3.1.1.10), PF tiers below 0.90 (§3.1.1.6), grid EF 0.675 t CO₂/MWh (CEA v22.0 Table S). Electricity tax excluded. Confirm the billed rate on your HT bill.",
   billingUnit: "kWh",
   energyRateRsPerUnit: 7.5,
   demandRateRsPerKvaMonth: 608,
@@ -201,7 +202,7 @@ export function demandChargeRs(
 
 /**
  * Low-PF compensation share (fraction, e.g. 0.09 for 9%).
- * Per T.O. 6 of 2025 §3.1.1.6: applies on the WHOLE deficit from pfPenaltyBelow (0.90),
+ * Per T.O. 7 of 2026 §3.1.1.6: applies on the WHOLE deficit from pfPenaltyBelow (0.90),
  * per 0.01 step, at the band rate corresponding to the monthly average PF:
  *   0.85 <= PF < 0.90 -> 1.0% / 0.01 (0.88 -> 2%, 0.85 -> 5%)
  *   0.75 <= PF < 0.85 -> 1.5% / 0.01 (0.84 -> 9%, 0.80 -> 15%)

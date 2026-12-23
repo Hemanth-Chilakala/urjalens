@@ -12,6 +12,7 @@ import Overview from "./pages/Overview";
 import { GuidedPath } from "./shell/GuidedPath";
 import { Header } from "./shell/Header";
 import { pageName } from "./shell/nav";
+import { PageBoundary } from "./shell/PageBoundary";
 import {
   PATH_EVENT,
   readStore,
@@ -110,34 +111,36 @@ export default function App() {
             need a connection.
           </div>
         )}
-        <Suspense fallback={<PageSkeleton />}>
-          <Routes>
-            <Route path="lab" element={<FactoryLab />} />
-            <Route path="xray" element={<EnergyXray />} />
-            <Route path="portfolio" element={<Portfolio />} />
-            <Route path="advisor" element={<Advisor />} />
-            <Route path="/" element={<Overview />} />
-            <Route path="heats" element={<Heats />} />
-            <Route path="actions" element={<Actions />} />
-            <Route path="scheduler" element={<Scheduler />} />
-            <Route path="savings" element={<Savings />} />
-            <Route path="carbon" element={<Carbon />} />
-            <Route path="decarbonise" element={<Decarbonise />} />
-            <Route path="impact" element={<Impact />} />
-            <Route path="evidence" element={<Evidence />} />
-            <Route
-              path="*"
-              element={
-                <div className="empty">
-                  <h1>Page not found</h1>
-                  <Link className="button" to="/">
-                    Go to Overview
-                  </Link>
-                </div>
-              }
-            />
-          </Routes>
-        </Suspense>
+        <PageBoundary key={pathname}>
+          <Suspense fallback={<PageSkeleton />}>
+            <Routes>
+              <Route path="lab" element={<FactoryLab />} />
+              <Route path="xray" element={<EnergyXray />} />
+              <Route path="portfolio" element={<Portfolio />} />
+              <Route path="advisor" element={<Advisor />} />
+              <Route path="/" element={<Overview />} />
+              <Route path="heats" element={<Heats />} />
+              <Route path="actions" element={<Actions />} />
+              <Route path="scheduler" element={<Scheduler />} />
+              <Route path="savings" element={<Savings />} />
+              <Route path="carbon" element={<Carbon />} />
+              <Route path="decarbonise" element={<Decarbonise />} />
+              <Route path="impact" element={<Impact />} />
+              <Route path="evidence" element={<Evidence />} />
+              <Route
+                path="*"
+                element={
+                  <div className="empty">
+                    <h1>Page not found</h1>
+                    <Link className="button" to="/">
+                      Go to Overview
+                    </Link>
+                  </div>
+                }
+              />
+            </Routes>
+          </Suspense>
+        </PageBoundary>
         <footer className="app-footer">
           <span>
             UrjaLens, a prototype by Hemanth Chilakala. The foundry is

@@ -60,7 +60,7 @@ export const EMPTY_BILL: BillInput = {
   excessDemandLevyRs: null,
   electricityTaxRs: null,
   totalBillRs: null,
-  tariffOrderRef: "TNERC T.O. 6 of 2025 (verify on plant bill)",
+  tariffOrderRef: "TNERC T.O. 7 of 2026 (verify on plant bill)",
 };
 
 export interface SimulatedBundle {

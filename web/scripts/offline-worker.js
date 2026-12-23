@@ -16,8 +16,8 @@ self.addEventListener("fetch", event => {
   const req = event.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || /^\/api(\/|$)/.test(url.pathname)) return;
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(async () => (await caches.open(cacheName)).match("/index.html")));
+    event.respondWith(fetch(req).catch(async () => (await caches.open(cacheName)).match("/index.html", { ignoreVary: true })));
   } else if (assets.includes(url.pathname) && !url.search) {
-    event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(req)) || fetch(req)));
+    event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(req, { ignoreVary: true })) || fetch(req)));
   }
 });

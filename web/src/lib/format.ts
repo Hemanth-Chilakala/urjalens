@@ -21,7 +21,7 @@ export const pct = (v: N | undefined, digits = 1) =>
 export const spct = (v: N | undefined, digits = 1) =>
   v == null || !Number.isFinite(v)
     ? "—"
-    : `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v) * 100, digits)}%`;
+    : `${Number((Math.abs(v) * 100).toFixed(digits)) === 0 ? "" : v > 0 ? "+" : "−"}${num(Math.abs(v) * 100, digits)}%`;
 /** "8.7 months" */
 export const months = (v: N | undefined, digits = 1) =>
   v == null || !Number.isFinite(v) ? "—" : `${num(v, digits)} months`;
