@@ -426,9 +426,11 @@ TARIFF_MEASURES = {
 PER_30D_FROM_YEAR = 30 / 365
 MONEY_BASIS_TEXT = (
     "Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. "
-    "Run-rate: that value per usable day x 30 (the 30-day equivalent); it is used for annualisation (x 365/30), the savings "
-    "ladder and the Pro and Zero cash flows. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated "
-    "as a month). The 90% band applies to avoided kWh only.")
+    "Run-rate: that value per usable day x 30 (unweighted 30-day equivalent of the retained sample). "
+    "Annualised: mean avoided value per retained production day and per retained idle day, weighted by the plant calendar "
+    "(production and idle days per year) instead of the retained sample mix. "
+    "Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). "
+    "The 90% band applies to avoided kWh only.")
 INVOICE_RULE = ("Zero invoices its share of the estimated saving on usable days only: days excluded by the meter or "
                 "heat-data checks are not invoiced.")
 BAND_NOTE = "The 90% band is on avoided kWh only (absolute, relative and range); rupees carry no relative band because daily rates vary."
@@ -438,14 +440,91 @@ def _rate_series(report):
     return (report.cost_rs / report.kwh).set_axis(report.date.astype(str))
 
 
-def money_basis(verified):
-    """R2-D6: one money basis for the twin estimate, always labelled with the day count."""
+def money_basis(verified, report=None, complete=None, cfg=None):
+    """R2-D6 + Finding 5: one money basis for the twin estimate, labelled with day counts,
+    retained production/idle mix, production-only reduction, and calendar-weighted annualisation."""
     days = int(verified.get("days") or 0) if verified else 0
     if not verified or not days:
         return None
     rs, kwh = float(verified["avoided_rs"]), float(verified["avoided_kwh"])
     run, run_kwh = rs / days * 30, kwh / days * 30
+    unweighted_annual_rs, unweighted_annual_kwh = run * 365 / 30, run_kwh * 365 / 30
     band, rng = verified.get("kwh_band_90") or {}, verified.get("kwh_range_90") or {}
+    annual_rs, annual_kwh = unweighted_annual_rs, unweighted_annual_kwh
+    annualisation = "Unweighted 30-day equivalent x 365/30"
+    run_rate_label = "30-day equivalent (value per usable day x 30)"
+    sample_mix = production_only = idle_only = calendar_mix = None
+    if report is not None and len(report) and verified.get("series"):
+        s_df = pd.DataFrame(verified["series"]).assign(_d=lambda f: f["date"].astype(str))
+        r_df = report.assign(_d=report["date"].astype(str), _rate=report["cost_rs"] / report["kwh"],
+                             _prod=report["production_day"].astype(bool))
+        joined = r_df[["_d", "_rate", "_prod"]].merge(s_df[["_d", "baseline", "actual", "saving"]], on="_d", how="inner")
+        if len(joined):
+            prod_sub = joined.loc[joined["_prod"]]
+            idle_sub = joined.loc[~joined["_prod"]]
+            prod_n, idle_n = int(len(prod_sub)), int(len(idle_sub))
+            if complete is not None and "phase" in complete:
+                rep_all = complete.loc[complete["phase"] == "reporting"]
+            else:
+                rep_all = report
+            rep_prod_total = int(rep_all["production_day"].astype(bool).sum()) if len(rep_all) else prod_n
+            rep_idle_total = int((~rep_all["production_day"].astype(bool)).sum()) if len(rep_all) else idle_n
+            rep_total = rep_prod_total + rep_idle_total
+
+            def _slice(sub):
+                b = float(sub["baseline"].sum())
+                a = float(sub["actual"].sum())
+                sv = float(sub["saving"].sum())
+                sv_rs = float((sub["saving"] * sub["_rate"]).sum())
+                return dict(days=int(len(sub)), baseline_kwh=b, actual_kwh=a, avoided_kwh=sv,
+                            avoided_pct=(sv / b) if b > 0 else None, avoided_rs=sv_rs)
+
+            production_only = _slice(prod_sub)
+            idle_only = _slice(idle_sub)
+            retained_idle_share = idle_n / len(joined)
+            reporting_idle_share = (rep_idle_total / rep_total) if rep_total else None
+            prod_pct_text = f"{production_only['avoided_pct']:.1%}" if production_only["avoided_pct"] is not None else "n/a"
+            sample_mix = dict(
+                retained_production_days=prod_n,
+                total_production_days=rep_prod_total,
+                retained_idle_days=idle_n,
+                total_idle_days=rep_idle_total,
+                retained_idle_share=retained_idle_share,
+                reporting_idle_share=reporting_idle_share,
+                idle_share_of_avoided_kwh=(idle_only["avoided_kwh"] / kwh) if kwh else None,
+                summary=(
+                    f"Counts {prod_n} of {rep_prod_total} production days and {idle_n} of {rep_idle_total} idle days "
+                    f"({retained_idle_share:.1%} idle vs {reporting_idle_share:.1%} in the reporting period). "
+                    f"On production days alone: {prod_pct_text}."
+                    if reporting_idle_share is not None else
+                    f"Counts {prod_n} production and {idle_n} idle days. On production days alone: {prod_pct_text}."
+                ),
+            )
+            run_rate_label = f"Unweighted 30-day equivalent ({prod_n} prod + {idle_n} idle usable days)"
+            if cfg is not None:
+                cal_p = int(cfg.plant.production_days_per_year)
+                cal_i = int(cfg.plant.non_production_days_per_year)
+                cal_total = cal_p + cal_i
+                weighted = prod_n > 0 and idle_n > 0 and cal_total > 0
+                if weighted:
+                    annual_rs = (production_only["avoided_rs"] / prod_n) * cal_p + (idle_only["avoided_rs"] / idle_n) * cal_i
+                    annual_kwh = (production_only["avoided_kwh"] / prod_n) * cal_p + (idle_only["avoided_kwh"] / idle_n) * cal_i
+                    annualisation = (
+                        f"Calendar-weighted: {cal_p} production + {cal_i} idle days/yr "
+                        f"({cal_i / cal_total:.1%} idle, plant calendar mix)"
+                    )
+                else:
+                    annualisation = "Unweighted 30-day equivalent x 365/30 (both day types not present)"
+                calendar_mix = dict(
+                    production_days_per_year=cal_p,
+                    idle_days_per_year=cal_i,
+                    idle_share=(cal_i / cal_total) if cal_total else None,
+                    method="plant_calendar" if weighted else "unweighted_fallback",
+                    label=f"{cal_p} production + {cal_i} idle days/yr ({cal_i / cal_total:.1%} idle)" if cal_total else "",
+                    annual_rs_yr=annual_rs,
+                    annual_kwh_yr=annual_kwh,
+                    rs_per_30d=annual_rs * 30 / 365,
+                )
     return dict(
         days=days, measured_rs=rs, measured_kwh=kwh,
         measured_label=f"Rs {rs:,.0f} over {days} usable reporting days",
@@ -454,9 +533,12 @@ def money_basis(verified):
         kwh_range_label=(f"{kwh:,.0f} kWh avoided over {days} usable days; 90% regression-only range "
                          f"{rng['low']:,.0f}-{rng['high']:,.0f} kWh" if rng.get("low") is not None else None),
         run_rate_rs_30d=run, run_rate_kwh_30d=run_kwh,
-        run_rate_label="30-day equivalent (value per usable day x 30)",
+        run_rate_label=run_rate_label,
         run_rate_formula=f"Rs {rs:,.0f} / {days} usable days x 30 = Rs {run:,.0f}",
-        annual_rs_yr=run * 365 / 30, annual_kwh_yr=run_kwh * 365 / 30, annualisation="30-day equivalent x 365/30",
+        annual_rs_yr=annual_rs, annual_kwh_yr=annual_kwh, annualisation=annualisation,
+        unweighted_annual_rs_yr=unweighted_annual_rs, unweighted_annual_kwh_yr=unweighted_annual_kwh,
+        calendar_weighted_rs_30d=annual_rs * 30 / 365,
+        sample_mix=sample_mix, production_only=production_only, idle_only=idle_only, calendar_mix=calendar_mix,
         conservative_rs_month=rs, conservative_rs_yr=rs * 365 / 30, conservative_change=rs / run - 1 if run else None,
         conservative_label=f"Conservative sensitivity: excluded days earn nothing (the {days}-day sum treated as a month)",
         rupee_band=None, band_note=BAND_NOTE, invoice_rule=INVOICE_RULE, basis=MONEY_BASIS_TEXT,
@@ -583,6 +665,30 @@ def _missing_heats_for_day(heats_frame, day, tz):
     return out
 
 
+def _suspect_heats_for_day(heats_frame, day, cfg, tz):
+    """Heats on ``day`` flagged possible_split or possible_merged (implausible SEC)."""
+    if heats_frame.empty:
+        return []
+    starts = pd.DatetimeIndex(heats_frame.start).tz_convert(tz)
+    rows = heats_frame.loc[(starts.date == day) & heats_frame.sec_kwh_per_t.notna()].sort_values("start")
+    out = []
+    for r in rows.itertuples(index=False):
+        flags = heat_flags(r, cfg)
+        kind = next((f for f in flags if f in ("possible_split", "possible_merged")), None)
+        if not kind:
+            continue
+        start_ts = pd.Timestamp(r.start).tz_convert(tz)
+        out.append(dict(
+            heat_id=str(r.heat_id),
+            start_time=start_ts.strftime("%H:%M"),
+            kwh=float(r.kwh),
+            tonnes=float(r.tonnes) if pd.notna(r.tonnes) else None,
+            sec_kwh_per_t=float(r.sec_kwh_per_t),
+            flag=kind,
+        ))
+    return out
+
+
 def _uncounted_days(s, now, complete, excluded):
     """Enrich excluded days and build actionable uncounted_days for recent/reporting days."""
     if not excluded:
@@ -601,23 +707,56 @@ def _uncounted_days(s, now, complete, excluded):
         unres = int(getattr(row, "unresolved_incomer_min", 0)) if row is not None else 0
         heats_det = int(getattr(row, "heats", 0)) if row is not None else 0
         heats_mat = int(getattr(row, "heats_matched", 0)) if row is not None else 0
+        heats_logged = int(getattr(row, "heats_logged", 0)) if row is not None and hasattr(row, "heats_logged") else None
         heat_kwh = float(getattr(row, "heat_kwh", 0.0) or 0.0) if row is not None else 0.0
         furn_kwh = float(getattr(row, "kwh_furnace", 0.0) or 0.0) if row is not None else 0.0
         missing = _missing_heats_for_day(h, day_obj, tz) if heats_det > heats_mat else []
+        suspect = _suspect_heats_for_day(h, day_obj, s.cfg, tz)
         miss_n = len(missing)
         enriched.append({**item, "unresolved_minutes": unres, "missing_weight_count": miss_n})
         include = (item.get("phase") == "reporting") if has_reporting else (d_str >= recent_cutoff)
         if not include:
             continue
         furn_share = (heat_kwh / furn_kwh) if furn_kwh > 0 else 0.0
+        reconciliation_reasons = []
+        if unres == 0 and heats_det > 0 and heats_logged is not None and heats_det != heats_logged:
+            reconciliation_reasons.append(
+                f"{heats_det} detected heat signature{'s' if heats_det != 1 else ''} vs "
+                f"{heats_logged} pour-log entr{'y' if heats_logged == 1 else 'ies'}"
+            )
+        for sh in suspect:
+            desc = "implausibly low" if sh["flag"] == "possible_split" else "implausibly high"
+            reconciliation_reasons.append(f"{sh['heat_id']} shows {sh['sec_kwh_per_t']:.0f} kWh/t ({desc})")
+        needs_reconciliation = bool(reconciliation_reasons)
         can_count = bool(
             unres == 0
+            and not needs_reconciliation
             and item.get("code") in ("heat_log_gap", "no_tonnage")
             and heats_det > 0
             and furn_share >= mv.HEAT_ENERGY_MIN
         )
         short = _short_date(day_obj)
-        if miss_n > 0 and can_count:
+        if unres > 0:
+            prompt = (
+                f"{unres} incomer minute{'s' if unres != 1 else ''} missing on {short}; "
+                "this day cannot be counted until a cumulative register reconciles it."
+            )
+        elif needs_reconciliation:
+            sig_ids = list(dict.fromkeys([*(m["heat_id"] for m in missing), *(sh["heat_id"] for sh in suspect)]))
+            which = "the two signatures" if len(sig_ids) == 2 else "the signatures"
+            shown = f" ({', '.join(sig_ids[:3])}{'…' if len(sig_ids) > 3 else ''})" if sig_ids else ""
+            if suspect:
+                detail = "; ".join(reconciliation_reasons)
+                prompt = (
+                    f"On {short}: {detail}. Check {which}{shown} against the pour log before entering any weight."
+                )
+            else:
+                prompt = (
+                    f"{heats_det} heat signatures detected on {short} vs {heats_logged} log "
+                    f"entr{'y' if heats_logged == 1 else 'ies'}{shown}. "
+                    f"Check {which} against the pour log first before entering any weight."
+                )
+        elif miss_n > 0 and can_count:
             if not s.settings.heat_log_commits:
                 prompt = (
                     f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} "
@@ -634,11 +773,6 @@ def _uncounted_days(s, now, complete, excluded):
                     f"Enter {'its real grade and weight' if miss_n == 1 else 'their real grades and weights'} in the plant log for "
                     f"{short}, and the day can be counted."
                 )
-        elif unres > 0:
-            prompt = (
-                f"{unres} incomer minute{'s' if unres != 1 else ''} missing on {short}; "
-                "this day cannot be counted until a cumulative register reconciles it."
-            )
         elif miss_n > 0:
             prompt = f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} {'has' if miss_n == 1 else 'have'} no weight ({item['reason']})."
         else:
@@ -655,7 +789,11 @@ def _uncounted_days(s, now, complete, excluded):
             missing_weight_count=miss_n,
             heats_detected=heats_det,
             heats_matched=heats_mat,
+            heats_logged=heats_logged,
             can_count_with_weights=can_count,
+            needs_reconciliation=needs_reconciliation,
+            reconciliation_reasons=reconciliation_reasons,
+            suspect_heats=suspect,
             missing_heats=missing,
             prompt=prompt,
             provenance="simulated",
@@ -837,7 +975,7 @@ def mv_response(s, now):
         def period(frame):
             return dict(start=str(frame.date.min()) if len(frame) else None, end=str(frame.date.max()) if len(frame) else None, days=int(len(frame)))
         cfg = s.cfg
-        money = money_basis(verified) if status == "ok" else None
+        money = money_basis(verified, report=report, complete=complete, cfg=cfg) if status == "ok" else None
         real = s.uci["mv"]
         fu = verified.get("fractional_uncertainty_90")
         exclusions = fit["exclusions"]
@@ -1329,10 +1467,12 @@ def heats(s, now, start, end):
     selected = h.loc[(h.start >= start) & (h.start < end)]
     targets = s.cfg.heat_targets
 
-    # Averages leave out heats flagged as possible merges; the table still lists them.
+    # Averages leave out heats flagged as possible merges or split fragments; the table still lists them.
     def clean(frame):
         bench = frame.grade.map(s.cfg.twin.melt_kwh_per_t)
-        return frame.loc[~(frame.sec_kwh_per_t > targets.merged_sec_ratio * bench)]
+        suspect = ((frame.sec_kwh_per_t > targets.merged_sec_ratio * bench)
+                   | (frame.sec_kwh_per_t < heat_engine.SPLIT_SEC_RATIO * bench))
+        return frame.loc[~suspect.fillna(False)]
     stats = clean(selected)
     def ratio(v):
         v = v.dropna(subset=["tonnes"])
@@ -1473,11 +1613,12 @@ def _ladder(s, now):
         dict(key="tn_modelled", label="If every fix is kept up", value_rs_yr=tn["summary"]["bill_saved_rs"],
              low_rs_yr=tn["conservative"]["bill_saved_rs"], high_rs_yr=None,
              basis=f"Same annual model on {s.cfg.tariff.name}: kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario.", provenance="modelled"),
-        dict(key="twin_estimated", label="Estimated on twin, annualised (30-day equivalent x 365/30)", value_rs_yr=twin_value,
+        dict(key="twin_estimated", label="Estimated on twin, annualised (calendar-weighted)", value_rs_yr=twin_value,
              low_rs_yr=conservative, high_rs_yr=None, sensitivity_rs_yr=conservative,
              sensitivity_label=money["conservative_label"] if money else None,
-             basis=(f"Whole-facility regression on {money['days']} usable twin reporting days: {money['measured_label']}; "
-                    f"30-day equivalent Rs {money['run_rate_rs_30d']:,.0f} x 365/30. Low = excluded days earn nothing "
+             basis=(f"Whole-facility regression on {money['days']} usable twin reporting days: {money['measured_label']}. "
+                    + (f"{money['sample_mix']['summary']} " if money.get("sample_mix") else "")
+                    + f"{money['annualisation']}. Low = excluded days earn nothing "
                     f"({money['days']}-day sum treated as a month). Energy only (ToD and PF bill effects excluded). "
                     "No rupee band: the 90% band is on kWh only." if money else "Insufficient data"),
              kwh_range_90=money["kwh_range_90"] if money else None, provenance="simulated"),

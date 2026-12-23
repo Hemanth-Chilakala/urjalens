@@ -64,13 +64,13 @@
   },
   {
    "key": "twin_estimated",
-   "label": "Estimated on twin, annualised (30-day equivalent x 365/30)",
-   "value_rs_yr": 3293224.63789407,
+   "label": "Estimated on twin, annualised (calendar-weighted)",
+   "value_rs_yr": 3181750.20757861,
    "low_rs_yr": 1756386.4735435038,
    "high_rs_yr": null,
    "sensitivity_rs_yr": 1756386.4735435038,
    "sensitivity_label": "Conservative sensitivity: excluded days earn nothing (the 16-day sum treated as a month)",
-   "basis": "Whole-facility regression on 16 usable twin reporting days: Rs 144,361 over 16 usable reporting days; 30-day equivalent Rs 270,676 x 365/30. Low = excluded days earn nothing (16-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only.",
+   "basis": "Whole-facility regression on 16 usable twin reporting days: Rs 144,361 over 16 usable reporting days. Counts 12 of 25 production days and 4 of 4 idle days (25.0% idle vs 13.8% in the reporting period). On production days alone: 5.9%. Calendar-weighted: 300 production + 65 idle days/yr (17.8% idle, plant calendar mix). Low = excluded days earn nothing (16-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only.",
    "kwh_range_90": {
     "low": 17006.907968331147,
     "high": 18085.909694508828,
@@ -607,7 +607,7 @@
    "furnace_sec_baseline_kwh_per_t_liquid": 614.3,
    "furnace_sec_after_kwh_per_t_liquid": 603.5,
    "furnace_sec_delta_kwh_per_t_liquid": 10.8,
-   "furnace_sec_input_note": "Derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed.",
+   "furnace_sec_input_note": "Gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss), derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed. The slot shape keeps total heat energy but approximates the ToD price.",
    "avoided_hold_min_per_heat": 7.962949999999999,
    "hold_kw_mean": 100.0,
    "avoided_hold_kwh_per_yr": 47777.69999999999,
@@ -703,7 +703,7 @@
    600.8
   ],
   "sources": "UK Good Practice Guide 50 (ETSU, revised Feb 2000) Fig. 11, Table 4 & p. 9; Otto Junker 15 t holding losses scaled by surface area.",
-  "note": "Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid.",
+  "note": "Gross shorter-hold scenario assuming removed hold time becomes no extra empty wait (no extra standby or lining loss). Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid. In the annual pricing profile the slot shape keeps total heat energy but approximates the ToD price.",
   "provenance": "modelled"
  },
  "tn": {
@@ -864,11 +864,11 @@
     "rs_saved": 492074.99999999255,
     "t_co2_saved": 39.365999999999076,
     "key": "furnace_holding_lid",
-    "label": "Shorter furnace holds and lid repair",
-    "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+    "label": "Shorter holds and lid repair (no extra empty wait)",
+    "basis": "gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss): 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). The slot shape keeps total heat energy but approximates the ToD price.",
     "parts": [
      {
-      "label": "Shorter holds",
+      "label": "Shorter holds (no extra empty wait)",
       "how": "13.27 kWh x 3,600 heats",
       "kwh": 47777.69999999999,
       "provenance": "modelled"
@@ -1037,11 +1037,11 @@
      "rs_saved": 246037.5,
      "t_co2_saved": 19.683000000000447,
      "key": "furnace_holding_lid",
-     "label": "Shorter furnace holds and lid repair",
-     "basis": "50% of the derived cut: 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+     "label": "Shorter holds and lid repair (no extra empty wait)",
+     "basis": "50% of the derived cut: gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss): 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). The slot shape keeps total heat energy but approximates the ToD price.",
      "parts": [
       {
-       "label": "Shorter holds",
+       "label": "Shorter holds (no extra empty wait)",
        "how": "6.64 kWh x 3,600 heats",
        "kwh": 23888.849999999995,
        "provenance": "modelled"
@@ -1160,7 +1160,7 @@
     600.8
    ],
    "sources": "UK Good Practice Guide 50 (ETSU, revised Feb 2000) Fig. 11, Table 4 & p. 9; Otto Junker 15 t holding losses scaled by surface area.",
-   "note": "Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid.",
+   "note": "Gross shorter-hold scenario assuming removed hold time becomes no extra empty wait (no extra standby or lining loss). Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid. In the annual pricing profile the slot shape keeps total heat energy but approximates the ToD price.",
    "provenance": "modelled"
   },
   "capex": {
@@ -1333,7 +1333,7 @@
    "provenance": "assumption"
   },
   "notes": [
-   "Same representative-day annual model as Round 1, re-rated on the TN HT tariff. Heats are placed by the live MILP scheduler with the 75-minute planning cycle on 5-minute slots; the furnace is priced with the scheduler's slot profile at the exact starts, averaged into 15-minute blocks. The before-plan is the tariff-blind feasible reference solved on the same inputs.",
+   "Same representative-day annual model as Round 1, re-rated on the TN HT tariff. Heats are placed by the live MILP scheduler with the 75-minute planning cycle on 5-minute slots; the furnace is priced with the scheduler's slot profile at the exact starts, averaged into 15-minute blocks. That slot shape keeps total heat energy but approximates the ToD price because the reduction lands in melt slots rather than separate hold, standby and restart minutes. The before-plan is the tariff-blind feasible reference solved on the same inputs.",
    "Cooling runs from the first heat to power-off plus the after-run under each plan; the after-run wraps past midnight. The ToD measure therefore includes the cooling-window change (see annual.scheduler_bridge).",
    "Demand billed on max(MD, 90% of 1,900 kVA); MD reductions below the floor save nothing.",
    "kWh billing: APFC/PF tuning has no bill value while PF stays at or above 0.90.",
@@ -1414,11 +1414,11 @@
    "rs_saved": 492074.99999999255,
    "t_co2_saved": 39.365999999999076,
    "key": "furnace_holding_lid",
-   "label": "Shorter furnace holds and lid repair",
-   "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+   "label": "Shorter holds and lid repair (no extra empty wait)",
+   "basis": "gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss): 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). The slot shape keeps total heat energy but approximates the ToD price.",
    "parts": [
     {
-     "label": "Shorter holds",
+     "label": "Shorter holds (no extra empty wait)",
      "how": "13.27 kWh x 3,600 heats",
      "kwh": 47777.69999999999,
      "provenance": "modelled"
@@ -1562,11 +1562,11 @@
     "rs_saved": 492074.99999999255,
     "t_co2_saved": 39.365999999999076,
     "key": "furnace_holding_lid",
-    "label": "Shorter furnace holds and lid repair",
-    "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+    "label": "Shorter holds and lid repair (no extra empty wait)",
+    "basis": "gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss): 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). The slot shape keeps total heat energy but approximates the ToD price.",
     "parts": [
      {
-      "label": "Shorter holds",
+      "label": "Shorter holds (no extra empty wait)",
       "how": "13.27 kWh x 3,600 heats",
       "kwh": 47777.69999999999,
       "provenance": "modelled"
@@ -2228,11 +2228,11 @@
     "rs_saved": 482962.5,
     "t_co2_saved": 39.365999999999076,
     "key": "furnace_holding_lid",
-    "label": "Shorter furnace holds and lid repair",
-    "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+    "label": "Shorter holds and lid repair (no extra empty wait)",
+    "basis": "gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss): 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). The slot shape keeps total heat energy but approximates the ToD price.",
     "parts": [
      {
-      "label": "Shorter holds",
+      "label": "Shorter holds (no extra empty wait)",
       "how": "13.27 kWh x 3,600 heats",
       "kwh": 47777.69999999999,
       "provenance": "modelled"

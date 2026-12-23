@@ -427,7 +427,7 @@
    "detective": "peak_melting",
    "severity": "info",
    "title": "Heat 10 ran in peak hours",
-   "body": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+   "body": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
    "key": "finding.peak_melting",
    "params": {
     "kw": 1105.3497163582185,
@@ -438,8 +438,8 @@
     "rs_per_month": 0.0,
     "start": "2026-11-24T06:03:00+05:30",
     "end": "2026-11-24T18:17:00+05:30",
-    "action": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
-    "basis": "A question, not a saving: the meter cannot see when moulds were ready. The amount is the observed furnace energy cost minus the proven MILP optimum for the same heat count and mean detected kWh, measured base load and PF. The optimum still occupies peak hours; only the remaining difference is counted. Occupied duration includes detected charging/sample pauses plus configured tap time, rounded up to slots; constant occupied power conserves heat energy.",
+    "action": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
+    "basis": "A question, not a saving: the meter cannot see when moulds were ready. The amount is the observed furnace energy cost minus the proven MILP optimum of a simplified whole-day plan for the same heat count, mean detected kWh, measured base load and PF. Exact single-heat times are omitted from the question because other heats share the single supply. The optimum still occupies peak hours; only the remaining difference is counted. Occupied duration includes detected charging/sample pauses plus configured tap time, rounded up to slots; constant occupied power conserves heat energy.",
     "avoidable_rs": 576.122189835427,
     "actual_furnace_cost_rs": 71750.03519518931,
     "moved_heats": [
@@ -454,7 +454,6 @@
     ],
     "optimal_furnace_cost_rs": 71173.91300535388,
     "heats_to_move": 1,
-    "move_to": "16:50",
     "n_heats": 10,
     "mean_heat_kwh": 879.8541122074648,
     "cycle_min": 66.1,
@@ -473,7 +472,8 @@
      "2026-11-24T16:50:00+05:30"
     ],
     "peak_required": true,
-    "question": "If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+    "plan_times_note": "Diagnostic starts from the simplified averaged-cycle whole-day plan; not verified single-heat feasible moves.",
+    "question": "Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
     "heat_list": "10",
     "direction": "earlier",
     "cost_override": 0.0,
@@ -494,7 +494,7 @@
      "end": "2026-11-24T06:09:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -503,7 +503,7 @@
      "end": "2026-11-24T06:59:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -512,7 +512,7 @@
      "end": "2026-11-24T07:24:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -521,7 +521,7 @@
      "end": "2026-11-24T08:02:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -530,7 +530,7 @@
      "end": "2026-11-24T08:47:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -539,7 +539,7 @@
      "end": "2026-11-24T09:20:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -548,7 +548,7 @@
      "end": "2026-11-24T09:27:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -557,7 +557,7 @@
      "end": "2026-11-24T09:58:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -566,7 +566,7 @@
      "end": "2026-11-24T18:09:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     },
@@ -575,7 +575,7 @@
      "end": "2026-11-24T18:17:00+05:30",
      "channel": "furnace",
      "kwh": null,
-     "detail": "Heat 10 ran in peak hours. If the moulds were ready earlier, running it at 16:50 would have cost ₹576 less. Were they?",
+     "detail": "Heat 10 ran in peak hours. Move sequence earlier? Simplified whole-day plan: about ₹576 less. Check moulds and furnace.",
      "heat_id": null,
      "meta": {}
     }

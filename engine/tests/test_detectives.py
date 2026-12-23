@@ -67,7 +67,10 @@ def test_finding_bodies_name_the_cost_period(findings):
             assert f"{rupees(finding.rs_per_month)}/month at month PF" in finding.body
             assert finding.params["pricing"] == "monthly"
         elif finding.kind == "question":
-            assert f"would have cost {rupees(finding.to_confirm_rs)} less" in finding.body and "today" not in finding.body
+            import re
+            assert f"about {rupees(finding.to_confirm_rs)} less" in finding.body
+            assert "Simplified whole-day plan" in finding.body and "today" not in finding.body
+            assert "would have cost" not in finding.body and not re.search(r"\b\d{2}:\d{2}\b", finding.body)
         else:
             assert f"{rupees(finding.params['rs_per_occurrence'])} today" in finding.body
     pf = next(f for f in findings if f.detective == "power_factor")
@@ -278,11 +281,15 @@ def test_peak_price_has_feasible_capacity_and_suppresses_optimum(twin):
 
 
 def test_peak_melting_asks_and_claims_nothing(findings):
+    import re
     from urjalens.detectives import peak_question
     asked = [f for f in findings if f.detective == "peak_melting"]
     assert asked
     for f in asked:
-        assert f.title.endswith("ran in peak hours") and f.body.endswith("?") and "would have cost \u20b9" in f.body
+        assert f.title.endswith("ran in peak hours") and "?" in f.body
+        assert "Simplified whole-day plan: about \u20b9" in f.body
+        assert "Check moulds and furnace." in f.body
+        assert "move_to" not in f.params and not re.search(r"\b\d{2}:\d{2}\b", f.body)
         assert f.params["rs_per_occurrence"] == f.params["rs_per_day"] == f.params["rs_per_month"] == 0
         assert f.params["to_confirm_rs"] == f.to_confirm_rs == pytest.approx(f.params["avoidable_rs"])
         assert f.severity == "info"
@@ -293,12 +300,16 @@ def test_peak_melting_asks_and_claims_nothing(findings):
 
     def ask(*moves):
         heats = [{"heat_no": n, "could_run_at": t, "earlier": e} for n, t, e in moves]
-        return peak_question({"moved_heats": heats, "avoidable_rs": 2050.4, "move_to": ""})[1]
-    assert ask((5, "16:10", True)) == ("Heat 5 ran in peak hours. If the moulds were ready earlier, running it at 16:10 "
-                                       "would have cost \u20b92,050 less. Were they?")
+        return peak_question({"moved_heats": heats, "avoidable_rs": 2050.4})[1]
+    assert ask((5, "16:10", True)) == (
+        "Heat 5 ran in peak hours. Move sequence earlier? "
+        "Simplified whole-day plan: about \u20b92,050 less. Check moulds and furnace.")
     assert ask((1, "10:00", False), (2, "11:10", False)) == (
-        "Heats 1 and 2 ran in peak hours. If the pour could wait, running them from 10:00 to 11:10 would have cost \u20b92,050 less. Could it?")
-    assert ask((1, "10:00", False), (2, "11:10", False), (11, "15:00", True), (12, "16:10", True)).startswith("4 heats ran in peak hours.")
+        "Heats 1 and 2 ran in peak hours. Move sequence later? "
+        "Simplified whole-day plan: about \u20b92,050 less. Check moulds and furnace.")
+    mixed = ask((1, "10:00", False), (2, "11:10", False), (11, "15:00", True), (12, "16:10", True))
+    assert mixed.startswith("4 heats ran in peak hours. Move sequence off peak?")
+    assert not re.search(r"\b\d{2}:\d{2}\b", mixed)
 
 
 def test_condition_health_ignores_tariff_and_supplies_grade_sec(twin, detected):

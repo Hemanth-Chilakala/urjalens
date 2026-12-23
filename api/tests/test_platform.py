@@ -551,3 +551,54 @@ def test_bot_brief_baseline_equals_overview_baseline(public):
     assert brief["baseline_sec"] == pytest.approx(overview["lead_heat"]["baseline_site_sec_kwh_per_t_good"])
     sec_tile = next(k for k in overview["kpis"] if k["id"] == "sec")
     assert f"{brief['baseline_sec']:,.0f}" in sec_tile["context"]
+
+
+def test_source_hash_ignores_crlf_line_endings(tmp_path):
+    """Finding 10: Windows CRLF checkouts and Linux LF archives produce identical source hashes."""
+    from hashlib import sha256
+    from urjalens_api import demo as demo_module
+    lf_dir = tmp_path / "lf"
+    crlf_dir = tmp_path / "crlf"
+    lf_dir.mkdir()
+    crlf_dir.mkdir()
+    for name in demo_module._ENGINE_MODULES:
+        raw = (demo_module._ENGINE_DIR / f"{name}.py").read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        (lf_dir / f"{name}.py").write_bytes(raw)
+        (crlf_dir / f"{name}.py").write_bytes(raw.replace(b"\n", b"\r\n"))
+    lf_hash = sha256(b"".join(demo_module._normalised_bytes(lf_dir / f"{n}.py") for n in demo_module._ENGINE_MODULES)).hexdigest()
+    crlf_hash = sha256(b"".join(demo_module._normalised_bytes(crlf_dir / f"{n}.py") for n in demo_module._ENGINE_MODULES)).hexdigest()
+    assert lf_hash == crlf_hash
+
+
+def test_nov9_split_heat_and_peak_question_at_frozen_clock(public):
+    """Findings 3 and 6 at 2026-11-28T20:05:00+05:30."""
+    import re
+    mv = ok(public.get("/api/mv"))
+    nov9 = next(u for u in mv["uncounted_days"] if u["date"] == "2026-11-09")
+    assert nov9["needs_reconciliation"] is True and nov9["can_count_with_weights"] is False
+    assert "20261109-07" in nov9["prompt"] and "20261109-08" in nov9["prompt"]
+    assert "83 kWh/t" in nov9["prompt"] and "pour log" in nov9["prompt"]
+    assert "day count" not in nov9["prompt"] and "day counts" not in nov9["prompt"]
+    heats_nov9 = ok(public.get("/api/heats", params={"start": "2026-11-09T00:00:00+05:30", "end": "2026-11-10T00:00:00+05:30"}))
+    fg = next(g for g in heats_nov9["by_grade"] if g["grade"] == "FG260")
+    assert fg["mean_sec_kwh_per_t"] > 500 and fg["heats"] == 9
+    frag = next(h for h in heats_nov9["heats"] if h["heat_id"] == "20261109-08")
+    assert "possible_split" in frag["flags"]
+
+    # Finding 3: peak question omits exact times and per-heat rupee claims.
+    actions_30d = ok(public.get("/api/actions", params={"window": "30d"}))
+    peak = next(a for a in actions_30d["actions"] if a["detective"] == "peak_melting")
+    assert peak["kind"] == "question" and peak["rs_per_month"] == 0 and peak["to_confirm_rs"] > 0
+    assert not re.search(r"\b\d{2}:\d{2}\b", peak["body"])
+    assert "Simplified whole-day plan" in peak["body"] and "move_to" not in peak["params"]
+
+    # Finding 5: frozen sample mix and production-only %, credited rupees unchanged at Rs 1,44,361.
+    money = mv["money"]
+    assert round(money["measured_rs"]) == 144361
+    assert money["sample_mix"]["retained_production_days"] == 12
+    assert money["sample_mix"]["total_production_days"] == 25
+    assert money["sample_mix"]["retained_idle_days"] == 4
+    assert money["sample_mix"]["total_idle_days"] == 4
+    assert money["production_only"]["avoided_pct"] == pytest.approx(0.058629, rel=1e-3)
+    assert money["annual_rs_yr"] < money["unweighted_annual_rs_yr"]
+    assert "300 production + 65 idle days/yr" in money["annualisation"]

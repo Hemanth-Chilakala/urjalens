@@ -91,12 +91,21 @@ class Publish(Strict):
 class Settle(Strict):
     advisory_id: Id
     option: Id | None = None
+    summary: Label | None = None
+    decision_kind: Literal["accept", "modify", "reject", "overtime"] | None = None
+    minutes: int | None = Field(default=None, ge=0, le=120)
+    start_clock: Clock | None = None
 
 
 class ReadText(Strict):
     advisory_id: Id
     label: str = Field(max_length=20)
     understood: bool
+    summary: Label | None = None
+    decision_kind: Literal["accept", "modify", "reject", "overtime"] | None = None
+    minutes: int | None = Field(default=None, ge=0, le=120)
+    start_clock: Clock | None = None
+    note: Words | None = None
 
 
 class ReplyIn(Strict):
@@ -202,7 +211,15 @@ async def settle(request: Request):
     h = hub(request)
     room = h.host(_code(request), request.headers.get(HOST_HEADER))
     msg = await body(request, Settle)
-    h.settle(room, msg.advisory_id, msg.option)
+    h.settle(
+        room,
+        msg.advisory_id,
+        msg.option,
+        summary=msg.summary.model_dump() if msg.summary else None,
+        decision_kind=msg.decision_kind,
+        minutes=msg.minutes,
+        start_clock=msg.start_clock,
+    )
     return answer(h.host_view(room))
 
 
@@ -212,7 +229,17 @@ async def read_text(request: Request):
     h = hub(request)
     room = h.host(_code(request), request.headers.get(HOST_HEADER))
     msg = await body(request, ReadText)
-    h.read_text(room, msg.advisory_id, msg.label, msg.understood)
+    h.read_text(
+        room,
+        msg.advisory_id,
+        msg.label,
+        msg.understood,
+        summary=msg.summary.model_dump() if msg.summary else None,
+        decision_kind=msg.decision_kind,
+        minutes=msg.minutes,
+        start_clock=msg.start_clock,
+        note=msg.note.model_dump() if msg.note else None,
+    )
     return answer(h.host_view(room))
 
 

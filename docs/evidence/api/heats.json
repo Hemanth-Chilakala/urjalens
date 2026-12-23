@@ -2348,9 +2348,9 @@
   },
   {
    "date": "2026-11-09",
-   "mean_sec_kwh_per_t": 558.6895281880031,
-   "mean_hold_min": 7.571428571428571,
-   "heats": 14,
+   "mean_sec_kwh_per_t": 598.3211523975391,
+   "mean_hold_min": 7.384615384615385,
+   "heats": 13,
    "provenance": "simulated"
   },
   {

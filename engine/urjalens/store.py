@@ -24,6 +24,22 @@ WRITE_CHUNK_ROWS = 10_000
 MESSAGE_CLAIM_STALE_S = 300.0
 PLAN_TTL_S = 3 * 86400.0
 PLAN_CAP = 2000
+# Assumptions: public demo visitor state (sessions prefixed "demo-") expires by
+# wall-clock time and stays bounded across all visitors and within any one session.
+DEMO_PREFIX = "demo-"
+DEMO_UPPER = "demo."  # chr(ord("-") + 1): half-open range matches "demo-*" only
+DEMO_TTL_S = 24 * 3600.0
+DEMO_ACTION_CAP = 2000
+DEMO_MESSAGE_CAP = 2000
+DEMO_MESSAGES_PER_PHONE = 100
+DEMO_MESSAGES_PER_SESSION = 200
+DEMO_META_CAP = 2000
+DEMO_META_PER_SESSION = 200
+
+
+def _prefix_upper(prefix: str) -> str:
+    """Exclusive upper bound for an indexed SQL prefix range ``col >= prefix AND col < upper``."""
+    return prefix[:-1] + chr(ord(prefix[-1]) + 1)
 
 
 def session_key(session: str | None, key: str) -> str:
@@ -85,11 +101,13 @@ class Store:
         """Create internal tables idempotently."""
         channels = ", ".join(f"{_identifier(c)} REAL" for c in ALL_COLUMNS)
         statements = [f"CREATE TABLE IF NOT EXISTS readings (ts INTEGER PRIMARY KEY, {channels})",
-            "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT '')",
             "CREATE TABLE IF NOT EXISTS entity_schema (name TEXT PRIMARY KEY, schema_json TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS actions (action_id TEXT PRIMARY KEY, status TEXT NOT NULL, assignee TEXT, note TEXT, updated_at TEXT NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS actions_updated_at ON actions(updated_at)",
             "CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, direction TEXT NOT NULL, phone TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, payload TEXT, created_at TEXT NOT NULL)",
             "CREATE INDEX IF NOT EXISTS messages_phone_id ON messages(phone, id)",
+            "CREATE INDEX IF NOT EXISTS messages_created_at ON messages(created_at)",
             "CREATE TABLE IF NOT EXISTS processed_messages (message_id TEXT PRIMARY KEY, seen_at TEXT NOT NULL)",
             # Plans are stored per visibility scope ("public" or one demo session).
             "CREATE TABLE IF NOT EXISTS plans (scope TEXT NOT NULL, plan_id TEXT NOT NULL, day TEXT NOT NULL, revision TEXT NOT NULL, "
@@ -108,6 +126,9 @@ class Store:
                 self._conn.execute("ALTER TABLE processed_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'done'")
             if "computed_at" not in {row[1] for row in self._conn.execute("PRAGMA table_info(plans)")}:
                 self._conn.execute("ALTER TABLE plans ADD COLUMN computed_at TEXT NOT NULL DEFAULT ''")
+            if "updated_at" not in {row[1] for row in self._conn.execute("PRAGMA table_info(meta)")}:
+                self._conn.execute("ALTER TABLE meta ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
+            self._conn.execute("CREATE INDEX IF NOT EXISTS meta_updated_at ON meta(updated_at)")
 
     def write_readings(self, df: pd.DataFrame) -> int:
         """Bulk upsert a wide frame; require aware, whole-second timestamps."""
@@ -234,11 +255,102 @@ class Store:
             frame.index = pd.Index(index["values"], dtype=index["dtype"], name=index["name"])
         return frame
 
-    def set_meta(self, key: str, value) -> None:
-        """Upsert a JSON metadata value."""
-        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
+    def _prune_demo_actions(self, now: pd.Timestamp, ttl_s: float, cap: int) -> None:
+        cutoff = (now - pd.Timedelta(seconds=ttl_s)).isoformat()
+        self._conn.execute("DELETE FROM actions WHERE action_id >= ? AND action_id < ? AND updated_at < ?",
+                           (DEMO_PREFIX, DEMO_UPPER, cutoff))
+        count = self._conn.execute("SELECT COUNT(*) FROM actions WHERE action_id >= ? AND action_id < ?",
+                                   (DEMO_PREFIX, DEMO_UPPER)).fetchone()[0]
+        if count > cap:
+            self._conn.execute(
+                "DELETE FROM actions WHERE action_id IN ("
+                "SELECT action_id FROM actions WHERE action_id >= ? AND action_id < ? "
+                "ORDER BY updated_at DESC, action_id DESC LIMIT -1 OFFSET ?)",
+                (DEMO_PREFIX, DEMO_UPPER, cap),
+            )
+
+    def _prune_demo_messages(self, now: pd.Timestamp, ttl_s: float, cap: int,
+                             phone: str | None = None,
+                             per_phone_cap: int = DEMO_MESSAGES_PER_PHONE,
+                             per_session_cap: int = DEMO_MESSAGES_PER_SESSION) -> None:
+        cutoff = (now - pd.Timedelta(seconds=ttl_s)).isoformat()
+        self._conn.execute("DELETE FROM messages WHERE phone >= ? AND phone < ? AND created_at < ?",
+                           (DEMO_PREFIX, DEMO_UPPER, cutoff))
+        if phone and phone.startswith(DEMO_PREFIX):
+            pcount = self._conn.execute("SELECT COUNT(*) FROM messages WHERE phone=?", (phone,)).fetchone()[0]
+            if pcount > per_phone_cap:
+                self._conn.execute(
+                    "DELETE FROM messages WHERE id IN ("
+                    "SELECT id FROM messages WHERE phone=? ORDER BY id DESC LIMIT -1 OFFSET ?)",
+                    (phone, per_phone_cap),
+                )
+            if "|" in phone:
+                sprefix = phone.split("|", 1)[0] + "|"
+                supper = _prefix_upper(sprefix)
+                scount = self._conn.execute("SELECT COUNT(*) FROM messages WHERE phone >= ? AND phone < ?",
+                                            (sprefix, supper)).fetchone()[0]
+                if scount > per_session_cap:
+                    self._conn.execute(
+                        "DELETE FROM messages WHERE id IN ("
+                        "SELECT id FROM messages WHERE phone >= ? AND phone < ? ORDER BY id DESC LIMIT -1 OFFSET ?)",
+                        (sprefix, supper, per_session_cap),
+                    )
+        count = self._conn.execute("SELECT COUNT(*) FROM messages WHERE phone >= ? AND phone < ?",
+                                   (DEMO_PREFIX, DEMO_UPPER)).fetchone()[0]
+        if count > cap:
+            self._conn.execute(
+                "DELETE FROM messages WHERE id IN ("
+                "SELECT id FROM messages WHERE phone >= ? AND phone < ? "
+                "ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET ?)",
+                (DEMO_PREFIX, DEMO_UPPER, cap),
+            )
+
+    def _prune_demo_meta(self, now: pd.Timestamp, ttl_s: float, cap: int,
+                         key: str | None = None,
+                         per_session_cap: int = DEMO_META_PER_SESSION) -> None:
+        cutoff = (now - pd.Timedelta(seconds=ttl_s)).isoformat()
+        self._conn.execute("DELETE FROM meta WHERE key >= ? AND key < ? AND updated_at != '' AND updated_at < ?",
+                           (DEMO_PREFIX, DEMO_UPPER, cutoff))
+        if key and key.startswith(DEMO_PREFIX) and "|" in key:
+            sprefix = key.split("|", 1)[0] + "|"
+            supper = _prefix_upper(sprefix)
+            scount = self._conn.execute("SELECT COUNT(*) FROM meta WHERE key >= ? AND key < ?",
+                                        (sprefix, supper)).fetchone()[0]
+            if scount > per_session_cap:
+                self._conn.execute(
+                    "DELETE FROM meta WHERE key IN ("
+                    "SELECT key FROM meta WHERE key >= ? AND key < ? ORDER BY updated_at DESC, key DESC LIMIT -1 OFFSET ?)",
+                    (sprefix, supper, per_session_cap),
+                )
+        count = self._conn.execute("SELECT COUNT(*) FROM meta WHERE key >= ? AND key < ?",
+                                   (DEMO_PREFIX, DEMO_UPPER)).fetchone()[0]
+        if count > cap:
+            self._conn.execute(
+                "DELETE FROM meta WHERE key IN ("
+                "SELECT key FROM meta WHERE key >= ? AND key < ? "
+                "ORDER BY updated_at DESC, key DESC LIMIT -1 OFFSET ?)",
+                (DEMO_PREFIX, DEMO_UPPER, cap),
+            )
+
+    def prune_demo(self, ttl_s: float = DEMO_TTL_S, action_cap: int = DEMO_ACTION_CAP,
+                   message_cap: int = DEMO_MESSAGE_CAP, meta_cap: int = DEMO_META_CAP) -> None:
+        """Expire old public-demo rows (wall-clock age) and enforce row limits across demo tables."""
+        now = pd.Timestamp.now(tz="UTC")
         with self._lock, self._conn:
-            self._conn.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, encoded))
+            self._prune_demo_actions(now, ttl_s, action_cap)
+            self._prune_demo_messages(now, ttl_s, message_cap)
+            self._prune_demo_meta(now, ttl_s, meta_cap)
+
+    def set_meta(self, key: str, value, *, ttl_s: float = DEMO_TTL_S, cap: int = DEMO_META_CAP,
+                 per_session_cap: int = DEMO_META_PER_SESSION) -> None:
+        """Upsert a JSON metadata value; demo session bot state stays age- and row-bounded."""
+        encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
+        now = pd.Timestamp.now(tz="UTC")
+        with self._lock, self._conn:
+            self._conn.execute("INSERT OR REPLACE INTO meta (key, value, updated_at) VALUES (?, ?, ?)",
+                               (key, encoded, now.isoformat()))
+            if key.startswith(DEMO_PREFIX):
+                self._prune_demo_meta(now, ttl_s, cap, key=key, per_session_cap=per_session_cap)
 
     def get_meta(self, key: str, default=None):
         with self._lock:
@@ -246,30 +358,39 @@ class Store:
         return json.loads(row[0]) if row else default
 
     def upsert_action(self, action_id: str, status: str, assignee: str | None = None,
-                      note: str | None = None, session: str | None = None) -> None:
+                      note: str | None = None, session: str | None = None, *,
+                      ttl_s: float = DEMO_TTL_S, cap: int = DEMO_ACTION_CAP) -> None:
         """Update workflow state; omitted assignee/note preserve previous values.
 
         With ``session`` the state is stored under ``"{session}|{action_id}"``.
+        Demo sessions (``demo-*``) are pruned by wall-clock age and row cap.
         """
         if status not in ACTION_STATUSES:
             raise ValueError(f"Invalid action status: {status}")
         key = session_key(session, action_id)
+        now = pd.Timestamp.now(tz="UTC")
         with self._lock, self._conn:
             self._conn.execute("""INSERT INTO actions VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT(action_id) DO UPDATE SET status=excluded.status,
                 assignee=COALESCE(excluded.assignee, actions.assignee),
                 note=COALESCE(excluded.note, actions.note), updated_at=excluded.updated_at""",
-                (key, status, assignee, note, pd.Timestamp.now(tz="UTC").isoformat()))
+                (key, status, assignee, note, now.isoformat()))
+            if key.startswith(DEMO_PREFIX):
+                self._prune_demo_actions(now, ttl_s, cap)
 
     def action_states(self, session: str | None = None) -> dict[str, dict]:
-        """All states (raw keys), or one session's states keyed by action id."""
+        """All states (raw keys), or one session's states filtered in SQL via the PK index."""
         with self._lock:
-            rows = self._conn.execute("SELECT action_id, status, assignee, note, updated_at FROM actions ORDER BY action_id").fetchall()
-        states = {row[0]: dict(zip(("status", "assignee", "note", "updated_at"), row[1:])) for row in rows}
-        if session is None:
-            return states
-        prefix = session_key(session, "")
-        return {k[len(prefix):]: v for k, v in states.items() if k.startswith(prefix)}
+            if session is None:
+                rows = self._conn.execute("SELECT action_id, status, assignee, note, updated_at FROM actions ORDER BY action_id").fetchall()
+                return {row[0]: dict(zip(("status", "assignee", "note", "updated_at"), row[1:])) for row in rows}
+            prefix = session_key(session, "")
+            upper = _prefix_upper(prefix)
+            rows = self._conn.execute(
+                "SELECT action_id, status, assignee, note, updated_at FROM actions WHERE action_id >= ? AND action_id < ? ORDER BY action_id",
+                (prefix, upper),
+            ).fetchall()
+        return {row[0][len(prefix):]: dict(zip(("status", "assignee", "note", "updated_at"), row[1:])) for row in rows}
 
     def claim_message_id(self, message_id: str, stale_after_s: float = MESSAGE_CLAIM_STALE_S) -> bool:
         """Claim a provider message ID for processing; False when it is done or in progress.
@@ -376,20 +497,28 @@ class Store:
     def reset_session(self, session: str) -> None:
         """Delete one session's action states, messages, bot memory, plans and approvals."""
         prefix = session_key(session, "")
-        n = len(prefix)
+        upper = _prefix_upper(prefix)
         with self._lock, self._conn:
-            self._conn.execute("DELETE FROM actions WHERE substr(action_id, 1, ?) = ?", (n, prefix))
-            self._conn.execute("DELETE FROM messages WHERE substr(phone, 1, ?) = ?", (n, prefix))
-            self._conn.execute("DELETE FROM meta WHERE substr(key, 1, ?) = ?", (n, prefix))
+            self._conn.execute("DELETE FROM actions WHERE action_id >= ? AND action_id < ?", (prefix, upper))
+            self._conn.execute("DELETE FROM messages WHERE phone >= ? AND phone < ?", (prefix, upper))
+            self._conn.execute("DELETE FROM meta WHERE key >= ? AND key < ?", (prefix, upper))
             self._conn.execute("DELETE FROM plans WHERE scope = ?", (session,))
             self._conn.execute("DELETE FROM plan_approvals WHERE scope = ?", (session,))
 
     def log_message(self, direction: str, phone: str, lang: str, text: str,
-                    payload: dict | None = None) -> int:
+                    payload: dict | None = None, *, ttl_s: float = DEMO_TTL_S,
+                    cap: int = DEMO_MESSAGE_CAP,
+                    per_phone_cap: int = DEMO_MESSAGES_PER_PHONE,
+                    per_session_cap: int = DEMO_MESSAGES_PER_SESSION) -> int:
+        now = pd.Timestamp.now(tz="UTC")
         with self._lock, self._conn:
             cursor = self._conn.execute("INSERT INTO messages(direction, phone, lang, text, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                (direction, phone, lang, text, json.dumps(payload, ensure_ascii=False), pd.Timestamp.now(tz="UTC").isoformat()))
-            return int(cursor.lastrowid)
+                (direction, phone, lang, text, json.dumps(payload, ensure_ascii=False), now.isoformat()))
+            rowid = int(cursor.lastrowid)
+            if phone.startswith(DEMO_PREFIX):
+                self._prune_demo_messages(now, ttl_s, cap, phone=phone,
+                                          per_phone_cap=per_phone_cap, per_session_cap=per_session_cap)
+            return rowid
 
     def messages(self, phone: str | None = None, limit: int = 100) -> list[dict]:
         """Most recent messages first, optionally restricted to one phone."""

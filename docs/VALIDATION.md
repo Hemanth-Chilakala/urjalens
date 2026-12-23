@@ -5,11 +5,11 @@
 | Field | Value |
 | --- | --- |
 | Demo clock | 2026-11-28 20:05 IST (mode `frozen`, DEMO_AT `2026-11-28T20:05:00+05:30`) |
-| Data revision | `reec46b4ffb0e7f4` |
+| Data revision | `r502ded340c05e57` |
 | App version | 0.2.0 |
-| Git commit | `5f69a02` + uncommitted changes on `prototype-round` |
+| Git commit | `unknown` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-2d0de84f27be517e2cbfee91` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-37d8d055b30e18abd3381a15` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -18,9 +18,9 @@ Provenance labels: **measured** (real meter data), **simulated** (digital twin),
 
 | Quantity | Value | Basis |
 | --- | --- | --- |
-| Avoided electricity on the twin | 17,546 kWh over 16 usable reporting days (8.7% of the adjusted baseline) | 90% regression-only range 17,007–18,086 kWh (±540 kWh, ±3.1%); simulated |
+| Avoided electricity on the twin | 17,546 kWh over 16 usable reporting days (8.7% of the adjusted baseline) | Counts 12 of 25 production days and 4 of 4 idle days (25.0% idle vs 13.8% in the reporting period). On production days alone: 5.9%. 90% regression-only range 17,007–18,086 kWh (±540 kWh, ±3.1%); simulated |
 | Value of that electricity | ₹1,44,361 over 16 usable days | each day's TN energy rate; no rupee band; simulated |
-| 30-day equivalent (run-rate) | ₹2,70,676 per 30 days; ₹32.9 lakh/yr | per usable day × 30; annualised × 365/30 |
+| 30-day equivalent (run-rate) | ₹2,70,676 per 30 days; ₹31.8 lakh/yr | per usable day × 30 (unweighted); annualised: Calendar-weighted: 300 production + 65 idle days/yr (17.8% idle, plant calendar mix) |
 | Conservative sensitivity | ₹1,44,361 per month (-47%) | excluded days earn nothing |
 | Site specific energy | 1,385 kWh/t good (5.7% better) | All 12 eligible reporting production days vs 33 baseline (1,469 kWh/t, ratio of sums). Last 7 full production days: 1,383 kWh/t (5.9% better). |
 | Lead heat | Heat 20261128-02: hold 36 min vs 7 min practice; 924 kWh, 625 kWh/t vs FG260 practice target 600; Rs 455 of holding excess on this heat, about Rs 2,367/month for the cause if it recurs. | In this scenario the twin injected a mould delay; the supervisor checks the cause. |
@@ -99,17 +99,18 @@ Whole-facility daily regression in the style of IPMVP Option C. Baseline 2026-08
 | R² / training CV(RMSE) / NMBE | 0.9999 / 0.43% / -0.00% |
 | Chronological holdout on the baseline | out-of-sample CV 0.57%, bias 0.04% (32 train / 10 test days) |
 | Usable reporting days | 16 |
-| Avoided electricity | 17,546 kWh (8.69% of the adjusted baseline) |
+| Avoided electricity | 17,546 kWh (8.69% of the adjusted baseline); production days only 5.86% (11,455 kWh, ₹95,530) |
 | 90% regression-only band (kWh only) | ±540 kWh (±3.07%); range 17,007–18,086 kWh |
 | Data-quality exclusions | 39 days excluded by meter or heat-data checks (13 in reporting) — by phase baseline 18, adoption 8, reporting 13; by reason heat_log_gap 37, meter_coverage 2 |
 
-**Money basis (R2-D6).** Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. Run-rate: that value per usable day x 30 (the 30-day equivalent); it is used for annualisation (x 365/30), the savings ladder and the Pro and Zero cash flows. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). The 90% band applies to avoided kWh only.
+**Money basis (R2-D6).** Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. Run-rate: that value per usable day x 30 (unweighted 30-day equivalent of the retained sample). Annualised: mean avoided value per retained production day and per retained idle day, weighted by the plant calendar (production and idle days per year) instead of the retained sample mix. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). The 90% band applies to avoided kWh only.
 
 | Quantity | ₹ | kWh | Definition |
 | --- | --- | --- | --- |
 | Measured | ₹1,44,361 | 17,546 | Rs 144,361 over 16 usable reporting days |
 | 30-day equivalent (run-rate) | ₹2,70,676 | 32,900 | Rs 144,361 / 16 usable days x 30 = Rs 270,676 |
-| Annualised | ₹32,93,225 | 400,277 | 30-day equivalent x 365/30 |
+| Annualised (calendar-weighted) | ₹31,81,750 | 385,357 | Calendar-weighted: 300 production + 65 idle days/yr (17.8% idle, plant calendar mix) |
+| Annualised (unweighted sample) | ₹32,93,225 | 400,277 | Unweighted 30-day equivalent x 365/30 |
 | Conservative sensitivity, per month | ₹1,44,361 | — | Conservative sensitivity: excluded days earn nothing (the 16-day sum treated as a month) |
 | Conservative sensitivity, annualised | ₹17,56,386 | — | -46.7% against the run-rate |
 
@@ -130,18 +131,18 @@ Production-adjusted on the twin, with the same assumed yield. Rule for the last 
 | Date | Reason | Unresolved min | Missing heats | Action |
 | --- | --- | --- | --- | --- |
 | 2026-11-26 | 37 unresolved incomer minutes after short-gap interpolation | 37 | — | 37 incomer minutes missing on 26 Nov; this day cannot be counted until a cumulative register reconciles it. |
-| 2026-11-25 | 1 of 12 heats has no accepted weight | 0 | 20261125-02 (07:19) | 1 heat on 25 Nov has no weight (20261125-02). Enter its real weight in the plant log for 25 Nov. This demo does not save entries. |
+| 2026-11-25 | 1 of 12 heats has no accepted weight | 0 | 20261125-02 (07:19) | 12 heat signatures detected on 25 Nov vs 11 log entries (20261125-02). Check the signatures against the pour log first before entering any weight. |
 | 2026-11-24 | 1 of 10 heats has no accepted weight | 0 | 20261124-10 (17:26) | 1 heat on 24 Nov has no weight (20261124-10). Enter its real weight in the plant log for 24 Nov. This demo does not save entries. |
-| 2026-11-23 | 1 of 13 heats has no accepted weight | 0 | 20261123-04 (09:37) | 1 heat on 23 Nov has no weight (20261123-04). Enter its real weight in the plant log for 23 Nov. This demo does not save entries. |
-| 2026-11-21 | 1 of 12 heats has no accepted weight | 0 | 20261121-05 (11:08) | 1 heat on 21 Nov has no weight (20261121-05). Enter its real weight in the plant log for 21 Nov. This demo does not save entries. |
-| 2026-11-16 | 2 of 13 heats have no accepted weight | 0 | 20261116-02 (07:19), 20261116-12 (19:50) | 2 heats on 16 Nov have no weight (20261116-02, 20261116-12). Enter their real weights in the plant log for 16 Nov. This demo does not save entries. |
-| 2026-11-10 | 1 of 12 heats has no accepted weight | 0 | 20261110-08 (14:53) | 1 heat on 10 Nov has no weight (20261110-08). Enter its real weight in the plant log for 10 Nov. This demo does not save entries. |
-| 2026-11-09 | 1 of 14 heats has no accepted weight | 0 | 20261109-07 (13:14) | 1 heat on 9 Nov has no weight (20261109-07). Enter its real weight in the plant log for 9 Nov. This demo does not save entries. |
-| 2026-11-07 | 3 of 12 heats have no accepted weight | 0 | 20261107-01 (06:00), 20261107-07 (13:37), 20261107-11 (18:38) | 3 heats on 7 Nov have no weight (20261107-01, 20261107-07, 20261107-11). Enter their real weights in the plant log for 7 Nov. This demo does not save entries. |
+| 2026-11-23 | 1 of 13 heats has no accepted weight | 0 | 20261123-04 (09:37) | 13 heat signatures detected on 23 Nov vs 12 log entries (20261123-04). Check the signatures against the pour log first before entering any weight. |
+| 2026-11-21 | 1 of 12 heats has no accepted weight | 0 | 20261121-05 (11:08) | 12 heat signatures detected on 21 Nov vs 11 log entries (20261121-05). Check the signatures against the pour log first before entering any weight. |
+| 2026-11-16 | 2 of 13 heats have no accepted weight | 0 | 20261116-02 (07:19), 20261116-12 (19:50) | 13 heat signatures detected on 16 Nov vs 12 log entries (20261116-02, 20261116-12). Check the two signatures against the pour log first before entering any weight. |
+| 2026-11-10 | 1 of 12 heats has no accepted weight | 0 | 20261110-08 (14:53) | 12 heat signatures detected on 10 Nov vs 11 log entries (20261110-08). Check the signatures against the pour log first before entering any weight. |
+| 2026-11-09 | 1 of 14 heats has no accepted weight | 0 | 20261109-07 (13:14) | On 9 Nov: 14 detected heat signatures vs 13 pour-log entries; 20261109-08 shows 83 kWh/t (implausibly low). Check the two signatures (20261109-07, 20261109-08) against the pour log before entering any weight. |
+| 2026-11-07 | 3 of 12 heats have no accepted weight | 0 | 20261107-01 (06:00), 20261107-07 (13:37), 20261107-11 (18:38) | 12 heat signatures detected on 7 Nov vs 10 log entries (20261107-01, 20261107-07, 20261107-11). Check the signatures against the pour log first before entering any weight. |
 | 2026-11-04 | 1 of 11 heats has no accepted weight | 0 | 20261104-06 (12:20) | 1 heat on 4 Nov has no weight (20261104-06). Enter its real weight in the plant log for 4 Nov. This demo does not save entries. |
-| 2026-11-02 | 1 of 12 heats has no accepted weight | 0 | 20261102-03 (08:39) | 1 heat on 2 Nov has no weight (20261102-03). Enter its real weight in the plant log for 2 Nov. This demo does not save entries. |
-| 2026-10-31 | 1 of 12 heats has no accepted weight | 0 | 20261031-12 (19:54) | 1 heat on 31 Oct has no weight (20261031-12). Enter its real weight in the plant log for 31 Oct. This demo does not save entries. |
-| 2026-10-30 | 1 of 13 heats has no accepted weight | 0 | 20261030-05 (10:52) | 1 heat on 30 Oct has no weight (20261030-05). Enter its real weight in the plant log for 30 Oct. This demo does not save entries. |
+| 2026-11-02 | 1 of 12 heats has no accepted weight | 0 | 20261102-03 (08:39) | 12 heat signatures detected on 2 Nov vs 11 log entries (20261102-03). Check the signatures against the pour log first before entering any weight. |
+| 2026-10-31 | 1 of 12 heats has no accepted weight | 0 | 20261031-12 (19:54) | 12 heat signatures detected on 31 Oct vs 11 log entries (20261031-12). Check the signatures against the pour log first before entering any weight. |
+| 2026-10-30 | 1 of 13 heats has no accepted weight | 0 | 20261030-05 (10:52) | 13 heat signatures detected on 30 Oct vs 12 log entries (20261030-05). Check the signatures against the pour log first before entering any weight. |
 
 The count of left-out days changed from the 19 Dec 2026 figures because the simulated heat log was drawn again, not because detection got worse. The rule for leaving a day out did not change.
 
@@ -177,8 +178,8 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 672 ms |
-| Plan id | `a938f7ac99b7feff` (expires 2026-11-30T06:00:00+05:30) |
+| Solver status / time | optimal / 663 ms |
+| Plan id | `da7f6e002323992e` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
 | Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.64 heat-equivalents of 905.3 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
@@ -235,7 +236,7 @@ TN measures (sequential attribution):
 | Switch off idle loads after shift | 127,286 | ₹9.55 lakh | Stops the compressor idling at 25.1 kW overnight and on 65 idle days and cuts off-shift lighting from 12 to 5 kW. |
 | Compressed-air leak index + repair | 60,952 | ₹5.14 lakh | Repairing the leaks an inspection finds cuts leakage from an assumed 30% to 10% of compressor load (17.1 to 4.4 kW over 16 h x 300 production days); the alert only asks for the inspection and saves nothing itself. |
 | Cooling-pump interlock + VFD | 135,000 | ₹10.47 lakh | Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only. |
-| Furnace holding-time & lid alerts | 58,320 | ₹4.92 lakh | 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). |
+| Furnace holding-time & lid alerts | 58,320 | ₹4.92 lakh | gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss): 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). The slot shape keeps total heat energy but approximates the ToD price. |
 | ToD-aware heat scheduling | 5,400 | ₹3.62 lakh | Moves heats out of peak tariff hours (+25%, 06-10 and 18-22) under mould, buffer and demand limits using the live MILP scheduler, including the cooling window that shifts with the plan. |
 | Power-factor (APFC) tuning | 0 | ₹0.00 lakh | Raises PF from 0.950 to 0.985, which saves Rs 0 on the kWh bill while PF stays at or above 0.90 (still lowers kVA and losses). |
 
@@ -249,7 +250,7 @@ TN measures (sequential attribution):
 | Closed-lid turnaround (5.4 → 3.4 kWh/t) | 3.00 kWh | 2.00 kWh/t | 10,800 kWh |
 | **Total furnace reduction** | **16.27 kWh** | **10.85 kWh/t** | **58,578 kWh** |
 
-Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid.
+Gross shorter-hold scenario assuming removed hold time becomes no extra empty wait (no extra standby or lining loss). Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid. In the annual pricing profile the slot shape keeps total heat energy but approximates the ToD price.
 
 Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):
 
@@ -289,7 +290,7 @@ Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):
 | All-in, conservative scenario | ₹32,00,000 | 15.0 months |
 | Zero plan principal (kit + savings bundle) | ₹15,00,000 | — |
 
-**Annual payback scenarios** (Derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed. Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.)
+**Annual payback scenarios** (Gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss), derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed. The slot shape keeps total heat energy but approximates the ToD price. Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.)
 
 | Scenario | Gross ₹/yr | Net after SaaS ₹/yr | All-in (₹32 lakh) | Kit + bundle (₹15 lakh) |
 | --- | --- | --- | --- | --- |
@@ -304,7 +305,7 @@ The savings ladder (each rung answers a different question; they are not added):
 | Legacy Round-1 reproduction (illustrative kVAh tariff) | ₹83.10 lakh | ₹62.95 lakh | — | Legacy Round-1 annual model, kept for reproducibility: kVAh billing, solar 09-17 x0.90, peak 18-22 x1.20, Rs 600/kVA on recorded MD, 0.72 t/MWh. Low = conservative scenario. |
 | Middle estimate (Monte Carlo P50, range P10-P90) | ₹29.81 lakh | ₹27.78 lakh | ₹31.73 lakh | 5,000 of 5,000 assumed draws on the TN annual model; P50 shown with P10 and P90. Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%. |
 | If every fix is kept up | ₹33.71 lakh | ₹26.25 lakh | — | Same annual model on TNERC HT Tariff I (T.O. 7 of 2026): kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario. |
-| Estimated on twin, annualised (30-day equivalent x 365/30) | ₹32.93 lakh | ₹17.56 lakh | — | Whole-facility regression on 16 usable twin reporting days: Rs 144,361 over 16 usable reporting days; 30-day equivalent Rs 270,676 x 365/30. Low = excluded days earn nothing (16-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only. |
+| Estimated on twin, annualised (calendar-weighted) | ₹31.82 lakh | ₹17.56 lakh | — | Whole-facility regression on 16 usable twin reporting days: Rs 144,361 over 16 usable reporting days. Counts 12 of 25 production days and 4 of 4 idle days (25.0% idle vs 13.8% in the reporting period). On production days alone: 5.9%. Calendar-weighted: 300 production + 65 idle days/yr (17.8% idle, plant calendar mix). Low = excluded days earn nothing (16-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only. |
 
 Monte Carlo: 5,000 of 5,000 assumed draws; P10 / P50 / P90 ₹27.78 lakh / ₹29.81 lakh / ₹31.73 lakh; all-in payback P50 13.2 months; P(payback < 12 months) 1.8%. Independent triangular draws over the stated input ranges on the annual model; percentiles describe those assumptions, not a confidence interval. PF tuning, scheduling and switch-off/interlock are treated as adopted in every draw. Heat plans are solved on bucketed inputs (SEC 5 kWh/t, peak multiplier 0.05) and priced at each draw's exact values; payback is all-in (kit + savings bundle + compliance). Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%.
 
@@ -355,12 +356,12 @@ Rooftop notes: No network charge on self-consumed rooftop solar (Madras HC struc
 
 ## 10. Carbon worksheets (simulated)
 
-Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `reec46b4ffb0e7f4`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=reec46b4ffb0e7f4`).
+Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `r502ded340c05e57`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r502ded340c05e57`).
 
 | Product | CN | Heats | Good t | kWh / t good | CBAM embedded | Other upstream | Electricity | Total | Passport id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 108 | 101.9 | 1,429 | 1.017 | 0.190 | 0.965 | 2.172 | `13eb7278a072` |
-| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 185 | 174.4 | 1,384 | 0.335 | 0.127 | 0.934 | 1.396 | `7ac267bf84c4` |
+| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 108 | 101.9 | 1,429 | 1.017 | 0.190 | 0.965 | 2.172 | `4a2516eba7ad` |
+| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 185 | 174.4 | 1,384 | 0.335 | 0.127 | 0.934 | 1.396 | `876887be75a5` |
 
 | Product | Charge mix (assumption) | Pig-iron lever | EU default (CN) | With 2026 mark-up | Default / worksheet |
 | --- | --- | --- | --- | --- | --- |
