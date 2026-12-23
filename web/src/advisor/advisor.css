@@ -207,6 +207,20 @@
   overflow-wrap: anywhere;
 }
 
+.adv-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 13px;
+  color: #465048;
+}
+
+.adv-reading strong {
+  color: #16392c;
+  font-weight: 650;
+}
+
 .adv-classifier-meta {
   display: inline-flex;
   flex-wrap: wrap;

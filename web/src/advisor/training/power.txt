@@ -1,0 +1,453 @@
+[tariff en]
+what is the electricity rate
+price per unit of power
+how much is one unit
+what tariff are we on
+cost of electricity per kwh
+explain our tariff
+what rate do we pay for power
+tariff details
+time of day tariff rates
+what is the peak rate and the normal rate
+how much extra is charged in the peak
+unit rate in the night
+rupees per unit
+what does a unit cost at different times
+how much cheaper is night power
+is power priced differently during the day
+how does the tariff work
+what are the slab rates
+what discount do we get at night
+energy charge per unit
+electricity price today per unit
+ht tariff rate
+what is the per unit cost
+how is electricity priced here
+peak surcharge percentage
+rate card for electricity
+what do we pay per kwh in the peak
+difference between peak and off peak rate
+how is our power charged
+show the tariff
+what is the state tariff for industry
+what share of our power is used in the peak
+how much of our electricity is used at peak time
+[tariff tg]
+oru unit evlo
+unit rate enna
+current rate evlo per unit
+tariff enna namaku
+peak la unit evlo
+night la unit evlo kammi
+eb rate epdi
+unit ku evlo kaasu
+peak rate normal rate difference enna
+tariff pathi sollu
+evlo percent peak la extra
+[tariff hi]
+ek unit ka rate kya hai
+bijli ka rate kitna hai
+per unit kitna lagta hai
+raat ko unit kitne ki hai
+peak mein kitna extra lagta hai
+humara tariff kya hai
+bijli kitne rupaye unit hai
+tariff samjhao
+peak aur normal rate mein kitna fark hai
+din aur raat ka rate batao
+[tariff ta]
+ஒரு யூனிட் விலை என்ன
+யூனிட்டுக்கு எவ்வளவு கட்டணம்
+மின்சார விலை எவ்வளவு
+பீக் நேரத்தில் யூனிட் விலை எவ்வளவு
+இரவில் எவ்வளவு சலுகை
+எங்கள் டாரிஃப் என்ன
+நேரத்துக்கு நேரம் கட்டணம் மாறுமா
+மின் கட்டண விகிதம் என்ன
+பீக்கில் எத்தனை சதவீதம் கூடுதல்
+[peak_hours en]
+when is power most expensive
+what are the peak timings
+which part of the day costs the most
+what time does the peak start
+when does the peak end
+which hours have the highest rate
+what hours should we stay away from
+when should we not run the furnace
+expensive hours of the day
+peak time today
+when does electricity cost more
+worst time to use power
+at what time is the current costly
+hours to avoid
+is there an evening peak
+when is the high tariff period
+which hours are bad for melting
+when should we keep the load low
+tell me the peak slots
+what time should we stop melting to save money
+costly time slots
+when not to melt
+why is evening power dearer
+why do we pay more in the evening
+why are some hours more expensive
+from when to when is the peak
+is morning a peak time
+which time band is the dearest
+when do rates go up
+is there a time when we should switch things down
+time window with extra charge
+[peak_hours tg]
+peak hours eppo
+endha neram current romba costly
+eppo current rate jaasthi
+peak neram enna
+endha nerathula furnace oda kudadhu
+eppo melt panna koodathu
+enna time la rate yerum
+evening peak eppo aarambikum
+eppo peak mudiyum
+endha time avoid pannanum
+yen evening la rate adhigam
+costly neram edhu
+[peak_hours hi]
+peak time kab hota hai
+bijli sabse mehngi kab hoti hai
+kis time bijli mehngi hai
+peak kab shuru hota hai
+peak kab khatam hota hai
+kaun se ghante mein furnace nahi chalana chahiye
+kab melting nahi karni chahiye
+shaam ko bijli mehngi kyu hai
+kis samay se bachna chahiye
+mehnge ghante kaun se hain
+rate kab badhta hai
+[peak_hours ta]
+பீக் நேரம் எது
+எந்த நேரத்தில் மின்சாரம் விலை அதிகம்
+பீக் எப்போது தொடங்கும்
+பீக் நேரம் எப்போது முடியும்
+எந்த நேரத்தைத் தவிர்க்க வேண்டும்
+எப்போது உருக்கக் கூடாது
+மாலையில் கட்டணம் ஏன் அதிகம்
+அதிக கட்டணம் உள்ள நேரம் எது
+எந்த மணிகளில் மின்சாரம் விலை உயர்வு
+[cheap_hours en]
+when is electricity cheapest
+what are the off peak hours
+when is the rate lowest
+which hours cost the least
+cheap time slots
+what time does the night rate begin
+when is the discount period
+best time to use electricity
+when does power get cheaper
+low tariff hours
+at what time is current cheap
+when can i run machines at the lowest cost
+is night power cheaper
+how late is the cheap rate valid
+night tariff timing
+which time of day saves money on power
+when does the cheap power end
+economical hours
+when should we shift load to
+is electricity cheaper after midnight
+lowest cost hours
+what hours give a rebate
+when is the best rate
+least expensive time for power
+when is the tariff low
+off peak timings please
+does power cost less at night
+from what time is it cheap
+cheap electricity window
+[cheap_hours tg]
+eppo current cheap
+endha neram rate kammi
+night la current cheap ah
+kammi rate eppo aarambikum
+off peak eppo
+current kammi velai la eppo kedaikum
+endha time la use panna kaasu kammi
+iravu rebate evlo mani la irundhu
+cheap time enna
+eppo load ah potta selavu kuraiyum
+rate kuraiyura neram edhu
+[cheap_hours hi]
+bijli sasti kab hoti hai
+sabse sasta time kaun sa hai
+kab rate kam hota hai
+raat ko bijli sasti hai kya
+off peak kab hai
+kis samay bijli ka daam kam hai
+sasti bijli kitne baje se
+kab chalane se paisa bachega
+raat ki chhoot kab se kab tak
+kam rate wale ghante
+[cheap_hours ta]
+மின்சாரம் எப்போது மலிவு
+எந்த நேரத்தில் கட்டணம் குறைவு
+இரவு சலுகை எப்போது தொடங்கும்
+குறைந்த கட்டண நேரம் எது
+இரவில் மின்சாரம் மலிவா
+மலிவான மணிகள் எவை
+எப்போது பயன்படுத்தினால் செலவு குறையும்
+சலுகை நேரம் எப்போது முடியும்
+குறைந்த விலை மின்சாரம் எப்போது கிடைக்கும்
+[melt_when en]
+when should we melt
+best time to run the furnace
+what is the ideal time for melting
+at what time should heats be done
+when is it best to start a melt
+good hours for melting
+when to fire the furnace
+recommended melting hours
+when is melting cheapest
+which hours are best for heats
+what time is good for running heats
+when should i schedule melting
+when do i switch on the furnace to save money
+right time to melt
+suggest a time for melting
+how should we time our heats
+when would you melt
+optimal time window for the furnace
+when can we melt without paying extra
+which slot is best for the next melt
+what is the cheapest time to melt iron
+should we shift melting to another time
+best hours for production
+which time suits the furnace
+advise me on melting time
+when to start heats to avoid the peak
+timing advice for furnace
+[melt_when tg]
+eppo melt pannalam
+furnace oda best time enna
+endha neram urukkuna nalladhu
+eppo furnace on panna selavu kammi
+heat podradhuku nalla neram edhu
+melting ku correct time enna
+endha time la melt panna cheap
+furnace eppo start pannanum
+urukka sariyana neram enna
+eppo heat pottal kaasu micham
+melting time suggest pannunga
+[melt_when hi]
+melting kab karni chahiye
+furnace chalane ka sahi time kya hai
+kab pighlana sasta padega
+heat kab lagayein
+melting ke liye accha samay
+furnace kab chalaye taaki paisa bache
+kis time melt karna best hai
+bhatti kab chalani chahiye
+sabse sasta melting time
+melting ka sahi waqt batao
+[melt_when ta]
+எப்போது உருக்குவது நல்லது
+ஃபர்னஸை எந்த நேரத்தில் இயக்க வேண்டும்
+உருக்க சரியான நேரம் எது
+எந்த நேரத்தில் உருக்கினால் செலவு குறையும்
+ஹீட் போட நல்ல நேரம் எது
+உருக்க மலிவான நேரம்
+ஃபர்னஸ் எப்போது தொடங்கலாம்
+எப்போது ஹீட் போட்டால் மிச்சமாகும்
+[melt_time en]
+can i melt at 6 pm
+is 9 am ok for a heat
+should we run the furnace at 8 pm
+what happens if i melt at 7 in the evening
+is it fine to start a heat at 10 am
+what is the rate at 3 pm
+how much does power cost at 9 pm
+can we melt now
+is this a good time to melt
+is now a good time for a heat
+shall i start the furnace now
+is it cheap right now
+what is the electricity price right now
+are we in peak now
+can we melt at night
+should we melt during the peak
+is it ok to melt in peak hours
+is night melting cheaper
+how much more does a heat cost in the peak
+extra cost of melting in the evening
+does melting at 5 pm cost more
+will a heat at 21:30 be expensive
+is 11 pm cheap
+is 6 am peak
+melt at midnight
+melting in peak hours costs how much
+is it better to melt at night
+is 2 pm good
+what if we ran the furnace at night
+are rates high at the moment
+can the furnace run at 4 am
+power cost at 18:00
+is it a bad idea to melt at 7 am
+[melt_time tg]
+7 mani ku melt pannalama
+ippo melt pannalama
+kaalaila 9 mani ku heat podalama
+night la melt panna cheap ah
+peak la melt panna evlo extra
+saayangaalam 6 mani ku furnace oda vidalama
+ippo rate evlo
+ippo peak ah
+night 10 mani ku rate enna
+rathiri urukkuna selavu kammiya
+peak nerathula heat podalama
+3 mani ku current rate evlo
+[melt_time hi]
+shaam 7 baje melt kar sakte hain
+abhi furnace chala sakte hain kya
+raat ko melting sasti padegi kya
+subah 8 baje heat lagana theek hai
+abhi rate kya chal raha hai
+peak mein melt karna kitna mehnga padega
+raat 11 baje bijli sasti hai kya
+kya abhi peak chal raha hai
+dopahar 2 baje melting theek hai
+6 baje furnace chalaun kya
+[melt_time ta]
+மாலை 6 மணிக்கு உருக்கலாமா
+இப்போது உருக்கலாமா
+இரவில் உருக்கினால் மலிவா
+காலை 9 மணிக்கு ஹீட் போடலாமா
+இப்போது மின்சார விலை என்ன
+பீக் நேரத்தில் உருக்கினால் எவ்வளவு கூடுதல்
+இரவு 10 மணிக்கு கட்டணம் என்ன
+இப்போது பீக் நேரமா
+மதியம் 3 மணிக்கு ஃபர்னஸ் ஓட்டலாமா
+[demand en]
+what is our contract demand
+did we go over our sanctioned load
+how close are we to the maximum demand
+how much kva is left
+what happens if we cross the limit
+penalty for exceeding contract demand
+what is maximum demand
+demand charge per kva
+how much spare capacity do we have
+have we breached the demand limit
+highest kva today
+how much would crossing the contract cost
+are we near the limit
+is there a risk of a demand penalty
+what is md
+can we add one more machine without crossing the limit
+why did the demand spike
+demand risk in rupees
+what is today's peak load in kva
+peak demand reading
+how do we avoid the demand penalty
+how many kva are we allowed
+will we be fined for a load spike
+what will the utility do if we draw too much
+load limit of the plant
+how far below the contract are we
+extra charge if the load goes above the sanctioned value
+is our contract demand enough
+sanctioned load vs actual
+what if everything starts together
+maximum load reached today
+fixed charge for demand
+do we have room for more load
+[demand tg]
+contract demand evlo
+md evlo pochu
+limit thaandina enna penalty
+load limit cross aacha
+innum evlo kva baaki iruku
+demand charge evlo
+kva limit evlo namaku
+sanctioned load mela pona enna aagum
+demand yen yeruchu
+limit ku evlo pakkathula irukom
+adhiga load potta fine varuma
+indru max kva evlo
+[demand hi]
+contract demand kitni hai
+humne limit cross ki kya
+demand limit se kitna kam hain
+load limit paar hui to kya penalty hai
+kva kitna bacha hai
+maximum demand aaj kitni gayi
+demand charge kitna lagta hai
+sanctioned load se upar gaye to kya hoga
+demand ka risk kitna hai
+load zyada hua to jurmana lagega kya
+[demand ta]
+கான்ட்ராக்ட் டிமாண்ட் எவ்வளவு
+டிமாண்ட் வரம்பைத் தாண்டினோமா
+வரம்பைத் தாண்டினால் அபராதம் எவ்வளவு
+இன்னும் எத்தனை kva மீதம்
+இன்றைய அதிகபட்ச டிமாண்ட் என்ன
+அதிக லோடு போட்டால் என்ன ஆகும்
+டிமாண்ட் ஏன் உயர்ந்தது
+அனுமதிக்கப்பட்ட மின்சுமை எவ்வளவு
+வரம்புக்கு எவ்வளவு அருகில் இருக்கிறோம்
+[pf en]
+what is our power factor
+is the power factor ok
+power factor penalty
+how do we improve power factor
+is the capacitor bank working
+pf today
+low power factor charge
+do we pay a penalty for bad pf
+what pf should we maintain
+is apfc panel working fine
+are we losing money on reactive power
+current pf value
+what happens if pf drops
+minimum power factor required
+is our pf good enough
+does the utility penalise low power factor
+power factor reading
+how is pf doing
+why is power factor important
+at what pf do we get charged
+are the capacitors healthy
+kvar compensation status
+any problem with power factor
+incentive for good power factor
+penalty below 0.9 pf
+is there a reactive energy charge
+what if power factor goes below the limit
+check power factor
+[pf tg]
+power factor evlo
+pf nalla iruka
+pf kammi aana enna penalty
+apfc panel sariya velai seiyudha
+capacitor sariya iruka
+pf evlo maintain pannanum
+power factor ku fine iruka
+pf problem iruka
+power factor epdi improve pannalam
+pf korancha enna aagum
+[pf hi]
+power factor kitna hai
+pf theek hai kya
+pf kam hua to penalty kitni
+capacitor bank sahi hai kya
+power factor kaise sudhare
+apfc kaam kar raha hai
+pf kitna rakhna chahiye
+power factor ka jurmana lagta hai kya
+pf ki halat kaisi hai
+low pf se kya nuksan
+[pf ta]
+பவர் ஃபேக்டர் எவ்வளவு
+பவர் ஃபேக்டர் சரியாக உள்ளதா
+பவர் ஃபேக்டர் குறைந்தால் அபராதமா
+கெபாசிட்டர் சரியாக இயங்குகிறதா
+பவர் ஃபேக்டரை எப்படி உயர்த்துவது
+பவர் ஃபேக்டர் எவ்வளவு இருக்க வேண்டும்
+இன்றைய பவர் ஃபேக்டர் என்ன
+பவர் ஃபேக்டர் பிரச்சினை உள்ளதா

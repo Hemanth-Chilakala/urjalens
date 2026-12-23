@@ -1,0 +1,547 @@
+[bill_why en]
+why am i paying so much for electricity
+what makes our electricity bill so large
+reasons for the high power bill
+the eb bill has gone up, what happened
+what is behind the big electricity bill
+what are we paying extra for every month
+where is all the electricity money going
+why does the power bill keep climbing
+explain the bill
+break down my electricity bill
+what are the main drivers of the bill
+which things add the most to our power cost
+bill increased suddenly reason
+too much current bill why
+why is our power so expensive
+what is inflating the monthly invoice
+what part of the bill could have been avoided
+who is responsible for the big bill
+our energy spend looks high, why
+why did the utility charge us so much
+what contributes to our electricity expenses
+what is eating my money every month
+how come the bill is this big
+why are the charges high this month
+bill analysis please
+tell me why the electricity cost shot up
+what causes the extra cost on the bill
+root cause of high bill
+what is raising our costs
+where does the bill come from
+why is energy costing the foundry so much
+what sits behind the monthly power expense
+which items pushed the bill higher
+[bill_why tg]
+current bill yen romba varuthu
+eb bill yen ivlo adhigam
+bill yeruradhuku enna kaaranam
+yen ivlo kaasu current ku pogudhu
+karant bill jaasthi ya iruku yen
+namma bill ah yethuradhu edhu
+maasa maasam bill yeruthu enna problem
+minsaram selavu yen adhigama iruku
+bill la enna enna sernthu iruku
+panam ellam enga pogudhu current la
+eb kattanam yen koodi pochu
+bill kooda varrathuku reason enna
+[bill_why hi]
+bijli ka bill itna kyon badh gaya
+bill zyada aane ka karan kya hai
+itna paisa bijli mein kyu ja raha hai
+humara bill kis wajah se badha
+bijli ka kharcha itna kyun hai
+bill mein sabse bada kharcha kya hai
+har mahine bill kyu badh raha hai
+bijli mehngi kyu pad rahi hai
+bill ka hisab samjhao
+bill itna heavy kyun hai
+current ka bill zyada kyu aaya
+kis cheez se bill badh raha hai
+[bill_why ta]
+மின்சார பில் ஏன் அதிகமாக வருகிறது
+கரண்ட் பில் ஏன் ஏறிக்கொண்டே போகிறது
+மின் செலவு அதிகமாக என்ன காரணம்
+எங்கள் பில்லை உயர்த்துவது எது
+இவ்வளவு மின் கட்டணம் வரக் காரணம் என்ன
+மாதா மாதம் பில் ஏன் கூடுகிறது
+மின்சாரத்திற்கு ஏன் இவ்வளவு பணம் போகிறது
+பில்லில் எது அதிக செலவு
+மின் ரசீது ஏன் இவ்வளவு பெரியது
+கட்டணம் உயர்ந்ததற்கு காரணம்
+[bill_amount en]
+how much is our electricity bill
+what is the monthly power bill
+how much do we pay for electricity
+total bill amount
+what do we spend on power each month
+annual electricity bill of the plant
+how big is the bill
+what is the current bill amount
+how many rupees is the eb bill
+what does electricity cost us in a year
+our yearly spend on energy
+what is the plant paying the electricity board
+bill per month in rupees
+how many lakhs is the monthly bill
+size of the power bill
+what did we pay last month for electricity
+electricity expense per year
+how much money goes to the utility every month
+tell me the bill total
+what is the energy cost of this foundry
+power bill value
+give me the electricity bill figure
+how much are we billed
+monthly electricity expense amount
+what is our total energy spend
+bill for the month
+eb bill how much
+the plant's power bill in crores
+amount payable to tangedco
+what does the foundry spend on electricity
+[bill_amount tg]
+current bill evlo varuthu
+eb bill maasam evlo
+oru maasathuku current ku evlo selavu
+namma bill amount enna
+varushathuku current bill evlo aagum
+evlo kaasu eb ku kattrom
+bill evlo rupees
+minsara kattanam evlo
+maasa bill total sollu
+karant ku evlo panam kudukrom
+factory current selavu evlo
+eb ku evlo pay pannurom
+[bill_amount hi]
+bijli ka bill kitna hai
+har mahine kitna bill aata hai
+bijli pe kitna kharcha hota hai
+saal ka bijli bill kitna
+humara bill kitne ka hai
+bill amount batao
+mahine ka bijli kharcha kitna
+kitna paisa bijli board ko dete hain
+total bill kitna aaya
+plant ka bijli bill kitne lakh ka hai
+[bill_amount ta]
+மாத மின் கட்டணம் எவ்வளவு
+எங்கள் மின்சார பில் எவ்வளவு வருகிறது
+மின்சாரத்துக்கு மாதம் எவ்வளவு செலவு
+ஆண்டு மின் கட்டணம் எவ்வளவு
+பில் தொகை என்ன
+கரண்ட் பில் எவ்வளவு ரூபாய்
+மின்வாரியத்துக்கு எவ்வளவு கட்டுகிறோம்
+மொத்த மின் செலவு எவ்வளவு
+இந்த ஆலையின் மின் பில் எவ்வளவு
+மாதம் எத்தனை லட்சம் பில்
+[savings en]
+how much money did we save
+what have we saved so far
+savings till now
+how much less did we spend this month
+rupees saved this month
+how much lower is the bill than it would have been
+did we actually save anything
+what is the total saving for november
+units saved this month
+how many kwh have we avoided
+how much power was saved
+show me the savings
+what savings have been achieved
+current month savings in rupees
+how much have we cut from the bill so far
+did the fixes save any money
+what did we gain from the changes this month
+how much energy did we not use
+is there any saving this month
+electricity saved
+amount saved so far in rupees
+savings report
+what is the saving result
+how much less electricity are we using
+have our costs come down this month
+how much did the bill drop
+what is the verified saving
+how much benefit did we get this month
+how many units less than normal did we consume
+savings achieved in the reporting period
+what difference in rupees did it make this month
+how much money stayed in our pocket
+[savings tg]
+evlo save pannom
+indha maasam evlo micham
+evlo panam save aachu
+semippu evlo iruku
+idhu varaikum evlo semichom
+bill la evlo kuranjirukku
+evlo unit micham aachu
+save aana kaasu evlo
+ethana rupees michcham pannirukom
+kaasu micham aachaa
+namma evlo current micham pannom
+munna vida evlo kammiya kattinom
+[savings hi]
+kitna paisa bacha
+abhi tak kitni bachat hui
+is mahine kitni bachat hui hai
+kitni unit bijli bachi
+humne kitna bachaya
+bill kitna kam hua
+kitne rupaye bache
+bachat dikhao
+bijli ki bachat kitni hui
+kya kuch bachat hui hai
+pehle se kitna kam kharcha hua
+total bachat batao
+[savings ta]
+எவ்வளவு பணம் சேமித்தோம்
+இதுவரை எவ்வளவு சேமிப்பு
+இந்த மாத சேமிப்பு எவ்வளவு ரூபாய்
+எத்தனை யூனிட் மிச்சம் ஆனது
+பில் எவ்வளவு குறைந்தது
+மின்சாரம் எவ்வளவு மிச்சம் செய்தோம்
+சேமித்த தொகை என்ன
+ஏதாவது சேமிப்பு நடந்ததா
+மொத்த சேமிப்பைக் காட்டு
+முன்பை விட எவ்வளவு குறைவாகச் செலவு செய்தோம்
+[savings_proof en]
+how do you know the saving is real
+how is the saving calculated
+how do you measure savings
+prove that you saved money
+what if we just made fewer castings
+is the saving because production was low
+how can you be sure of the savings figure
+explain the savings calculation
+method used to verify savings
+what is the baseline for savings
+how did you arrive at the saving number
+savings compared to what
+how do i verify the savings claim
+do you follow ipmvp
+is that saving number trustworthy
+could the saving just be luck
+how do you separate savings from lower output
+what stops you from exaggerating savings
+can an auditor check the savings
+how are avoided units computed
+how will we know it worked
+show the maths behind the saving
+what proof is there that money was saved
+savings measurement and verification method
+how do you count a saving
+is the saving adjusted for tonnage
+on what basis do you claim savings
+how confident are you in the saving
+what is the logic for calculating savings
+how do you confirm that we used less because of you
+[savings_proof tg]
+save aachu nu epdi solreenga
+semippu epdi kanakku pannuveenga
+saving unmai nu epdi therinjikradhu
+micham aanadhuku proof enna
+saving epdi measure panreenga
+production kammi aana adhuvum saving ah
+semippu kanakku epdi
+idhu nijamaana saving ah epdi nambaradhu
+baseline enna eduthurukeenga
+epdi save aachunu kandupidikireenga
+saving calculation explain pannunga
+[savings_proof hi]
+bachat kaise napte ho
+kaise pata chalega ki bachat hui
+bachat ka saboot kya hai
+bachat ka hisab kaise lagaya
+production kam hua to bachat kaise maane
+bachat asli hai ya nahi kaise pata
+saving kaise calculate karte ho
+bachat ka proof dikhao
+kis se compare karke bachat batate ho
+ye bachat sach hai kaise maan lein
+[savings_proof ta]
+சேமிப்பை எப்படிக் கணக்கிடுகிறீர்கள்
+சேமிப்பு உண்மை என்று எப்படி நம்புவது
+சேமிப்புக்கு ஆதாரம் என்ன
+சேமிப்பை எப்படி அளக்கிறீர்கள்
+உற்பத்தி குறைந்ததால் வந்த சேமிப்பா
+எதனுடன் ஒப்பிட்டு சேமிப்பு சொல்கிறீர்கள்
+சேமிப்பு கணக்கு முறை என்ன
+சேமிப்பு நடந்தது எப்படித் தெரியும்
+சேமிப்பை நிரூபிக்க முடியுமா
+[improving en]
+are things getting better
+are we improving
+is our energy use going down over time
+how do we compare with last month
+have we made progress
+is the plant more efficient now than earlier
+trend of energy use
+are we moving in the right direction
+compare now with the earlier period
+is our performance up or down
+did anything improve since we started
+are we using less energy per tonne than before
+before and after comparison
+how has efficiency changed
+has consumption fallen
+are we more efficient these days
+better or worse than last month
+how much have we improved
+did the plant get better after the fixes
+is energy per tonne falling
+show the improvement
+what changed compared to earlier months
+are we doing well compared to our past
+is our electricity use rising or falling
+show me the trend
+any improvement in the last few weeks
+how are we progressing on energy
+are the numbers going the right way
+progress so far
+is efficiency going up
+have we become worse
+[improving tg]
+munna vida better ah irukoma
+improvement iruka
+munnadi vida current kammiya use panroma
+namma munnerurom ah
+pona maasam vida epdi iruku
+efficiency yeri irukka
+ippo munna vida nalla iruka
+progress epdi iruku
+trend epdi pogudhu
+mela pogudha keezha pogudha energy use
+fix pannathuku apram better aacha
+[improving hi]
+kya hum pehle se behtar kar rahe hain
+sudhar hua hai kya
+pichle mahine se compare karo
+kya plant pehle se accha chal raha hai
+bijli ka istemal kam ho raha hai kya
+pehle aur ab mein kya farak hai
+trend kaisa hai
+efficiency badhi hai kya
+kitna sudhar hua
+halat behtar hui ya kharab
+[improving ta]
+முன்பை விட நன்றாக இருக்கிறோமா
+முன்னேற்றம் இருக்கிறதா
+கடந்த மாதத்துடன் ஒப்பிட்டால் எப்படி
+மின் பயன்பாடு குறைந்து வருகிறதா
+ஆலை முன்பை விட சிறப்பாக இயங்குகிறதா
+திறன் கூடியுள்ளதா
+முன்பும் இப்போதும் என்ன வித்தியாசம்
+நாம் முன்னேறுகிறோமா
+போக்கு எப்படி உள்ளது
+[payback en]
+when do i get my money back
+how many months to recover the cost
+what is the roi
+return on investment
+how soon does this pay off
+when does it break even
+is the investment worth it
+how long until it has paid for itself
+how fast will we recover what we spend
+time to recoup the capital
+will this investment make sense
+payback time in months
+how many years for payback
+after how long do we start earning from it
+when will the system have earned its cost
+is it a good investment
+how quickly does the money return
+months to breakeven
+how long before we are in profit on this
+does it pay for itself
+is it worth spending on this
+when would my spending come back
+what is the simple payback
+break even point
+recovery period for the spend
+how long does it take to get the investment back
+will i ever earn back what i put in
+is the return good
+what return can an owner expect on the money put in
+how many months till the savings cover the cost
+if we only manage half the savings how long is payback
+what if only half the savings happen
+payback in the worst case
+what if we get just fifty percent of the benefit
+why does the payback take so long
+[payback tg]
+potta kaasu eppo thirumba varum
+evlo maasathula panam thirumbum
+investment eppo recover aagum
+payback evlo naal
+ethana maasathula potta panam edukalam
+mudhal thirumba eppo kedaikum
+idhula panam potta worth ah
+roi evlo
+eppo profit aaga aarambikum
+potta selavu eppo thirumba edupom
+paadhi dhaan save aana payback evlo
+break even eppo
+[payback hi]
+paisa kitne din mein wapas aayega
+lagat kab nikal jayegi
+investment kab recover hoga
+kitne mahine mein kharcha nikal aayega
+roi kya hai
+paise lagane ka fayda hai kya
+kitne saal mein paisa wapas
+invest karna sahi rahega kya
+lagaya hua paisa kab tak wapas milega
+payback kitna time
+aadhi bachat hui to kitna time lagega
+kharcha vasool kab hoga
+[payback ta]
+போட்ட பணம் எப்போது திரும்ப வரும்
+முதலீடு எப்போது திரும்பும்
+முதலீட்டை மீட்க எவ்வளவு காலம்
+எத்தனை மாதத்தில் செலவு ஈடாகும்
+இந்த முதலீடு லாபமா
+பேபேக் காலம் என்ன
+செலவு செய்த பணத்தை எப்போது எடுக்கலாம்
+முதலீட்டுக்கு என்ன வருமானம்
+பாதி சேமிப்பு மட்டும் கிடைத்தால் எத்தனை மாதம்
+இதில் பணம் போடுவது சரியா
+[yearly en]
+how much could we save per year
+annual savings estimate
+what is the potential saving
+yearly benefit in rupees
+how many lakhs will it save us
+what saving can i expect in a year
+how much money can this save a foundry
+savings over twelve months
+expected annual benefit
+what would we save next year
+how much can i cut from my yearly bill
+potential of this in rupees per annum
+what is the business case
+what is the financial impact per year
+how much would a plant like ours save
+total possible saving in a year
+what percent of the bill can be saved
+how much can you reduce our bill
+estimated savings per annum
+what do we gain every year
+is the saving big
+how much will this help financially
+range of annual savings
+best and worst case yearly saving
+how much money can you save me
+savings potential
+what is the maximum we could save
+how many crores can we save
+if we do everything how much will we save in a year
+where does the annual saving come from
+future savings
+long term saving
+[yearly tg]
+varushathuku evlo save pannalam
+oru varushathula evlo micham pannalam
+indha system vecha evlo save aagum
+evlo lakh save aagum varushathuku
+annual saving evlo varum
+adutha varusham evlo semikalam
+evlo percent bill kuraiyum
+total ah evlo save panna mudiyum
+idhunala varusha laabam evlo
+max evlo save aagum
+[yearly hi]
+saal mein kitna bachega
+ek saal mein kitni bachat hogi
+kitna paisa bach sakta hai
+saalana bachat kitni
+isse kitna fayda hoga saal ka
+kitne lakh bachenge
+agle saal kitni bachat hogi
+bill kitna percent kam ho sakta hai
+kitni bachat mumkin hai
+isko lagane se kitna bachega
+[yearly ta]
+ஆண்டுக்கு எவ்வளவு சேமிக்கலாம்
+ஒரு வருடத்தில் எவ்வளவு மிச்சமாகும்
+வருட சேமிப்பு எவ்வளவு
+எவ்வளவு பணம் சேமிக்க முடியும்
+இதனால் ஆண்டு லாபம் எவ்வளவு
+பில் எத்தனை சதவீதம் குறையும்
+அடுத்த ஆண்டு எவ்வளவு சேமிப்போம்
+எத்தனை லட்சம் சேமிக்கலாம்
+அதிகபட்சம் எவ்வளவு சேமிக்கலாம்
+[price en]
+what is the price
+how much do you charge
+what does it cost to buy this
+cost of urjalens
+how much for the software
+is it free
+is there a free trial
+what will i have to pay
+subscription cost per month
+pricing plans
+what is the cost of the meters
+how much is the hardware
+total cost to install
+is it affordable for a small foundry
+can a small business afford it
+how much money do i need to start
+upfront cost
+what are the charges for your service
+quote please
+price of the starter kit
+how expensive is it
+do we have to buy equipment
+what does the full kit cost
+can i pay in instalments
+is there a zero investment option
+any hidden costs
+what does it cost to try
+monthly rental
+how much would a foundry pay for this product
+cost of one meter kit
+what is your fee
+can i get it without paying upfront
+does it cost a lot
+what budget should i keep for this
+implementation cost
+[price tg]
+idhu vela enna
+evlo kaasu aagum idha vaanga
+urjalens evlo rate
+maasam evlo kattanum
+free ah kidaikuma
+meter kit evlo
+install panna evlo selavu aagum
+small factory ku afford panna mudiyuma
+aarambikka evlo panam venum
+software ku evlo
+total ah evlo selavaagum
+unga charge evlo
+[price hi]
+iska daam kya hai
+kitne ka hai ye
+ye system kitne mein milega
+mahine ka kitna dena padega
+kya ye free hai
+lagwane ka kharcha kitna hai
+meter kit kitne ki hai
+chhoti factory ke liye mehenga to nahi
+urjalens ki keemat batao
+shuru karne ka kharcha
+aap kitna charge karte ho
+total kitna paisa lagega
+[price ta]
+இதன் விலை என்ன
+இதை வாங்க எவ்வளவு ஆகும்
+மாதக் கட்டணம் எவ்வளவு செலுத்த வேண்டும்
+மீட்டர் கிட் விலை என்ன
+இது இலவசமா
+நிறுவ எவ்வளவு செலவு
+சிறிய ஆலைக்கு கட்டுப்படியாகுமா
+மென்பொருள் விலை எவ்வளவு
+மொத்தம் எவ்வளவு பணம் தேவை
+தொடங்க என்ன செலவு

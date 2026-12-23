@@ -1,0 +1,603 @@
+[real en]
+is this real data
+are these numbers real
+is this a real factory
+where does the data come from
+are you using actual plant data
+what part of this is measured
+is this just a simulation
+did you make up these figures
+what is simulated
+what has been validated
+how accurate are your numbers
+can i trust these figures
+what are the limitations
+what assumptions did you make
+is the foundry real or imaginary
+have you tested it on real data
+what evidence do you have
+what are you not sure about
+which results are proven
+is it live data
+what is the source of this data
+are the savings from a real plant
+what real world data did you use
+how reliable is all this
+what are the weak points of this project
+is this a demo
+which numbers are estimates
+is any of this from a real meter
+what is not proven yet
+has the model been validated
+what datasets did you use
+is this fake
+how much of what i see is genuine
+what could be wrong with your numbers
+[real tg]
+idhu real data va
+idhu unmaiyana factory ah
+data enga irundhu varudhu
+number ellam nijama
+idhu simulation dhaana
+idha nambalama
+enna proof iruku
+real plant la test panniteengala
+unmai edhu maadhiri edhu
+idhu demo va
+enna limitation iruku
+[real hi]
+ye data asli hai kya
+kya ye sach ki factory hai
+data kahan se aaya
+ye number sahi hain kya
+ye sirf simulation hai kya
+in aankdon pe bharosa kare kya
+asli plant pe test hua hai kya
+kya asli hai kya nakli
+ye demo hai kya
+kya saboot hai
+isme kamiyan kya hain
+[real ta]
+இது உண்மையான தரவா
+இது நிஜமான ஆலையா
+தரவு எங்கிருந்து வருகிறது
+இந்த எண்களை நம்பலாமா
+இது வெறும் மாதிரியா
+எது அளக்கப்பட்டது எது மாதிரி
+உண்மையான ஆலையில் சோதிக்கப்பட்டதா
+என்ன ஆதாரம் உள்ளது
+இதன் வரம்புகள் என்ன
+[product en]
+what is this
+what is urjalens
+what does this app do
+how does it work
+who are you
+what can you do
+what can i ask you
+help
+hello
+hi there
+tell me about this project
+how can you help me
+what is this website for
+explain this product
+what problem does it solve
+who is it for
+why was this created
+what features do you have
+give me an introduction
+how does it help a foundry
+what is special about urjalens
+what is the idea behind this
+describe the solution
+why do foundries need this
+what is the purpose of the tool
+what does the system monitor
+what questions do you understand
+how would a foundry owner use this
+in one line what is it
+good morning
+what is an energy copilot
+what is the benefit of using this
+why should i use urjalens
+[product tg]
+idhu enna
+indha app enna pannum
+urjalens na enna
+nee yaaru
+unakku enna theriyum
+idhu epdi velai seiyudhu
+enna ellam kekalam
+vanakkam
+idhu yaarukku useful
+indha project pathi sollu
+idhoda use enna
+enaku epdi help pannuva
+[product hi]
+ye kya hai
+ye app kya karta hai
+urjalens kya hai
+tum kaun ho
+ye kaise kaam karta hai
+kya kya pooch sakte hain
+namaste
+iska kya fayda hai
+is project ke baare mein batao
+ye kiske liye hai
+tum kya kar sakte ho
+madad chahiye
+[product ta]
+இது என்ன
+இந்த ஆப் என்ன செய்யும்
+உர்ஜாலென்ஸ் என்றால் என்ன
+நீங்கள் யார்
+இது எப்படி வேலை செய்கிறது
+என்ன கேட்கலாம்
+வணக்கம்
+இது யாருக்கு பயன்படும்
+இந்த திட்டம் எதற்காக உருவாக்கப்பட்டது
+எனக்கு எப்படி உதவுவாய்
+[control en]
+can it switch off machines
+does it operate the furnace
+will the software take over the plant
+does it act without asking
+is it automatic
+can it stop the compressor on its own
+who takes the final decision
+do i need to follow the recommendation
+is it compulsory to follow the suggestions
+can i ignore the plan
+can i reject the schedule
+what if i disagree with the recommendation
+who gives permission for the schedule
+who has to approve
+does it change plc settings
+is a human in charge
+can the owner say no
+does anything happen without approval
+will it interfere with production
+can your system break something
+is it read only
+can the ai control my factory
+do operators stay in control
+what happens if nobody approves
+is it safe to connect to our panel
+can it shut us down by mistake
+will the plan start by itself
+does the supervisor have the last word
+am i forced to use the suggested timing
+can it send commands to machines
+who is in control
+what if your advice is wrong
+[control tg]
+idhu thaana furnace ah control pannuma
+machine ah thaana off pannuma
+yaaru final decision edupaanga
+plan ku yaaru ok sollanum
+nee sonnadha kekanuma
+plan ah follow panna venduma
+indha advice ah venam nu sollalama
+approval illama edhavadhu nadakuma
+idhu auto va work aaguma
+owner venam na enna aagum
+yaaru approve pannanum
+[control hi]
+kya ye machine khud band kar dega
+kya ye apne aap chalta hai
+furnace pe control kiska hai
+plan kaun approve karta hai
+kya aapki salah maanna zaroori hai
+plan mana kar sakte hain kya
+bina permission ke kuch hoga kya
+final faisla kaun leta hai
+kya ye plc ko badal sakta hai
+agar main na maanu to
+[control ta]
+இது தானாக இயந்திரங்களை நிறுத்துமா
+ஃபர்னஸை இது கட்டுப்படுத்துமா
+இறுதி முடிவு யார் எடுப்பார்
+திட்டத்தை யார் அனுமதிக்க வேண்டும்
+இந்த ஆலோசனையைக் கட்டாயம் பின்பற்ற வேண்டுமா
+திட்டத்தை நிராகரிக்க முடியுமா
+அனுமதி இல்லாமல் எதுவும் நடக்குமா
+இது தானியங்கியா
+ஆலோசனை தவறாக இருந்தால் என்ன
+[customers en]
+who uses this
+do you have any customers
+how many foundries use it
+is anyone using this product
+has any plant installed it
+where is it running
+is it installed anywhere
+any pilot done
+have you tried it in a real foundry
+which companies have bought it
+give me a reference customer
+has a foundry tested this
+is it in use today
+names of users
+who are your clients
+did any factory try it
+how many installations
+is there a success story
+has anyone paid for this
+do you have a pilot site
+which foundry is using it
+have you spoken to any foundry owner
+any user feedback
+is this live in any plant
+number of sites deployed
+who else has this system
+has it been used in india
+did real workers try it
+is the product in the market
+[customers tg]
+yaaru use panranga
+endha factory la iruku
+yaaravadhu vaangirukangala
+customer iruka
+ethana factory use pannudhu
+pilot pannirukeengala
+enga install pannirukeenga
+edhavadhu company la try panniteengala
+ippo yaaru kitta iruku
+real foundry la potrukeengala
+[customers hi]
+kaun use kar raha hai
+koi customer hai kya
+kitni factory mein laga hai
+kahan laga hua hai
+kisi ne kharida hai kya
+kisi foundry ne try kiya
+pilot hua hai kya
+aapke graahak kaun hain
+kya koi ise chala raha hai
+abhi kahan chal raha hai
+[customers ta]
+யார் இதைப் பயன்படுத்துகிறார்கள்
+எந்த ஆலையில் நிறுவப்பட்டுள்ளது
+வாடிக்கையாளர்கள் இருக்கிறார்களா
+எத்தனை ஆலைகள் பயன்படுத்துகின்றன
+யாராவது வாங்கியிருக்கிறார்களா
+கள சோதனை நடந்ததா
+எங்கே இயங்குகிறது இது
+ஏதாவது நிறுவனம் முயற்சி செய்ததா
+[privacy en]
+is my data safe
+where is my data stored
+do you share our data
+who can see our information
+will competitors see my numbers
+is the meter file uploaded anywhere
+does my data leave my computer
+is it confidential
+what do you do with our data
+data privacy
+do you sell data
+is the data on the cloud
+can the electricity board see this
+who owns the data
+is it secure
+can someone else look at my consumption
+do you keep a copy of my file
+cyber security
+will our production figures leak outside
+can hackers get our data
+do you send data to a server
+who has access to the readings
+can i delete my data
+is my file kept private
+are our numbers visible to others
+will you publish our figures
+data protection
+does schneider get my data
+[privacy tg]
+en data safe ah
+data enga store aagudhu
+en data yaaru paarpaanga
+data veliya poguma
+en file ah upload pannuveengala
+data va vera yaarukavadhu kuduppeengala
+ragasiyama irukuma data
+namma number ah matthavanga paaka mudiyuma
+data yaarodadhu
+data security epdi
+[privacy hi]
+mera data safe hai kya
+data kahan rakha jata hai
+hamara data kaun dekh sakta hai
+data kisi ko dete ho kya
+kya file upload hoti hai
+data leak to nahi hoga
+data gupt rahega kya
+data kiska hai
+hamari jaankari surakshit hai
+data server pe jata hai kya
+[privacy ta]
+என் தரவு பாதுகாப்பாக உள்ளதா
+தரவு எங்கே சேமிக்கப்படுகிறது
+எங்கள் தரவை யார் பார்க்க முடியும்
+தரவை வேறு யாருக்காவது தருவீர்களா
+தரவு வெளியே போகுமா
+கோப்பு பதிவேற்றப்படுகிறதா
+தரவு ரகசியமாக இருக்குமா
+தரவு யாருக்குச் சொந்தம்
+[schneider en]
+how is this different from a normal energy meter
+we already have meters why do we need this
+what does it add to schneider products
+does it work with schneider meters
+how does this fit with ecostruxure
+is this better than other energy software
+why not just buy a power monitoring system
+what makes you different from competitors
+can it read our existing meter
+does it work with panel server
+what is new here compared to existing systems
+why would schneider want this
+how does it connect to schneider hardware
+is it compatible with our meters
+schneider already has software for this
+compared with scada what is the advantage
+why not use excel
+what is unique about your solution
+does it replace our ems
+can it use the meters already installed
+which meters does it support
+how is it different from a smart meter
+what does this do that a dashboard cannot
+integration with schneider
+advantage over other energy monitoring tools
+which schneider devices do you use
+does it support modbus
+[schneider tg]
+sadharana meter ku idhuku enna vidhyasam
+engakitta already meter iruku idhu edhuku
+schneider meter kooda work aaguma
+matha software vida enna better
+schneider ku idhu epdi useful
+already iruka meter use pannalama
+idhula enna pudhusu
+ecostruxure kooda serumaa
+[schneider hi]
+aam meter se ye kaise alag hai
+hamare paas meter hai phir ye kyu
+schneider ke meter ke saath chalega kya
+dusre software se behtar kaise
+isme naya kya hai
+schneider ko isse kya fayda
+purane meter chalenge kya
+ecostruxure se kya farak hai
+[schneider ta]
+சாதாரண மீட்டருக்கும் இதற்கும் என்ன வித்தியாசம்
+எங்களிடம் மீட்டர் இருக்கிறது இது எதற்கு
+ஷ்னைடர் மீட்டருடன் வேலை செய்யுமா
+மற்ற மென்பொருளை விட இது எப்படி சிறந்தது
+இதில் புதிதாக என்ன
+இருக்கும் மீட்டரைப் பயன்படுத்தலாமா
+[uses_ai en]
+is this ai
+do you use chatgpt
+is there a language model behind this
+was this made with ai
+did an ai write the code
+does ai write these answers
+which ai model do you use
+is this a chatbot
+are you a robot
+are you an llm
+how much of this is ai generated
+do you use machine learning
+is generative ai used
+is the answer generated by ai
+what kind of ai is inside
+are you human
+did you use claude or gemini
+is there any neural network
+does it hallucinate
+can the ai make up numbers
+how do you understand my question
+is it rule based or ai
+is there artificial intelligence in this
+was the code written by a machine
+did you take help from ai tools
+where is ai used in the project
+how does this advisor choose an answer
+[uses_ai tg]
+idhu ai ah
+chatgpt use panreengala
+ai vechu dhaan pannineengala
+badhil ellam ai ezhudhudha
+nee robot ah
+endha ai model
+idhula ai enga iruku
+code ai ezhudhucha
+machine learning use panreengala
+nee manushana
+[uses_ai hi]
+kya ye ai hai
+chatgpt use karte ho kya
+ye ai se banaya hai kya
+jawab ai likhta hai kya
+kya tum robot ho
+kaun sa ai model hai
+isme ai kahan hai
+code ai ne likha kya
+tum insaan ho ya machine
+[uses_ai ta]
+இது ai யா
+இதில் செயற்கை நுண்ணறிவு உள்ளதா
+பதில்களை ai எழுதுகிறதா
+இதை ai உருவாக்கியதா
+நீ ரோபோவா
+எந்த ai மாடல் பயன்படுத்துகிறீர்கள்
+சாட்ஜிபிடி பயன்படுத்துகிறீர்களா
+குறியீட்டை ai எழுதியதா
+[made_by en]
+who made this
+who built urjalens
+who is the developer
+who is behind this project
+is this a schneider product
+which company developed it
+who created this app
+is it a student project
+who are the team members
+is this from schneider electric
+who designed the system
+whose project is this
+who is the founder
+did one person build this
+is it a hackathon project
+how big is your team
+who wrote this software
+which college is this from
+is it an official schneider app
+who should get credit for this
+are you a startup
+who owns urjalens
+[made_by tg]
+idha yaaru pannaanga
+yaaru build pannadhu
+idhu schneider oda product ah
+developer yaaru
+team la ethana per
+idhu student project ah
+urjalens yaaru create pannadhu
+idha senjadhu yaaru
+[made_by hi]
+ye kisne banaya
+isko banane wala kaun hai
+kya ye schneider ka product hai
+developer kaun hai
+team mein kitne log hain
+ye student project hai kya
+urjalens kiska hai
+kis company ne banaya
+[made_by ta]
+இதை உருவாக்கியது யார்
+இது ஷ்னைடர் தயாரிப்பா
+யார் இதை வடிவமைத்தார்கள்
+இது மாணவர் திட்டமா
+குழுவில் எத்தனை பேர்
+இந்த செயலியை யார் செய்தார்
+[no_app en]
+does the supervisor need a smartphone app
+do workers have to install anything
+how does the operator get the advice
+what does the supervisor see on the phone
+will workers understand this
+is it easy to use for shop floor people
+does it work in tamil
+do operators need training
+how is the plan sent to the shop floor
+what if the supervisor does not reply
+does it send a whatsapp message to the operator
+which languages does it support
+how do workers interact with it
+is it hard to learn
+can an uneducated worker use it
+what message does the furnace man get
+will the shift in charge get an alert on the phone
+how are people on the floor informed
+do i need a computer for this
+does the operator need to log in
+what if the worker ignores the message
+is the message in local language
+how will the supervisor know what to do
+do we need to train our staff
+can my foreman handle this
+[no_app tg]
+supervisor ku app venuma
+worker ku puriyuma
+tamil la varuma message
+phone la enna varum
+operator ku epdi theriyum
+reply pannalana enna aagum
+training venuma
+use panna easy ah
+whatsapp la message varuma
+padikkadhavanga use panna mudiyuma
+[no_app hi]
+supervisor ko app chahiye kya
+worker samajh payenge kya
+message kaise aayega
+kya hindi mein milega
+reply nahi kiya to kya hoga
+training chahiye kya
+phone pe kya aata hai
+use karna aasan hai kya
+mazdoor ise chala payenge
+[no_app ta]
+மேற்பார்வையாளருக்கு ஆப் தேவையா
+தொழிலாளர்களுக்கு இது புரியுமா
+தமிழில் செய்தி வருமா
+பதில் அனுப்பாவிட்டால் என்ன ஆகும்
+பயிற்சி தேவையா
+போனில் என்ன செய்தி வரும்
+பயன்படுத்த எளிதா
+[how_to_start en]
+how do we get started
+what is the first step
+what do you need from us
+how long does installation take
+do we have to stop production to install
+how do i try this in my foundry
+what is the onboarding process
+can i test it with my own data
+i want this in my factory
+how can i sign up
+what happens in the pilot
+how would you deploy this
+can you do a trial at our plant
+next steps
+what data do you need
+how do i upload my meter file
+do you need to install sensors
+how many days to set it up
+will installation disturb production
+can we start small
+who installs it
+how to implement this in our plant
+can this work for my foundry
+where do i begin
+is any shutdown needed for fitting
+can it be used in other foundries
+what is required to begin
+how much time to go live
+how can i buy it
+i am interested, what now
+book a demo
+[how_to_start tg]
+epdi aarambikradhu
+en factory la epdi podradhu
+enna data venum ungaluku
+install panna evlo naal aagum
+production niruthanuma install panna
+en data vechu try pannalama
+first step enna
+engaluku venum enna pannanum
+sensor podanuma
+trial pannalama
+[how_to_start hi]
+kaise shuru kare
+meri factory mein kaise lagega
+lagane mein kitne din lagenge
+kya production rokna padega
+aapko kya data chahiye
+apne data pe try kar sakte hain kya
+pehla kadam kya hai
+mujhe ye chahiye kya karna hoga
+trial mil sakta hai kya
+[how_to_start ta]
+எப்படித் தொடங்குவது
+எங்கள் ஆலையில் எப்படி நிறுவுவது
+நிறுவ எத்தனை நாள் ஆகும்
+உற்பத்தியை நிறுத்த வேண்டுமா
+என்ன தரவு தேவை
+என் தரவை வைத்து சோதிக்கலாமா
+முதல் படி என்ன
+எங்களுக்கு இது வேண்டும் என்ன செய்ய வேண்டும்

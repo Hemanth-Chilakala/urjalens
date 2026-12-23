@@ -1,0 +1,403 @@
+[bill_why en]
+who or what is to blame for this electricity bill
+the invoice from the board is scary, explain
+what are the culprits behind our power charges
+i want to understand my electricity statement
+split the bill into its causes
+which habits make the bill worse
+is something wrong, the bill looks bloated
+we ran less but the bill did not fall, why
+what is the most expensive part of our power bill
+largest component of the electricity charges
+main reason for the electricity expense
+what keeps our energy cost up
+what drives the monthly charges
+what adds to the monthly charges
+why are we being charged this much
+what makes power so dear for this plant
+help me understand where the electricity money goes
+which charges could we have escaped
+high bill, what to blame
+[bill_why tg]
+bill ivlo steep ah iruku yen
+kaasu ellam current ke pogudhe yen
+eb charges adhigama vara reason
+kammi heat pottum bill koodudhu yen
+bill la perusa iruka item edhu
+[bill_why hi]
+बिजली का बिल इतना ज्यादा क्यों है
+बिल बढ़ने का कारण क्या है
+सारा पैसा बिजली में कहां जा रहा है
+heat kam ki phir bhi bill zyada kyu
+bill ka sabse bada hissa kya hai
+[bill_why ta]
+பில் ஏன் இவ்ளோ வருது
+கரண்ட் பில்லு ஏன் ஜாஸ்தியா இருக்கு
+காசெல்லாம் கரண்டுக்கே போகுதே ஏன்
+மின் செலவு ஏன் கூடிக்கிட்டே இருக்கு
+பில்லுல பெரிய செலவு எது
+[bill_amount en]
+bill size in rupees
+ballpark monthly electricity spend
+what do you estimate our power bill at
+how much does it cost to keep this plant powered
+what is the damage on the electricity bill
+give the monthly and yearly bill
+what does the utility collect from us
+how big is our energy budget
+[bill_amount hi]
+बिजली का बिल कितना आता है
+महीने का बिल कितना है
+[bill_amount ta]
+மாசம் கரண்ட் பில் எவ்ளோ வருது
+கரண்டுக்கு எவ்ளோ காசு கட்றோம்
+[savings en]
+how much better off are we this month in rupees
+money we did not have to pay this month
+what is this month's saving worth
+did the plant save this month
+how much have we trimmed from our power spend
+kwh avoided to date
+what did we claw back this month
+result of the fixes in rupees this month
+what have we got to show for it in savings
+total cut in consumption this month
+by how much did our spend shrink this month
+is the monthly saving estimated or verified
+what is the range on the monthly saving
+how much of the saving is confirmed
+tell me the month to date saving
+how many rupees did we keep
+reduction in electricity cost this month
+the number on the savings page, what is it
+[savings tg]
+indha maasam kaasu evlo michamachu
+evlo kammi aachu bill
+maasa semippu amount sollu
+save aana amount evlo confirm ah
+munna vida evlo rupees kuranjudhu
+[savings hi]
+इस महीने कितनी बचत हुई
+कितना पैसा बचा
+कितनी यूनिट बची
+is mahine kitne rupaye kam lage
+ab tak kitna bachaya
+[savings ta]
+இந்த மாசம் எவ்ளோ மிச்சம்
+எவ்ளோ காசு சேவ் ஆச்சு
+இதுவரைக்கும் எவ்ளோ மிச்சம் பண்ணோம்
+இந்த மாசம் கரண்ட் எவ்ளோ கம்மியாச்சு
+[savings_proof en]
+what makes you confident the saving happened
+is the saving adjusted when output changes
+did less production cause the lower bill
+walk me through how a saving is counted
+who checks the savings number
+which formula gives the saving
+how would you convince my accountant the saving is genuine
+show your working for the saving
+do lower tonnes make savings look bigger
+is it a real drop or just a slow month
+what is compared to get the savings figure
+how can the saving be audited
+evidence behind the savings figure
+is there meter proof for the saving
+how did you rule out a drop in production
+[savings_proof tg]
+saving ku proof iruka
+kammi production naala bill kammi aacha illa unmaiya save aacha
+saving number epdi vandhuchu
+[savings_proof hi]
+बचत कैसे नापते हो
+बचत का सबूत क्या है
+kam production ki wajah se to bachat nahi dikh rahi
+[savings_proof ta]
+மிச்சம் ஆனதுக்கு என்ன ஆதாரம்
+சேமிப்பை எப்படி நம்புறது
+உற்பத்தி குறைஞ்சதால தான் பில் குறைஞ்சதா
+[improving en]
+is the needle moving
+is the situation improving at the plant
+how does this month stack up against earlier ones
+do we burn fewer units per tonne nowadays
+were we worse earlier
+did our efficiency climb after the repairs
+has anything got better
+is our consumption coming down
+what does the long term trend say
+are we any better than when we began
+then versus now
+improvement since september
+is energy use per casting shrinking
+how far have we come
+are we slipping back
+[improving tg]
+munnadi vida ippo epdi
+nalla maatram iruka
+munnetram therìyudha
+[improving hi]
+क्या हम पहले से बेहतर हैं
+pehle ke mukable ab kaisa hai
+kuch sudhar dikh raha hai kya
+[improving ta]
+முன்னாடி விட இப்ப நல்லா இருக்கா
+முன்னேற்றம் தெரியுதா
+கரண்ட் செலவு குறைஞ்சுகிட்டு வருதா
+[payback en]
+how long till this earns its keep
+when will the savings overtake the cost
+how many months must pass to recover the outlay
+if i invest today when am i back to zero
+does the money come back within two years
+how fast is the return
+the spend, when is it covered
+when is the cost fully recovered
+when does it start making me money
+what is the recovery time on this
+is the payback under two years
+how long would my money be locked in
+what if savings are only half of what you claim, when do i recover
+if we do not get the full saving how long is the payback
+how risky is the payback
+are the returns attractive
+earn back the amount spent
+what sort of return would i see
+when do we recoup it
+will it cover its own cost
+when will it have paid back what we put in
+[payback tg]
+evlo naal la potta kaasa edukkalam
+selavu panna panam eppo kedaikum
+kaasu thirumba vara evlo maasam
+invest panna laabam eppo
+[payback hi]
+पैसा कब वापस मिलेगा
+कितने महीने में लागत निकलेगी
+निवेश कब वसूल होगा
+laga hua paisa kitne mahine mein niklega
+[payback ta]
+போட்ட காசை எப்ப எடுக்கலாம்
+காசு திரும்ப வர எவ்ளோ மாசம் ஆகும்
+முதலீடு எப்ப ஈடாகும்
+செலவு பண்ணா எப்ப திரும்ப கிடைக்கும்
+[yearly en]
+what is this worth to us annually
+annual gain in rupees
+what would the plant gain over a year
+what is the yearly upside
+total yearly value of the fixes
+how many rupees a year does it bring
+what is the size of the prize per year
+how much of our bill disappears in a year
+saving over a full year
+what could twelve months of this give us
+likely annual saving
+is it worth lakhs or crores a year
+how much fat is there to cut each year
+every year how much do we keep
+estimated benefit for the full year
+[yearly tg]
+oru varushathuku evlo laabam
+varushathuku ethana lakh micham
+[yearly hi]
+साल में कितनी बचत होगी
+साल का फायदा कितना है
+saal bhar mein kitna fayda
+[yearly ta]
+வருஷத்துக்கு எவ்ளோ மிச்சம் ஆகும்
+ஒரு வருஷத்துல எவ்ளோ சேவ் பண்ணலாம்
+[price en]
+what will this set me back
+what is the ticket price
+how deep do my pockets need to be
+is the hardware included in the price
+do i pay for meters separately
+software only price
+cost per meter with installation
+what is the total bill for getting this installed
+licence fee
+what do you ask for it
+rate for your product
+how much investment is needed
+capital needed
+ongoing charges after installation
+is there an annual maintenance fee
+what is the smallest amount i can start with
+setup cost and monthly cost
+quote for a plant like mine
+can i get it cheaper
+does it need a big budget
+is there a pay as you save option
+what would you charge us each month
+price for the study
+[price tg]
+idhu ku evlo kudukanum
+software mattum evlo
+meter oda serthu evlo
+maasa maasam evlo kattanum
+yevlo selavu pannanum idhuku
+[price hi]
+इसकी कीमत क्या है
+कितना खर्चा आएगा लगाने में
+हर महीने कितना देना होगा
+ismein kitna paisa lagana padega
+sirf software ka kitna
+[price ta]
+இது எவ்ளோ விலை
+இதை வைக்க எவ்ளோ செலவாகும்
+மாசம் எவ்ளோ கட்டணும்
+மீட்டர் எல்லாம் சேர்த்து எவ்ளோ
+[tariff en]
+what is each unit costing me
+how does the rate change through the day
+show me the price bands
+what rates apply at which hours
+explain time of day pricing
+normal rate per unit
+is the unit rate the same all day
+list the day and night rates
+surcharge in the peak and rebate at night
+what is the basic energy rate
+electricity rate card for ht consumers
+how much per unit does tangedco charge
+what is the premium for peak power
+[tariff hi]
+एक यूनिट का दाम कितना है
+बिजली का रेट क्या है
+[tariff ta]
+ஒரு யூனிட் எவ்ளோ
+பகல் இரவு கட்டணம் என்ன வித்தியாசம்
+[peak_hours en]
+when is it costliest to run machines
+which hours hurt the most on the bill
+what part of the evening is expensive
+hours when the surcharge applies
+which hours are best avoided
+when should i keep the furnace off
+what are the danger hours for the bill
+when does the higher rate kick in
+until when does the peak rate last
+which times of day should we skip
+time slots with the highest price
+which hours would you tell me to skip
+[peak_hours tg]
+endha neram thavirkanum
+eppo run panna bill yerum
+rate adhigama iruka neram
+[peak_hours hi]
+बिजली सबसे महंगी कब होती है
+पीक आवर कब है
+kaunsa samay mehnga hai
+[peak_hours ta]
+எப்ப கரண்ட் விலை ஜாஸ்தி
+எந்த நேரத்துல ஓட்டக் கூடாது
+பீக் அவர் எப்ப
+[cheap_hours en]
+when does the night discount start
+from which hour does it get cheaper
+when is the lowest slab active
+what time is power a bargain
+which hours are discounted
+when should heavy loads run to save money
+when do rates come down
+how long does the cheap window last
+[cheap_hours tg]
+kammi rate neram evlo mani la irundhu
+eppo rate korayum
+[cheap_hours hi]
+बिजली सस्ती कब होती है
+रात में रेट कब कम होता है
+[cheap_hours ta]
+எப்ப கரண்ட் சீப்
+கம்மி ரேட் எப்ப ஆரம்பிக்கும்
+நைட்ல கரண்ட் விலை கம்மியா
+[melt_when en]
+pick a good slot for the next melt
+where in the day should melting sit
+what hours suit melting the most
+if i want the cheapest melt when do i start
+when is the furnace cheapest to run
+ideal start for a heat
+when would melting cost me the least
+which window should i use for melting
+[melt_when tg]
+melt panna nalla slot edhu
+eppo urukkalam cheap ah
+[melt_when hi]
+भट्ठी कब चलानी चाहिए
+पिघलाने का सही समय क्या है
+[melt_when ta]
+எப்ப உருக்குனா நல்லது
+ஹீட் போட எது சரியான டைம்
+எப்ப ஃபர்னஸ் ஓட்டுனா காசு மிச்சம்
+[melt_time en]
+thinking of melting at 7 pm, good or bad
+will i pay more if i start at 6.30 pm
+is 13:00 a sensible time for a heat
+can i put a heat on at two in the afternoon
+start a batch at 5 am, ok or not
+would noon be fine for melting
+any harm in running the furnace at 9 in the night
+is it wise to melt at eight in the evening
+furnace on at 10 pm, what rate
+is this hour cheap or costly
+should i wait or melt right now
+is power dear at 8 am
+next heat at 3 pm, is that alright
+what will power cost me at 22:00
+[melt_time tg]
+5 mani ku heat pota ok va
+ippo podalama illa wait pannalama
+2 pm ku furnace start pannalama
+[melt_time hi]
+सुबह छह बजे हीट लगा सकते हैं क्या
+शाम को सात बजे भट्ठी चलाना ठीक है
+अभी पिघला सकते हैं क्या
+raat 10 baje chalana sahi hai
+[melt_time ta]
+காலைல ஆறு மணிக்கு ஹீட் போடலாமா
+ராத்திரி எட்டு மணிக்கு ஓட்டலாமா
+இப்ப ஹீட் போடலாமா
+சாயங்காலம் ஏழு மணிக்கு உருக்குனா பரவாயில்லையா
+[demand en]
+are we about to trip the demand limit
+how much breathing room under the contract load
+did the load go past what we signed for
+cost of overshooting the contracted load
+what is the fixed part of our charges for capacity
+what do we pay for contracted capacity
+kva charges on the bill
+will there be a fine if the load jumps
+highest load we touched today
+how many kva can we still add
+do we pay extra for a load surge
+is a demand charge coming our way
+how high did the load go
+what does each extra kva cost
+rupee impact of breaking the contract demand
+what if we go over by 50 kva
+how close did we come to the ceiling
+[demand tg]
+limit thaandina evlo fine
+load evlo varaikum pochu
+innum evlo load podalam
+max load evlo
+[demand hi]
+लिमिट पार की तो कितना जुर्माना
+आज अधिकतम लोड कितना गया
+डिमांड कितनी है
+[demand ta]
+லிமிட் தாண்டுனா எவ்ளோ ஃபைன்
+லோடு எவ்ளோ வரைக்கும் போச்சு
+இன்னும் எவ்ளோ லோடு போடலாம்
+[pf en]
+is pf costing us money
+cos phi value
+are we losing on pf
+how healthy is the power factor
+will bad power factor add to the bill
+[pf hi]
+पावर फैक्टर कितना है
+[pf ta]
+பவர் ஃபேக்டர் நல்லா இருக்கா
+பிஎஃப் எவ்ளோ இருக்கு

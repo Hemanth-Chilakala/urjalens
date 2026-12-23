@@ -1,0 +1,127 @@
+[carbon en]
+what is our carbon footprint
+how much co2 do we emit
+emissions per tonne
+carbon intensity of our castings
+what is cbam
+does cbam apply to us
+what do eu buyers ask for
+which figure goes on the cbam form
+what emission value do we report for exports
+can we export to europe
+are we ready for the european carbon tax
+how much carbon tax would we pay
+embedded emissions of our product
+is our carbon lower than the default value
+co2 per kg of casting
+pollution from our plant
+how green are we
+greenhouse gas emissions
+scope 1 and scope 2
+carbon report for a german customer
+what is the emission factor of the grid
+environmental impact of the foundry
+how much carbon do your fixes cut
+how many tonnes of co2 can be avoided
+how do i reduce our emissions
+co2 saved per year
+what will overseas customers want to know about our emissions
+eu border tax on iron
+how is the carbon number worked out
+carbon disclosure for exports
+sustainability numbers
+ghg per tonne of good casting
+does saving power reduce co2
+[carbon tg]
+namma carbon evlo
+co2 evlo varudhu
+europe ku export panna enna number venum
+cbam na enna
+oru ton casting ku evlo co2
+carbon tax evlo varum
+eu customer ku enna kudukanum
+pollution evlo namma factory la
+evlo co2 kuraiyum
+carbon footprint epdi kuraikiradhu
+export panna carbon problem varuma
+[carbon hi]
+hamara carbon kitna hai
+kitna co2 nikalta hai
+cbam kya hota hai
+europe export ke liye kya chahiye
+per ton casting carbon kitna
+carbon tax kitna lagega
+pradushan kitna hota hai
+co2 kitna kam hoga
+eu ke customer ko kya number de
+carbon kaise kam kare
+[carbon ta]
+நமது கார்பன் உமிழ்வு எவ்வளவு
+ஒரு டன் வார்ப்புக்கு எவ்வளவு co2
+cbam என்றால் என்ன
+ஐரோப்பாவுக்கு ஏற்றுமதி செய்ய என்ன தேவை
+கார்பன் வரி எவ்வளவு
+எவ்வளவு கார்பன் குறையும்
+சுற்றுச்சூழல் பாதிப்பு எவ்வளவு
+ஐரோப்பிய வாடிக்கையாளருக்கு என்ன எண் தர வேண்டும்
+கார்பனை எப்படிக் குறைப்பது
+[solar en]
+should we install solar
+how much solar can we put on the roof
+is solar worth it
+what will solar save us
+solar payback
+can solar run the furnace
+renewable energy options
+how can we get green power
+should we buy wind power
+open access power purchase
+how many panels do we need
+what size of solar plant suits us
+rooftop solar benefit
+can we use sunlight for power
+switch to clean energy
+is it possible to run on renewable energy
+how many kwp
+solar cost for this plant
+can we stop using lpg
+replace gas ladle heating with electric
+alternatives to grid power
+group captive option
+how much of our power can come from the sun
+will solar help our carbon
+green energy for the plant
+do we have enough roof area for panels
+does solar make sense for a foundry
+is wind or solar better for us
+decarbonisation options
+[solar tg]
+solar podalama
+solar vecha evlo save aagum
+koorai la solar evlo podalam
+solar namaku worth ah
+solar panel ethana venum
+solar podradhuku evlo selavu
+green power epdi vaanguradhu
+solar la furnace oduma
+renewable option enna iruku
+solar payback evlo
+[solar hi]
+solar lagana chahiye kya
+chhat pe kitna solar lag sakta hai
+solar se kitna bachega
+solar lagane ka fayda
+solar kitne ka padega
+kya solar se furnace chalegi
+green energy kaise le
+kitne panel lagenge
+solar panel lagwana sahi hai kya
+[solar ta]
+சோலார் போடலாமா
+கூரையில் எவ்வளவு சோலார் வைக்கலாம்
+சோலார் லாபமா
+சோலாரால் எவ்வளவு மிச்சம்
+எத்தனை சோலார் பேனல் தேவை
+சூரிய சக்தியில் ஃபர்னஸ் இயங்குமா
+பசுமை மின்சாரம் எப்படி வாங்குவது
+சோலார் செலவு எவ்வளவு

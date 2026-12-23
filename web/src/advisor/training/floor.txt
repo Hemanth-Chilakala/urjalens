@@ -1,0 +1,831 @@
+[machine_rank en]
+which machine uses the most electricity
+what consumes the most power
+biggest energy waster
+where are we losing power
+which equipment is inefficient
+top energy consumers
+rank the machines by waste
+where is electricity being wasted
+which machine costs us the most
+who is the worst offender on the shop floor
+what is wasting energy right now
+which equipment needs attention
+list machines by power use
+which unit is running when it should not
+where is the leakage of money in machines
+which motor draws the most
+biggest power guzzler
+what runs unnecessarily
+are any machines idling
+which equipment is the least efficient
+where does our energy go
+which part of the plant uses the most current
+which department wastes the most
+which loads can we cut
+compare the machines
+show machine wise consumption
+is anything left running for no reason
+what is the largest load
+energy breakdown by equipment
+which device should i worry about
+are all the machines ok
+how are the machines doing
+[machine_rank tg]
+endha machine adhigam current edukudhu
+current romba saapidura machine edhu
+enga current waste aagudhu
+edhu romba waste pannudhu
+endha motor adhigam izhukudhu
+machine wise consumption kaatu
+endha machine problem la iruku
+thevai illama odura machine edhu
+ellam machine um ok va
+waste aagura edam enga
+yaaru romba current edukuranga machine la
+summa odura machine iruka
+[machine_rank hi]
+sabse zyada bijli kaun si machine khati hai
+bijli kahan barbad ho rahi hai
+kaunsi machine nuksan kar rahi hai
+kahan waste ho raha hai
+kis machine mein dikkat hai
+sabse zyada load kiska hai
+machine wise kharcha dikhao
+kaun sa motor zyada current leta hai
+bekar mein kya chal raha hai
+sab machine theek hain kya
+kaunsi machine sabse kharab hai
+[machine_rank ta]
+அதிக மின்சாரம் எடுக்கும் இயந்திரம் எது
+மின்சாரம் எங்கே வீணாகிறது
+எந்த மெஷின் அதிகம் செலவு வைக்கிறது
+எந்த இயந்திரத்தில் பிரச்சினை
+இயந்திர வாரியாக மின் பயன்பாடு காட்டு
+தேவையில்லாமல் ஓடும் இயந்திரம் எது
+எல்லா இயந்திரங்களும் சரியாக உள்ளனவா
+எந்த மோட்டார் அதிக மின்சாரம் எடுக்கிறது
+அதிக விரயம் எதில்
+[machine en]
+is the air compressor working properly
+compressor status
+any air leaks
+do we have a leak in the air line
+how much is the air leak costing
+compressor running at night
+how much power does the compressor use
+is the compressor healthy
+why is the compressor flagged
+what is wrong with the cooling tower
+are the pumps running unnecessarily
+cooling water pump status
+do the pumps run when the furnace is off
+how much power do the cooling pumps waste
+is the dust collector running overtime
+dust collector filter choked
+why is the baghouse fan drawing more power
+does the dust collector need a new filter bag
+sand plant power use
+is the sand mixer ok
+sand plant left on after shift
+how is the furnace running
+furnace condition
+is there any issue with the furnace
+fettling shop status
+shot blasting machine energy
+are the lights left on at night
+lighting load
+how much do the fans use
+office power consumption
+is the office ac wasting electricity
+what is the condition of the pump
+is air being lost somewhere
+check the dust collector
+compressed air system health
+[machine tg]
+compressor epdi iruku
+compressor sariya oduthaa
+kaathu leak aagudha
+air leak ku evlo selavu
+cooling pump summa oduthaa
+cooling tower la enna problem
+dust collector filter maathanuma
+dust collector epdi iruku
+sand plant nalla oduthaa
+furnace epdi oduthu
+light ellam night la off aaguthaa
+compressor night la oduthaa
+fettling machine ok va
+office la evlo current use aaguthu
+[machine hi]
+compressor theek chal raha hai kya
+hawa leak ho rahi hai kya
+air leak se kitna nuksan
+cooling pump bekar mein chal raha hai kya
+cooling tower ki halat kaisi hai
+dust collector ka filter badalna hai kya
+dust collector sahi hai
+sand plant kaisa chal raha hai
+furnace mein koi dikkat hai kya
+raat ko light chalu rehti hai kya
+compressor raat ko chalta hai kya
+office mein kitni bijli lagti hai
+[machine ta]
+கம்பிரசர் நன்றாக இயங்குகிறதா
+காற்று கசிவு எங்காவது உள்ளதா
+காற்று கசிவால் எவ்வளவு நஷ்டம்
+குளிரூட்டும் பம்பு தேவையில்லாமல் ஓடுகிறதா
+கூலிங் டவர் நிலை என்ன
+தூசி சேகரிப்பான் சரியாக உள்ளதா
+தூசி வடிகட்டியை மாற்ற வேண்டுமா
+மணல் ஆலை எப்படி இயங்குகிறது
+ஃபர்னஸில் ஏதாவது பிரச்சினையா
+இரவில் விளக்குகள் எரிகின்றனவா
+அலுவலகம் எவ்வளவு மின்சாரம் எடுக்கிறது
+கம்பிரசர் இரவில் ஓடுகிறதா
+[leak_check en]
+how accurate is the leak detection
+does the leak alarm really work
+has the leak detector been tested
+how many leaks did it catch
+how many leaks did you miss
+can your system really find air leaks
+false alarms on leaks
+leak detection accuracy
+did you test it on real compressor data
+how reliable is the air leak alert
+what is the success rate of the leak finder
+does the leak rule work on new data
+is the leak detection proven
+can i rely on the compressor alert
+how well does leak detection perform
+why did it miss the leaks
+what were the results of the leak test
+validation of the leak detector
+how often is the leak warning wrong
+is the leak finding correct
+what evidence is there for the leak detection
+detection rate for leaks
+does it catch every leak
+was the leak rule checked on a real machine
+how did the leak detector do on data it never saw
+leak detector performance
+do you trust your own leak alert
+metropt results
+[leak_check tg]
+leak detector nalla velai seiyuma
+leak alert ah nambalama
+evlo leak kandupidichudhu
+leak test result enna
+leak kandupidikuradhu correct ah
+leak detection test panneengala
+evlo leak miss aachu
+leak alarm sariya varuma
+leak detector evlo accurate
+real compressor la test pannirukeengala
+[leak_check hi]
+leak detector kitna sahi hai
+leak alert pe bharosa kar sakte hain
+kitne leak pakde
+kitne leak chhoot gaye
+leak detection test kiya hai kya
+leak wala alarm sahi batata hai kya
+leak pakadne ki accuracy kitni hai
+asli compressor pe test hua kya
+leak test ka result kya tha
+[leak_check ta]
+கசிவு கண்டறிதல் எவ்வளவு துல்லியம்
+கசிவு எச்சரிக்கையை நம்பலாமா
+எத்தனை கசிவுகளைக் கண்டுபிடித்தது
+எத்தனை கசிவுகளைத் தவறவிட்டது
+கசிவு கண்டறிதல் சோதிக்கப்பட்டதா
+கசிவு சோதனை முடிவு என்ன
+கசிவு எச்சரிக்கை சரியாக வேலை செய்யுமா
+உண்மையான கம்பிரசரில் சோதித்தீர்களா
+[today en]
+how is the plant doing
+give me a summary of today
+what happened on the floor today
+how many heats today
+how much did we melt today
+units consumed today
+how much electricity did we use today
+today's production
+how are we doing today
+was today a good day
+daily report
+what went wrong today
+any problems today
+quick update on the plant
+status of the factory right now
+how many tonnes did we pour today
+today at a glance
+how many melts are done so far
+how many heats are left
+what is going on in the plant
+is everything ok in the factory
+how was yesterday
+what happened yesterday
+yesterday's production
+how many heats ran yesterday
+how much metal did we melt yesterday
+yesterday's report
+how did things go on 26 november
+how was the 25th of nov
+summary for thursday
+did we finish all the heats
+how much energy has the plant consumed so far today
+todays kwh
+how much iron went out today
+[today tg]
+inniku epdi pochu
+inniku production evlo
+inniku ethana heat aachu
+inniku evlo current use aachu
+factory epdi oduthu
+inniku enna nadandhudhu
+nethu epdi irundhuchu
+nethu ethana heat pottom
+inniku evlo ton urukkinom
+plant status sollu
+inniku edhavadhu problem ah
+nethu production evlo
+[today hi]
+aaj ka din kaisa raha
+aaj kitni heat hui
+aaj kitna production hua
+aaj kitni bijli lagi
+plant kaisa chal raha hai
+aaj ki report do
+kal kitni heat hui thi
+kal ka production kaisa tha
+aaj koi problem hui kya
+aaj kitna loha pighla
+factory mein sab theek hai kya
+aaj ka haal batao
+[today ta]
+இன்று ஆலை எப்படி இயங்கியது
+இன்று எத்தனை ஹீட் முடிந்தது
+இன்று எவ்வளவு உற்பத்தி
+இன்று எவ்வளவு மின்சாரம் பயன்படுத்தினோம்
+இன்றைய நிலவரம் என்ன
+நேற்று உற்பத்தி எப்படி
+நேற்று எத்தனை ஹீட்கள்
+இன்று எத்தனை டன் உருக்கினோம்
+இன்று ஏதாவது பிரச்சினை இருந்ததா
+ஆலை நிலவரம் சொல்லுங்கள்
+[worst_heat en]
+which heat wasted the most
+worst melt of the day
+which batch used the most energy
+which heat was the least efficient
+which heat took too long
+longest hold today
+which heat waited the most
+which heat cost us the most
+heat with the highest consumption
+which heat had a problem
+which melt was bad
+most expensive heat
+which heat should i look at
+the longest delay today
+which heat was over target
+what was the poorest batch
+which heats were flagged
+bad heats today
+which heat was worst yesterday
+longest wait of the week
+which batch waited longest this week
+worst heat this week
+highest kwh heat
+which heat burned the most units
+which heat had the longest holding time
+name the worst performing heat
+which charge used too much power
+least efficient melt in the last few days
+maximum waiting time today
+which heat was the slowest
+the heat that drew the most electricity
+[worst_heat tg]
+endha heat romba mosam
+endha heat la current adhigam pochu
+romba neram wait panna heat edhu
+adhigam waste aana heat edhu
+inniku mosamana heat edhu
+endha batch romba selavu
+indha vaaram romba neram wait pannadhu edhu
+endha heat late aachu
+adhiga unit eduththa heat edhu
+nethu mosamana heat edhu
+[worst_heat hi]
+sabse kharab heat kaunsi thi
+kis heat mein sabse zyada bijli lagi
+kaunsi heat sabse zyada ruki
+sabse lamba wait kis heat ka tha
+is hafte ki sabse kharab heat
+kaunsa batch mehnga pada
+kis heat mein nuksan hua
+sabse zyada time kis heat ne liya
+kal ki sabse kharab heat kaunsi thi
+kaunsi heat target se upar gayi
+[worst_heat ta]
+எந்த ஹீட் மிக மோசம்
+எந்த ஹீட் அதிக மின்சாரம் எடுத்தது
+அதிக நேரம் காத்திருந்த ஹீட் எது
+இந்த வாரம் மோசமான ஹீட் எது
+எந்த ஹீட்டில் அதிக வீண்
+நேற்று மோசமான ஹீட் எது
+இன்று நீண்ட காத்திருப்பு எது
+எந்த ஹீட் அதிக செலவு
+இலக்கைத் தாண்டிய ஹீட் எது
+[best_heat en]
+which heat was the best
+best melt of the day
+most efficient heat
+which heat used the least energy
+which batch went well
+top performing heat
+which heat was the cheapest
+lowest energy heat
+our best heat this week
+which melt had the lowest kwh per tonne
+which heat met the target
+what was our finest batch
+which heat should others copy
+best performing batch yesterday
+which heat had no waiting
+shortest hold today
+smoothest heat
+which heat consumed the least units
+which heat was closest to ideal
+the most economical melt
+what is the best we have achieved in a heat
+good heats today
+lowest consumption heat
+record low energy melt
+which heat did we do right
+[best_heat tg]
+endha heat nalla irundhuchu
+best heat edhu
+kammi current edutha heat edhu
+inniku sirantha heat edhu
+endha batch nalla pochu
+nethu best heat edhu
+indha vaaram best heat edhu
+romba efficient ana heat edhu
+kuraivana unit la mudinja heat edhu
+[best_heat hi]
+sabse acchi heat kaunsi thi
+kis heat mein sabse kam bijli lagi
+sabse behtar heat
+aaj ki best heat kaunsi
+kaunsa batch accha gaya
+is hafte ki sabse acchi heat
+sabse sasti heat kaunsi
+kam se kam unit kis heat mein lagi
+[best_heat ta]
+எந்த ஹீட் சிறந்தது
+குறைந்த மின்சாரம் எடுத்த ஹீட் எது
+இன்று சிறந்த ஹீட் எது
+எந்த ஹீட் நன்றாக இருந்தது
+இந்த வாரம் சிறந்த ஹீட் எது
+மிகத் திறமையான ஹீட் எது
+நேற்று நல்ல ஹீட் எது
+[hold en]
+how much energy is wasted in holding
+what is the holding loss today
+furnace waiting cost
+how much did waiting cost us
+why did the furnace wait
+why was metal kept hot for so long
+why was the pour delayed
+who is responsible for the holding waste
+reason for the long hold
+how long did the furnace wait
+cost of keeping the iron molten
+money lost while waiting for moulds
+is holding a big problem
+how much time do we lose waiting for moulds
+hold time today
+how many minutes was the metal held
+holding energy
+what is the biggest holding finding
+who should fix the holding problem
+why was there a delay at the furnace
+how long should a heat be held
+what causes long holds
+did the moulds come late today
+waste from idle furnace with hot metal
+were the moulds ready on time
+what does one minute of waiting cost
+lead heat finding
+how do we cut the waiting time
+furnace sat idle with liquid metal why
+liquid metal waiting time
+[hold tg]
+furnace yen wait pannuchu
+holding la evlo waste
+mould late aanadhala evlo nashtam
+evlo neram furnace wait pannuchu
+yen late aachu pour panna
+wait pannadhuku evlo selavu
+mould time ku varalaya
+metal ah evlo neram sooda vechirundhom
+holding waste ku yaaru poruppu
+romba neram hold aanadhu yen
+holding time evlo inniku
+[hold hi]
+furnace kyu ruki thi
+holding mein kitna waste hua
+mould der se aane se kitna nuksan
+furnace kitni der ruki
+intezaar ka kharcha kitna
+pouring mein deri kyu hui
+holding loss kitna hai
+metal kitni der garam rakha
+mould time pe kyu nahi aaye
+holding ka zimmedar kaun hai
+[hold ta]
+ஃபர்னஸ் ஏன் காத்திருந்தது
+ஹோல்டிங்கில் எவ்வளவு வீண்
+மோல்டு தாமதத்தால் எவ்வளவு நஷ்டம்
+எவ்வளவு நேரம் உலோகம் காத்திருந்தது
+ஊற்றுவதில் ஏன் தாமதம்
+காத்திருப்பு செலவு எவ்வளவு
+மோல்டு ஏன் நேரத்துக்கு வரவில்லை
+இன்றைய ஹோல்டிங் நேரம் எவ்வளவு
+ஹோல்டிங் வீணுக்கு யார் பொறுப்பு
+[late_moulds en]
+what if the moulds are late
+what should we do when moulds are not ready
+if the moulds get delayed should we still start
+what if we delay the start by 20 minutes
+should we hold back the melt until moulds are ready
+moulding line is running behind, what now
+what happens to the plan when the moulds slip
+does the schedule survive a mould delay
+can the plan cope with a moulding delay
+if moulding is slow do we start the furnace anyway
+suppose the moulds come half an hour late
+is it better to wait before switching on the furnace
+wait or start
+what if we start the heat later
+what happens if we postpone the melt
+moulds not ready, start or wait
+should we power on when moulds are pending
+simulate a mould delay
+what would a 30 minute delay do
+is the schedule robust to delays on the moulding side
+if there is a delay in moulding what changes
+test a late start
+can i try out a delay scenario
+what if molding takes longer than planned
+how do you handle late moulds
+late moulds scenario
+is it cheaper to start late or to hold hot metal
+if we push the heat back by an hour
+what if the mould line breaks down
+we are behind on moulds, should the heat go ahead
+[late_moulds tg]
+mould late aana enna pannanum
+mould ready illana furnace start pannalama
+start panna late aana enna aagum
+20 nimisham wait panni start panna nalladha
+mould varala heat podalama
+moulding late aana plan enna aagum
+heat ah thalli podalama
+mould delay aana plan maaruma
+wait pannalama illa start pannalama
+arai mani neram late ah start panna enna nadakum
+[late_moulds hi]
+mould late ho jaye to kya kare
+agar mould taiyar nahi to furnace chalu kare kya
+30 minute baad start kare to kya hoga
+mould der se aaye to plan ka kya hoga
+heat ko aage badha dein to kya hoga
+rukna chahiye ya shuru karna chahiye
+moulding slow hai to kya karna chahiye
+melting late shuru karne se kya hoga
+agar mould mein deri ho to
+mould delay ka asar kya hoga
+[late_moulds ta]
+மோல்டு தாமதமானால் என்ன செய்வது
+மோல்டு தயாராக இல்லை என்றால் ஃபர்னஸைத் தொடங்கலாமா
+20 நிமிடம் தாமதமாகத் தொடங்கினால் என்ன ஆகும்
+மோல்டு தாமதமானால் திட்டம் என்ன ஆகும்
+காத்திருக்கலாமா தொடங்கலாமா
+ஹீட்டைத் தள்ளிப் போடலாமா
+மோல்டு வர தாமதம் ஆனால் என்ன செய்ய வேண்டும்
+உருக்குவதை ஒத்திவைத்தால் என்ன நடக்கும்
+[fix en]
+what should we do first
+where do i start to save energy
+what are the open issues
+list of pending actions
+what needs fixing
+what can we do to reduce the bill
+how can we cut our power cost
+how do we use less electricity
+give me ideas to save energy
+which repair gives the most money
+top priority today
+what should maintenance do today
+what is my to do list
+which problem is worth fixing first
+quick wins
+what are the recommendations
+how do i bring the bill down
+what action do you suggest
+what are the biggest savings opportunities
+how many issues are open
+what jobs are pending for the electrician
+what is the most important thing to repair
+where is the easiest saving
+what alerts do we have
+show the findings
+what do you want me to do
+how can i lower the monthly cost
+how to stop the waste
+steps to reduce consumption
+who has to do what
+what should the maintenance team look at
+how do we save more
+any suggestions to improve
+which fixes are worth the money
+what is it worth to fix everything
+[fix tg]
+mudhalla enna sari pannanum
+bill ah epdi kuraikiradhu
+current selavu kuraika enna pannanum
+enna velai pending iruku
+enna action edukanum
+edha first repair pannanum
+epdi micham pannalam
+inniku enna sari seiyanum
+energy save panna idea sollu
+maintenance ku enna velai iruku
+waste ah epdi niruthuradhu
+enna alert iruku
+[fix hi]
+sabse pehle kya theek kare
+bill kaise kam kare
+bijli kaise bachaye
+kya kya kaam baki hai
+kya karna chahiye bachat ke liye
+kaunsi repair zaroori hai
+kharcha kam karne ka tareeka
+aaj kya karna hai
+kya sudharna chahiye
+kaun sa kaam pehle kare
+bijli ka kharcha kaise ghataye
+alert kya kya hain
+[fix ta]
+முதலில் என்ன சரிசெய்ய வேண்டும்
+மின் கட்டணத்தை எப்படிக் குறைப்பது
+என்ன வேலைகள் நிலுவையில் உள்ளன
+மின்சாரத்தை மிச்சப்படுத்த என்ன செய்யலாம்
+எந்தப் பழுதை முதலில் பார்க்க வேண்டும்
+செலவைக் குறைக்க வழி சொல்லுங்கள்
+இன்று என்ன வேலை செய்ய வேண்டும்
+என்ன எச்சரிக்கைகள் உள்ளன
+வீணாவதை எப்படி நிறுத்துவது
+என்ன நடவடிக்கை எடுக்கலாம்
+[plan en]
+what is the plan
+show tomorrow's schedule
+when does the first heat start
+what time do we begin tomorrow
+how many heats are planned
+next production day plan
+heat timings for the next working day
+what is scheduled for monday
+at what time should we start on monday
+when is the last heat
+start times please
+how much does the plan save
+is tomorrow a working day
+is there production on sunday
+what does the schedule look like
+what is the best sequence of heats
+give me the furnace timetable
+plan for the next shift
+how does your plan avoid the peak
+what is different in the optimised plan
+how much cheaper is your schedule
+first melt timing tomorrow
+what time will the furnace be switched on tomorrow
+when do we finish tomorrow
+do we work tomorrow
+next heat timing
+how are the heats arranged
+order of heats
+what will we do on the next working day
+is the plan ready
+why should i follow this schedule
+upcoming heats
+what is coming up next in the furnace
+does the new timetable produce the same tonnage
+when are we melting next
+[plan tg]
+naalaiku plan enna
+naalai ethana mani ku start
+monday first heat eppo
+naalaiku ethana heat
+adutha heat eppo
+naalaiku velai iruka
+heat schedule kaatu
+plan la evlo micham
+naalaiku eppo mudiyum
+adutha naal thittam sollu
+naalai furnace eppo on pannanum
+sunday production iruka
+[plan hi]
+kal ka plan kya hai
+kal pehli heat kitne baje
+kal kitni heat lagani hai
+agli heat kab hai
+monday ko kab shuru karna hai
+kal chutti hai kya
+heat ka schedule dikhao
+plan se kitna bachega
+kal furnace kab chalu hogi
+agle din ka schedule
+aakhri heat kab hogi
+kal kaam hai kya
+[plan ta]
+நாளைய திட்டம் என்ன
+நாளை முதல் ஹீட் எப்போது
+நாளை எத்தனை ஹீட்கள்
+அடுத்த ஹீட் எப்போது
+திங்கட்கிழமை எத்தனை மணிக்குத் தொடங்க வேண்டும்
+நாளை வேலை உண்டா
+ஹீட் அட்டவணையைக் காட்டு
+திட்டத்தால் எவ்வளவு மிச்சம்
+நாளை எப்போது முடியும்
+அடுத்த வேலை நாளின் திட்டம்
+[sec en]
+how much electricity per tonne
+energy needed to melt one tonne
+kwh per ton
+how many units for one ton of iron
+which grade takes more energy
+sg iron versus grey iron energy
+difference between the shifts
+which shift is more efficient
+is the morning shift better than the evening shift
+units per tonne by grade
+specific energy consumption
+what is our sec
+is our energy per tonne good
+target kwh per tonne
+are we above the target per tonne
+how efficient is our melting
+melting efficiency
+energy intensity of our castings in kwh
+how much power goes into each tonne
+compare shift a and shift b
+ductile iron consumption per tonne
+per tonne electricity use
+benchmark for kwh per tonne
+how do our heats compare with the target
+what does it take to melt a tonne of metal
+average kwh per tonne
+which crew uses less power
+does sg500 need more power than fg260
+furnace efficiency per ton
+unit consumption per mt
+[sec tg]
+oru ton ku evlo current
+ton ku ethana unit
+endha grade ku adhiga current
+endha shift nalla pannudhu
+shift a shift b difference enna
+oru ton iron urukka evlo unit venum
+sg ku evlo fg ku evlo
+per ton consumption evlo
+target vida adhigama edukuroma
+namma efficiency evlo
+[sec hi]
+ek ton mein kitni bijli lagti hai
+per ton kitni unit
+kaun sa grade zyada bijli leta hai
+kaunsi shift behtar hai
+sg aur grey iron mein kitna farak
+ek ton pighlane mein kitni unit
+target se zyada lag rahi hai kya
+subah ki shift acchi hai ya shaam ki
+hamari melting efficiency kaisi hai
+ton ke hisab se bijli
+[sec ta]
+ஒரு டன்னுக்கு எத்தனை யூனிட்
+ஒரு டன் உருக்க எவ்வளவு மின்சாரம்
+எந்த கிரேடுக்கு அதிக மின்சாரம்
+எந்த ஷிஃப்ட் சிறப்பாக செயல்படுகிறது
+ஷிஃப்டுகளுக்கு இடையே வித்தியாசம் என்ன
+டன் ஒன்றுக்கு மின் பயன்பாடு
+இலக்கை விட அதிகமாக எடுக்கிறோமா
+உருக்கும் திறன் எப்படி
+[lining en]
+will waiting damage the furnace lining
+does this affect the lining life
+is it safe for the refractory
+will delaying heats crack the lining
+does stop start hurt the furnace
+effect on lining
+will the crucible wear faster
+is there a risk to the furnace from changing timings
+thermal shock to the lining
+does holding metal reduce lining life
+can the furnace be harmed by your advice
+lining wear
+how do you protect the lining
+will my refractory cost go up
+furnace life impact
+does letting the furnace cool between heats harm it
+is cooling and reheating bad for the furnace
+what about lining erosion
+could your schedule spoil the furnace
+is idling bad for the crucible
+relining risk
+do you consider refractory limits
+[lining tg]
+lining ku problem varuma
+wait panna lining kettu poguma
+furnace lining damage aaguma
+lining life kuraiyuma
+refractory ku aabathu iruka
+furnace ku edhavadhu aaguma ipdi panna
+start stop panna furnace ketu poguma
+lining selavu yeruma
+[lining hi]
+lining kharab hogi kya
+rukne se lining pe asar padega
+furnace ki lining ki life kam hogi kya
+refractory ko nuksan hoga kya
+baar baar band karne se furnace kharab hogi
+lining jaldi ghisegi kya
+bhatti ko nuksan to nahi hoga
+[lining ta]
+லைனிங் பாதிக்கப்படுமா
+காத்திருந்தால் ஃபர்னஸ் லைனிங் கெடுமா
+லைனிங் ஆயுள் குறையுமா
+ஃபர்னஸுக்கு சேதம் வருமா
+நிறுத்தி நிறுத்தி இயக்கினால் ஃபர்னஸ் கெடுமா
+லைனிங்குக்கு ஆபத்து உண்டா
+[log en]
+how do i record a heat
+how to enter heat weight
+can i speak to log a heat
+how do i add a heat
+where do i type the heat details
+how to log via whatsapp
+what format should i send the heat in
+enter a new heat
+how does the voice entry work
+how do i report the tapped weight
+how do operators enter data
+record heat by voice
+can the operator speak in tamil to log
+submit heat weight
+how do i tell the system a heat is done
+steps to log a melt
+what message do i send after tapping
+how do i key in the grade and weight
+heat entry
+how to update the heat log
+does the supervisor have to type the heats
+where is the voice logger
+how do we feed the weight of each heat
+use mic to enter heat
+example of a heat log message
+log h 5 fg 1420
+[log tg]
+heat epdi log pannuradhu
+heat weight enga podanum
+whatsapp la heat epdi anupuradhu
+voice la heat pathivu panna mudiyuma
+edai epdi enter pannuradhu
+heat details enga type pannanum
+pudhu heat epdi add pannuradhu
+pesi heat log pannalama
+heat mudinja enna anupanum
+enna format la anupanum
+[log hi]
+heat kaise likhe
+heat ka weight kaise dale
+whatsapp pe heat kaise bheje
+bolkar heat log kar sakte hain
+heat entry kaise kare
+naya heat kaise jode
+weight kahan dalna hai
+heat record kaise karte hain
+kis format mein bhejna hai
+[log ta]
+ஹீட்டை எப்படிப் பதிவு செய்வது
+ஹீட் எடையை எங்கே உள்ளிடுவது
+வாட்ஸ்அப்பில் ஹீட் எப்படி அனுப்புவது
+குரலில் பதிவு செய்ய முடியுமா
+புதிய ஹீட் எப்படிச் சேர்ப்பது
+எடை பதிவு எப்படி
+எந்த வடிவத்தில் அனுப்ப வேண்டும்
+ஹீட் முடிந்ததும் என்ன அனுப்ப வேண்டும்

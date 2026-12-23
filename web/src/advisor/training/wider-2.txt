@@ -1,0 +1,413 @@
+[machine_rank en]
+what is the biggest drain in the plant
+name the machine that burns the most money
+which load is bleeding us
+where should i look for wasted units
+biggest waster apart from the furnace
+who is hogging the electricity
+which asset is the most wasteful
+what equipment is left idling
+which unit draws power without doing work
+the machine with the most unnecessary running
+order the equipment by how much it wastes
+which of my machines is a money pit
+what is guzzling power for no reason
+which equipment is behaving badly
+which auxiliaries waste the most
+is any equipment on when it need not be
+find the energy hog
+which load stays on for nothing
+most wasteful thing on the floor
+what is the second biggest waster
+[machine_rank tg]
+edhu romba current saapidudhu
+thevai illama current izhukaradhu edhu
+endha machine kaasu thinnudhu
+melting thavira edhu waste
+[machine_rank hi]
+सबसे ज्यादा बिजली कौन सी मशीन खाती है
+बिजली कहां बर्बाद हो रही है
+कौन सी मशीन बेकार चल रही है
+kaunsi machine paisa kha rahi hai
+[machine_rank ta]
+எந்த மெஷின் கரண்டை ஜாஸ்தி சாப்பிடுது
+எது தேவையில்லாம ஓடிக்கிட்டு இருக்கு
+கரண்ட் எங்க வேஸ்ட் ஆகுது
+அதிகமா வேஸ்ட் பண்றது எது
+[machine en]
+is the compressor behaving
+how is the compressor
+give me the compressor status
+what is up with the dust fan
+is the sand section running fine
+cooling system ok or not
+are pumps left on overnight
+does the lighting stay on after hours
+how is the melting furnace behaving
+is the fan working harder than it should
+is the compressor working too hard
+how does the shot blaster look
+pump running dry hours
+is the filter clogged
+how is the baghouse
+has the compressor been running when nobody is there
+does the cooling tower need attention
+sand mill condition
+fettling grinders power
+is the furnace healthy
+furnace performance
+are we losing compressed air
+is there air escaping from the lines
+lights burning for no reason
+[machine tg]
+dust fan epdi oduthu
+sand section ok va
+cooling circuit nalla iruka
+compressor nilamai enna
+furnace performance epdi
+pump summa oduthu ah
+[machine hi]
+कंप्रेसर कैसा चल रहा है
+कूलिंग पंप ठीक है क्या
+डस्ट कलेक्टर का हाल बताओ
+भट्ठी ठीक चल रही है क्या
+हवा लीक हो रही है क्या
+sand plant ka haal
+[machine ta]
+கம்பிரசர் எப்படி ஓடுது
+மணல் பிளான்ட் நல்லா இருக்கா
+கூலிங் பம்ப் சும்மா ஓடுதா
+டஸ்ட் கலெக்டர் சரியா ஓடுதா
+காத்து லீக் ஆகுதா
+லைட் எல்லாம் ராத்திரி எரியுதா
+ஃபர்னஸ் எப்படி இருக்கு
+[leak_check en]
+how can you tell that air is leaking
+is the leak a guess or a fact
+what makes you say there is a leak
+proof that the compressor is leaking
+might the leak alert be wrong
+is it really a leak or just normal use
+how certain is the compressed air finding
+should i believe the leak warning
+is the air loss measured or assumed
+could something else explain the compressor reading
+has the leak alarm ever been wrong
+is the leak claim backed by data
+how many leaks slipped through
+would you bet on the leak alert
+should i send someone out for this leak alert
+was the leak method tested somewhere
+what is the hit rate on leaks
+does it cry wolf about leaks
+how trustworthy is the air loss warning
+[leak_check tg]
+leak nu epdi solreenga
+kaathu leak ku enna proof
+leak alert thappa irukkuma
+idhu nijamave leak ah
+[leak_check hi]
+लीक है ये कैसे पता चला
+लीक की चेतावनी पर भरोसा करें क्या
+leak galat bhi ho sakta hai kya
+leak ka saboot kya hai
+[leak_check ta]
+லீக்னு எப்படி சொல்றீங்க
+கசிவுக்கு என்ன ஆதாரம்
+லீக் அலாரம் தப்பா இருக்குமா
+காத்து லீக்னு உறுதியா சொல்ல முடியுமா
+[today en]
+how far have we got today
+what is the score for the day
+give me the day in brief
+heats completed so far
+tonnes and units for the day
+where are we since the morning shift began
+rundown of the day
+how is production coming along
+anything unusual today
+state of play at the foundry
+what did we get done today
+today in numbers
+daily snapshot
+are we on track today
+how much metal so far
+output since morning
+current status
+what is running now
+how did we do yesterday
+how efficient were we yesterday
+energy used yesterday
+number of melts yesterday
+recap yesterday for me
+yesterday in short
+was yesterday any good
+how was production on the 24th nov
+what happened on wednesday
+[today tg]
+innaiku nilavaram enna
+kaalaila irundhu enna aachu
+innaiku velai epdi pogudhu
+nethu nilamai epdi
+nethu evlo current pochu
+nethu ethana batch
+[today hi]
+आज का काम कैसा रहा
+आज कितनी हीट हुई
+आज कितना उत्पादन हुआ
+कल का दिन कैसा था
+कल कितना काम हुआ
+subah se ab tak kya hua
+[today ta]
+இன்னைக்கு எப்படி போச்சு
+இன்னைக்கு எத்தனை ஹீட் ஆச்சு
+இன்னைக்கு எவ்ளோ கரண்ட் ஆச்சு
+நேத்து எப்படி போச்சு
+நேத்து எத்தனை ஹீட் போட்டோம்
+நேத்து எவ்ளோ உருக்குனோம்
+காலைல இருந்து என்ன ஆச்சு
+[worst_heat en]
+which batch hung around the longest
+the heat that stood waiting most this week
+top energy heat of the week
+which melt ate the most power
+the biggest guzzler among the heats
+find the worst batch
+which run was a disaster
+which heat lost the most money
+where did we lose the most time among the heats
+which melt overshot its target
+show me the bad batches of the week
+since monday which heat was worst
+heat that wasted most in the last few days
+which one of the heats was the longest to pour
+rank heats by waste
+which batch dragged on
+which heat sat the longest
+which heat ran up the biggest units
+which batch was the biggest waste this week
+which run spent the most minutes waiting
+[worst_heat tg]
+endha batch romba neram ninnuchu
+indha vaaram adhiga current edutha heat
+romba neram kaathirundha batch edhu
+endha heat la kaasu poiduchu
+[worst_heat hi]
+सबसे खराब हीट कौन सी थी
+कौन सी हीट सबसे ज्यादा रुकी
+किस हीट में सबसे ज्यादा बिजली लगी
+is hafte sabse zyada ruki hui heat
+[worst_heat ta]
+எந்த ஹீட் ரொம்ப நேரம் நின்னுச்சு
+இந்த வாரம் எந்த ஹீட் மோசம்
+எந்த ஹீட்டுக்கு கரண்ட் ஜாஸ்தி போச்சு
+[best_heat en]
+which batch should we be proud of
+star heat of the day
+which melt was the leanest
+which run wasted the least
+heat with the lowest units
+which heat had the shortest wait
+which batch was most economical
+champion heat this week
+pick the best batch
+which melt went perfectly
+[best_heat tg]
+nalla pochu nu sollura heat edhu
+kammi neram wait panna heat edhu
+[best_heat hi]
+सबसे अच्छी हीट कौन सी थी
+sabse kam bijli wali heat
+[best_heat ta]
+எந்த ஹீட் நல்லா போச்சு
+கம்மி கரண்ட் எடுத்த ஹீட் எது
+[hold en]
+how much did the furnace burn while waiting
+what did standing time cost
+what did we lose keeping metal hot
+why was the furnace standing with molten iron
+who should answer for the waiting time
+how many minutes were lost at the furnace
+what held up the pour
+did late moulds cost us money today
+power used just to keep metal hot
+is waiting expensive
+what is behind the furnace delay today
+the furnace was full but nothing was poured, why
+owner of the holding issue
+how bad was the waiting today
+what do we lose when metal waits
+[hold tg]
+furnace nindhadhu yen
+wait panna evlo kaasu pochu
+mould varala nu evlo neram pochu
+metal sooda vekka evlo current
+[hold hi]
+भट्ठी क्यों रुकी थी
+होल्डिंग में कितना नुकसान हुआ
+रुकने में कितनी बिजली गई
+[hold ta]
+ஃபர்னஸ் ஏன் நின்னுச்சு
+காத்திருந்ததுல எவ்ளோ நஷ்டம்
+ஹோல்டிங்ல எவ்ளோ போச்சு
+[late_moulds en]
+moulds are running behind, do i start the furnace
+moulds will be ready an hour late, what then
+the moulding team is slow today, should we wait
+when moulds are not there what is the best move
+if the moulds do not turn up on time
+is the schedule still good if moulding slips
+does a mould delay wreck the plan
+will the plan hold if moulds arrive late
+moulds late tomorrow, shift the heats or not
+hold off the melt or go ahead
+what is cheaper, a late start or hot metal waiting
+try a scenario where moulds come late
+what if the first heat starts half an hour late
+start later because of moulds
+delay the heat by 15 minutes, effect
+can we push the melt till the moulds are done
+[late_moulds tg]
+mould readya illa enna panradhu
+moulding slow ah iruku start pannalama
+mould late aana heat ah thallanuma
+[late_moulds hi]
+सांचे देर से आए तो क्या करें
+सांचा तैयार नहीं है तो भट्ठी चलाएं क्या
+आधा घंटा देर से शुरू करें तो क्या होगा
+[late_moulds ta]
+மோல்டு லேட் ஆனா என்ன பண்றது
+மோல்டு ரெடி இல்லைனா ஹீட் போடலாமா
+அரை மணி நேரம் லேட்டா ஆரம்பிச்சா என்ன ஆகும்
+[fix en]
+what should i deal with first
+where do i begin with the repairs
+what is the most urgent thing
+what would you do in my place
+give me the top three jobs
+three quick actions
+what can be done right now to save power
+what deserves my attention
+anything i should take care of today
+what should the operator do now
+what do you recommend we do next
+what to tackle before the shift ends
+the one thing to fix today
+where will a repair pay the most
+which issue should maintenance pick up
+make me a task list
+what is still open
+which problems are not solved yet
+how do i stop wasting power
+how can we make the bill smaller
+practical steps to save electricity
+what should be repaired
+low hanging fruit
+what should my team work on
+where can we save easily
+how do we become more efficient
+ways to cut consumption
+which jobs bring the most money
+[fix tg]
+ippo enna seiyalam
+udane enna pannanum
+moonu velai sollu
+edha mudhalla paakanum
+enna panna current kuraiyum
+kaasu micham panna vazhi enna
+[fix hi]
+सबसे पहले क्या ठीक करें
+बिजली कैसे बचाएं
+अभी क्या करना चाहिए
+बिल कम कैसे करें
+kaunsa kaam pehle nipataye
+[fix ta]
+இப்ப என்ன பண்ணணும்
+முதல்ல எதை சரி பண்ணணும்
+எந்த வேலையை முதல்ல பார்க்கணும்
+கரண்ட் பில்லை எப்படி குறைக்கிறது
+உடனே என்ன செய்யலாம்
+கரண்டை மிச்சம் பண்ண வழி என்ன
+[plan en]
+what is lined up for the next working day
+first switch on time for the next run
+how does the next day look
+what time is the opening heat
+when should the furnace come on next
+give me tomorrow's running order
+how many batches are lined up
+when is the first charge going in
+which heats come when
+when do we kick off on monday
+is saturday a production day
+what have you scheduled
+the proposed start times
+what is the furnace doing next
+when should i call the crew in
+when does the next batch begin
+what is planned next
+tell me the start times for the coming day
+is the furnace running on sunday
+savings from the new plan
+[plan tg]
+naalaiku first batch eppo
+adutha velai naal enna plan
+naalaiku evlo batch podanum
+thingakizhamai eppo aarambikanum
+[plan hi]
+कल का प्लान क्या है
+कल पहली हीट कब है
+कल कितनी हीट करनी है
+सोमवार को कितने बजे शुरू करना है
+[plan ta]
+நாளைக்கு என்ன பிளான்
+நாளைக்கு எத்தனை ஹீட் போடணும்
+அடுத்த வேலை நாள்ல என்ன பண்ணணும்
+நாளைக்கு எப்ப ஆரம்பிக்கணும்
+திங்கட்கிழமை முதல் ஹீட் எப்ப
+[sec en]
+how thirsty is each tonne
+units burnt for a tonne of metal
+does ductile cost more to melt than grey
+which shift gets more out of each unit
+morning crew or evening crew, who uses less
+what is a good kwh per tonne figure
+are we near the target energy per tonne
+power needed per tonne of castings
+kwh for every tonne poured
+which metal grade is heavier on power
+[sec hi]
+एक टन में कितनी बिजली लगती है
+कौन सी शिफ्ट बेहतर है
+[sec ta]
+ஒரு டன்னுக்கு எவ்ளோ கரண்ட்
+எந்த ஷிப்ட் நல்லா பண்ணுது
+[lining en]
+will my furnace bricks suffer
+does this shorten the life of the furnace
+is there any damage if we keep stopping the furnace
+could waiting hurt the furnace wall
+will your timing advice wear out the crucible
+is letting the furnace sit cold risky
+[lining hi]
+लाइनिंग खराब तो नहीं होगी
+भट्ठी को नुकसान होगा क्या
+[lining ta]
+லைனிங் கெட்டுப் போகுமா
+ஃபர்னஸ் சீக்கிரம் வீணாகுமா
+[log en]
+i finished a heat, how do i enter it
+where does the operator type the weight
+how do i put in a new batch
+can i dictate the heat
+what should the log message look like
+how to feed the heat details
+i want to add the weight of my heat
+where do i speak the heat details
+how is a heat entered
+[log hi]
+हीट कैसे दर्ज करें
+वजन कहां डालना है
+[log ta]
+ஹீட்டை எப்படி என்ட்ரி பண்றது
+எடையை எங்க போடணும்

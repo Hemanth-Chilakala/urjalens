@@ -21,6 +21,7 @@ import type {
   MachineChannel,
   PlantDataSnapshot,
 } from "./types.ts";
+import type { TopicId } from "./topics.ts";
 import type { Heat, LeadHeat, Provenance } from "../api/types.ts";
 import { dayLabel, humanise, num, pct, rs, time } from "../lib/format.ts";
 
@@ -281,16 +282,29 @@ const ENDPOINTS: Partial<Record<keyof PlantDataSnapshot, string>> = {
   actions: "/api/actions",
   schedule: "/api/schedule/tomorrow",
   mv: "/api/mv",
+  carbon: "/api/carbon/passport",
+  renewables: "/api/renewables",
+  validation: "/api/validation",
   impact: "/api/impact",
 };
+
+/** "The worst heat on Thursday" means the last Thursday up to today. */
+function onNamedWeekday(cls: ClassificationResult, snapshot: PlantDataSnapshot): ClassificationResult {
+  const e = cls.entities;
+  const today = (snapshot.health?.data?.clock?.at ?? snapshot.overview?.data?.now)?.slice(0, 10);
+  if (cls.intent !== "heat_lookup" || !today || e?.weekday == null || e.manyDays || e.heatId || e.isoDate || e.monthDay || e.relativeDay) return cls;
+  const back = (new Date(`${today}T00:00:00Z`).getUTCDay() - e.weekday + 7) % 7;
+  return { ...cls, entities: { ...e, isoDate: shiftIsoDate(today, -back) } };
+}
 
 export function buildAdvisorAnswer(
   question: string,
   preferredLang: AdvisorLang,
   snapshot: PlantDataSnapshot,
-  options: { autoDetectLang?: boolean; previous?: ClassificationResult | null } = {},
+  options: { autoDetectLang?: boolean; previous?: ClassificationResult | null; topic?: TopicId | null } = {},
 ): AdvisorAnswer {
-  const classification = classifyQuestion(question, preferredLang, options.previous);
+  const read = classifyQuestion(question, preferredLang, options.previous, { topic: options.topic });
+  const classification = onNamedWeekday(read, snapshot);
   const lang: AdvisorLang = (options.autoDetectLang ?? true) ? classification.detectedLang : preferredLang;
   const dataStamp = formatDataStamp(snapshot, lang);
 
@@ -381,11 +395,20 @@ function topicAnswer(
   snapshot: PlantDataSnapshot,
   dataStamp: string,
 ): AdvisorAnswer {
+  /** The figures this topic needs are still loading, or could not be loaded. */
+  const lacks = (keys: (keyof PlantDataSnapshot)[], en: string, ta: string, to: string) =>
+    missingDataAnswer(
+      question, lang, classification,
+      keys.map((k) => ENDPOINTS[k] ?? k),
+      keys.some((k) => snapshot[k]?.isError),
+      keys.map((k) => snapshot[k]?.errorMessage).find(Boolean),
+      [{ label: lang === "ta" ? ta : en, to }],
+      dataStamp,
+    );
   switch (classification.intent) {
     case "lab_what_if": {
       const delayMin = classification.entities?.delayMin ?? null;
-      const delayLabelEn = delayMin != null ? ` (${num(delayMin)} min)` : "";
-      const delayLabelTa = delayMin != null ? ` (${num(delayMin)} நிமிடம்)` : "";
+      const delay = delayMin != null ? ` (${num(delayMin)} ${lang === "ta" ? "நிமிடம்" : "min"})` : "";
       return {
         id: nextId(),
         question,
@@ -393,26 +416,19 @@ function topicAnswer(
         classification,
         title:
           lang === "ta"
-            ? `தொடக்க நேர சோதனை${delayLabelTa} → Factory Lab`
-            : `Test start-time delay${delayLabelEn} in Factory Lab`,
+            ? `தொடக்க நேர சோதனை${delay} → Factory Lab`
+            : `Test start-time delay${delay} in Factory Lab`,
         summary:
           lang === "ta"
-            ? `ஃபர்னஸ் தொடக்கத்தைத் தாமதப்படுத்தினால்${delayLabelTa} என்ன ஆகும் என்பதைப் பழைய ஹீட் செலவால் கணிக்க முடியாது. Factory Lab பக்கத்தில் உங்கள் நேரத்தை நேரடியாகச் சோதித்துப் பாருங்கள்.`
-            : `Past holding costs cannot answer a start-time delay scenario${delayLabelEn}. Run the timing comparison directly in Factory Lab to weigh waiting before power-on against holding losses and tariff bands.`,
-        bullets:
-          lang === "ta"
-            ? [
-                "Factory Lab-இல் தொடக்கத் தாமதம், மோல்டு தயார்நிலை மற்றும் பீக்/சாதாரண கட்டண மாற்றங்களை ஒப்பிடலாம்.",
-              ]
-            : [
-                "Factory Lab tests delaying furnace power-on when moulds are late against terminal holding energy.",
-              ],
+            ? `மோல்டுகள் நேரத்துக்குத் தயாராக இருந்தால் மட்டுமே ஹீட் திட்டம் சரியாக இருக்கும். அவை தாமதமானால் உருகிய உலோகம் ஃபர்னஸில் காத்திருக்கும்; தாமதமான தொடக்கத்தை முதலில் Factory Lab-இல் சோதியுங்கள்.`
+            : `The heat plan only holds if the moulds are ready on time. If they are late, melted metal waits in the furnace, so test a later start in Factory Lab first.`,
+        bullets: [],
         metrics: [],
         provenances: ["modelled"],
         uncertainty:
           lang === "ta"
-            ? "Factory Lab முடிவுகள் மாதிரி கணக்கீடுகள்; தளத்தின் மோல்டு வரிசை மற்றும் வெப்பநிலை வரம்புகளுடன் சரிபார்க்கவும்."
-            : "Factory Lab runs a modelled check; confirm mould-line readiness and shop-floor constraints.",
+            ? "Factory Lab முடிவுகள் மாதிரிக் கணக்கீடுகள்; தளத்தில் சரிபார்க்கவும்."
+            : "Factory Lab is a model. Check on the floor that the moulds are ready.",
         dataStamp,
         evidenceLinks: [
           {
@@ -434,16 +450,7 @@ function topicAnswer(
       const heatsData = snapshot.heats?.data;
       const lead = snapshot.overview?.data?.lead_heat ?? null;
       if (!heatsData && !lead) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/heats", "/api/overview"],
-          Boolean(snapshot.heats?.isError || snapshot.overview?.isError),
-          snapshot.heats?.errorMessage ?? snapshot.overview?.errorMessage,
-          [{ label: lang === "ta" ? "ஹீட்கள்" : "Open Heats", to: "/heats" }],
-          dataStamp,
-        );
+        return lacks(["heats", "overview"], "Open Heats", "ஹீட்கள்", "/heats");
       }
 
       const allHeats = heatsData?.heats ?? [];
@@ -475,98 +482,7 @@ function topicAnswer(
           ? `${fmtShortDate(availableDays[0])} to ${fmtShortDate(availableDays[availableDays.length - 1])}`
           : "the loaded days";
 
-      // 1. Explicit full heat ID (e.g. 20261128-02)
-      if (entities?.heatId) {
-        const exact = allHeats.find((h) => h.heat_id === entities.heatId);
-        if (exact) {
-          const exactLabel = fmtHeatLabel(exact.heat_no, exact.heat_id, lang);
-          const exactDay = fmtShortDate(heatDayIso(exact));
-          if (
-            entities.claimedHoldMin != null &&
-            (exact.hold_min == null || Math.abs(exact.hold_min - entities.claimedHoldMin) > 3)
-          ) {
-            const actualHold =
-              lead && lead.hold_min != null && Math.abs(lead.hold_min - entities.claimedHoldMin) <= 3
-                ? { heat_id: lead.heat_id, heat_no: lead.heat_no, hold_min: lead.hold_min, day: leadHeatDayIso(lead) }
-                : (() => {
-                    const found = allHeats.find(
-                      (h) => h.hold_min != null && Math.abs(h.hold_min - entities.claimedHoldMin!) <= 3,
-                    );
-                    return found
-                      ? { heat_id: found.heat_id, heat_no: found.heat_no, hold_min: found.hold_min, day: heatDayIso(found) }
-                      : null;
-                  })();
-            const actualLabel = actualHold ? fmtHeatLabel(actualHold.heat_no, actualHold.heat_id, lang) : "";
-            const actualDay = actualHold ? fmtShortDate(actualHold.day) : "";
-            const links: EvidenceLink[] = [];
-            if (actualHold && actualHold.heat_id !== exact.heat_id) {
-              links.push({
-                label:
-                  lang === "ta"
-                    ? `${actualLabel} (${actualDay}, ${num(actualHold.hold_min)} நிமிடம்)`
-                    : `Open ${actualLabel} (${actualDay}, ${num(actualHold.hold_min)} min hold)`,
-                to: `/heats?heat=${encodeURIComponent(actualHold.heat_id)}`,
-              });
-            }
-            links.push({
-              label: lang === "ta" ? `${exactLabel} (${exactDay}) தடம்` : `Open ${exactLabel} (${exactDay}) trace`,
-              to: `/heats?heat=${encodeURIComponent(exact.heat_id)}`,
-            });
-            links.push({ label: lang === "ta" ? "அனைத்து ஹீட்கள்" : "Choose date in Heats", to: "/heats" });
-
-            const sentence =
-              lang === "ta"
-                ? `${exactLabel} (${exactDay}) ${num(entities.claimedHoldMin)} நிமிடம் அல்ல, ${num(exact.hold_min)} நிமிடம் மட்டுமே ஹோல்டிங்கில் இருந்தது${actualHold ? ` — ${num(actualHold.hold_min)} நிமிட ஹோல்டிங் ${actualLabel} (${actualDay})-க்கு உரியது` : ""}.`
-                : `${exactLabel} (${exactDay}) held for ${num(exact.hold_min)} minutes, not ${num(entities.claimedHoldMin)} minutes${actualHold ? ` — the ${num(actualHold.hold_min)}-minute hold was ${actualLabel} (${actualDay})` : ""}.`;
-
-            return buildDeclineAnswer(
-              question,
-              lang,
-              mismatchCls("heat_mismatch", 0.25),
-              sentence,
-              dataStamp,
-              links,
-            );
-          }
-          return buildSpecificHeatAnswer(
-            question,
-            lang,
-            { ...classification, confidence: 0.94 },
-            exact,
-            lead,
-            dataStamp,
-          );
-        }
-        const reqLabel = fmtHeatLabel(entities.heatNo, entities.heatId, lang);
-        const reqDate = entities.isoDate ? fmtShortDate(entities.isoDate) : "";
-        const sentence =
-          lang === "ta"
-            ? `${reqLabel}${reqDate ? ` (${reqDate})` : ""} இந்த ஆலைப் பதிவில் (${windowRange}) இல்லை, அதனால் வேறு ஹீட்டை மாற்றிச் சொல்லவில்லை.`
-            : `${reqLabel}${reqDate ? ` on ${reqDate}` : ""} is not in this plant's records (${windowRange}), so I won't substitute another heat.`;
-        return buildDeclineAnswer(
-          question,
-          lang,
-          mismatchCls("heat_mismatch", 0.2),
-          sentence,
-          dataStamp,
-          [
-            ...(lead
-              ? [
-                  {
-                    label:
-                      lang === "ta"
-                        ? `இன்றைய ${fmtHeatLabel(lead.heat_no, lead.heat_id, lang)}`
-                        : `Open today's ${fmtHeatLabel(lead.heat_no, lead.heat_id, lang)}`,
-                    to: `/heats?heat=${encodeURIComponent(lead.heat_id)}`,
-                  },
-                ]
-              : []),
-            { label: lang === "ta" ? "அனைத்து ஹீட்கள்" : "Browse all heats", to: "/heats" },
-          ],
-        );
-      }
-
-      // 2. Explicit heat number (e.g. "heat 2", "heat 7", "Why did heat 7 hold for 36 minutes?")
+      // 1. A heat number, or a full heat ID, which gives a number and a date (e.g. "heat 2", "heat 7", "Why did heat 7 hold for 36 minutes?")
       if (entities?.heatNo != null) {
         const reqNo = entities.heatNo;
         const reqLabel = fmtHeatLabel(reqNo, null, lang);
@@ -759,7 +675,7 @@ function topicAnswer(
         );
       }
 
-      // 3. Date-only query (e.g. "how did yesterday go", "Show heats on 2026-11-27", "27 Nov அன்று ஹீட்கள்")
+      // 2. Date-only query (e.g. "how did yesterday go", "Show heats on 2026-11-27", "27 Nov அன்று ஹீட்கள்")
       if (targetDate) {
         const shortDay = fmtShortDate(targetDate);
         const dayHeats = allHeats.filter((h) => heatDayIso(h) === targetDate);
@@ -865,16 +781,7 @@ function topicAnswer(
       const list = act?.actions ?? ov?.actions ?? [];
       const totals = act?.totals ?? ov?.action_totals;
       if (!plant && !totals) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/actions", "/api/plant"],
-          Boolean(snapshot.actions?.isError && snapshot.plant?.isError),
-          snapshot.actions?.errorMessage ?? snapshot.plant?.errorMessage,
-          [{ label: lang === "ta" ? "செயல்கள்" : "Open Actions", to: "/actions" }],
-          dataStamp,
-        );
+        return lacks(["actions", "plant"], "Open Actions", "செயல்கள்", "/actions");
       }
 
       const openOpps = list
@@ -1006,16 +913,7 @@ function topicAnswer(
       const list = act?.actions ?? ov?.actions ?? [];
       const risk = list.find((f) => f.kind === "risk");
       if (!plant && !risk) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/actions", "/api/plant"],
-          Boolean(snapshot.actions?.isError && snapshot.plant?.isError),
-          snapshot.actions?.errorMessage ?? snapshot.plant?.errorMessage,
-          [{ label: lang === "ta" ? "செயல்கள்" : "Open Actions", to: "/actions" }],
-          dataStamp,
-        );
+        return lacks(["actions", "plant"], "Open Actions", "செயல்கள்", "/actions");
       }
 
       const t = plant?.tariff;
@@ -1113,16 +1011,7 @@ function topicAnswer(
       const list = act?.actions ?? ov?.actions ?? [];
       const healthList = ov?.machine_health ?? [];
       if (list.length === 0 && healthList.length === 0) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/actions", "/api/overview"],
-          Boolean(snapshot.actions?.isError && snapshot.overview?.isError),
-          snapshot.actions?.errorMessage ?? snapshot.overview?.errorMessage,
-          [{ label: lang === "ta" ? "செயல்கள்" : "Open Actions", to: "/actions" }],
-          dataStamp,
-        );
+        return lacks(["actions", "overview"], "Open Actions", "செயல்கள்", "/actions");
       }
 
       const byChannel = new Map<string, { channel: string; rsMonth: number; kwhMonth: number; titles: string[] }>();
@@ -1214,8 +1103,8 @@ function topicAnswer(
         provenances: uniqueProvenances([act?.provenance]),
         uncertainty:
           lang === "ta"
-            ? "மாதிரி ஆலைத் தரவின் கடந்த 28 நாட்கள் மதிப்பீடு; கம்பிரசர் கசிவுக்கு தள ஆய்வு அவசியம்."
-            : "Ranked from trailing 28-day waste estimates on simulated plant data; air-leak estimates require on-site inspection.",
+            ? "ஒவ்வொரு மதிப்பீடும் கடந்த 28 நாட்கள் மாதிரி தரவின் அடிப்படையிலானது; கம்பிரசர் கசிவை தள ஆய்வில் உறுதிப்படுத்த வேண்டும்."
+            : "Monthly figures use trailing 28-day simulated data; air-leak estimates require on-site inspection to confirm.",
         dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "அனைத்து வேலைகள்" : "Open Actions", to: "/actions#action-inbox" },
@@ -1231,16 +1120,7 @@ function topicAnswer(
       const ov = snapshot.overview?.data;
       const act = snapshot.actions?.data;
       if (!ov && !act) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/overview", "/api/actions"],
-          Boolean(snapshot.overview?.isError && snapshot.actions?.isError),
-          snapshot.overview?.errorMessage ?? snapshot.actions?.errorMessage,
-          [{ label: lang === "ta" ? "மேலோட்டம்" : "Open Overview", to: "/" }],
-          dataStamp,
-        );
+        return lacks(["overview", "actions"], "Open Overview", "மேலோட்டம்", "/");
       }
 
       const list = act?.actions ?? ov?.actions ?? [];
@@ -1462,8 +1342,8 @@ function topicAnswer(
         provenances: uniqueProvenances([topF?.provenance]),
         uncertainty:
           lang === "ta"
-            ? "மாதிரி கோயம்புத்தூர் ஆலைத் தரவு; தளத்தில் நேரடியாகச் சரிபார்க்கவும்."
-            : "Simulated plant monitoring data; verify physically on the shop floor before maintenance work.",
+            ? "மாதிரி கோயம்புத்தூர் ஆலைத் தரவு; தளத்தில் சரிபார்க்கவும்."
+            : "From the simulated Coimbatore foundry model; check on the shop floor before maintenance work.",
         dataStamp,
         evidenceLinks: links,
         suggestedFollowUps: followUpsFor(lang, "machine_status"),
@@ -1474,16 +1354,7 @@ function topicAnswer(
     case "today_summary": {
       const ov = snapshot.overview?.data;
       if (!ov) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/overview"],
-          Boolean(snapshot.overview?.isError),
-          snapshot.overview?.errorMessage,
-          [{ label: lang === "ta" ? "மேலோட்டம்" : "Open Overview", to: "/" }],
-          dataStamp,
-        );
+        return lacks(["overview"], "Open Overview", "மேலோட்டம்", "/");
       }
 
       const todayShort = fmtShortDate(ov.date);
@@ -1572,16 +1443,7 @@ function topicAnswer(
     case "lead_heat": {
       const ov = snapshot.overview?.data;
       if (!ov) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/overview"],
-          Boolean(snapshot.overview?.isError),
-          snapshot.overview?.errorMessage,
-          [{ label: lang === "ta" ? "மேலோட்டம்" : "Open Overview", to: "/" }],
-          dataStamp,
-        );
+        return lacks(["overview"], "Open Overview", "மேலோட்டம்", "/");
       }
       const lead = ov.lead_heat;
       if (!lead) {
@@ -1704,16 +1566,7 @@ function topicAnswer(
       const totals = act?.totals ?? ov?.action_totals;
       const list = act?.actions ?? ov?.actions;
       if (!totals || !list) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/actions", "/api/overview"],
-          Boolean(snapshot.actions?.isError && snapshot.overview?.isError),
-          snapshot.actions?.errorMessage ?? snapshot.overview?.errorMessage,
-          [{ label: lang === "ta" ? "செயல்கள்" : "Open Actions", to: "/actions" }],
-          dataStamp,
-        );
+        return lacks(["actions", "overview"], "Open Actions", "செயல்கள்", "/actions");
       }
 
       const openList = list.filter((f) => f.status === "open" || f.status === "assigned");
@@ -1843,16 +1696,7 @@ function topicAnswer(
       const sch = snapshot.schedule?.data;
       const ovSch = snapshot.overview?.data?.schedule;
       if (!sch && !ovSch) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/schedule/tomorrow"],
-          Boolean(snapshot.schedule?.isError),
-          snapshot.schedule?.errorMessage,
-          [{ label: lang === "ta" ? "திட்டமிடல்" : "Open Scheduler", to: "/scheduler" }],
-          dataStamp,
-        );
+        return lacks(["schedule"], "Open Scheduler", "திட்டமிடல்", "/scheduler");
       }
 
       const dayText = sch ? sch.day_label : ovSch?.day ? dayLabel(ovSch.day) : "Next production day";
@@ -1967,16 +1811,7 @@ function topicAnswer(
     case "savings_mv": {
       const mv = snapshot.mv?.data;
       if (!mv) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/mv"],
-          Boolean(snapshot.mv?.isError),
-          snapshot.mv?.errorMessage,
-          [{ label: lang === "ta" ? "சேமிப்பு பக்கம்" : "Open Savings", to: "/savings#mv-verified" }],
-          dataStamp,
-        );
+        return lacks(["mv"], "Open Savings", "சேமிப்பு பக்கம்", "/savings#mv-verified");
       }
 
       const m = mv.money;
@@ -2055,16 +1890,7 @@ function topicAnswer(
     case "heats_sec": {
       const heats = snapshot.heats?.data;
       if (!heats) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/heats"],
-          Boolean(snapshot.heats?.isError),
-          snapshot.heats?.errorMessage,
-          [{ label: lang === "ta" ? "ஹீட்கள்" : "Open Heats", to: "/heats" }],
-          dataStamp,
-        );
+        return lacks(["heats"], "Open Heats", "ஹீட்கள்", "/heats");
       }
 
       const metrics: AdvisorMetric[] = heats.by_grade.map((g) => ({
@@ -2118,16 +1944,7 @@ function topicAnswer(
     case "carbon_cbam": {
       const c = snapshot.carbon?.data;
       if (!c) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/carbon/passport"],
-          Boolean(snapshot.carbon?.isError),
-          snapshot.carbon?.errorMessage,
-          [{ label: lang === "ta" ? "கார்பன் பணித்தாள்" : "Open Carbon worksheet", to: "/carbon#carbon-passport" }],
-          dataStamp,
-        );
+        return lacks(["carbon"], "Open Carbon worksheet", "கார்பன் பணித்தாள்", "/carbon#carbon-passport");
       }
 
       const def = c.default_comparison;
@@ -2199,16 +2016,7 @@ function topicAnswer(
     case "decarbonise_solar": {
       const r = snapshot.renewables?.data;
       if (!r) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/renewables"],
-          Boolean(snapshot.renewables?.isError),
-          snapshot.renewables?.errorMessage,
-          [{ label: lang === "ta" ? "சோலார் & கார்பன் குறைப்பு" : "Open Decarbonise", to: "/decarbonise#solar" }],
-          dataStamp,
-        );
+        return lacks(["renewables"], "Open Decarbonise", "சோலார் & கார்பன் குறைப்பு", "/decarbonise#solar");
       }
 
       const sel = r.selected;
@@ -2276,16 +2084,7 @@ function topicAnswer(
     case "tariff_plant": {
       const p = snapshot.plant?.data;
       if (!p) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/plant"],
-          Boolean(snapshot.plant?.isError),
-          snapshot.plant?.errorMessage,
-          [{ label: lang === "ta" ? "மேலோட்டம்" : "Overview", to: "/" }],
-          dataStamp,
-        );
+        return lacks(["plant"], "Overview", "மேலோட்டம்", "/");
       }
 
       const t = p.tariff;
@@ -2361,16 +2160,7 @@ function topicAnswer(
     case "evidence_limits": {
       const val = snapshot.validation?.data;
       if (!val) {
-        return missingDataAnswer(
-          question,
-          lang,
-          classification,
-          ["/api/validation"],
-          Boolean(snapshot.validation?.isError),
-          snapshot.validation?.errorMessage,
-          [{ label: lang === "ta" ? "சான்று" : "Open Evidence", to: "/evidence#evidence-real" }],
-          dataStamp,
-        );
+        return lacks(["validation"], "Open Evidence", "சான்று", "/evidence#evidence-real");
       }
 
       const rd = val.real_data;
