@@ -140,8 +140,8 @@ const REJECT_PHRASES = [
 const ACCEPT_PHRASES = [
   // English
   "yes", "yeah", "yep", "yup", "ok", "okay", "okey", "sure", "done",
-  "accept", "accepted", "approve", "approved", "adopt", "adopted",
-  "go ahead", "will do", "doing it", "will delay", "please delay", "will wait", "please wait", "haan ji", "ji haan", "haan",
+  "accept", "accepted", "approve", "approved", "adopt", "adopted", "allow",
+  "go ahead", "will do", "doing it", "will delay", "delay it", "please delay", "will wait", "please wait", "haan ji", "ji haan", "haan",
   "agree", "agreed", "fine", "alright", "all right", "sounds good", "good",
   "confirmed", "confirm",
   // Tamil
@@ -181,7 +181,7 @@ const DURATION_WORDS = new Set([
 const ACCEPT_WORDS = new Set([
   "will", "do", "doing", "it", "this", "that", "the", "new", "plan", "adopt",
   "delay", "furnace", "start", "later", "late", "hold", "back", "we", "i", "am", "are",
-  "to", "for", "of", "on", "a", "let", "us", "go", "ahead",
+  "to", "for", "of", "on", "a", "is", "let", "us", "go", "ahead", "wait",
   "உலை", "புதிய", "திட்டம்", "பண்ணுங்க", "ulai", "भट्ठी", "भट्टी", "नया", "प्लान", "देर", "से", "शुरू",
 ]);
 
@@ -193,17 +193,22 @@ const REJECT_WORDS = new Set([
 
 const YES = [
   "yes", "yeah", "yep", "yup", "ok", "okay", "okey", "sure", "accept", "accepted", "approve", "approved",
-  "agree", "agreed", "confirm", "confirmed", "haan", "haan ji", "ji haan",
+  "agree", "agreed", "confirmed", "haan", "haan ji", "ji haan", "i approve", "we approve", "i accept", "we accept",
+  "i agree", "we agree", "i confirm", "we confirm",
   "ஆம்", "ஆமாம்", "சரி", "சரிதான்", "மிகவும் சரி", "ஓகே", "ஒப்புக்கொள்கிறேன்",
   "aamaa", "aama", "aam", "sari", "seri", "sari pa", "seri pa",
   "हाँ", "हां", "जी हाँ", "जी हां", "ठीक है", "ठीक", "ओके", "मंजूर", "स्वीकार", "सही है",
 ];
-const POLITE = [...NEUTRAL_WORDS, "thank you", "sir ji"];
+const POLITE = [...[...NEUTRAL_WORDS].filter((w) => w !== "you" && w !== "thank"), "thank you", "sir ji"];
+/** Orders to say yes. On their own they answer the question; with a "please" or a "sir" they ask somebody else to. */
+const SAY_YES = ["accept", "approve", "allow", "adopt", "स्वीकार", "मंजूर"];
+/** "Please wait" may only ask for time to think, so it needs a yes beside it. */
+const HANG_ON = ["please wait", "wait pannunga"];
 /** What the supervisor may say they will do, for each kind of message. */
 const WILL_DO: Record<Advisory["kind"], string[]> = {
   prestart_hold: [
     "will delay", "we will delay", "i will delay", "will wait", "we will wait", "i will wait", "please delay", "please wait",
-    "delay it", "start later", "will start later",
+    "delay it", "yes delay", "yes delay it", "yes wait", "ok delay", "ok delay it", "ok wait", "start later", "will start later",
     "தாமதிக்கிறேன்", "தாமதிக்கலாம்", "காத்திருக்கிறேன்", "delay pannunga", "delay pannalam", "wait pannunga", "wait pannalam",
     "thamadhikkiren", "thamathikkiren", "thamadhikkalam", "thamadhippom",
     "देर से शुरू करेंगे", "देर से शुरू करो", "देर करो", "रुकेंगे",
@@ -219,7 +224,7 @@ const DOING_IT = [
   "will do", "doing it", "done", "go ahead", "செய்கிறேன்", "செய்கிறோம்", "pannunga", "pannalam",
   "करते हैं", "करेंगे", "कर दो", "करो",
 ];
-const OVERTIME_YES = [...YES, "allow"];
+const OVERTIME_YES = [...YES, "allow", "is approved", "approve the", "i approve the"];
 
 const plain = (s: string) => ` ${s.replace(/[,.!।]+/g, " ").replace(/\s+/g, " ").trim()} `;
 /** True when the whole text is made of these phrases and nothing else. */
@@ -243,14 +248,19 @@ function isPlainApproval(text: string, kind: Advisory["kind"], decision: Decisio
     return `${gap} `;
   }));
   if (refs > 1) return false;
+  const own = work.replace(/ (?:i|we) (?=(?:accept|approve) )/g, " own-");
+  if (has(own, SAY_YES) && (refs > 0 || decision === "modify" || has(work, POLITE))) return false;
+  if (has(work, HANG_ON) && !has(work, YES)) return false;
+  if (/ will (?:i|we|you) /.test(work)) return false; // a question typed without its mark
   if (decision === "modify") {
     const m = work.match(/^(\D*)(\d+)(\D*)$/);
     if (!m) return false;
-    // A number on its own answers the question. Beside a heat, a yes or any other word it needs its unit or a "delay".
+    // A number on its own answers the question. Beside any other word it needs its unit, or "delay by" right before it:
+    // the 9 in "after 9" is a clock, and the 2 in "furnace 2 late" is a furnace.
     const [before, after] = [` ${m[1].trim()} `, ` ${m[3].trim()} `].map((x) => x.replace(/\s+/g, " "));
     if (!before.trim() && !after.trim()) return refs === 0;
     const unit = has(after, [...MINUTE_UNITS]);
-    if (!unit && !has(before + after, LATER)) return false;
+    if (!unit && !(/(?:^| )(?:delay|wait|hold)(?: it)?(?: (?:by|for|only|just|about|around))* $/.test(before) && (!after.trim() || madeOf(after, POLITE)))) return false;
     if (has(before + after, ["start", "शुरू"]) && !(unit && has(before + after, LATER))) return false;
     const words = [...YES, ...POLITE, ...LATER, ...MINUTE_UNITS, ...AROUND];
     return (!before.trim() || madeOf(before, words)) && (!after.trim() || madeOf(after, words));
@@ -326,7 +336,7 @@ function readReply(
   // "No delay" refuses, but "No, delay" may be a correction: the pause makes it ambiguous.
   const hasCorrection = /\b(?:no|nope)\s*[,;.!:-]+\s*(?:delay|wait|hold)\b/.test(s);
 
-  let work = ` ${s.replace(/[,;!।"()[\]{}]+/g, " ")} `;
+  let work = ` ${s.replace(/[,;!।"()[\]{}]+/g, " ").replace(/\.(?=\s|$)/g, " ")} `;
 
   // Strip heat references (e.g. "heat 3", "ஹீட் 3", "हीट 3") so the heat index is never read as minutes.
   let otherHeat = false;
