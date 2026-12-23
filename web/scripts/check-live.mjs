@@ -182,6 +182,7 @@ try {
   await desk.getByLabel("Let the room vote").uncheck();
   await deskButton("Decide again").click();
   await one.locator("#ph-type").tap();
+  await expect(one.locator(".ph-privacy")).toBeVisible();
   await one.locator("#ph-text").fill("hmm");
   await one.locator(".ph-textform button").tap();
   await expect(one.locator(".ph-error")).toContainText("புரியவில்லை");
@@ -190,6 +191,9 @@ try {
   await one.locator("#ph-text").fill("15 நிமிடம் மட்டும்");
   await one.locator(".ph-textform button").tap();
   await expect(desk.locator(".lab-bubble.out.via").last()).toContainText("15 நிமிடம் மட்டும்");
+  // Other phone receives the normalised decision with the actual start time, never Phone 1's typed text.
+  await expect(two.locator(".ph-said.chosen")).toContainText("09:01");
+  await expect(two.locator("body")).not.toContainText("15 நிமிடம் மட்டும்");
 
   /* ----- a dropped connection, a reload, then the honest case ----- */
   await one.context().setOffline(true);
@@ -221,6 +225,10 @@ try {
   await shot(desk, "26-lab-link-restarted");
   await deskButton("Get a new code").click();
   await expect(desk.locator(".live-code strong")).not.toHaveText(code);
+  const nextCode = await desk.locator(".live-code strong").innerText();
+  // Host can also rotate the room code while connected.
+  await deskButton("New code").click();
+  await expect(desk.locator(".live-code strong")).not.toHaveText(nextCode);
   await deskButton("English").click();
 
   /* ----- small screens ----- */

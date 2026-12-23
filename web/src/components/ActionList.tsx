@@ -171,7 +171,7 @@ export function ActionList({
                       : "No ₹ charge"}
                   <small>
                     {question
-                      ? "on that day, to confirm"
+                      ? "simplified whole-day plan, to confirm"
                       : risk
                       ? "/month demand-charge risk if repeated"
                       : a.rs_per_month > 0

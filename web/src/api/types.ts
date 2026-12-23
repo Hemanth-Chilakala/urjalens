@@ -228,7 +228,20 @@ export interface UncountedDay {
   reason: string;
   unresolved_minutes?: N;
   missing_weight_count: number;
+  heats_detected?: number;
+  heats_matched?: number;
+  heats_logged?: N;
   can_count_with_weights: boolean;
+  needs_reconciliation?: boolean;
+  reconciliation_reasons?: string[];
+  suspect_heats?: {
+    heat_id: string;
+    start_time: string;
+    kwh: N;
+    tonnes: N;
+    sec_kwh_per_t: N;
+    flag: string;
+  }[];
   prompt: string;
 }
 export interface SecWindow {
@@ -685,6 +698,45 @@ export interface Money {
   annual_rs_yr: N;
   annual_kwh_yr: N;
   annualisation: string;
+  unweighted_annual_rs_yr?: N;
+  unweighted_annual_kwh_yr?: N;
+  calendar_weighted_rs_30d?: N;
+  sample_mix?: {
+    retained_production_days: number;
+    total_production_days: number;
+    retained_idle_days: number;
+    total_idle_days: number;
+    retained_idle_share: N;
+    reporting_idle_share: N;
+    idle_share_of_avoided_kwh: N;
+    summary: string;
+  } | null;
+  production_only?: {
+    days: number;
+    baseline_kwh: N;
+    actual_kwh: N;
+    avoided_kwh: N;
+    avoided_pct: N;
+    avoided_rs: N;
+  } | null;
+  idle_only?: {
+    days: number;
+    baseline_kwh: N;
+    actual_kwh: N;
+    avoided_kwh: N;
+    avoided_pct: N;
+    avoided_rs: N;
+  } | null;
+  calendar_mix?: {
+    production_days_per_year: number;
+    idle_days_per_year: number;
+    idle_share: N;
+    method: string;
+    label: string;
+    annual_rs_yr: N;
+    annual_kwh_yr: N;
+    rs_per_30d: N;
+  } | null;
   conservative_rs_month: N;
   conservative_rs_yr: N;
   conservative_change: N;
@@ -1216,6 +1268,8 @@ export interface Quantiles {
   p90: N;
 }
 export interface Measure {
+  key?: string;
+  label?: string;
   measure: string;
   kwh_saved: N;
   rs_saved: N;

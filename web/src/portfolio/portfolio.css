@@ -132,6 +132,8 @@
 }
 
 .pf-field-inline {
+  min-width: 0;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -141,6 +143,8 @@
 }
 
 .pf-field-inline select {
+  min-width: 0;
+  max-width: 100%;
   min-height: 34px;
   border: 1px solid #d9dbd4;
   border-radius: 6px;

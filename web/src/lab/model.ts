@@ -158,6 +158,10 @@ export interface SupervisorResponse {
   at: number;
   decision: Decision;
   minutes?: number;
+  /** Effective power-on minute (from 06:00) for prestart_hold advisories. */
+  startAt?: number;
+  /** Normalised short summary safe to share with other phones. */
+  summary?: Record<Lang, string>;
   text: string;
   lang: Lang;
   /** "cannot_wait": the furnace is not cleared to idle, so the start stays as planned. */

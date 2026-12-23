@@ -1,14 +1,25 @@
-/** English, Tamil and Hindi advisory messages and a deterministic parser
- * for the simulated supervisor's reply. Advisories are advice only: no
+/** English, Tamil, Tanglish and Hindi advisory messages and a strict allowlist
+ * parser for the simulated supervisor's reply. Advisories are advice only: no
  * message here, and no code in the lab, commands any equipment. */
-import { SHIFT_END, hhmm, type Advisory, type Decision, type Lang, type SupervisorResponse } from "./model.ts";
+import { PREDICTION, SHIFT_END, hhmm, type Advisory, type Decision, type Lang, type SupervisorResponse } from "./model.ts";
 
 const grp = (v: number) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(v));
 
+export type UnclearReason = "out_of_range";
+
 export type Parsed =
   | { decision: Exclude<Decision, "noreply">; minutes?: number; reason?: "cannot_wait" }
-  | { decision: "unclear" };
+  | { decision: "unclear"; reason?: UnclearReason; minMinutes?: number; maxMinutes?: number; minutes?: number };
+
+/** One validated decision shared by the phone ack, relay, engine, history and result. */
+export interface ValidatedDecision {
+  decision: Exclude<Decision, "noreply">;
+  minutes?: number;
+  startAt?: number;
+  reason?: "cannot_wait";
+  summary: Record<Lang, string>;
+}
 
 const TAMIL_DIGITS = "௦௧௨௩௪௫௬௭௮௯";
 const HINDI_DIGITS = "०१२३४५६७८९";
@@ -19,35 +30,420 @@ export function normaliseReply(text: string) {
   s = s.replace(/[०-९]/g, (c) => String(HINDI_DIGITS.indexOf(c)));
   // The nukta dot is typed inconsistently, so matching ignores it.
   s = s.replace(/\u093c/g, "");
+  s = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014\u2212]/g, "-");
   return s.replace(/\s+/g, " ");
 }
 
-const RE = {
-  cannotWait: /\b(can'?t|can\u2019t|cannot|can not) (wait|idle)\b|\bnot (cleared|safe) to (wait|idle)\b|காத்திருக்க முடியாது|(रुक|इंतजार) नहीं/,
-  overtime: /\bover ?time\b|\bot\b|ஓவர்டைம்|கூடுதல் நேரம்|ओवरटाइम/,
-  noProblem: /\bno (problem|issue|worries)\b|பிரச்சனை இல்லை|பிரச்சினை இல்லை|कोई (बात|दिक्कत|समस्या) नहीं/,
-  rejectEn: /\b(no|nope|not|don'?t|reject(ed)?|cancel|decline[d]?|can'?t|cannot|keep (the )?(current )?plan)\b/,
-  rejectTa: /இல்லை|வேண்டாம்|முடியாது/,
-  rejectHi: /नहीं|नही|मत करो|रद्द/,
-  acceptEn: /\b(yes|yeah|yep|ok|okay|sure|done|accept(ed)?|will do|go ahead|approved?|noted|fine|adopt)\b/,
-  acceptTa: /ஆம்|சரி|செய்கிறேன்|செய்கிறோம்|ஓகே|ஒப்புக்கொள்கிறேன்|தாமதிக்கிறேன்/,
-  acceptHi: /हाँ|हां|ठीक|मंजूर|करते हैं|करेंगे|ओके/,
-  number: /(\d{1,3})/,
-};
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Reads a free-text reply. A number on a pre-start advisory is a modified delay. */
-export function parseReply(text: string, kind: Advisory["kind"], allowOvertime = false): Parsed {
+function matchPhrases(padded: string, phrases: string[]): { text: string; hit: boolean } {
+  let out = padded;
+  let hit = false;
+  for (const p of [...phrases].sort((a, b) => b.length - a.length)) {
+    const re = new RegExp(`(?<=\\s)${escapeRe(p)}(?=\\s)`, "g");
+    if (re.test(out)) {
+      hit = true;
+      out = out.replace(re, " ");
+    }
+  }
+  return { text: out, hit };
+}
+
+const CANNOT_WAIT_PHRASES = [
+  // English
+  "furnace can't wait", "furnace cannot wait", "furnace can not wait",
+  "can't wait", "cannot wait", "can not wait",
+  "can't idle", "cannot idle", "can not idle",
+  "not cleared to wait", "not cleared to idle",
+  "not safe to wait", "not safe to idle",
+  "not ready to wait", "not ready to idle",
+  "not empty", "not hot",
+  // Tamil
+  "உலை காத்திருக்க முடியாது", "காத்திருக்க முடியாது", "உலை நிற்க முடியாது", "காத்திருக்க அனுமதி இல்லை",
+  // Tanglish
+  "ulai kathirukka mudiyathu", "ulai kaathirukka mudiyathu", "ulai kathiruka mudiyathu",
+  "ulai wait panna mudiyathu", "ulai wait panna mudiyadhu",
+  "furnace wait panna mudiyathu", "furnace wait panna mudiyadhu",
+  "kathirukka mudiyathu", "kaathirukka mudiyathu", "kathiruka mudiyathu",
+  "kathirukka mudiyadhu", "kaathirukka mudiyadhu", "kathiruka mudiyadhu",
+  "wait panna mudiyathu", "wait panna mudiyadhu", "wait panna mudiyaadhu",
+  "idle panna mudiyathu", "idle panna mudiyadhu",
+  // Hindi (nukta-stripped)
+  "भट्ठी रुक नहीं सकती", "भट्टी रुक नहीं सकती", "रुक नहीं सकती", "रुक नहीं सकता",
+  "इंतजार नहीं", "रोक नहीं सकते",
+];
+
+const NO_PROBLEM_PHRASES = [
+  "no problem", "no issue", "no issues", "no worries",
+  "பிரச்சனை இல்லை", "பிரச்சினை இல்லை",
+  "prachana illa", "prachanai illa", "problem illa",
+  "कोई बात नहीं", "कोई दिक्कत नहीं", "कोई समस्या नहीं",
+];
+
+const HESITATION_PHRASES = [
+  "don't know", "do not know", "not sure", "not certain",
+  "maybe", "perhaps", "might", "possibly", "probably",
+  "let me check", "need to check", "will check", "unsure", "confused",
+  "wait a moment", "wait a sec", "hold on", "hmm", "uh", "um", "idk", "tbd",
+  "தெரியவில்லை", "தெரியாது", "பார்க்கலாம்", "சந்தேகம்", "அப்புறம்", "கேட்டுச் சொல்கிறேன்", "ஒருவேளை",
+  "theriyala", "theriyadhu", "theriyathu", "paarkalam", "parkalam", "paakalam",
+  "apram", "appuram", "doubt", "ketu solren", "konjam irunga", "irunga",
+  "पता नहीं", "मालूम नहीं", "शायद", "देखते हैं", "पूछ कर बताते", "बाद में", "सोचते हैं",
+];
+
+const OVERTIME_PHRASES = [
+  "over time", "overtime", "ot",
+  "ஓவர்டைம்", "கூடுதல் நேரம்",
+  "kooduthal neram",
+  "ओवरटाइम",
+];
+
+const REJECT_PHRASES = [
+  // English
+  "don't delay", "do not delay", "don't wait", "do not wait",
+  "don't stop", "do not stop", "don't hold", "do not hold",
+  "don't adopt", "do not adopt", "don't do it", "do not do it",
+  "don't do", "do not do", "don't", "do not",
+  "no delay", "no wait", "no waiting", "no change", "no need",
+  "not now", "not needed", "not ok", "not okay", "not fine", "not approved", "not accepted",
+  "start as planned", "start on time", "start immediately", "start now",
+  "keep the current plan", "keep current plan", "keep the old plan", "keep old plan",
+  "keep existing plan", "keep plan",
+  "skip it", "skip", "reject", "rejected", "decline", "declined",
+  "cancel", "cancelled", "canceled", "refuse", "refused",
+  "won't", "will not", "can't", "cannot", "can not", "never", "nope", "no", "not",
+  // Tamil
+  "திட்டப்படி தொடங்கு", "இப்போது தொடங்கு", "இப்போதே தொடங்கு", "பழைய திட்டம்",
+  "தாமதிக்க வேண்டாம்", "காத்திருக்க வேண்டாம்", "தேவை இல்லை", "தேவையில்லை", "மாற்றம் இல்லை",
+  "இப்போது முடியாது", "வேண்டாம்", "வேணாம்", "இல்லை", "முடியாது", "நிராகரிக்கிறேன்", "ரத்து",
+  // Tanglish
+  "delay panna venda", "delay panna vendam", "delay panna vendaam", "delay panna venaam", "delay panna venam",
+  "wait panna venda", "wait panna vendam", "wait panna vendaam", "wait panna venaam", "wait panna venam",
+  "delay venda", "delay vendam", "delay vendaam", "delay venaam", "delay venam",
+  "wait venda", "wait vendam", "wait vendaam", "wait venaam", "wait venam",
+  "thamadham venda", "thamadham vendam", "thamadha venda",
+  "ippo start pannunga", "ippove start pannunga", "udane start pannunga",
+  "ippo start", "ippove start", "thittappadi thodangu", "pazhaya thittam",
+  "thevai illa", "theva illa",
+  "vendaam", "vendam", "venda", "venaam", "venam", "vena",
+  "illai", "illa", "mudiyathu", "mudiyadhu", "mudiyaadhu", "maaten", "maatren", "koodathu", "koodadhu",
+  // Hindi (nukta-stripped)
+  "तय समय पर शुरू करो", "तय समय पर शुरू", "अभी शुरू करो", "अभी शुरू",
+  "अभी चालू करो", "अभी चालू", "पुराना प्लान", "मौजूदा प्लान", "पहले जैसा",
+  "देर मत करो", "देरी मत करो", "देर मत", "देरी मत",
+  "मत करो", "मत रुको", "मत बदलो", "मत",
+  "नहीं चाहिए", "जरूरत नहीं", "बदलाव नहीं", "अभी नहीं",
+  "रद्द", "नहीं", "नही", "ना", "मना", "इंकार", "नकार",
+];
+
+const ACCEPT_PHRASES = [
+  // English
+  "yes", "yeah", "yep", "yup", "ok", "okay", "okey", "sure", "done",
+  "accept", "accepted", "approve", "approved", "adopt", "adopted",
+  "go ahead", "will do", "doing it", "will delay", "please delay",
+  "agree", "agreed", "fine", "alright", "all right", "sounds good", "good",
+  "noted", "confirmed", "confirm",
+  // Tamil
+  "ஆம்", "ஆமாம்", "மிகவும் சரி", "சரிதான்", "சரி",
+  "செய்கிறேன்", "செய்கிறோம்", "ஓகே", "ஒப்புக்கொள்கிறேன்",
+  "தாமதிக்கிறேன்", "தாமதிக்கலாம்", "புதிய திட்டம்",
+  // Tanglish
+  "aamaa", "aama", "aam", "sari pa", "seri pa", "sari", "seri",
+  "delay pannunga", "delay pannalam", "wait pannunga", "wait pannalam",
+  "pannunga", "pannalam", "thamadhi", "thamadhikkiren", "thamathikkiren",
+  "thamadhikkalam", "thamadhippom", "pudhusa thittam", "puthiya thittam", "podhum",
+  // Hindi (nukta-stripped)
+  "जी हां", "जी हाँ", "हाँ", "हां", "ठीक है", "ठीक",
+  "मंजूर", "स्वीकार", "करते हैं", "करेंगे", "कर दो", "करो",
+  "ओके", "नया प्लान", "अच्छा", "सही है", "बढ़िया",
+];
+
+const NEUTRAL_WORDS = new Set([
+  "please", "pls", "plz", "sir", "ji", "thanks", "thank", "you",
+  "ஜி", "அய்யா", "சார்", "நன்றி", "தயவுசெய்து",
+  "जी", "धन्यवाद", "शुक्रिया", "कृपया",
+]);
+
+const DURATION_WORDS = new Set([
+  "only", "just", "about", "around", "delay", "by", "for", "wait", "hold", "back",
+  "after", "in", "make", "it", "late", "later", "minutes", "minute", "mins", "min", "m",
+  "power", "on", "power-on", "furnace", "start", "a", "the", "to", "will", "i", "we",
+  "மட்டும்", "சுமார்", "தாமதி", "தாமதிக்கவும்", "தாமதிக்க", "நிமிடம்", "நிமிடங்கள்", "நிமிஷம்", "நிமிட",
+  "nimisham", "nimidam", "mattum", "podhum", "pannunga", "pannu", "pannalam", "thamadhi", "ulai",
+  "सिर्फ", "केवल", "लगभग", "मिनट", "देर", "देरी", "रुक", "रुककर", "भट्ठी", "भट्टी", "शुरू", "करो",
+  "से", "को", "के", "लिए", "बस", "ही",
+]);
+
+const ACCEPT_WORDS = new Set([
+  "will", "do", "doing", "it", "this", "that", "the", "new", "plan", "adopt",
+  "delay", "furnace", "start", "later", "late", "hold", "back", "we", "i", "am", "are",
+  "to", "for", "of", "on", "a", "let", "us", "go", "ahead",
+  "உலை", "புதிய", "திட்டம்", "பண்ணுங்க", "ulai", "भट्ठी", "भट्टी", "नया", "प्लान", "देर", "से", "शुरू",
+]);
+
+const REJECT_WORDS = new Set([
+  "this", "that", "it", "now", "right", "as", "planned", "current", "old", "plan",
+  "furnace", "ulai", "பழைய", "திட்டம்", "உலை", "भट्ठी", "भट्टी", "प्लान", "अभी", "तुरंत",
+  "we", "i", "am", "are", "is", "to", "on", "the", "a", "of", "today", "time", "start",
+]);
+
+const MINUTE_UNITS = new Set(["minutes", "minute", "mins", "min", "m", "nimisham", "nimidam", "நிமிடம்", "நிமிடங்கள்", "நிமிஷம்", "நிமிட", "मिनट"]);
+
+/**
+ * Reads a free-text reply strictly. Accepts only an unambiguous yes, an
+ * unambiguous no, or a single integer duration inside 0..maxMinutes on a
+ * pre-start hold advisory. Mixed, negated, questioned, non-duration or
+ * out-of-range replies return unclear.
+ */
+export function parseReply(
+  text: string,
+  kind: Advisory["kind"],
+  allowOvertime = false,
+  maxMinutes: number = PREDICTION.maxDelayMin,
+): Parsed {
   const s = normaliseReply(text);
   if (!s) return { decision: "unclear" };
-  if (kind === "replan" && allowOvertime && RE.overtime.test(s)) return { decision: "overtime" };
-  // A safety reason wins over any number or "yes" in the same reply.
-  if (kind === "prestart_hold" && RE.cannotWait.test(s)) return { decision: "reject", reason: "cannot_wait" };
-  if (RE.noProblem.test(s)) return { decision: "accept" };
-  const n = s.match(RE.number);
-  if (kind === "prestart_hold" && n) return { decision: "modify", minutes: Number(n[1]) };
-  if (RE.rejectEn.test(s) || RE.rejectTa.test(s) || RE.rejectHi.test(s)) return { decision: "reject" };
-  if (RE.acceptEn.test(s) || RE.acceptTa.test(s) || RE.acceptHi.test(s)) return { decision: "accept" };
+  if (s.includes("?")) return { decision: "unclear" };
+
+  const cap = Number.isFinite(maxMinutes) && maxMinutes >= 0 ? Math.floor(maxMinutes) : PREDICTION.maxDelayMin;
+
+  // Check structural hazards before stripping punctuation.
+  const hasLongDigits = /\d(?:[ .,:-]*\d){3,}/.test(s);
+  const hasClock =
+    /\b\d{1,2}:\d{2}(?:\s*(?:am|pm))?\b/.test(s) ||
+    /\b\d{1,2}\.\d{2}\s*(?:am|pm)\b/.test(s) ||
+    /\b\d{1,2}\s*(?:am|pm|o'?clock)\b/.test(s) ||
+    /(?:^|\s)\d{1,2}\s*(?:बजे|மணிக்கு|மணி(?!\s*நேரம்))(?=$|\s|[,.;!])/.test(s);
+  const hasRange =
+    /\d+\s*-\s*\d+/.test(s) ||
+    /\d+\s*\/\s*\d+/.test(s) ||
+    /\d+\s*(?:to|or|and|அல்லது|या|से)\s*\d+/.test(s);
+  const hasOtherUnit =
+    /₹\s*\d+/.test(s) ||
+    /\d+(?:\.\d+)?\s*(?:°\s*c|deg(?:rees?)?|kg|gm?|tonnes?|t|kwh|kw|kva|rs\.?|inr|%|percent|secs?|seconds?|s)(?=$|\s|[,.;!])/i.test(s) ||
+    /\b(?:rs\.?|inr)\s*\d+/i.test(s);
+  const hasDecimal = /\d+\.\d+/.test(s);
+  // "No delay" refuses, but "No, delay" may be a correction: the pause makes it ambiguous.
+  const hasCorrection = /\b(?:no|nope)\s*[,;.!:-]+\s*(?:delay|wait|hold)\b/.test(s);
+
+  let work = ` ${s.replace(/[,;!।"()[\]{}]+/g, " ")} `;
+
+  // Strip heat references (e.g. "heat 3", "ஹீட் 3", "हीट 3") so the heat index is never read as minutes.
+  work = work.replace(/(?<=\s)(?:heat|ஹீட்|हीट)\s*#?\s*\d+(?=\s)/g, " ");
+
+  // Detect explicit safety refusals before stripping durations so "furnace cannot wait 45 minutes" still rejects safely.
+  const cw = matchPhrases(work, CANNOT_WAIT_PHRASES);
+  work = cw.text;
+
+  // Detect "no problem" idiom separately so it is not treated as a refusal.
+  const np = matchPhrases(work, NO_PROBLEM_PHRASES);
+  work = np.text;
+
+  // Detect hesitation words early.
+  const hes = matchPhrases(work, HESITATION_PHRASES);
+  work = hes.text;
+
+  // Detect negative durations (e.g. "-15 minutes" or "minus 15 minutes") before removing hyphens.
+  let outOfRange: number | undefined;
+  let negativeHazard = false;
+  work = work.replace(/(?<=\s)(?:-\s*|minus\s+)(\d+)(?=\s)/g, (_m, n: string) => {
+    outOfRange = -Number(n);
+    negativeHazard = true;
+    return " ";
+  });
+
+  // Detect hour durations (e.g. "1 hour") so "1 hour" is never misread as 1 minute.
+  let hourHazard = false;
+  work = work.replace(/(?<=\s)(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|hr|mani\s*neram|மணி\s*நேரம்|घंटे|घंटा|घंटो)(?=\s)/g, (_m, n: string) => {
+    const mins = Math.round(Number(n) * 60);
+    if (outOfRange === undefined && Number.isFinite(mins)) outOfRange = mins;
+    hourHazard = true;
+    return " ";
+  });
+
+  // Collect any remaining integer numbers as candidate minute durations.
+  const durations: number[] = [];
+  work = work.replace(/(?<=\s)(\d+)(?=\s)/g, (_m, n: string) => {
+    durations.push(Number(n));
+    return " ";
+  });
+
+  // Catch any digits fused to letters (e.g. "15min", "45m", "9am", "1500c", "200kg") after unit checks.
+  const fusedDurations: number[] = [];
+  let fusedHazard = false;
+  work = work.replace(/(?<=\s)([a-z\u0b80-\u0bff\u0900-\u097f]*\d+[a-z\u0b80-\u0bff\u0900-\u097f]*)(?=\s)/g, (_m, tok: string) => {
+    const dm = tok.match(/^(\d+)(min|mins|minute|minutes|m)$/);
+    if (dm) {
+      fusedDurations.push(Number(dm[1]));
+      return " ";
+    }
+    const hm = tok.match(/^(\d+)(hr|hrs|hour|hours)$/);
+    if (hm) {
+      if (outOfRange === undefined) outOfRange = Number(hm[1]) * 60;
+      hourHazard = true;
+      return " ";
+    }
+    fusedHazard = true;
+    return " ";
+  });
+  durations.push(...fusedDurations);
+
+  // Strip leftover trailing periods/colons on plain words.
+  work = ` ${work.replace(/[.:-]+/g, " ").replace(/\s+/g, " ").trim()} `;
+
+  const ot = matchPhrases(work, OVERTIME_PHRASES);
+  work = ot.text;
+  const rej = matchPhrases(work, REJECT_PHRASES);
+  work = rej.text;
+  const acc = matchPhrases(work, ACCEPT_PHRASES);
+  work = acc.text;
+
+  const hasAccept = acc.hit || np.hit;
+  const hasReject = rej.hit || cw.hit;
+  const hasHazard = hasLongDigits || hasClock || hasRange || hasOtherUnit || hasDecimal || hasCorrection || fusedHazard;
+
+  const tokens = work.trim() ? work.trim().split(/\s+/) : [];
+  const remaining = tokens.filter((t) => !NEUTRAL_WORDS.has(t));
+
+  // Explicit safety refusal wins as long as there is no conflicting yes/overtime/hesitation.
+  if (kind === "prestart_hold" && cw.hit && !hasAccept && !ot.hit && !hes.hit && !hasClock && !hasLongDigits) {
+    const okRest = remaining.every((t) => MINUTE_UNITS.has(t) || REJECT_WORDS.has(t));
+    if (okRest) return { decision: "reject", reason: "cannot_wait" };
+  }
+
+  if (hes.hit || hasHazard) return { decision: "unclear" };
+
+  // Check out-of-range hour / negative duration when no refusal conflicts.
+  if (hourHazard || negativeHazard) {
+    if (
+      kind === "prestart_hold" &&
+      !hasReject &&
+      !ot.hit &&
+      durations.length === 0 &&
+      outOfRange !== undefined &&
+      remaining.every((t) => DURATION_WORDS.has(t)) &&
+      (outOfRange < 0 || outOfRange > cap)
+    ) {
+      return { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: cap, minutes: outOfRange };
+    }
+    return { decision: "unclear" };
+  }
+
+  // Overtime requires an explicit yes (or an unambiguous refusal).
+  if (kind === "replan" && ot.hit) {
+    if (hasReject && !hasAccept && durations.length === 0 && remaining.every((t) => REJECT_WORDS.has(t))) {
+      return { decision: "reject" };
+    }
+    if (
+      allowOvertime &&
+      hasAccept &&
+      !hasReject &&
+      durations.length === 0 &&
+      remaining.every((t) => ACCEPT_WORDS.has(t))
+    ) {
+      return { decision: "overtime" };
+    }
+    return { decision: "unclear" };
+  }
+  if (ot.hit) return { decision: "unclear" };
+
+  // Any refusal word mixed with yes, a duration, or any non-refusal token asks again.
+  if (hasReject) {
+    if (hasAccept || durations.length > 0) return { decision: "unclear" };
+    if (!remaining.every((t) => REJECT_WORDS.has(t))) return { decision: "unclear" };
+    return { decision: "reject" };
+  }
+
+  // A single duration on a pre-start hold advisory.
+  if (durations.length > 0) {
+    if (kind !== "prestart_hold" || durations.length > 1) return { decision: "unclear" };
+    if (!remaining.every((t) => DURATION_WORDS.has(t))) return { decision: "unclear" };
+    const minutes = durations[0];
+    if (minutes < 0 || minutes > cap) {
+      return { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: cap, minutes };
+    }
+    return { decision: "modify", minutes };
+  }
+
+  // Unambiguous yes.
+  if (hasAccept) {
+    if (!remaining.every((t) => ACCEPT_WORDS.has(t))) return { decision: "unclear" };
+    return { decision: "accept" };
+  }
+
   return { decision: "unclear" };
+}
+
+/** Build the single validated decision object used everywhere for an advisory. */
+export function buildValidatedDecision(a: Advisory, parsed: Exclude<Parsed, { decision: "unclear" }>): ValidatedDecision {
+  if (a.kind === "prestart_hold" && a.prediction) {
+    const cap = a.prediction.capMin;
+    const base = a.prediction.powerOnAt;
+    if (parsed.decision === "reject") {
+      const start = hhmm(base);
+      const summary: Record<Lang, string> =
+        parsed.reason === "cannot_wait"
+          ? {
+              en: `Furnace can't wait (start ${start})`,
+              ta: `உலை காத்திருக்க முடியாது (${start})`,
+              hi: `भट्ठी रुक नहीं सकती (${start})`,
+            }
+          : {
+              en: `Start as planned (${start})`,
+              ta: `திட்டப்படி தொடங்கு (${start})`,
+              hi: `तय समय पर शुरू (${start})`,
+            };
+      return { decision: "reject", minutes: 0, startAt: base, reason: parsed.reason, summary };
+    }
+    const raw = parsed.decision === "modify" ? Math.round(parsed.minutes ?? 0) : a.prediction.recommendedDelay;
+    const minutes = Math.max(0, Math.min(cap, raw));
+    const startAt = base + minutes;
+    const start = hhmm(startAt);
+    const summary: Record<Lang, string> =
+      minutes > 0
+        ? {
+            en: `Delay ${minutes} min (start ${start})`,
+            ta: `${minutes} நிமிடம் தாமதம் (${start})`,
+            hi: `${minutes} मिनट देर (${start})`,
+          }
+        : {
+            en: `Start as planned (${start})`,
+            ta: `திட்டப்படி தொடங்கு (${start})`,
+            hi: `तय समय पर शुरू (${start})`,
+          };
+    return { decision: parsed.decision, minutes, startAt, summary };
+  }
+  if (a.kind === "replan") {
+    const summary: Record<Lang, string> =
+      parsed.decision === "overtime"
+        ? { en: "Approve overtime", ta: "ஓவர்டைம் சரி", hi: "ओवरटाइम मंज़ूर" }
+        : parsed.decision === "reject"
+          ? { en: "Keep current plan", ta: "பழைய திட்டம்", hi: "पुराना प्लान" }
+          : { en: "Adopt new plan", ta: "புதிய திட்டம்", hi: "नया प्लान" };
+    return { decision: parsed.decision, summary };
+  }
+  if (a.kind === "solar_dip") {
+    return { decision: parsed.decision, summary: { en: "OK, noted", ta: "சரி", hi: "ठीक है" } };
+  }
+  const summary: Record<Lang, string> =
+    parsed.decision === "reject"
+      ? { en: "No, not now", ta: "இல்லை, இப்போது முடியாது", hi: "नहीं, अभी नहीं" }
+      : { en: "Yes, doing it", ta: "ஆம், செய்கிறேன்", hi: "हाँ, करते हैं" };
+  return { decision: parsed.decision, summary };
+}
+
+/** Validate a free-text or quick-reply string once against the advisory's live bounds. */
+export function validateReply(
+  a: Advisory,
+  text: string,
+  lang: Lang = "en",
+): { ok: true; decision: ValidatedDecision } | { ok: false; parsed: Extract<Parsed, { decision: "unclear" }>; message: string } {
+  const maxMinutes = a.kind === "prestart_hold" ? a.prediction?.capMin : undefined;
+  const parsed = parseReply(text, a.kind, !!a.replan?.overtime, maxMinutes);
+  if (parsed.decision === "unclear") {
+    return { ok: false, parsed, message: unclearMessage(a, lang, parsed) };
+  }
+  return { ok: true, decision: buildValidatedDecision(a, parsed) };
 }
 
 const startHour = (a: Advisory) => `${String(a.facts.startHour).padStart(2, "0")}:00-22:00`;
@@ -261,26 +657,44 @@ export function ackMessage(
 ): string {
   const t = hhmm(at);
   const heat = (a.heatIndex ?? 0) + 1;
-  if (reason === "cannot_wait")
+  if (reason === "cannot_wait") {
+    const on = a.prediction ? hhmm(a.prediction.powerOnAt) : "";
     return {
-      en: `Logged at ${t}: the furnace can't wait. Heat ${heat} starts as planned. No saving is counted.`,
-      ta: `${t} பதிவு: உலை காத்திருக்க முடியாது. ஹீட் ${heat} திட்டப்படி தொடங்கும். சேமிப்பு கணக்கில் இல்லை.`,
-      hi: `${t} दर्ज: भट्ठी रुक नहीं सकती। हीट ${heat} तय समय पर शुरू होगी। कोई बचत नहीं गिनी जाएगी।`,
+      en: `Logged at ${t}: the furnace can't wait. Heat ${heat} starts as planned${on ? ` at ${on}` : ""}. No saving is counted.`,
+      ta: `${t} பதிவு: உலை காத்திருக்க முடியாது. ஹீட் ${heat} திட்டப்படி${on ? ` ${on} மணிக்கு` : ""} தொடங்கும். சேமிப்பு கணக்கில் இல்லை.`,
+      hi: `${t} दर्ज: भट्ठी रुक नहीं सकती। हीट ${heat} तय समय${on ? ` (${on} बजे)` : ""} पर शुरू होगी। कोई बचत नहीं गिनी जाएगी।`,
     }[lang];
-  if (decision === "reject" || decision === "noreply")
+  }
+  if (decision === "reject" || decision === "noreply") {
+    const on = a.kind === "prestart_hold" && a.prediction ? hhmm(a.prediction.powerOnAt) : "";
     return {
-      en: `Logged at ${t}: no change. The plan continues as before.`,
-      ta: `${t} பதிவு: மாற்றம் இல்லை. திட்டம் தொடர்கிறது.`,
-      hi: `${t} दर्ज: कोई बदलाव नहीं। प्लान पहले जैसा चलेगा।`,
+      en: on
+        ? `Logged at ${t}: no change. Heat ${heat} starts as planned at ${on}.`
+        : `Logged at ${t}: no change. The plan continues as before.`,
+      ta: on
+        ? `${t} பதிவு: மாற்றம் இல்லை. ஹீட் ${heat} திட்டப்படி ${on} மணிக்கு தொடங்கும்.`
+        : `${t} பதிவு: மாற்றம் இல்லை. திட்டம் தொடர்கிறது.`,
+      hi: on
+        ? `${t} दर्ज: कोई बदलाव नहीं। हीट ${heat} तय समय पर ${on} बजे शुरू होगी।`
+        : `${t} दर्ज: कोई बदलाव नहीं। प्लान पहले जैसा चलेगा।`,
     }[lang];
+  }
   if (a.kind === "prestart_hold" && a.prediction) {
-    const d = decision === "modify" ? (minutes ?? 0) : a.prediction.recommendedDelay;
+    const raw = decision === "modify" ? Math.round(minutes ?? 0) : a.prediction.recommendedDelay;
+    if (decision === "modify" && (!Number.isFinite(raw) || raw < 0 || raw > a.prediction.capMin)) {
+      const on = hhmm(a.prediction.powerOnAt);
+      return {
+        en: `Logged at ${t}: no change (delay outside allowed range 0–${a.prediction.capMin} min). Heat ${heat} starts as planned at ${on}.`,
+        ta: `${t} பதிவு: மாற்றம் இல்லை (தாமதம் 0–${a.prediction.capMin} நிமிட வரம்புக்கு வெளியே). ஹீட் ${heat} திட்டப்படி ${on} மணிக்கு தொடங்கும்.`,
+        hi: `${t} दर्ज: कोई बदलाव नहीं (देरी 0–${a.prediction.capMin} मिनट की सीमा से बाहर)। हीट ${heat} तय समय पर ${on} बजे शुरू होगी।`,
+      }[lang];
+    }
+    const d = raw;
     const on = hhmm(a.prediction.powerOnAt + d);
-    const n = (a.heatIndex ?? 0) + 1;
     return {
-      en: `Logged at ${t}: heat ${n} power-on at ${on}. UrjaLens sends no command; the furnace operator switches on.`,
-      ta: `${t} பதிவு: ஹீட் ${n} மின்சாரம் ${on} மணிக்கு. UrjaLens எந்த இயந்திரக் கட்டளையும் அனுப்பாது; ஆப்பரேட்டர் இயக்குவார்.`,
-      hi: `${t} दर्ज: हीट ${n} की बिजली ${on} बजे चालू होगी। UrjaLens मशीन को कोई कमांड नहीं भेजता; ऑपरेटर चालू करेगा।`,
+      en: `Logged at ${t}: heat ${heat} power-on at ${on}. UrjaLens sends no command; the furnace operator switches on.`,
+      ta: `${t} பதிவு: ஹீட் ${heat} மின்சாரம் ${on} மணிக்கு. UrjaLens எந்த இயந்திரக் கட்டளையும் அனுப்பாது; ஆப்பரேட்டர் இயக்குவார்.`,
+      hi: `${t} दर्ज: हीट ${heat} की बिजली ${on} बजे चालू होगी। UrjaLens मशीन को कोई कमांड नहीं भेजता; ऑपरेटर चालू करेगा।`,
     }[lang];
   }
   if (a.kind === "solar_dip")
@@ -292,11 +706,26 @@ export function ackMessage(
   }[lang];
 }
 
-export function unclearMessage(a: Advisory, lang: Lang) {
+export function unclearWords(a: Advisory, parsed?: Extract<Parsed, { decision: "unclear" }>): Record<Lang, string> {
   const hold = a.kind === "prestart_hold";
+  if (hold && parsed?.reason === "out_of_range") {
+    const min = parsed.minMinutes ?? 0;
+    const max = parsed.maxMinutes ?? a.prediction?.capMin ?? PREDICTION.maxDelayMin;
+    const got = parsed.minutes;
+    return {
+      en: `${got !== undefined ? `${got} minutes is` : "That delay is"} outside the allowed range (${min}–${max} min). Tap a button, or reply with a delay from ${min} to ${max} minutes.`,
+      ta: `${got !== undefined ? `${got} நிமிடம்` : "அந்த தாமதம்"} அனுமதிக்கப்பட்ட வரம்புக்கு (${min}–${max} நிமிடம்) வெளியே உள்ளது. ஒரு பொத்தானைத் தட்டவும் அல்லது ${min}–${max} நிமிடங்களுக்குள் பதிலளிக்கவும்.`,
+      hi: `${got !== undefined ? `${got} मिनट` : "यह देरी"} अनुमत सीमा (${min}–${max} मिनट) से बाहर है। कोई बटन दबाएँ या ${min} से ${max} मिनट के बीच जवाब दें।`,
+    };
+  }
+  const range = hold && a.prediction ? ` (0–${a.prediction.capMin} min)` : "";
   return {
-    en: `Sorry, I could not read that. Reply YES or NO${hold ? ", or a number of minutes" : ""}.`,
-    ta: `மன்னிக்கவும், புரியவில்லை. ஆம் அல்லது இல்லை என்று பதிலளிக்கவும்${hold ? " (அல்லது நிமிடங்கள்)" : ""}.`,
-    hi: `माफ़ कीजिए, समझ नहीं आया। हाँ या नहीं में जवाब दें${hold ? " (या मिनट बताएँ)" : ""}।`,
-  }[lang];
+    en: `Sorry, I did not act on that. Please tap one of the buttons, or reply with a clear YES, NO${hold ? `, or a delay${range}` : ""}.`,
+    ta: `மன்னிக்கவும், செயல் எதுவும் எடுக்கவில்லை. ஒரு பொத்தானைத் தட்டவும், அல்லது தெளிவாக ஆம், இல்லை${hold ? ` அல்லது நிமிடங்கள்${range}` : ""} என்று பதிலளிக்கவும்.`,
+    hi: `माफ़ कीजिए, कोई बदलाव नहीं किया गया। कृपया कोई बटन दबाएँ, या साफ़ तौर पर हाँ, नहीं${hold ? ` या मिनट${range}` : ""} में जवाब दें।`,
+  };
+}
+
+export function unclearMessage(a: Advisory, lang: Lang, parsed?: Extract<Parsed, { decision: "unclear" }>) {
+  return unclearWords(a, parsed)[lang];
 }

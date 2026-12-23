@@ -165,10 +165,10 @@
 }
 .lab-page #lab-compare,
 .lab-page #lab-chat {
-  scroll-margin-top: 104px;
+  scroll-margin-top: 118px;
 }
 .lab-page .lab-grid {
-  scroll-margin-top: 104px;
+  scroll-margin-top: 118px;
 }
 .lab-page .lab-maybe:empty {
   display: none;

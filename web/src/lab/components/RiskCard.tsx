@@ -57,29 +57,40 @@ export function RiskCard({ act, cursor }: { act: BranchResult; cursor: number })
             <div><dt>Shift slack / delay cap</dt><dd>{num(p.slackMin)} / {p.capMin} min</dd></div>
             {p.recommendedDelay > 0 && (
               <>
-                <div><dt>Expected saving</dt><dd>{num(p.savingKwh)} kWh · {rs(p.savingRs)}</dd></div>
+                <div><dt>Expected energy saving</dt><dd>{num(p.savingKwh)} kWh · {rs(p.savingRs)}</dd></div>
                 <div><dt>Risk if moulds arrive early</dt><dd>{Math.round(p.pTapDelay * 100)}% chance tap is later; P90 {num(p.p90TapDelay)} min</dd></div>
                 <div><dt>Energy to reheat the furnace</dt><dd>{num(p.restartKwh)} kWh, already taken off</dd></div>
               </>
             )}
           </dl>
           <details className="lab-details">
-            <summary>Expected cost by delay</summary>
-            <p className="small">Each row counts this heat and what the delay changes for the rest of the shift, including reheating and cooling. Moving part of a melt outside peak hours can reduce cost even when kWh barely change.</p>
+            <summary>Estimated change by delay (vs starting on time)</summary>
+            <p className="small">Shown separately from the expected energy saving above, which counts electricity charges only. Each row compares waiting against starting on time (0 min), including reheating, cooling, reject risk and time cost.</p>
             <table className="lab-mini-table">
-              <thead><tr><th>Delay</th><th>Expected cost</th><th>Wait</th><th>Later tap</th></tr></thead>
+              <thead><tr><th>Delay</th><th>Estimated change including delay and reject costs</th><th>Wait</th><th>Later tap</th></tr></thead>
               <tbody>
-                {p.options.map((o) => (
-                  <tr key={o.delay} className={o.delay === p.recommendedDelay ? "lab-row-best" : undefined}>
-                    <td>{o.delay} min</td>
-                    <td>{rs(o.expectedRs)}</td>
-                    <td>{num(o.expectedWait, 1)} min</td>
-                    <td>{num(o.expectedTapDelay, 1)} min</td>
-                  </tr>
-                ))}
+                {(() => {
+                  const baseRs = p.options[0]?.expectedRs ?? 0;
+                  return p.options.map((o) => {
+                    const delta = o.expectedRs - baseRs;
+                    const label = o.delay === 0
+                      ? "₹0 (baseline)"
+                      : Math.abs(delta) < 0.5
+                        ? "₹0"
+                        : `${delta < 0 ? "−" : "+"}${rs(Math.abs(delta))}`;
+                    return (
+                      <tr key={o.delay} className={o.delay === p.recommendedDelay ? "lab-row-best" : undefined}>
+                        <td>{o.delay} min</td>
+                        <td>{label}</td>
+                        <td>{num(o.expectedWait, 1)} min</td>
+                        <td>{num(o.expectedTapDelay, 1)} min</td>
+                      </tr>
+                    );
+                  });
+                })()}
               </tbody>
             </table>
-            <p className="small">Cost = hold and reheating energy at the ToD price + standby + extra rejects at ₹25/kg + later tap (₹{ECON.idleRsPerMin}/min while the shift has slack, ₹{ECON.lostProductionRsPerMin}/min once it does not). Advice is raised when the best delay is ≥ {PREDICTION.adviseMinDelay} min and P(wait &gt; 10 min) ≥ {PREDICTION.adviseMinPOver10 * 100}%.</p>
+            <p className="small">Estimated change = hold and reheating energy difference at the ToD price + standby + extra rejects at ₹25/kg + later tap (₹{ECON.idleRsPerMin}/min while the shift has slack, ₹{ECON.lostProductionRsPerMin}/min once it does not). Advice is raised when the best delay is ≥ {PREDICTION.adviseMinDelay} min and P(wait &gt; 10 min) ≥ {PREDICTION.adviseMinPOver10 * 100}%.</p>
           </details>
           {realised.length > 0 && (
             <p className="small lab-calib">

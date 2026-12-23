@@ -16,20 +16,36 @@ const choices = { Large: 858, Medium: 875, Small: 1222 };
 type Size = keyof typeof choices;
 type Asset = keyof typeof source.assets;
 
+const clock = (minutesFrom06: number) => {
+  const total = Math.round(minutesFrom06) + 360;
+  const h = String(Math.floor(total / 60) % 24).padStart(2, "0");
+  const m = String(((total % 60) + 60) % 60).padStart(2, "0");
+  return `${h}:${m}`;
+};
+
 export function PairedSimulationSection() {
   const [delay, setDelay] = useState(60);
   const group = pairs.summary.find((row) => row.durationMin === delay)!;
   const long = pairs.summary.find((row) => row.durationMin === 90)!;
+  const totalRuns = pairs.summary.reduce((sum, row) => sum + row.n, 0);
+  const totalAdvised = pairs.summary.reduce((sum, row) => sum + row.advised, 0);
+  const totalLower = pairs.summary.reduce((sum, row) => sum + row.lowerKwh, 0);
+  const wide = pairs.wide;
+  const exampleLoss = wide.losses[0];
+  const worstLoss = wide.losses.reduce((a, b) => (b.rs < a.rs ? b : a));
+  const guided = pairs.guided;
   return (
     <section className="benchmark sim-grid-card" aria-labelledby="paired-sim-title">
       <h2 id="paired-sim-title">When does waiting help?</h2>
       <p>
-        120 paired simulations, independent of the public meter data. For each seed, the same shift runs twice: one
-        supervisor accepts the first pre-start alert after 07:25 and the other follows the original plan.
+        First test: {totalRuns} paired simulations, independent of the public meter data. It always breaks the moulding
+        line at {clock(guided.at)}. Across seeds 101 to 130, {totalAdvised} warnings were sent and {totalLower} of{" "}
+        {totalAdvised} used less energy and passed checks. All {long.lateBothUnadvised} runs that ran past 22:00 had no
+        advice.
       </p>
       <div className="bench-grid">
         <div>
-          <h3>Test a mould delay</h3>
+          <h3>First test · incident fixed at {clock(guided.at)}</h3>
           <label>
             Simulated delay
             <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
@@ -44,8 +60,8 @@ export function PairedSimulationSection() {
             {group.lowerKwh} of {group.n} used less energy and passed checks
           </output>
           <p>
-            {group.advised} runs received advice. {group.n - group.pass} failed the delivery or quality checks. Median
-            reduction across the {group.pass} qualifying pairs, including ties, was {n(group.medianKwh, 2)} kWh.
+            {group.advised} runs received advice. {group.n - group.pass} failed the finish-by-22:00 or quality checks.
+            Median reduction across the {group.pass} qualifying pairs, including ties, was {n(group.medianKwh, 2)} kWh.
           </p>
           <p>Each square represents one seed from 101 to 130.</p>
           <div className="pair-grid" aria-hidden="true">
@@ -62,15 +78,44 @@ export function PairedSimulationSection() {
               ))}
           </div>
           <p>↓ Lower energy · – No reduction · × Excluded</p>
+          <div className="sim-miss-callout" role="note">
+            <strong>Wider test: incidents all through the day</strong>
+            <p>
+              We also broke the line every {wide.everyMin} minutes through the day for {wide.seeds.length} seeds (
+              {wide.seeds.join(", ")}) and {wide.durations.join(" / ")}-minute repair estimates: {wide.n} shifts in all.
+              These are correlated scenarios, not a field failure rate.
+            </p>
+            <p>
+              Of {wide.advised} warnings sent, {wide.costLess} cost less and {wide.costMore} cost more ({wide.moreKwh}{" "}
+              used more electricity and {wide.laterFinish} finished later inside the shift; {wide.pastShiftEnd} ran past
+              22:00). {wide.creditedCostMore} of the {wide.costMore} losing runs were credited.
+            </p>
+            <p>
+              Middle saving across warnings: ₹{n(wide.medianRs)}. Worst loss: ₹{n(Math.abs(worstLoss.rs))} (seed{" "}
+              {worstLoss.seed}, {worstLoss.durationMin}-minute estimate at {clock(worstLoss.at)}). Example you can
+              reproduce in Factory Lab: seed {exampleLoss.seed}, {exampleLoss.durationMin}-minute estimate at{" "}
+              {clock(exampleLoss.at)}, delayed {exampleLoss.delayMin} minutes — ₹{n(Math.abs(exampleLoss.rs))} more,{" "}
+              {n(Math.abs(exampleLoss.delta), 1)} kWh more, last pour {clock(exampleLoss.lastPour[0])} to{" "}
+              {clock(exampleLoss.lastPour[1])}.
+            </p>
+            <p>
+              The guided shift in Factory Lab (₹{n(guided.rs)}, {n(guided.delta, 1)} kWh) is a good case, not a typical
+              one.
+            </p>
+          </div>
         </div>
         <div>
           <h3>What counts as a fair comparison?</h3>
           <p>
-            Both shifts must pour the target number of heats. The intervention must finish by 22:00, preserve good
-            tonnes, avoid extra rejects and keep tap readings in range. The model estimates quality; a real pilot needs
-            a weighbridge and QA records.
+            Both shifts must pour the target number of heats. The intervention must finish by 22:00 (not identical
+            finish times inside the shift), preserve good tonnes, avoid extra rejects and keep tap readings in range.
+            The model estimates quality; a real pilot needs a weighbridge and QA records.
           </p>
-          <p>With a 90-minute delay, {long.n - long.pass} of {long.n} runs failed these checks. No savings credit is given for those runs.</p>
+          <p>
+            With a 90-minute delay at {clock(guided.at)}, {long.n - long.pass} of {long.n} runs failed these checks
+            ({long.lateBothUnadvised} had no advice because no spare time remained). No savings credit is given for those
+            runs.
+          </p>
           <div className="sim-miss-callout" role="note">
             <strong>Heats in peak hours: two tests on simulated days</strong>
             <p>
@@ -86,8 +131,13 @@ export function PairedSimulationSection() {
               {peak2.asked_no_peak.n} days without peak melting.
             </p>
             <p>
-              The honest answer was “no” for {peak2.answer_no.k} of {peak2.answer_no.n} questions. A meter cannot see
-              moulds, so only the plant can answer. Field accuracy is untested.
+              The honest answer was “no” for {peak2.answer_no.k} of {peak2.answer_no.n} questions. A “no” day means less
+              than ₹500 was available that day, not that nothing could move (43 of the 60 had a smaller positive saving).
+              Mould windows alone matched {peak2.word_for_word_yes.k} of {peak2.word_for_word_yes.n} named moves, but
+              only <strong>52 of {peak2.answer_no.n}</strong> named single-heat moves fit the full constraints (observed
+              heat shapes, order, 8-minute gaps, lunch and shift bounds, and mould windows). That is why the question
+              no longer names a time or a per-heat rupee amount, and asks instead whether the sequence could move
+              against a simplified whole-day plan. Field accuracy is untested.
             </p>
           </div>
         </div>

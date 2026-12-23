@@ -47,8 +47,9 @@
 }
 .live-panel .live-code {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
   margin-top: 6px;
 }
 .live-code strong {
@@ -56,6 +57,21 @@
   line-height: 1.2;
   letter-spacing: 5px;
   color: #0b3d2e;
+}
+.live-new-code {
+  margin-left: auto;
+  min-height: 30px;
+  padding: 2px 10px;
+  border: 1px solid #8aa093;
+  border-radius: 6px;
+  background: #f6f8f6;
+  color: #0b3d2e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.live-new-code:hover {
+  background: #e6efe9;
 }
 .live-panel .live-presence {
   font-weight: 600;
@@ -191,6 +207,9 @@
   .live-code,
   .live-vote {
     justify-content: center;
+  }
+  .live-new-code {
+    margin-left: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

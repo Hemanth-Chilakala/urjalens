@@ -19,7 +19,8 @@ import {
 } from "./model.ts";
 import { bandMult, meterOk, priceArrays, prefix } from "./plant.ts";
 import { predictHold } from "./predict.ts";
-import { parseReply } from "./supervisor.ts";
+import { ackMessage, parseReply, validateReply } from "./supervisor.ts";
+import { createIdCounter } from "./useLab.ts";
 import { SIMULATED_FURNACE } from "./thermal.ts";
 import { creditGate, totals, verificationRows } from "./verify.ts";
 
@@ -222,6 +223,217 @@ test("supervisor reply parser: English and Tamil", () => {
   assert.deepEqual(parseReply("௧௦ நிமிடம் மட்டும்", "prestart_hold"), { decision: "modify", minutes: 10 });
   assert.deepEqual(parseReply("இல்லை, இப்போது முடியாது", "air_leak"), { decision: "reject" });
   assert.deepEqual(parseReply("ஓவர்டைம் சரி", "replan", true), { decision: "overtime" });
-  assert.deepEqual(parseReply("ஓவர்டைம் சரி", "replan", false), { decision: "accept" });
+  assert.deepEqual(parseReply("ஓவர்டைம் சரி", "replan", false), { decision: "unclear" });
   assert.deepEqual(parseReply("hmm", "replan"), { decision: "unclear" });
+});
+
+test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and Hindi", () => {
+  type Case = [string, Advisory["kind"], boolean, number | undefined, ReturnType<typeof parseReply>];
+  const cases: Case[] = [
+    // English — accept
+    ["yes", "prestart_hold", false, 45, { decision: "accept" }],
+    ["Yes, will delay", "prestart_hold", false, 45, { decision: "accept" }],
+    ["ok, go ahead", "compressor_idle", false, undefined, { decision: "accept" }],
+    ["sure, please delay", "prestart_hold", false, 45, { decision: "accept" }],
+    ["approve", "air_leak", false, undefined, { decision: "accept" }],
+    ["no problem", "prestart_hold", false, 45, { decision: "accept" }],
+    ["yes, adopt plan", "replan", true, undefined, { decision: "accept" }],
+    ["Approve overtime", "replan", true, undefined, { decision: "overtime" }],
+    ["yes, overtime", "replan", true, undefined, { decision: "overtime" }],
+    ["heat 3 ok", "prestart_hold", false, 45, { decision: "accept" }],
+    // English — plain refusal
+    ["no", "prestart_hold", false, 45, { decision: "reject" }],
+    ["nope", "prestart_hold", false, 45, { decision: "reject" }],
+    ["don't delay", "prestart_hold", false, 45, { decision: "reject" }],
+    ["do not wait", "prestart_hold", false, 45, { decision: "reject" }],
+    ["start now", "prestart_hold", false, 45, { decision: "reject" }],
+    ["No, start heat 3 now", "prestart_hold", false, 45, { decision: "reject" }],
+    ["No, keep current plan", "replan", true, undefined, { decision: "reject" }],
+    ["No overtime", "replan", true, undefined, { decision: "reject" }],
+    ["don't do overtime", "replan", true, undefined, { decision: "reject" }],
+    ["Furnace can't wait", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
+    ["furnace cannot wait 45 minutes", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
+    ["not cleared to wait", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
+    // English — valid single duration inside 0..45
+    ["15", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["only 15 minutes", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["delay 20 min", "prestart_hold", false, 45, { decision: "modify", minutes: 20 }],
+    ["Yes, 30 minutes", "prestart_hold", false, 45, { decision: "modify", minutes: 30 }],
+    ["0 minutes", "prestart_hold", false, 45, { decision: "modify", minutes: 0 }],
+    ["45 min", "prestart_hold", false, 45, { decision: "modify", minutes: 45 }],
+    ["heat 3, 15 minutes", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    // English — hostile, mixed, non-duration, out-of-range
+    ["No, don't delay 45 minutes", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No, wait 15 minutes", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["don't wait 30 min", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No, 45 min", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["Yes, no", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["Yes, start now", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["ok, don't delay", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No, start later", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No, delay", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["No, maybe 15 min", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["15 or 30 minutes", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["15-20 min", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["15 minutes, not 45", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["heat 3", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["start heat 3 at 09:30", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["09:30", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["9:15 am", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["10 am", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["1500°C", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["200 kg", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["90 minutes", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 90 }],
+    ["yes, 60 minutes", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 60 }],
+    ["-15 minutes", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: -15 }],
+    ["1 hour", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 60 }],
+    ["overtime", "replan", true, undefined, { decision: "unclear" }],
+    ["overtime?", "replan", true, undefined, { decision: "unclear" }],
+    ["Approve overtime", "replan", false, undefined, { decision: "unclear" }],
+    ["45 minutes?", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["yes, but check moulds first", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["maybe 15 min", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["15 minutes", "compressor_idle", false, undefined, { decision: "unclear" }],
+    ["yes, furnace can't wait", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["no problem, don't delay", "prestart_hold", false, 45, { decision: "unclear" }],
+    // Tamil
+    ["ஆம்", "prestart_hold", false, 45, { decision: "accept" }],
+    ["சரி", "prestart_hold", false, 45, { decision: "accept" }],
+    ["பிரச்சனை இல்லை", "compressor_idle", false, undefined, { decision: "accept" }],
+    ["இல்லை", "prestart_hold", false, 45, { decision: "reject" }],
+    ["வேண்டாம்", "prestart_hold", false, 45, { decision: "reject" }],
+    ["இல்லை, ஹீட் 3 இப்போது தொடங்கு", "prestart_hold", false, 45, { decision: "reject" }],
+    ["தாமதிக்க வேண்டாம்", "prestart_hold", false, 45, { decision: "reject" }],
+    ["ஓவர்டைம் வேண்டாம்", "replan", true, undefined, { decision: "reject" }],
+    ["உலை காத்திருக்க முடியாது", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
+    ["15 நிமிடம்", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["இல்லை, 45 நிமிடம் தாமதிக்க வேண்டாம்", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["வேண்டாம் 15 நிமிடம்", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["ஹீட் 3", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["09:30 மணிக்கு", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["90 நிமிடம்", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 90 }],
+    ["ஓவர்டைம்", "replan", true, undefined, { decision: "unclear" }],
+    ["சரி, ஆனால் பார்க்கலாம்", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["15 அல்லது 30 நிமிடம்", "prestart_hold", false, 45, { decision: "unclear" }],
+    // Tanglish
+    ["aama", "prestart_hold", false, 45, { decision: "accept" }],
+    ["sari", "prestart_hold", false, 45, { decision: "accept" }],
+    ["ok, delay pannunga", "prestart_hold", false, 45, { decision: "accept" }],
+    ["prachanai illa", "air_leak", false, undefined, { decision: "accept" }],
+    ["overtime sari", "replan", true, undefined, { decision: "overtime" }],
+    ["illa", "prestart_hold", false, 45, { decision: "reject" }],
+    ["venda", "prestart_hold", false, 45, { decision: "reject" }],
+    ["illa, heat 3 ippo start pannunga", "prestart_hold", false, 45, { decision: "reject" }],
+    ["delay panna venda", "prestart_hold", false, 45, { decision: "reject" }],
+    ["overtime venda", "replan", true, undefined, { decision: "reject" }],
+    ["ulai kathirukka mudiyathu", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
+    ["15 nimisham mattum", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["15 min podhum", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["sari 20 min", "prestart_hold", false, 45, { decision: "modify", minutes: 20 }],
+    ["illa, 45 min delay panna venda", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["vendam, 15 min wait pannunga", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["aama, illa", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["09:30 ku start", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["90 min", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 90 }],
+    ["overtime", "replan", true, undefined, { decision: "unclear" }],
+    ["sari, theriyala", "prestart_hold", false, 45, { decision: "unclear" }],
+    // Hindi
+    ["हाँ", "prestart_hold", false, 45, { decision: "accept" }],
+    ["जी हाँ", "prestart_hold", false, 45, { decision: "accept" }],
+    ["ठीक है", "compressor_idle", false, undefined, { decision: "accept" }],
+    ["कोई दिक्कत नहीं", "prestart_hold", false, 45, { decision: "accept" }],
+    ["ओवरटाइम मंज़ूर", "replan", true, undefined, { decision: "overtime" }],
+    ["नहीं", "prestart_hold", false, 45, { decision: "reject" }],
+    ["जी नहीं", "prestart_hold", false, 45, { decision: "reject" }],
+    ["नहीं, तय समय पर शुरू करो", "prestart_hold", false, 45, { decision: "reject" }],
+    ["नहीं, हीट 3 अभी शुरू करो", "prestart_hold", false, 45, { decision: "reject" }],
+    ["देर मत करो", "prestart_hold", false, 45, { decision: "reject" }],
+    ["ओवरटाइम नहीं", "replan", true, undefined, { decision: "reject" }],
+    ["भट्ठी रुक नहीं सकती", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
+    ["सिर्फ़ 15 मिनट", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["१५ मिनट", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["नहीं, 45 मिनट देर मत करो", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["मत रुको 15 मिनट", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["हाँ, नहीं", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["हीट 3", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["09:30 बजे", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["90 मिनट", "prestart_hold", false, 45, { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 90 }],
+    ["ओवरटाइम", "replan", true, undefined, { decision: "unclear" }],
+    ["ठीक है, लेकिन बाद में", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["15 या 30 मिनट", "prestart_hold", false, 45, { decision: "unclear" }],
+    ["पता नहीं", "prestart_hold", false, 45, { decision: "unclear" }],
+  ];
+  assert.ok(cases.length >= 60);
+  for (const [text, kind, allowOt, maxMin, expected] of cases) {
+    assert.deepEqual(parseReply(text, kind, allowOt, maxMin), expected, `reply: ${JSON.stringify(text)} (${kind})`);
+  }
+});
+
+test("validateReply produces one decision with exact start time and refuses out-of-range delays", () => {
+  const sim = simulate({ seed: 7, disruptions: [{ id: "mould-test", kind: "mould_delay", at: 85, durationMin: 60 }], responses: [] });
+  const adv = sim.act.advisories.find((a) => a.kind === "prestart_hold")!;
+  const cap = adv.prediction!.capMin;
+  assert.equal(cap, 45);
+
+  const denied = validateReply(adv, "No, don't delay 45 minutes", "en");
+  assert.equal(denied.ok, false);
+
+  const heat3 = validateReply(adv, "No, start heat 3 now", "en");
+  assert.equal(heat3.ok, true);
+  if (heat3.ok) {
+    assert.equal(heat3.decision.decision, "reject");
+    assert.equal(heat3.decision.minutes, 0);
+    assert.equal(heat3.decision.startAt, adv.prediction!.powerOnAt);
+    assert.match(heat3.decision.summary.en, /08:46/);
+  }
+
+  const over = validateReply(adv, "90 minutes", "en");
+  assert.equal(over.ok, false);
+  if (!over.ok) {
+    assert.equal(over.parsed.reason, "out_of_range");
+    assert.match(over.message, /0.*45/);
+  }
+
+  const mod = validateReply(adv, "only 15 minutes", "en");
+  assert.equal(mod.ok, true);
+  if (mod.ok) {
+    assert.equal(mod.decision.decision, "modify");
+    assert.equal(mod.decision.minutes, 15);
+    assert.equal(mod.decision.startAt, adv.prediction!.powerOnAt + 15);
+    assert.match(mod.decision.summary.en, /09:01/);
+  }
+
+  // Engine itself refuses an out-of-range modify response instead of silently clamping 90 -> 45.
+  const bad = simulate({
+    seed: 7,
+    disruptions: [{ id: "mould-test", kind: "mould_delay", at: 85, durationMin: 60 }],
+    responses: [{ advisoryId: adv.id, at: adv.at + 2, decision: "modify", minutes: 90, text: "90 minutes", lang: "en" }],
+  });
+  assert.equal(bad.act.heats[adv.heatIndex!].delay, 0);
+
+  // Acknowledgement shows the actual start time for accept, modify and reject.
+  assert.match(ackMessage(adv, "accept", "en", adv.at + 2, 45), /09:31/);
+  assert.match(ackMessage(adv, "modify", "en", adv.at + 2, 15), /09:01/);
+  assert.match(ackMessage(adv, "reject", "en", adv.at + 2, 0), /08:46/);
+  assert.match(ackMessage(adv, "modify", "en", adv.at + 2, 90), /08:46/);
+  assert.match(ackMessage(adv, "modify", "en", adv.at + 2, 90), /no change/i);
+});
+
+test("resetting the disruption id counter reproduces the exact same shift", () => {
+  const seq = createIdCounter();
+  const id1 = seq.next("mould_delay");
+  const id2 = seq.next("mould_delay");
+  assert.equal(id1, "mould_delay-1");
+  assert.equal(id2, "mould_delay-2");
+  seq.reset();
+  assert.equal(seq.next("mould_delay"), id1);
+
+  // The id decides how long the repair really takes, so a second id is a different shift.
+  const run = (id: string) =>
+    totals(simulate({ seed: 2026, disruptions: [{ id, kind: "mould_delay", at: 735, durationMin: 60 }], responses: [] }).none, 1080);
+  const first = run(id1);
+  const different = run(id2);
+  const repeated = run(id1);
+  assert.deepEqual(repeated, first);
+  assert.notEqual(different.rs, first.rs);
 });

@@ -11,7 +11,7 @@ export default defineConfig({
     writeBundle(options, bundle) {
       const dir = options.dir || "dist";
       const files = ["index.html", "lens.svg", "manifest.webmanifest",
-        ...Object.keys(bundle).filter(k => /^assets\/.*\.(js|css)$/.test(k))];
+        ...Object.keys(bundle).filter(k => /^assets\/.*\.(js|css)$/.test(k)).sort()];
       const hash = createHash("sha256");
       for (const file of files) hash.update(readFileSync(resolve(dir, file)));
       const template = readFileSync("scripts/offline-worker.js", "utf8");

@@ -26,7 +26,6 @@ import {
   QUALITY,
   SHIFT_END,
   TEMP,
-  nominalMeltMin,
   rejectPct,
   type Disruption,
   type FurnaceState,
@@ -241,10 +240,7 @@ export function predictHold(ctx: PredictContext): HoldPrediction {
 
   const options: HoldPrediction["options"] = [];
   const per: { kwh: Float64Array; meanKwh: number; rs: number; restart: number; tapDelays: Float64Array }[] = [];
-  // Shown per option: this heat's melt and hold, plus what the delay changes over the shift.
-  const anchor =
-    (ctx.tonnes * FURNACE.secMeltKwhPerT * rangeSum(pre, powerOn0, powerOn0 + nominalMeltMin(ctx.tonnes))) /
-    nominalMeltMin(ctx.tonnes);
+  // Each option shows the estimated rupee change relative to starting on time (delay 0).
   for (let d = 0; d <= capMin; d += 5) {
     const saved = new Float64Array(S);
     const tapDelays = new Float64Array(S);
@@ -271,7 +267,7 @@ export function predictHold(ctx: PredictContext): HoldPrediction {
     }
     options.push({
       delay: d,
-      expectedRs: anchor + total / S,
+      expectedRs: d === 0 ? 0 : total / S,
       expectedWait: sumWaitD / S,
       expectedTapDelay: sumDelay / S,
     });
