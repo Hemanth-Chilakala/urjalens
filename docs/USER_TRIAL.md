@@ -106,7 +106,7 @@ Click **JSON** or **CSV** inside `/advisor` → **Usability test mode** once at 
 
 ## 8. Known technical limitations to track during trials
 
-- **On-device local classifier scope:** The Advisor intentionally uses a deterministic lexical/phrase classifier with no external LLM. Complex multi-hop or novel phrasings outside the 11 grounded intents will trigger the unsupported-question guard rather than synthesizing speculative prose.
+- **On-device classifier scope:** The Advisor picks a topic with a small classifier that runs in the browser. There is no external LLM. When it is not sure, it says so and offers three questions. See [ADVISOR_TEST.md](ADVISOR_TEST.md) for how often that happens.
 - **Tamil localization review pending:** Tamil prompts, answers, and voice keywords were drafted to align with `api/urjalens_api/bot/i18n.py` and `docs/TRANSLATIONS.md`, and still require native Coimbatore foundry operator review.
 - **Web Speech API limitations:** Browser speech recognition is unavailable in some browsers (e.g., Firefox, headless browsers, offline restricted environments) and degrades in high-noise foundry bays; manual entry and structured fields are always available as first-class fallbacks.
 - **Simulated plant baseline:** All foundry operating numbers remain from the digital twin until an actual plant meter pilot is run.

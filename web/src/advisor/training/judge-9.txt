@@ -1,0 +1,158 @@
+[sec en]
+today kwh per tonne?
+kwh per tonne today
+specific consumption right now
+are we above target on specific consumption today
+units per tonne for this shift
+what is our sec today
+[today en]
+need todays shift figures for handover
+shift handover numbers please
+give me todays totals
+handover summary for the next shift
+how much have we spent since the day started
+electricity cost so far today
+anything urgent on this shift
+[today hi]
+आज अब तक बिजली पर कितने रुपये लगे
+[savings_proof en]
+is there any double counting in the mtd benefit
+do you count the same saving twice
+do the monthly figures count suggestions we skipped
+is a saving counted if we ignored the advice
+how are you matching heats to substantiate the savings this month
+are days without checks included in the saving
+[savings_proof hi]
+महीने की बचत में बिना जांच वाले दिन भी जोड़े हैं क्या
+[real en]
+is the plant in the example fictional
+is this foundry made up
+did you invent the shift timings too
+which numbers here could i trace back to a physical instrument
+which figures come from a real meter
+are those compressor traces from a test rig
+is the saving on display from an actual trial or a scenario
+is this a scenario or a real trial
+did you make up the plant
+are the graphs invented
+[real tg]
+graph la vara spikes neengale create pannadha
+[privacy en]
+do you retain a copy after i close the tab
+is our melt history used to train your model
+can i try this with the wifi disconnected for confidentiality
+is anything kept when i shut the browser
+will you train on our data
+[privacy ta]
+கணக்கு போடுறது என் கணினியிலேயே நடக்குமா
+[privacy tg]
+browser close panna namma details azhinjiduma
+[price en]
+what would a second year cost us
+any recurring cloud charges
+is there a yearly fee
+is the licence per furnace or per factory
+how much for a one furnace shop like mine
+what do we pay every month after installing
+is it a subscription
+renewal charges
+[price ta]
+வருடா வருடம் புதுப்பிக்க எவ்வளவு கட்டணம்
+[payback en]
+what savings did you assume in the roi calculation
+can this pay for itself within one financial year
+does the roi include the meters
+is the software fee inside the payback
+will i get my money back in a year
+[payback tg]
+meter selavayum sethu roi pottingala
+[payback ta]
+ஒரு வருஷத்துக்குள்ள முதலீட்டை எடுத்துட முடியுமா
+[plan en]
+can you lay out both shifts for tomorrow
+show tomorrows melting schedule
+tomorrow furnace plan for both shifts
+[machine_rank en]
+list machines from most to least waste
+rank the machines by waste
+[leak_check en]
+how do you rule out a tool left connected
+was the air line isolated when you checked
+can you distinguish air escaping from the receiver filling up
+what conditions have to hold for this air test to work
+how do you tell air use from a leak
+could a running air tool look like a leak to you
+[leak_check hi]
+हवा की खपत और रिसाव को अलग कैसे पहचाना
+[customers en]
+is there a first customer i can speak to
+how many commercial deployments as of the contest
+have you sold even one licence
+any repeat orders for this product
+how many plants have paid
+who has bought it
+any reference customer
+is a foundry already running urjalens
+[customers ta]
+இதுவரை எத்தனை உரிமையாளர்கள் காசு கொடுத்து வாங்கியிருக்காங்க
+[customers tg]
+demo paathavanga yaarachum order kuduthangala
+[control en]
+will it trip my incomer to save on md
+is there a write connection back to the drive
+does accepting the alert change any setpoints
+can it block a start if we're at the demand limit
+can i run manually with the advisor offline
+can it cut power to a machine
+does it write to the plc
+is it read only
+[control tg]
+alert vandha motor speed automatic ah maaruma
+[control ta]
+எச்சரிக்கை வந்ததும் உலையின் சக்தியை நீங்களே குறைப்பீங்களா
+[carbon en]
+what emission factor are you using for grid power
+which grid emission factor
+how did you work out the co2
+[carbon hi]
+बिजली से हुए उत्सर्जन का हिसाब कैसे लगाया
+[bill_why en]
+show bill split in percent
+break the bill into parts
+what portion of our invoice can we actually avoid
+[bill_why hi]
+बिल में से कौन सा खर्च बच सकता था
+[fix en]
+which of your suggestions can we implement on the spot
+what would you do here if you had only ten minutes
+anything urgent i need to tell the melt shop
+give me a checklist for the rest of this shift
+what costs nothing to fix now
+[fix ta]
+இந்த ஷிப்ட்ல செலவே இல்லாம என்ன மாற்றம் செய்யலாம்
+[no_app en]
+what does a supervisor actually get on his phone
+what message does the supervisor receive
+[product en]
+which problem in an induction shop did you pick and why
+is this meant for the melt operator or the accounts dept
+what problem does it solve
+who is this for
+[worst_heat en]
+least efficient melt by units per tonne this week
+[solar en]
+what size solar system matches our base load
+[machine en]
+how is the furnace doing
+is the furnace ok
+furnace status now
+anything wrong with the furnace today
+how is the induction furnace running
+what does the furnace meter say
+is the furnace running normally
+check the furnace
+furnace check
+check my furnace now
+check furnace condition
+check compressor
+check the cooling pump
