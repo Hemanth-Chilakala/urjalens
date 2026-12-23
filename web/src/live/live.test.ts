@@ -16,6 +16,7 @@ import { formatBits, qrMatrix, qrPath, reedSolomon, versionBits } from "./qr.ts"
 import { speakable } from "./speech.ts";
 import { mostlyTiming, verdict } from "./verdict.ts";
 import vectors from "./qr.vectors.json" with { type: "json" };
+import pairs from "../../../docs/paired_holds.json" with { type: "json" };
 
 /* ---------- QR ---------- */
 
@@ -281,6 +282,38 @@ test("link: resumes the room of this tab and opens a new one when it is gone", a
         link.stop();
       },
     );
+});
+
+test("link: a copied lab tab opens its own room", async () => {
+  await withServer(
+    (path) => (path === "rooms" ? [201, { ...view(1, { code: "NEW44" }), host_token: "n" }] : never()),
+    async (log) => {
+      const store = memory({ code: "OLD33", token: "t" });
+      const link = new HostLink(() => undefined, store, undefined, async (code) => code !== "OLD33");
+      void link.start();
+      await until(() => link.state.status === "open");
+      assert.equal(link.state.view?.code, "NEW44");
+      assert.equal(store.get()?.code, "NEW44");
+      assert.ok(!log.some((l) => l.includes("OLD33")), "the first tab's room is left alone");
+      link.stop();
+    },
+  );
+});
+
+test("lab: the parts of the guided saving match the published study", () => {
+  const disruptions = [{ id: "mould-test", kind: "mould_delay" as const, at: 85, durationMin: pairs.guided.durationMin }];
+  const scenario = { seed: pairs.guided.seed, disruptions };
+  const adv = simulate({ ...scenario, responses: [] }).act.advisories.find((a) => a.kind === "prestart_hold")!;
+  const sim = simulate({ ...scenario, responses: [{ advisoryId: adv.id, decision: "accept", at: adv.at + LATENCY.replyMin, text: "Accept", lang: "en" }] });
+  const s = sources(sim, compare(sim, HORIZON), HORIZON);
+  const p = pairs.guided.parts;
+  const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} against ${b}`);
+  close(s.holding, p.holding + p.reheat);
+  close(s.reheat, p.restart);
+  close(s.standby, p.standby);
+  close(s.other, p.cooling + p.other);
+  close(s.energyRs, p.flatRs);
+  close(s.timingRs, p.timingRs);
 });
 
 test("link: no relay means no phones, and nothing throws", async () => {

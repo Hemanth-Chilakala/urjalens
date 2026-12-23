@@ -6,6 +6,7 @@
  * gives up after 15 minutes, so a forgotten tab does not keep a server busy.
  * Once somebody is in, one request is held open and a reply arrives at once.
  */
+import { TabClaim } from "../api/tab.ts";
 import { LiveError, backoffMs, call, type HostView, type LiveAdvisory, type LiveOutcome, type LivePhase, type Mode } from "./protocol.ts";
 
 export type LinkStatus =
@@ -55,6 +56,10 @@ export const sessionStore: Store = {
   },
 };
 
+/** A copied tab starts with a copy of this tab's room. Only one of them may host it. */
+const roomClaim = new TabClaim();
+const claimRoom = (code: string) => roomClaim.take(`room-${code}`);
+
 const SHORT_POLL_MS = 2500;
 const IDLE_AFTER_MS = 15 * 60_000;
 
@@ -66,11 +71,13 @@ export class HostLink {
   private onChange: (s: LinkState) => void;
   private store: Store;
   private now: () => number;
+  private claim: (code: string) => Promise<boolean>;
 
-  constructor(onChange: (s: LinkState) => void, store: Store = sessionStore, now = () => performance.now()) {
+  constructor(onChange: (s: LinkState) => void, store: Store = sessionStore, now = () => performance.now(), claim = claimRoom) {
     this.onChange = onChange;
     this.store = store;
     this.now = now;
+    this.claim = claim;
   }
 
   private emit(status: LinkStatus, view = this.state.view) {
@@ -114,6 +121,7 @@ export class HostLink {
   /** Resume this tab's room, or open a new one, then follow it until stopped. */
   async start() {
     this.room = this.store.get();
+    if (this.room && !(await this.claim(this.room.code))) this.room = null;
     try {
       if (this.room) {
         try {
@@ -127,6 +135,7 @@ export class HostLink {
         const made = await call<HostView & { host_token: string }>("rooms", { method: "POST", signal: this.stopped.signal });
         this.room = { code: made.code, token: made.host_token };
         this.store.set(this.room);
+        void this.claim(made.code);
         this.accept(made);
       }
     } catch {
