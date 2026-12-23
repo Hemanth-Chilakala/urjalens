@@ -141,7 +141,7 @@ const ACCEPT_PHRASES = [
   // English
   "yes", "yeah", "yep", "yup", "ok", "okay", "okey", "sure", "done",
   "accept", "accepted", "approve", "approved", "adopt", "adopted",
-  "go ahead", "will do", "doing it", "will delay", "please delay",
+  "go ahead", "will do", "doing it", "will delay", "please delay", "will wait", "please wait", "haan ji", "ji haan", "haan",
   "agree", "agreed", "fine", "alright", "all right", "sounds good", "good",
   "confirmed", "confirm",
   // Tamil
@@ -161,13 +161,6 @@ const ACCEPT_PHRASES = [
 
 /** "I have read it" is not "I agree". Only a message that asks for nothing takes it as an answer. */
 const NOTED_PHRASES = ["noted"];
-
-/** Praise and "done" are not permission to keep people late. */
-const NOT_OVERTIME_APPROVAL = /(?<=\s)(?:good|fine|done|alright|all right|sounds good|अच्छा|बढिया|सही है)(?=\s)/;
-
-/** "OK, start the furnace" means now; "start later" means wait. Without a word for later, ask. */
-const START_WORDS = /(?<=\s)(?:start|on|power-on|go ahead|शुरू)(?=\s)/;
-const LATER_WORDS = /(?<=\s)(?:later|late|delay|hold|wait|back|தாமதிக்கிறேன்|தாமதிக்கலாம்|देर|देरी)(?=\s)/;
 
 const NEUTRAL_WORDS = new Set([
   "please", "pls", "plz", "sir", "ji", "thanks", "thank", "you",
@@ -198,6 +191,87 @@ const REJECT_WORDS = new Set([
   "we", "i", "am", "are", "is", "to", "on", "the", "a", "of", "today", "time", "start",
 ]);
 
+const YES = [
+  "yes", "yeah", "yep", "yup", "ok", "okay", "okey", "sure", "accept", "accepted", "approve", "approved",
+  "agree", "agreed", "confirm", "confirmed", "haan", "haan ji", "ji haan",
+  "ஆம்", "ஆமாம்", "சரி", "சரிதான்", "மிகவும் சரி", "ஓகே", "ஒப்புக்கொள்கிறேன்",
+  "aamaa", "aama", "aam", "sari", "seri", "sari pa", "seri pa",
+  "हाँ", "हां", "जी हाँ", "जी हां", "ठीक है", "ठीक", "ओके", "मंजूर", "स्वीकार", "सही है",
+];
+const POLITE = [...NEUTRAL_WORDS, "thank you", "sir ji"];
+/** What the supervisor may say they will do, for each kind of message. */
+const WILL_DO: Record<Advisory["kind"], string[]> = {
+  prestart_hold: [
+    "will delay", "we will delay", "i will delay", "will wait", "we will wait", "i will wait", "please delay", "please wait",
+    "delay it", "start later", "will start later",
+    "தாமதிக்கிறேன்", "தாமதிக்கலாம்", "காத்திருக்கிறேன்", "delay pannunga", "delay pannalam", "wait pannunga", "wait pannalam",
+    "thamadhikkiren", "thamathikkiren", "thamadhikkalam", "thamadhippom",
+    "देर से शुरू करेंगे", "देर से शुरू करो", "देर करो", "रुकेंगे",
+  ],
+  replan: [
+    "adopt", "adopt it", "adopt plan", "adopt the plan", "adopt new plan", "adopt the new plan",
+    "புதிய திட்டம்", "pudhusa thittam", "puthiya thittam", "नया प्लान",
+  ],
+  compressor_idle: [], air_leak: [], meter_loss: [],
+  solar_dip: ["noted"],
+};
+const DOING_IT = [
+  "will do", "doing it", "done", "go ahead", "செய்கிறேன்", "செய்கிறோம்", "pannunga", "pannalam",
+  "करते हैं", "करेंगे", "कर दो", "करो",
+];
+const OVERTIME_YES = [...YES, "allow"];
+
+const plain = (s: string) => ` ${s.replace(/[,.!।]+/g, " ").replace(/\s+/g, " ").trim()} `;
+/** True when the whole text is made of these phrases and nothing else. */
+function madeOf(text: string, phrases: string[]) {
+  const list = [...new Set(phrases)].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
+  return new RegExp(`^ (?:(?:${list}) )+$`).test(text);
+}
+const has = (text: string, phrases: string[]) => phrases.some((p) => text.includes(` ${p} `));
+
+/**
+ * The gate in front of every reply that changes something. Guessing is allowed
+ * for a "no", never for a "yes": the whole reply has to be on these short lists.
+ */
+function isPlainApproval(text: string, kind: Advisory["kind"], decision: Decision, heat?: number) {
+  const s = normaliseReply(text);
+  // Any other symbol may carry meaning that these lists cannot see.
+  if (/[^\p{L}\p{M}\p{N}\s,.!।'#]/u.test(s) || /(?:^|\s)[,.!।']/.test(s)) return false;
+  let refs = 0;
+  let work = plain(s.replace(/(^|\s)(?:heat|ஹீட்|हीट)\s*#?\s*(\d+)(?=[\s,.!।]|$)/g, (_m, gap: string, n: string) => {
+    refs += Number(n) === heat ? 1 : 2;
+    return `${gap} `;
+  }));
+  if (refs > 1) return false;
+  if (decision === "modify") {
+    const m = work.match(/^(\D*)(\d+)(\D*)$/);
+    if (!m) return false;
+    // A number on its own answers the question. Beside a heat, a yes or any other word it needs its unit or a "delay".
+    const [before, after] = [` ${m[1].trim()} `, ` ${m[3].trim()} `].map((x) => x.replace(/\s+/g, " "));
+    if (!before.trim() && !after.trim()) return refs === 0;
+    const unit = has(after, [...MINUTE_UNITS]);
+    if (!unit && !has(before + after, LATER)) return false;
+    if (has(before + after, ["start", "शुरू"]) && !(unit && has(before + after, LATER))) return false;
+    const words = [...YES, ...POLITE, ...LATER, ...MINUTE_UNITS, ...AROUND];
+    return (!before.trim() || madeOf(before, words)) && (!after.trim() || madeOf(after, words));
+  }
+  if (/\d/.test(work)) return false;
+  if (decision === "overtime")
+    return madeOf(work, [...OVERTIME_YES, ...OVERTIME_PHRASES, ...POLITE]) && has(work, OVERTIME_YES);
+  const actions = [...WILL_DO[kind], ...(kind === "prestart_hold" || kind === "replan" ? [] : DOING_IT)];
+  return madeOf(work, [...YES, ...POLITE, ...actions]) && has(work, [...YES, ...actions]);
+}
+
+const LATER = [
+  "delay", "wait", "hold", "late", "later", "after", "தாமதி", "தாமதிக்கவும்", "தாமதிக்க", "தாமதம்", "thamadhi",
+  "देर", "देरी", "रुक", "रुककर",
+];
+const AROUND = [
+  "only", "just", "about", "around", "by", "for", "make", "it", "will", "we", "i", "the", "start", "furnace",
+  "மட்டும்", "சுமார்", "mattum", "podhum", "pannunga", "pannu", "pannalam",
+  "सिर्फ", "केवल", "लगभग", "शुरू", "करो", "से", "के", "लिए", "बस", "ही",
+];
+
 const MINUTE_UNITS = new Set(["minutes", "minute", "mins", "min", "m", "nimisham", "nimidam", "நிமிடம்", "நிமிடங்கள்", "நிமிஷம்", "நிமிட", "मिनट"]);
 
 /**
@@ -208,6 +282,19 @@ const MINUTE_UNITS = new Set(["minutes", "minute", "mins", "min", "m", "nimisham
  * than `heat`, the one the warning is about.
  */
 export function parseReply(
+  text: string,
+  kind: Advisory["kind"],
+  allowOvertime = false,
+  maxMinutes: number = PREDICTION.maxDelayMin,
+  heat?: number,
+): Parsed {
+  const parsed = readReply(text, kind, allowOvertime, maxMinutes, heat);
+  if (parsed.decision === "unclear" || parsed.decision === "reject") return parsed;
+  return isPlainApproval(text, kind, parsed.decision, heat) ? parsed : { decision: "unclear" };
+}
+
+/** The first reading. It may only be trusted for a "no"; anything that changes the plan needs `isPlainApproval` too. */
+function readReply(
   text: string,
   kind: Advisory["kind"],
   allowOvertime = false,
@@ -311,8 +398,6 @@ export function parseReply(
   // Strip leftover trailing periods/colons on plain words.
   work = ` ${work.replace(/[.:-]+/g, " ").replace(/\s+/g, " ").trim()} `;
 
-  const said = work;
-
   const ot = matchPhrases(work, OVERTIME_PHRASES);
   work = ot.text;
   const rej = matchPhrases(work, REJECT_PHRASES);
@@ -359,7 +444,6 @@ export function parseReply(
     if (
       allowOvertime &&
       hasAccept &&
-      !NOT_OVERTIME_APPROVAL.test(said) &&
       !hasReject &&
       durations.length === 0 &&
       remaining.every((t) => ACCEPT_WORDS.has(t))
@@ -390,7 +474,6 @@ export function parseReply(
 
   // Unambiguous yes.
   if (hasAccept) {
-    if (kind === "prestart_hold" && START_WORDS.test(said) && !LATER_WORDS.test(said)) return { decision: "unclear" };
     if (!remaining.every((t) => ACCEPT_WORDS.has(t))) return { decision: "unclear" };
     return { decision: "accept" };
   }
@@ -624,9 +707,9 @@ function replyHint(a: Advisory, lang: Lang): string {
       return { en: "Reply OK.", ta: "பதில்: சரி.", hi: "जवाब: ठीक है।" }[lang];
     case "replan":
       return {
-        en: `Reply YES to adopt, NO to keep the current plan${ot ? ", or OVERTIME" : ""}.`,
-        ta: `ஏற்க ஆம், தற்போதைய திட்டத்துக்கு இல்லை${ot ? ", கூடுதல் நேரத்துக்கு ஓவர்டைம்" : ""}.`,
-        hi: `अपनाने के लिए हाँ, मौजूदा प्लान के लिए नहीं${ot ? ", या ओवरटाइम" : ""}।`,
+        en: `Reply YES to adopt, NO to keep the current plan${ot ? ", or APPROVE OVERTIME" : ""}.`,
+        ta: `ஏற்க ஆம், தற்போதைய திட்டத்துக்கு இல்லை${ot ? ", கூடுதல் நேரத்துக்கு ஓவர்டைம் சரி" : ""}.`,
+        hi: `अपनाने के लिए हाँ, मौजूदा प्लान के लिए नहीं${ot ? ", या ओवरटाइम मंज़ूर" : ""}।`,
       }[lang];
     default:
       return { en: "Reply YES or NO.", ta: "பதில்: ஆம் / இல்லை.", hi: "जवाब: हाँ / नहीं।" }[lang];
