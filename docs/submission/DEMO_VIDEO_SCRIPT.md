@@ -7,9 +7,9 @@ The foundry in the film is simulated. The lab and phone scenes are recorded from
 | Chapter | Starts |
 |---|---|
 | The iron waits | 0:00 |
-| You are the supervisor | 0:28 |
-| The same morning, 120 times | 1:28 |
-| What it is worth | 2:57 |
+| You are the supervisor | 0:27 |
+| The same morning, 120 times | 1:27 |
+| What it is worth | 2:59 |
 
 ## The full script
 
@@ -19,7 +19,7 @@ The foundry in the film is simulated. The lab and phone scenes are recorded from
 >
 > UrjaLens warns the shift supervisor before the melt begins, on their own phone, in Tamil. And it only counts a saving if the foundry still pours the same metal.
 
-### 0:28 You are the supervisor
+### 0:27 You are the supervisor
 
 > Here is our simulated foundry in Coimbatore. Scan the code, and your phone becomes the supervisor's.
 >
@@ -29,23 +29,23 @@ The foundry in the film is simulated. The lab and phone scenes are recorded from
 >
 > Then the same shift runs twice, with and without that decision. The same 12 heats. The same quality checks. The electricity charge is ₹913 lower, even after reheating the furnace. Most of that comes from melting outside the costly hours.
 
-### 1:28 The same morning, 120 times
+### 1:27 The same morning, 120 times
 
-> One good example proves little. So we ran that same morning 120 times, from no breakdown to a long one. Every one of its 35 warnings paid off. The rest of the time, it stayed silent. 15 shifts finished late either way, and get no credit. At other times of day, a few warnings did not pay. Then it claims nothing.
+> One good example proves little. So we ran that same morning 120 times, from no breakdown to a long one. Every one of its 35 warnings paid off. The rest of the time, it stayed silent. 15 shifts finished late either way, and get no credit. At other times of day, a few warnings did not pay. Here, one cost ₹25 more. So UrjaLens claims nothing.
 
-On screen: "161 of 173 warnings saved. The other 12 lost up to Rs 65 each."
+On screen: the real result page of a warning that lost, and "161 of 173 warnings saved. 12 lost, up to ₹65 each. None of those was counted."
 
-> One late mould is small. The rest of the plant is not. Compressors, cooling and idle machines make up the biggest part of the yearly saving.
+> One late mould is small. The rest of the plant is not. Compressors, cooling and idle machines make up most of the yearly saving.
 >
 > We also tried real compressor data. The leak check caught 4 of 4 air leaks in the year we built it on, and 0 of 2 in a year it had never seen. So a leak alert only asks for an inspection. It never counts as a saving.
 >
-> UrjaLens looks for 8 kinds of waste. Air leaks. Machines left running. Melting in the costly hours. Each one gets a price, an owner, and a place in tomorrow's plan.
+> UrjaLens looks for 8 kinds of waste. Air leaks, machines left running, melting in the costly hours. Each one gets a price, an owner, and a place in tomorrow's plan.
 >
-> It is strict about savings. If one heat has no weight, that day does not count, and UrjaLens asks for the missing number. On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
+> It is strict about savings. If the meter shows a heat that the log does not, that day does not count, and UrjaLens asks for the missing entry. On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
 
-### 2:57 What it is worth
+### 2:59 What it is worth
 
-> It starts with a ₹25,000 study of the foundry's own meter file. Then Schneider meters. Then repairs. Our middle estimate is about ₹30 lakh saved a year. That earns back the full cost in about 13 months. If only half the full saving arrives, about 24 months.
+> It starts with a ₹25,000 study of the foundry's own meter file. Then Schneider meters, then repairs. Our middle estimate is about ₹30 lakh saved a year. That earns back the full cost in about 13 months. If only half the full saving arrives, about 24 months.
 >
 > The meters only read. They sit on the main supply, the furnace and the compressor. Less electricity per tonne also means less carbon. Europe's carbon border rule makes importers declare the emissions in many iron and steel goods.
 >
@@ -61,6 +61,7 @@ The voice rounds some numbers. These are the exact ones.
 | 400 possible outcomes, wait 45 minutes | 400 samples; the advice in the guided shift is a 45-minute later start | Simulated | [WORKBENCH.md](../WORKBENCH.md) |
 | the same 12 heats, ₹913 lower | 27.9 kWh and ₹913 less; ₹703 of it is timing | Simulated | [paired_holds.json](../paired_holds.json), `guided` |
 | 120 times, 35 warnings, 15 late | Seeds 101 to 130, each with no delay, 30, 60 and 90 minutes, all at 07:25 | Simulated | same, `summary` |
+| one cost ₹25 more | Breakdown at 18:15, 15-minute delay: 2.7 kWh and ₹25 more. The forecast said ₹71 less. In the lab, press **See a warning that lost** | Simulated | same, `wide.losses` |
 | 161 of 173 warnings | 540 shifts with the breakdown at any time of day; worst loss ₹65; median saving ₹147 | Simulated | same, `wide` |
 | 4 of 4 and 0 of 2 air leaks | Built on 2020 data; tested once on 2022 data. Not switched on in the product | Measured | [AIR_LEAK_STUDY.md](../AIR_LEAK_STUDY.md) |
 | 5.7 percent less electricity | 1,469 to 1,385 kWh per tonne of good castings, 12 production days against 33 before | Simulated | [VALIDATION.md](../VALIDATION.md), headline table |
