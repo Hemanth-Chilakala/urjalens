@@ -1,8 +1,11 @@
-// One lab screen and two phones through the whole story, against a real server.
+// Lab screens and phones through every story, against a real server. Two halves run side by side,
+// each with its own room, one lab screen and two phones.
 //   BASE_URL=http://127.0.0.1:9100 CAPTURE_DIR=/tmp/shots node scripts/check-live.mjs
 // Asserts relationships, never the size of a saving: the figures belong to the simulation.
 import { chromium, expect } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+const lost = JSON.parse(readFileSync(new URL("../../docs/paired_holds.json", import.meta.url), "utf8")).wide.losses[0];
+const clock = (m) => `${String(6 + Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const base = process.env.BASE_URL || "http://127.0.0.1:7860";
 const out = process.env.CAPTURE_DIR || "screenshots/live";
 mkdirSync(out, { recursive: true });
@@ -50,10 +53,13 @@ const timed = async (name, limit, act, seen) => {
   timings[name] = Math.round((await seenAt) - from);
   if (timings[name] > limit) errors.push(`${name} took ${timings[name]} ms, limit ${limit}`);
 };
-try {
+/** `replies`: every way to answer, a dropped connection, a lost room. `endings`: the two honest stories and small screens. */
+async function half(part) {
   const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   watch(desk, "lab");
-  const shot = (page, name, o = {}) => page.screenshot({ path: `${out}/${name}.png`, ...o });
+  const replies = part === "replies";
+  // Both halves open and join the same way; one set of pictures is enough.
+  const shot = async (page, name, o = {}) => (replies || name > "07") && page.screenshot({ path: `${out}/${name}.png`, ...o });
   const deskButton = (name) => desk.getByRole("button", { name, exact: true }).first();
   const inView = async (page, selector) => {
     await page.waitForTimeout(700);
@@ -110,6 +116,23 @@ try {
   await deskButton("தமிழ்").click();
   await shot(desk, "06-lab-two-phones");
 
+  const record = desk.locator(".lab-record");
+  const sizes = async (name) => {
+    for (const [width, height] of [[1024, 900], [768, 1024], [390, 844], [360, 780], [1440, 900]]) {
+      await desk.setViewportSize({ width, height });
+      await desk.waitForTimeout(250);
+      const over = await desk.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (over > 1) errors.push(`${name} overflows at ${width}: ${over}`);
+      errors.push(...(await desk.evaluate(legibility)).map((e) => `${name} ${width}: ${e}`));
+      const cut = await desk.evaluate(() => [...document.querySelectorAll(".lab-record *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && getComputedStyle(e).display !== "inline").map((e) => e.textContent.slice(0, 30)));
+      if (cut.length) errors.push(`${name} ${width}, cut off: ${cut}`);
+      await desk.evaluate(() => document.getElementById("lab-compare").scrollIntoView({ block: "start", behavior: "instant" }));
+      await desk.waitForTimeout(150);
+      await shot(desk, `${name}-${width}`);
+    }
+    console.log(`${name}: page height`, await desk.evaluate(() => document.documentElement.scrollHeight));
+  };
+  if (replies) {
   /* ----- signature story, first reply decides ----- */
   await deskButton("Replay a mould delay").click();
   await desk.waitForTimeout(1900);
@@ -151,10 +174,14 @@ try {
   await shot(one, "15-phone-result-full", { fullPage: true });
   const digits = async (l) => (await l.innerText()).match(/\d[\d,]*/g).join(" ");
   expect(await digits(one.locator(".ph-verdict"))).toBe(await digits(desk.locator(".lab-verdict")));
-  await expect(desk.locator(".lab-gate")).toContainText("Energy charge");
-  await desk.locator("#lab-history").scrollIntoViewIfNeeded();
-  await expect(desk.locator("#lab-history")).toContainText("Credited");
-  await shot(desk, "16-lab-history");
+  await expect(record).toContainText("Delay 45 min, start 09:31");
+  await expect(record).toContainText(/Decided by: Phone\s1/);
+  await expect(record.locator(".lab-credit")).toHaveText("Credited");
+  await expect(record.locator(".lab-record-checks li.lab-bad")).toHaveCount(0);
+  // Decision, forecast, result, last pour and credit fit on one screen.
+  const whole = await record.boundingBox();
+  if (whole.y + whole.height > 900) errors.push(`the record runs off the screen: ${JSON.stringify(whole)}`);
+  await sizes("16-record-win");
 
   /* ----- vote, with a tie ----- */
   await desk.evaluate(() => scrollTo(0, 0));
@@ -176,6 +203,7 @@ try {
   await expect(desk.locator(".lab-verdict.held")).toBeVisible({ timeout: 15000 });
   await expect(one.locator(".ph-verdict:not(.good)")).toBeVisible();
   await shot(two, "20-phone-no-saving");
+  await expect(record).toContainText("Decided by: Room vote (1 of 2, tie)");
 
   /* ----- typed reply: first unclear, then understood ----- */
   await desk.evaluate(() => scrollTo(0, 0));
@@ -195,25 +223,17 @@ try {
   await expect(two.locator(".ph-said.chosen")).toContainText("09:01");
   await expect(two.locator("body")).not.toContainText("15 நிமிடம் மட்டும்");
 
-  /* ----- a dropped connection, a reload, then the honest case ----- */
+  /* ----- a dropped connection, a reload ----- */
   await one.context().setOffline(true);
   await expect(one.locator(".ph-notice")).toBeVisible({ timeout: 30000 });
   await shot(one, "22-phone-reconnecting");
   await one.context().setOffline(false);
-  await expect(one.locator(".ph-notice")).toBeHidden({ timeout: 8000 });
+  await expect(one.locator(".ph-notice")).toBeHidden({ timeout: 5000 });
   await two.reload();
   await expect(two.locator(".ph-tagline")).toContainText("2");
   await expect(desk.locator(".lab-verdict")).not.toContainText("Finishing", { timeout: 15000 });
-  await desk.evaluate(() => scrollTo(0, 0));
-  await deskButton("Try a 90-minute repair").click();
-  await expect(desk.locator(".lab-strip-line")).toContainText("No message sent", { timeout: 12000 });
-  await expect(desk.locator(".lab-chat-empty")).toContainText("no message sent");
-  await shot(desk, "23-lab-no-warning");
-  await expect(desk.locator(".lab-verdict.held")).toContainText("No saving is credited", { timeout: 15000 });
-  await inView(desk, ".lab-verdict");
-  await shot(desk, "24-lab-honest-result");
-  await expect(one.locator(".ph-checks")).toBeVisible();
-  await shot(one, "25-phone-honest-result");
+  await expect(record).toContainText("Delay 15 min, start 09:01", { timeout: 15000 });
+  await expect(record).not.toContainText("நிமிடம்");
 
   /* ----- the server forgets the room: the lab carries on and offers a new code ----- */
   const gone = (r) => r.fulfill({ status: 404, contentType: "application/json", body: '{"error":"room_gone","detail":"gone"}' });
@@ -229,10 +249,64 @@ try {
   // Host can also rotate the room code while connected.
   await deskButton("New code").click();
   await expect(desk.locator(".live-code strong")).not.toHaveText(nextCode);
+  }
+  if (!replies) {
+  /* ----- no warning worth sending ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Try a 90-minute repair").click();
+  await expect(desk.locator(".lab-strip-line")).toContainText("No message sent", { timeout: 12000 });
+  await expect(desk.locator(".lab-chat-empty")).toContainText("no message sent");
+  await shot(desk, "23-lab-no-warning");
+  await expect(desk.locator(".lab-verdict.held")).toContainText("No saving is credited", { timeout: 15000 });
+  await inView(desk, ".lab-verdict");
+  await shot(desk, "24-lab-honest-result");
+  await expect(one.locator(".ph-checks")).toBeVisible();
+  await shot(one, "25-phone-honest-result");
+  await expect(record).toContainText("No warning sent");
+  await expect(record).toContainText("No change");
+  await sizes("25-record-no-warning");
+
+  /* ----- a warning that lost: answered from a phone, then from this screen after Reset ----- */
+  const losing = async (name, reply) => {
+    await desk.evaluate(() => scrollTo(0, 0));
+    const from = performance.now();
+    await deskButton("See a warning that lost").click();
+    await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 12000 });
+    timings[`${name}, click to warning (ms)`] = Math.round(performance.now() - from);
+    await reply();
+    await expect(record).toBeVisible({ timeout: 15000 });
+    await expect(record).toContainText(`Delay ${lost.delayMin} min, start`);
+    await expect(record.locator(".lab-actual").nth(0)).toHaveText(`₹${Math.round(-lost.rs)} more`);
+    await expect(record.locator(".lab-actual").nth(1)).toHaveText(`${(-lost.delta).toFixed(1)} kWh more`);
+    await expect(record).toContainText(`${clock(lost.lastPour[0])} without, ${clock(lost.lastPour[1])} with`);
+    await expect(record).toContainText("The forecast was wrong");
+    await expect(record.locator(".lab-credit")).toHaveText("Not credited");
+    await expect(desk.locator(".lab-verdict.held")).toContainText("The energy charge went up by ₹25");
+    await expect(one.locator(".ph-verdict:not(.good)")).toBeVisible();
+  };
+  await losing("losing story", async () => {
+    await desk.waitForTimeout(600);
+    await shot(desk, "28-lab-losing-warning");
+    await shot(one, "28-phone-losing-warning");
+    await fits(one, "losing warning");
+    await one.locator("#ph-r0").tap();
+  });
+  await expect(record).toContainText(/Decided by: Phone\s1/);
+  await inView(desk, ".lab-verdict");
+  await shot(one, "29-phone-losing-result");
+  await fits(one, "losing result");
+  await sizes("29-record-lost");
+  // Reset, then the story again, answered here from the keyboard.
+  await deskButton("Reset").click();
   await deskButton("English").click();
+  await losing("losing story after Reset", async () => {
+    await deskButton("Yes, will delay").focus();
+    await desk.keyboard.press("Enter");
+  });
+  await expect(record).toContainText(/Decided by: This\sscreen/);
 
   /* ----- small screens ----- */
-  for (const width of [1440, 1024, 390]) {
+  for (const width of [1440, 1024, 768, 390, 360]) {
     await desk.setViewportSize({ width, height: 844 });
     await desk.waitForTimeout(250);
     const over = await desk.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -240,6 +314,12 @@ try {
     errors.push(...(await desk.evaluate(legibility)).map((e) => `${width}: ${e}`));
     await shot(desk, `27-lab-${width}`, { fullPage: true });
   }
+  }
+}
+try {
+  const done = await Promise.allSettled([half("replies"), half("endings")]);
+  const failed = done.find((d) => d.status === "rejected");
+  if (failed) throw failed.reason;
   console.log(timings);
   if (errors.length) throw Error(errors.join("\n"));
   console.log("Lab and two phones passed");

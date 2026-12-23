@@ -6,11 +6,14 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildShared, heatDraws, simulate } from "./engine.ts";
 import {
   FURNACE,
+  HORIZON,
   QUALITY,
   SHIFT_END,
+  hhmm,
   type Advisory,
   type Decision,
   type Disruption,
@@ -20,8 +23,13 @@ import {
 import { bandMult, meterOk, priceArrays, prefix } from "./plant.ts";
 import { predictHold } from "./predict.ts";
 import { ackMessage, parseReply, validateReply } from "./supervisor.ts";
-import { createIdCounter } from "./useLab.ts";
+import { compare } from "./outcome.ts";
+import { decisionRecord } from "./record.ts";
+import { SCENES, type SceneId } from "./scenes.ts";
+import { GUIDED_SCRIPT, createIdCounter } from "./useLab.ts";
 import { SIMULATED_FURNACE } from "./thermal.ts";
+import { verdict } from "../live/verdict.ts";
+import { liveOutcome } from "../live/messages.ts";
 import { creditGate, totals, verificationRows } from "./verify.ts";
 
 const SEED = 2026;
@@ -436,4 +444,87 @@ test("resetting the disruption id counter reproduces the exact same shift", () =
   const repeated = run(id1);
   assert.deepEqual(repeated, first);
   assert.notEqual(different.rs, first.rs);
+});
+
+/* ----- the losing story and the decision record ----- */
+
+const study = JSON.parse(readFileSync(new URL("../../../docs/paired_holds.json", import.meta.url), "utf8"));
+
+/** Plays a staged story to the end, answering its first warning the way the page does. */
+function staged(id: SceneId, text?: string, via?: string) {
+  const { seed, disruptions } = SCENES[id];
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  const responses: SupervisorResponse[] = [];
+  if (adv && text) {
+    const v = validateReply(adv, text, "en");
+    assert.ok(v.ok, text);
+    responses.push({ advisoryId: adv.id, at: adv.at + 2, text, lang: "en", via, ...v.decision });
+  }
+  const sim = simulate({ seed, disruptions, responses });
+  const o = compare(sim, HORIZON);
+  return { adv, sim, o, record: decisionRecord(sim, responses, disruptions, o) };
+}
+
+test("the losing story is the published losing case, figure for figure", () => {
+  const { seed, disruptions } = SCENES.lost;
+  const [d] = disruptions;
+  const row = study.wide.losses.find((r: { seed: number; at: number; durationMin: number }) => r.seed === seed && r.at === d.at && r.durationMin === d.durationMin);
+  assert.ok(row, "the case is in the study");
+  assert.equal(hhmm(d.at), "18:15");
+  const { adv, o, record } = staged("lost", "Yes, will delay");
+  assert.equal(adv.prediction!.recommendedDelay, row.delayMin);
+  assert.ok(Math.abs(o.none.kwh - o.act.kwh - row.delta) < 1e-4);
+  assert.ok(Math.abs(o.none.rs - o.act.rs - row.rs) < 1e-4);
+  assert.deepEqual([o.none.lastPour, o.act.lastPour], row.lastPour);
+  assert.equal(o.credited, false);
+  assert.equal(o.reason, "no_saving");
+  const headline = verdict(liveOutcome(o));
+  assert.equal(headline.en, "No saving credited. The energy charge went up by ₹25.");
+  for (const l of ["ta", "hi"] as const) assert.match(headline[l], /₹25 /);
+  // The same id a fresh or Reset lab gives its first mould stop.
+  assert.equal(d.id, createIdCounter().next("mould_delay"));
+  // The page explains the miss from the run itself.
+  assert.equal(record.replies[0].what, "Delay 15 min, start 19:19");
+  assert.match(record.gap, /^The forecast was wrong\. It expected ₹71 less, but the shift cost ₹25 more\.$/);
+  assert.match(record.why.join(" "), /took 55 min, not the estimated 60\..*12 min before the forecast.*would not have waited/);
+  assert.match(record.credit, /went up/);
+});
+
+test("the losing story really depends on its disruption id", () => {
+  const { seed, disruptions } = SCENES.lost;
+  const run = (id: string) => simulate({ seed, disruptions: [{ ...disruptions[0], id }], responses: [] }).shared.repairMin[id];
+  assert.notEqual(run("mould-test"), run(disruptions[0].id));
+});
+
+test("the decision record says who decided, never what they typed", () => {
+  const typed = "only 15 minutes please";
+  const { record } = staged("signature", typed, "Phone 1");
+  assert.deepEqual([record.replies[0].what, record.replies[0].who], ["Delay 15 min, start 09:01", "Phone 1"]);
+  assert.match(record.gap, /advised 45 min\. The reply was 15 min/);
+  assert.doesNotMatch(JSON.stringify(record), /please/);
+});
+
+test("the decision record is right for a win, a refusal, silence and a busy day", () => {
+  const win = staged("signature", "Yes, will delay");
+  assert.equal(win.o.credited, true);
+  assert.equal(win.record.replies[0].who, "This screen");
+  assert.ok(Math.abs(win.record.actual.rs - study.guided.rs) < 1e-4);
+  assert.match(win.record.gap, /^The saving was ₹31 smaller than forecast\.$/);
+
+  const no = staged("signature", "Furnace can't wait");
+  assert.equal(no.record.replies[0].what, "Furnace can't wait, start 08:46");
+  assert.match(no.record.gap, /which was not used/);
+  assert.match(no.record.credit, /did not change/);
+
+  const hard = staged("hard");
+  assert.equal(hard.record.forecast, null);
+  assert.match(hard.record.silent!, /no spare time/);
+  assert.match(hard.record.credit, /after 22:00/);
+
+  const day = GUIDED_SCRIPT.map((e, i) => ({ ...e, id: `script-${e.kind}-${i + 1}` }));
+  const { sim, responses } = autoRespond(day);
+  const busy = decisionRecord(sim, responses, day, compare(sim, HORIZON));
+  assert.equal(busy.replies.length, responses.length);
+  assert.match(busy.gap, /every reply/);
+  for (const r of [win.record, no.record, hard.record, busy]) assert.doesNotMatch(JSON.stringify(r), /undefined|NaN/);
 });

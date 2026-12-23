@@ -1,6 +1,7 @@
 // End-to-end tests against a local, public-demo build. No external calls.
 import { chromium, expect } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
+const lost=JSON.parse(readFileSync(new URL("../../docs/paired_holds.json",import.meta.url),"utf8")).wide.losses[0];
 const base = process.env.BASE_URL || "http://127.0.0.1:7860";
 if (!["127.0.0.1","localhost"].includes(new URL(base).hostname)) throw Error("Expected local test server");
 const browser=await chromium.launch({headless:true});
@@ -75,13 +76,24 @@ try {
       // The energy model owns the figure. The check owns the promise: less energy,
       // and every guard (output, delivery, quality) passes before it is shown.
       const gate=page.locator(".lab-gate");
-      await expect(gate).toContainText(/[\d,.]+ kWh less/);
-      const saved=Number((await gate.innerText()).match(/([\d,.]+) kWh less/)[1].replace(/,/g,""));
+      const energy=gate.locator(".lab-actual").nth(1);
+      await expect(energy).toContainText(/[\d,.]+ kWh less/);
+      const saved=Number((await energy.innerText()).match(/([\d,.]+) kWh less/)[1].replace(/,/g,""));
       expect(saved).toBeGreaterThan(0);
-      for(const guard of ["✓ Same or more good castings","✓ No later delivery","✓ QA no worse"])
+      for(const guard of ["✓ Same or more good castings","✓ Finished by 22:00","✓ QA no worse","✓ Lower energy charge"])
         await expect(gate).toContainText(guard);
       await page.locator("#lab-compare").evaluate(e=>e.scrollIntoView({block:"start"}));
       await shot("lab-result");
+      // The losing example, and again after Reset: always the published row, never credited.
+      for(const again of [false,true]){
+        if(again){ await page.evaluate(()=>scrollTo(0,0)); await button("Reset").click(); }
+        await button("See a warning that lost").click();
+        await button("Yes, will delay").click();
+        await button("Whole day").click();
+        await expect(gate.locator(".lab-actual").nth(0)).toHaveText(`₹${Math.round(-lost.rs)} more`);
+        await expect(gate.locator(".lab-actual").nth(1)).toHaveText(`${(-lost.delta).toFixed(1)} kWh more`);
+        await expect(gate).toContainText("Not credited");
+      }
       await page.evaluate(()=>scrollTo(0,0));
     }
     if(route==="scheduler"){

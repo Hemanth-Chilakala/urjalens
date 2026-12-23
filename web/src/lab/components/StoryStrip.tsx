@@ -22,10 +22,12 @@ function narration(lab: Lab, story: StoryState["now"]) {
   const event = lab.disruptions[0];
   if (!story) return "";
   switch (story.step) {
-    case "fail":
+    case "fail": {
+      const poured = lab.sim.act.heats.filter((h) => h.tapEnd >= 0 && h.tapEnd <= lab.cursor).length;
       return lab.cursor < event.at
-        ? "The shift starts normally. Heat 1 is melting."
+        ? poured ? `The shift has run normally so far. ${poured} heats are poured.` : "The shift starts normally. Heat 1 is melting."
         : `${hhmm(event.at)}: the moulding line breaks down. Repair estimate ${event.durationMin} minutes.`;
+    }
     case "warn":
       return story.advised && adv
         ? `${hhmm(adv.at)}: UrjaLens warns before heat ${(adv.heatIndex ?? 0) + 1} melts. Start now, or wait for the moulds?`

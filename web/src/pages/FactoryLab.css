@@ -196,6 +196,97 @@
   align-items: start;
   margin-top: 14px;
 }
+/* Decision record: read left to right, what was decided, what it was worth, whether it counts. */
+.lab-page .lab-gate.lab-record {
+  display: block;
+  margin: -4px 0 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: #2e3a33;
+}
+.lab-page .lab-gate.lab-record.ok {
+  color: #2e3a33;
+}
+.lab-page .lab-gate.lab-record.held {
+  background: #fdf3e4;
+  color: #2e3a33;
+}
+.lab-page .lab-record-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 14px 24px;
+}
+.lab-page .lab-record h3,
+.lab-page .lab-record th {
+  font-size: 13px;
+  font-weight: 650;
+  color: #4b5249;
+}
+.lab-page .lab-record strong {
+  display: block;
+  margin: 3px 0 2px;
+  font-size: 17px;
+  line-height: 1.3;
+  color: #0b3d2e;
+}
+.lab-page .lab-record p {
+  line-height: 1.45;
+}
+.lab-page .lab-record-reply + .lab-record-reply {
+  margin-top: 8px;
+}
+.lab-page .lab-record table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+}
+.lab-page .lab-record table th,
+.lab-page .lab-record table td {
+  padding: 0 10px 3px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  vertical-align: baseline;
+  font-size: 13px;
+  white-space: normal;
+}
+.lab-page .lab-record table .lab-actual {
+  font-size: 17px;
+  font-weight: 700;
+}
+.lab-page .lab-record table tbody td {
+  white-space: nowrap;
+}
+.lab-page .lab-record .lab-record-gap {
+  margin-top: 4px;
+  font-weight: 650;
+}
+.lab-page .lab-record .lab-credit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lab-page .lab-record.ok .lab-credit {
+  color: #0b6b25;
+}
+.lab-page .lab-record.held .lab-credit {
+  color: #7a3d00;
+}
+.lab-page .lab-gate .lab-record-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(11, 61, 46, 0.18);
+  font-size: 13px;
+}
+.lab-page .lab-record .lab-record-why {
+  margin-top: 4px;
+}
+.lab-page .lab-record .lab-details {
+  margin-top: 6px;
+}
 .lab-page .lab-why h3 + .lab-gate {
   margin-top: 8px;
 }
@@ -220,6 +311,9 @@
   }
 }
 @media (max-width: 1100px) {
+  .lab-page .lab-record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .lab-page .lab-hero,
   .lab-page .lab-result {
     grid-template-columns: minmax(0, 1fr);
@@ -255,6 +349,21 @@
   }
   .lab-page .lab-verdict {
     font-size: 23px;
+  }
+  .lab-page .lab-gate.lab-record {
+    padding: 10px 12px;
+  }
+  .lab-page .lab-record table .lab-actual {
+    font-size: 16px;
+  }
+  .lab-page .lab-record-grid {
+    gap: 12px;
+  }
+  .lab-page .lab-record-grid:not(.plain) > div:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+  .lab-page .lab-record strong {
+    font-size: 16px;
   }
 }
 
@@ -639,6 +748,11 @@
 }
 .lab-page .lab-hist .lab-axis {
   font-size: 11.5px;
+}
+@media (max-width: 380px) {
+  .lab-page .lab-hist .lab-axis {
+    font-size: 12.4px;
+  }
 }
 .lab-page .lab-hist-ok { fill: #8fc49a; }
 .lab-page .lab-hist-bad { fill: #e39a8f; }

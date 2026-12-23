@@ -79,7 +79,11 @@ export function verdict(o: LiveOutcome): Words {
       hi: "कोई बदलाव नहीं, इसलिए कोई बचत नहीं।",
     });
   }
-  const why = o.reason ? REASONS[o.reason] : REASONS.checks;
+  const more = grp(-rs);
+  const why: Words =
+    o.reason === "no_saving" && rs < -0.5
+      ? { en: `The energy charge went up by ₹${more}.`, ta: `மின் கட்டணம் ₹${more} அதிகரித்தது.`, hi: `यूनिट चार्ज ₹${more} बढ़ गया।` }
+      : REASONS[o.reason ?? "checks"];
   return {
     en: `No saving credited. ${why.en}`,
     ta: `சேமிப்பு கணக்கில் இல்லை. ${why.ta}`,

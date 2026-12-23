@@ -201,13 +201,15 @@ export function useLab() {
   const inject = useCallback(
     (kind: DisruptionKind, params: Partial<Disruption>) => {
       if (!atLiveEdge || pending) return;
-      const id = counter.current!.next(kind);
+      // A staged story brings its own ids, and two stops must never share a repair time.
+      let id = counter.current!.next(kind);
+      while (disruptions.some((d) => d.id === id)) id = counter.current!.next(kind);
       setDisruptions((d) => [
         ...d,
         { ...params, kind, at: cursor, id },
       ]);
     },
-    [atLiveEdge, pending, cursor],
+    [atLiveEdge, pending, cursor, disruptions],
   );
 
   const loadScript = useCallback(() => {

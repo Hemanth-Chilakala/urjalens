@@ -16,6 +16,7 @@ import {
 } from "../model.ts";
 import { liveOutcome } from "../../live/messages.ts";
 import { verdict } from "../../live/verdict.ts";
+import { DecisionCard } from "./DecisionCard.tsx";
 import type { Step } from "../useStory.ts";
 import { compare, sources, type Outcome } from "../outcome.ts";
 import { demandNote, verificationRows, type VStatus } from "../verify.ts";
@@ -106,7 +107,14 @@ const NOT_CREDITED = {
 };
 
 /** Verdict first, then the figures behind it. */
-export function Comparison({ sim, cursor, run, step }: { sim: SimResult; cursor: number; run: number; step?: Step }) {
+export function Comparison({ sim, cursor, run, step, responses, disruptions }: {
+  sim: SimResult;
+  cursor: number;
+  run: number;
+  step?: Step;
+  responses: SupervisorResponse[];
+  disruptions: Disruption[];
+}) {
   const [scope, setScope] = useState<"now" | "eod">("now");
   useEffect(() => setScope("now"), [run]);
   useEffect(() => {
@@ -150,6 +158,7 @@ export function Comparison({ sim, cursor, run, step }: { sim: SimResult; cursor:
       }
     >
       <p className={`lab-verdict${whole ? (o.credited ? " good" : " held") : ""}`} id="lab-verdict">{line}</p>
+      {whole && <DecisionCard sim={sim} responses={responses} disruptions={disruptions} o={o} upTo={upTo} />}
       <HeatLanes sim={sim} cursor={Math.min(upTo, HORIZON - 1)} />
       <div className="lab-result">
         <StackTable className="lab-compare-table">
@@ -172,8 +181,8 @@ export function Comparison({ sim, cursor, run, step }: { sim: SimResult; cursor:
           </tbody>
         </StackTable>
         <div className="lab-why">
-          <h3>Checks before any saving counts</h3>
-          <div className={`lab-gate ${reason ? "held" : "ok"}`} role="status">
+          {!whole && <h3>Checks before any saving counts</h3>}
+          {!whole && <div className={`lab-gate ${reason ? "held" : "ok"}`} role="status">
             {reason ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
             <div>
               <strong>
@@ -187,10 +196,10 @@ export function Comparison({ sim, cursor, run, step }: { sim: SimResult; cursor:
                 ))}
               </ul>
             </div>
-          </div>
+          </div>}
           {whole && <Whence sim={sim} o={o} upTo={upTo} />}
           <p className="small">
-            {scope === "eod" ? "Whole day assumes no further replies; later advice left unanswered is treated as not acted on. " : ""}
+            {scope === "eod" && sim.act.advisories.some((x) => !responses.some((r) => r.advisoryId === x.id)) ? "Whole day assumes no further replies; later advice left unanswered is treated as not acted on. " : ""}
             The simulation assumes a hot, fully tapped furnace that is cleared to wait. Demand charges are not part of the energy charge. {demandNote(Math.max(n.peak15Kw, a.peak15Kw))} Good castings = liquid × {num(QUALITY.castingYield * 100, 1)}% casting yield × (1 − reject %), which is the reference plant's {num(QUALITY.referenceGoodYield * 100)}% at the 2% base reject.
           </p>
         </div>
@@ -368,7 +377,7 @@ export function History({ sim, responses, cursor }: { sim: SimResult; responses:
                 <tr key={r.id}>
                   <td data-label="Time">{hhmm(r.advisory.at)}</td>
                   <td data-label="Advisory">{r.action?.summary ?? r.advisory.kind.replace("_", " ")}</td>
-                  <td data-label="Reply" lang={r.response?.lang}>{r.response ? `“${r.response.text}”` : "-"}</td>
+                  <td data-label="Reply" lang={r.response && !r.response.via ? r.response.lang : undefined}>{!r.response ? "-" : r.response.via ? r.response.summary?.en : `“${r.response.text}”`}</td>
                   <td data-label="Status"><span className={`chip ${cls}`}>{label}</span></td>
                   <td data-label="Saving">
                     {r.kwh != null && r.status !== "withheld"

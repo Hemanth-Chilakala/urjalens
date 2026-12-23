@@ -8,7 +8,8 @@ A foundry supervisor sees a delay on the moulding line. Is it worth postponing a
 2. Switch the supervisor chat to Tamil, then back to English. Select **Yes, will delay**. The operator accepts a 45-minute delay before power-on. The forecast covers this heat and the rest of the furnace shift, assuming no further advice.
 3. Select **Whole day**. Both branches pour 12 heats and finish at 21:24. The later start uses 27.9 kWh less and lowers the simulated energy charge by ₹913. Most of the money (₹703) comes from moving melting out of peak hours; ₹209 comes from the energy itself. The model estimates 18.8 kg less CO₂. Demand charges are left out. This is a good case, not a usual one; the repeats below show the spread. Do not add overlapping action estimates together.
 4. Open **Evidence** (or **Public evidence** offline). Change the delay from 60 to 90 minutes. Fifteen pairs now fail the production or quality checks. No savings are credited for them. Select the no-delay control and all 30 pairs show no difference.
-5. Return to the lab and inject a different disruption. Try a 90-minute repair, a compressor fault, missing meter data or an urgent order. Verify what happened in the action history. Compare the same seed and incident timeline across branches.
+5. Return to the lab and press **See a warning that lost**. Accept the 15-minute delay. The forecast said ₹71 less; the shift costs ₹25 more and no saving is credited.
+6. Inject a different disruption. Try a 90-minute repair, a compressor fault, missing meter data or an urgent order. Verify what happened in the action history. Compare the same seed and incident timeline across branches.
 
 ## Does an empty furnace not lose heat too?
 
