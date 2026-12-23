@@ -2,7 +2,7 @@
 
 **An energy copilot for Indian SME induction foundries.** UrjaLens detects heats from furnace power, matches it to a one-message WhatsApp heat log, prices each loss on the Tamil Nadu tariff with a named owner, plans the next production day's heats, estimates savings against a production-adjusted baseline, and prints a per-grade emissions worksheet with the CBAM boundary.
 
-> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The advised start uses 27.9 kWh less, ₹913 on the day. [Run the experiment](https://urjalens-516836776248.asia-south1.run.app/lab) or [inspect the measured data](https://urjalens-516836776248.asia-south1.run.app/evidence).
+> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The advised start uses 27.9 kWh less and costs ₹913 less. That is a good case, not a usual one. With the same breakdown at 07:25, 120 repeats gave 35 warnings and all 35 paid off. With the breakdown at any time of day, 540 shifts gave 173 warnings: 161 cost less, 12 cost more by at most ₹65 and got no credit, and the median saving was ₹147. [Run the experiment](https://urjalens-516836776248.asia-south1.run.app/lab) or [inspect the measured data](https://urjalens-516836776248.asia-south1.run.app/evidence).
 
 The foundry is fictional. Sri Murugan Castings has a 1.5 t crucible, a 1,200 kW supply and two shifts. No Indian plant has run UrjaLens, and there is no customer, signed pilot or lender. [Public industrial readings](docs/INDEPENDENT_EVIDENCE.md) test import, aggregation and regression fit. All intervention outcomes are simulated.
 
@@ -22,7 +22,7 @@ Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challe
 
 ## Headline numbers
 
-These results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated from the running API at the frozen demo clock 28 Nov 2026 20:05 IST (data revision `reec46b4ffb0e7f4`).
+These results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated from the running API at the frozen demo clock 28 Nov 2026 20:05 IST.
 
 | Result | Value | Provenance |
 |---|---|---|
@@ -30,13 +30,14 @@ These results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated fr
 | The same if every fix is kept up | ₹33.7 lakh/yr (6.1% of the bill), 3,86,958 kWh, 261 t CO₂; payback 11.6 months all-in, 5.5 months on the Full kit + savings bundle (₹15 lakh). If only half of that arrives, 23.8 months all-in. TNERC HT Tariff I (T.O. 7 of 2026) | modelled |
 | Lead heat | Heat 20261128-02 held 36 min against a 7-min practice: 924 kWh, 625 kWh/t vs the FG260 target of 600; ₹455 of holding excess on that heat, about ₹2,367/month for the cause if it recurs | simulated |
 | Site energy per tonne of good castings | 1,469 → 1,385 kWh/t (−5.7%), 12 reporting production days vs 33 baseline production days, every heat weighed | simulated |
-| Savings estimated on the twin | 17,546 kWh over 16 usable days, 8.7% of the production-adjusted baseline; 90% regression-only range 17,007–18,086 kWh | simulated |
-| Value of that electricity | ₹1,44,361 over the 16 usable days; 30-day equivalent ₹2,70,676. 13 of 29 reporting days are left out: 12 have a heat without a weight and one has a meter gap | simulated |
+| Savings estimated on the twin | 17,546 kWh over 16 usable days, 8.7% of the production-adjusted baseline. Four of those days had no production; on production days alone it is 5.9%. 90% regression-only range 17,007–18,086 kWh | simulated |
+| Value of that electricity | ₹1,44,361 over the 16 usable days; 30-day equivalent ₹2,70,676. 13 of 29 reporting days are left out: 12 have a detected heat that could not be matched to a weight and one has a meter gap | simulated |
 | Next-day heat plan | ₹1,088/day = 580 kWh moved out of the peak × ₹7.50 × 25%, against a feasible tariff-blind reference; no heat start moves out of the peak | modelled |
 | Emissions worksheet, SG500-7 (CN 7307 19 10) | CBAM embedded 1.017 t CO₂e/t good against the EU default for India 3.859 (4.245 with the 2026 mark-up); total 2.172 | simulated |
+| Real compressor data (metro trains) | The air-leak rule caught 4 of 4 recorded leaks in the 2020 data it was built on, and 0 of 2 in 2022 data it had never seen. It is not switched on in the product ([study](docs/AIR_LEAK_STUDY.md)) | measured |
 | Real meter data (UCI, Korea) | Daily savings fit missed the prototype fit criteria without production data: training CV(RMSE) 37.9%, holdout 27.95% vs 25% | measured |
 
-On a Tamil Nadu HT bill, power-factor tuning saves nothing while PF stays at or above 0.90, demand cuts below the 90% billing floor save nothing, and both ToD peaks fall inside a two-shift day. The saving comes from switching off idle loads, fixing air leaks, interlocking cooling pumps and shortening furnace holding. There are no AI or machine-learning models in the savings path: the analytics are signal processing, a mixed-integer optimiser (SciPy HiGHS) and least-squares regression.
+On a Tamil Nadu HT bill, power-factor tuning saves nothing while PF stays at or above 0.90, demand cuts below the 90% billing floor save nothing, and both ToD peaks fall inside a two-shift day. Most of the yearly saving comes from cooling pumps, idle loads and air leaks; shorter furnace holds and heat planning add less. There are no AI or machine-learning models in the savings path: the analytics are signal processing, a mixed-integer optimiser (SciPy HiGHS) and least-squares regression.
 
 ## Run it with Docker
 
@@ -62,7 +63,7 @@ DEMO_AT=2026-11-28T20:05:00+05:30 uvicorn urjalens_api.main:app --app-dir api --
 (cd web && npm ci && npm run dev)                       # http://localhost:5173
 ```
 
-`python scripts/test_report.py` runs the engine, API including bot, gateway and web suites. [The December test report](docs/test_report.json) records 1,688 passing tests. The [independent stress study](docs/STRESS_V2.md) met 27 of 28 performance targets on its first run. After the peak-melting rule was changed, the same cases met 28 of 28; those cases had been seen by then, so the fair test of that rule is the [fresh second holdout](docs/PEAK_HOLDOUT.md).
+`python scripts/test_report.py` runs the engine, API including bot, gateway and web suites. [The test report](docs/test_report.json) has the last recorded run. The [synthetic stress study](docs/STRESS_V2.md) missed one target on its first run, peak melting. We changed that rule and the same cases then met every target, but we had already seen those cases. The fair test is on [new simulated days](docs/PEAK_HOLDOUT.md): the first one failed, and a second fresh one, after the change, passed. The finding is now a question to the supervisor, and its rupees enter no total.
 
 ## Where things are
 
@@ -80,7 +81,7 @@ The legacy Round-1 simulation (`prototype/urjalens_sim.py`, an illustrative kVAh
 
 ## What this prototype does not prove
 
-No Indian plant has run UrjaLens. Output and quality are modelled. The reference twin assumes 65% good casting yield. [Synthetic stress tests](docs/STRESS_V2.md) expose missed peak events and data gaps. False alarms per real shift remain unknown. Confirm rates on the site's own bill and obtain quotes for installed costs. WhatsApp templates are drafts. See [the reference limitations](docs/VALIDATION.md) §13.
+No Indian plant has run UrjaLens. Output and quality are modelled. The reference twin assumes 65% good casting yield. [Synthetic stress tests](docs/STRESS_V2.md) show that long meter gaps can hide a fault. False alarms on a real shift are unknown. Confirm rates on the site's own bill and obtain quotes for installed costs. WhatsApp templates are drafts. See [the reference limitations](docs/VALIDATION.md) §13.
 
 ## Author and license
 

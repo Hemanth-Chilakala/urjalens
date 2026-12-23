@@ -1,40 +1,74 @@
-# UrjaLens demo film
+# The film: script and sources
 
-[Watch the 4:17 walkthrough](https://urjalens-516836776248.asia-south1.run.app/demo.html) · 1080p · [English subtitles](../release/UrjaLens_Demo.srt)
+[Watch the film](https://urjalens-516836776248.asia-south1.run.app/demo.html) · 3 minutes 53 seconds · English captions built in · [caption file](../release/UrjaLens_Demo.srt)
 
-The film combines the original narrated reference plant walkthrough with captioned experiments from December. The original narration uses the Microsoft Andrew neural voice. The new segments use instrumental audio. The WhatsApp conversations are simulations.
+The foundry in the film is simulated. The lab and phone scenes are recorded from the real app. The chat messages are simulations and no real supervisor took part. The voice is a computer voice, Microsoft `en-IN-PrabhatNeural`.
 
-| Start | What to watch |
+| Chapter | Starts |
 |---|---|
-| 0:00 | Heat 2 held for 36 minutes. The supervisor checks the cause in Tamil. |
-| 1:05 | [Factory Lab](https://urjalens-516836776248.asia-south1.run.app/lab) replays a separate shift. A later start for heat 3 saves 90.2 kWh while both shifts pour 12 heats. |
-| 1:35 | The next-day plan moves 580 kWh out of peak. Both plans meet the same constraints. |
-| 2:07 | The twin's production-adjusted savings and uncertainty range. |
-| 2:29 | The Korean steel-plant fit misses its target. Training error is 37.9% and holdout error is 27.95%. |
-| 2:42 | [Two public meter streams](../INDEPENDENT_EVIDENCE.md) test import accuracy. A separate [90-minute delay experiment](../WORKBENCH.md) shows why 15 of 30 pairs receive no savings credit. |
-| 2:54 | Grade-level emissions worksheet and verification limits. |
-| 3:16 | Annual model and the proposed Energy X-Ray. |
-| 3:40 | Proposed Schneider metering and the request for one pilot site. |
+| The iron waits | 0:00 |
+| You are the supervisor | 0:28 |
+| The same morning, 120 times | 1:28 |
+| What it is worth | 2:57 |
 
-## Where the numbers come from
+## The full script
 
-The film rounds some numbers for speech; the captions show the same rounding. The exact values and their sources:
+### 0:00 The iron waits
 
-| Spoken / captioned | Exact value | Provenance | Source in `urjalens/docs/VALIDATION.md` (and evidence file) |
+> This furnace is full of molten iron. The moulds are not ready. So it waits, and burns power, doing nothing. This one waited 36 minutes. The owner just sees one electricity bill a month.
+>
+> UrjaLens warns the shift supervisor before the melt begins, on their own phone, in Tamil. And it only counts a saving if the foundry still pours the same metal.
+
+### 0:28 You are the supervisor
+
+> Here is our simulated foundry in Coimbatore. Scan the code, and your phone becomes the supervisor's.
+>
+> Now we break the moulding line. The next melt has not started. UrjaLens runs 400 possible outcomes, and sends one message. The moulds will be late. If the furnace is safe to idle, wait 45 minutes.
+>
+> The supervisor checks the furnace, and decides: yes, no, or a different number of minutes. The plan moves. UrjaLens never touches the controls.
+>
+> Then the same shift runs twice, with and without that decision. The same 12 heats. The same quality checks. The electricity charge is ₹913 lower, even after reheating the furnace. Most of that comes from melting outside the costly hours.
+
+### 1:28 The same morning, 120 times
+
+> One good example proves little. So we ran that same morning 120 times, from no breakdown to a long one. Every one of its 35 warnings paid off. The rest of the time, it stayed silent. 15 shifts finished late either way, and get no credit. At other times of day, a few warnings did not pay. Then it claims nothing.
+
+On screen: "161 of 173 warnings saved. The other 12 lost up to Rs 65 each."
+
+> One late mould is small. The rest of the plant is not. Compressors, cooling and idle machines make up the biggest part of the yearly saving.
+>
+> We also tried real compressor data. The leak check caught 4 of 4 air leaks in the year we built it on, and 0 of 2 in a year it had never seen. So a leak alert only asks for an inspection. It never counts as a saving.
+>
+> UrjaLens looks for 8 kinds of waste. Air leaks. Machines left running. Melting in the costly hours. Each one gets a price, an owner, and a place in tomorrow's plan.
+>
+> It is strict about savings. If one heat has no weight, that day does not count, and UrjaLens asks for the missing number. On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
+
+### 2:57 What it is worth
+
+> It starts with a ₹25,000 study of the foundry's own meter file. Then Schneider meters. Then repairs. Our middle estimate is about ₹30 lakh saved a year. That earns back the full cost in about 13 months. If only half the full saving arrives, about 24 months.
+>
+> The meters only read. They sit on the main supply, the furnace and the compressor. Less electricity per tonne also means less carbon. Europe's carbon border rule makes importers declare the emissions in many iron and steel goods.
+>
+> We are looking for one foundry to try it, read-only, for 90 days. Until then, scan this code. The moulds are about to be late, and you are the supervisor.
+
+## The exact value behind each number
+
+The voice rounds some numbers. These are the exact ones.
+
+| In the film | Exact value | Kind | Where it comes from |
 |---|---|---|---|
-| 36 minutes | hold 36 min vs 7 min practice, heat 20261128-02 | simulated | §3 "Lead heat" (`api/heat_detail_lead.json`, `api/overview.json` → `lead_heat`) |
-| 660 vs 600 kWh/t | 660 kWh/t liquid vs FG260 practice target 600; 948 kWh | simulated | §3 "Lead heat" |
-| about ₹750 on this heat | ₹748 (80 kWh after the practice hold, at each minute's ToD rate) | simulated | §3 "Lead heat" |
-| about ₹8,000 a month | about ₹8,031/month for the cause if it recurs | simulated | §3 "Lead heat"; `api/actions_24h.json` |
-| Tamil alert and receipt | "வேலை ஒப்படைக்கப்பட்டது: உற்பத்தி. நன்றி." ("Assigned to Production. Thank you.") | simulated | `bot_transcripts.md`, Tamil flow |
-| 12 heats; 580 kWh; about ₹1,090 a day | ₹1,088/day = 580 kWh × ₹7.50 × 25%; no start moves out of the peak; 75-min cycle (p75 71 min rounded up on 5-min slots) | modelled | §5 (`api/schedule_tomorrow.json` → `explanation`) |
-| about 34,900 kWh; 9.1%; 26 usable days | 34,913 kWh over 26 usable reporting days, 9.1% of the adjusted baseline | simulated | §4 headline (`api/mv.json` → `money`) |
-| range 30,000 to 39,800 kWh | 90% regression-only range 29,987–39,839 kWh | simulated | §4 |
-| fit missed (CV 37.9% vs 25%) | training CV(RMSE) 37.9%; holdout 27.95%; criterion 25% | measured | §1 |
-| about 3.9 t CO₂e per tonne | EU default for India 3.859 t CO₂e/t (4.245 with the 2026 mark-up) vs worksheet CBAM embedded 1.017 | sourced / simulated | §10 (`api/carbon_passport_last_30d.json` → `default_comparison`) |
-| about ₹44.7 lakh a year; 7.9% | ₹44.74 lakh/yr, 7.9% of the bill, TNERC HT Tariff I (T.O. 6 of 2025) | modelled | §6 |
-| payback under 9 months | 8.7 months all-in on ₹32.0 lakh (4.1 months on the Full kit + savings bundle, ₹15.0 lakh) | modelled | §6 capex table |
-| ₹7.0 L Full kit at Schneider India MRP | ₹5,15,603 MRP, ₹7.0 lakh installed planning figure (₹6.2–7.9 lakh) | sourced / assumption | §6 capex table |
-| ₹25,000 Energy X-Ray | planning price | assumption | `ENERGY_XRAY_SAMPLE.md` |
+| waited 36 minutes | Heat 2 on 28 November: 36 minutes against a normal 7 | Simulated | [api/heat_detail_lead.json](../evidence/api/heat_detail_lead.json) |
+| 400 possible outcomes, wait 45 minutes | 400 samples; the advice in the guided shift is a 45-minute later start | Simulated | [WORKBENCH.md](../WORKBENCH.md) |
+| the same 12 heats, ₹913 lower | 27.9 kWh and ₹913 less; ₹703 of it is timing | Simulated | [paired_holds.json](../paired_holds.json), `guided` |
+| 120 times, 35 warnings, 15 late | Seeds 101 to 130, each with no delay, 30, 60 and 90 minutes, all at 07:25 | Simulated | same, `summary` |
+| 161 of 173 warnings | 540 shifts with the breakdown at any time of day; worst loss ₹65; median saving ₹147 | Simulated | same, `wide` |
+| 4 of 4 and 0 of 2 air leaks | Built on 2020 data; tested once on 2022 data. Not switched on in the product | Measured | [AIR_LEAK_STUDY.md](../AIR_LEAK_STUDY.md) |
+| 5.7 percent less electricity | 1,469 to 1,385 kWh per tonne of good castings, 12 production days against 33 before | Simulated | [VALIDATION.md](../VALIDATION.md), headline table |
+| ₹25,000 study | Planned price | Assumption | [ENERGY_XRAY_SAMPLE.md](ENERGY_XRAY_SAMPLE.md) |
+| about ₹30 lakh a year | ₹29.8 lakh; 8 in 10 modelled cases fall between ₹27.8 and 31.7 lakh | Modelled | [api/impact.json](../evidence/api/impact.json), `monte_carlo` |
+| about 13 months | 13.2 months on ₹32 lakh | Modelled | same |
+| half the full saving, about 24 months | 23.8 months: half of the ₹33.7 lakh that needs every fix kept up | Modelled | same, `payback_scenarios` |
 
-The published readings are attributed to Flynn, Murphy, Walsh and Riordan (2026), [CC BY 4.0](https://doi.org/10.5281/zenodo.19180972), and the [UCI steel dataset](../../data/public/uci_steel_industry/README.md). Foundry interventions, production and quality remain simulated. Tamil wording awaits native-speaker review.
+## Credits
+
+Compressor data: [MetroPT-3](https://doi.org/10.24432/C5VW3R) (Davari, Veloso, Ribeiro and Gama, 2021) and [MetroPT](https://doi.org/10.1038/s41597-022-01877-3) (Veloso, Ribeiro, Gama and Pereira, 2022), both CC BY 4.0. The Tamil on the phone is machine-drafted and has not been checked by a native reader.

@@ -1,12 +1,10 @@
-# UrjaLens: round-2 source checks
+# UrjaLens: sources for the tariff, prices and schemes
 
-Checks for work package H3 (hardware, tariff, pilot documents). UrjaLens runs on a **simulated** Coimbatore foundry; none of these sources is about a real UrjaLens plant. Content from every source is paraphrased (no quotation longer than 30 words) for compliance with licensing restrictions.
+What each source says, for the hardware, tariff and pilot documents. UrjaLens runs on a **simulated** Coimbatore foundry; none of these sources is about a real UrjaLens plant. Content from every source is paraphrased (no quotation longer than 30 words) for compliance with licensing restrictions.
 
-**Retrieval date:** the checks ran on **29 Nov 2026** (the work brief named 28 Nov 2026; every row below was fetched or re-read on 29 Nov). Rows marked "as read by the reviewer" were checked by the round-2 domain reviewer on 28 Nov (`reviews/r2_kiro.md`, K-numbers) and re-read here where stated.
+**Retrieval date:** the checks ran on **29 Nov 2026** . Row T0, the current tariff order, was added in December 2026.
 
 **Kind:** *primary* = the issuing body's own document or page (or a verbatim copy of it hosted by a distributor); *secondary* = press, law firm, NGO or other third party.
-
-Local copies of the downloaded files and their text extracts are in `SE/.vmwork/refs/` (outside the package).
 
 ---
 
@@ -21,7 +19,7 @@ Local copies of the downloaded files and their text extracts are in `SE/.vmwork/
 | S5 | [Schneider Community, Panel Server wireless support](https://community.se.com/t5/Gateways-and-Energy-Servers/Panel-Server-wireless-devices-support/td-p/431837) | The Entry model (PAS400) handles only IEEE 802.15.4 wireless products (no Modbus RS-485 meter). So PAS400 might serve a PowerTag-only panel group; not used in the kits; confirm on the datasheet. | Secondary (vendor community forum) |
 | S6 | [EcoStruxure Energy Hub IT and Security Guide](https://download.se.com/files?p_Doc_Ref=EEH_IT_Security_Guide&p_enDocType=Brochure); [FAQ000279792, adding PowerTags to Energy Hub via PAS800](https://www.se.com/be/en/faqs/FAQ000279792/) | Energy Hub is Schneider's cloud energy-management service for buildings; Panel Server data (shown for PAS800) publishes to it when the cloud connection is on. Whether a PAS600 publishes to Energy Hub was not confirmed. | Primary |
 
-**Result:** no price differs from the brief. PAS600L is priced the same as PAS600.
+**Result:** every price in the bill of materials matches this list. PAS600L is priced the same as PAS600.
 
 ## 2. EU CBAM default values (India)
 
@@ -38,13 +36,14 @@ Local copies of the downloaded files and their text extracts are in `SE/.vmwork/
 
 | # | Source | What it confirms | Kind |
 |---|---|---|---|
-| G1 | [CEA, CO₂ Baseline Database for the Indian Power Sector, user guide Version 22.0 (Aug 2026)](https://cea.nic.in/api/cdm-report-version/view-pdf/en/82) (downloaded, 35 pages) | **Table S** (FY2025-26, adjusted for cross-border trade): weighted average **0.675 t CO₂/MWh**; simple OM 0.963; BM 0.446; CM 0.705. The guide also notes the weighted average fell from 0.774 (FY2013-14) to 0.675 (FY2025-26). "(verify)" can be removed. | Primary |
+| G1 | [CEA, CO₂ Baseline Database for the Indian Power Sector, user guide Version 22.0 (Aug 2026)](https://cea.nic.in/api/cdm-report-version/view-pdf/en/82) (downloaded, 35 pages) | **Table S** (FY2025-26, adjusted for cross-border trade): weighted average **0.675 t CO₂/MWh**; simple OM 0.963; BM 0.446; CM 0.705. The guide also notes the weighted average fell from 0.774 (FY2013-14) to 0.675 (FY2025-26). | Primary |
 
 ## 4. Tamil Nadu tariff (for `TN_TARIFF_SHEET.md`)
 
 | # | Source | What it confirms | Kind |
 |---|---|---|---|
-| T1 | [TNERC Tariff Order T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf), pages 19–24 re-read from the text extract | §2.4.2: HT wheeling/network charge ₹1.04/kWh; CSS for HT IA (HT-Industry) ₹1.99/kWh, capped at 20% of tariff (FY2025-26, from T.O. 7 of 2022). §3.1.1.2: CEA connectivity standards (2019 amendment) mandate IEEE 519-2014; TNERC amended the TN Electricity Supply Code with harmonic limits, measurement, meters and non-compliance measures. §3.1.1.6: PF compensation below 0.90 at 1% / 1.5% / 2% of current consumption charges per 0.01 from 0.90 (bands 0.85–<0.90, 0.75–<0.85, <0.75). §3.1.1.7: billable demand is the higher of recorded kVA and 90% of contracted demand. §3.1.1.8: 15-minute MD integration. §3.1.1.9: 25% extra on energy charges in 06–10 and 18–22, FY2022-23 to FY2026-27. §3.1.1.10: 5% reduction for 22:00–05:00. §3.1.1.12: Green Energy Consumption certificate at 110% of the category tariff (procedure of M.P. 11 of 2023). §3.1.1.13: next-year tariff = prevailing × CPI change (April on April) or 6%, whichever is lower, from 1 July. §3.1.1.14: electricity tax levied in addition, rate printed on the bill. §3.1.2: High Tension Tariff I, ₹608/kVA/month and 750 paise/kWh for FY2025-26; FY2026-27 inflation adjustment from 1 Jul 2026. | Primary |
+| T0 | [TNERC Suo-motu Order T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf), pages 21–26 | **The order UrjaLens uses.** High Tension Tariff I stays at ₹608/kVA/month and 750 paise/kWh for FY2026-27 (§3.1.2, p. 26). The harmonics, low-PF, 90% demand floor, 15-minute demand, peak-hour, night-rebate and green-certificate rules are in §3.1.1.2, §3.1.1.6–3.1.1.10 and §3.1.1.12, with the same paragraph numbers as T1. | Primary |
+| T1 | [TNERC Tariff Order T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf), pages 19–24 re-read from the text extract. The earlier order; UrjaLens still uses its open-access charges | §2.4.2: HT wheeling/network charge ₹1.04/kWh; CSS for HT IA (HT-Industry) ₹1.99/kWh, capped at 20% of tariff (FY2025-26, from T.O. 7 of 2022). §3.1.1.2: CEA connectivity standards (2019 amendment) mandate IEEE 519-2014; TNERC amended the TN Electricity Supply Code with harmonic limits, measurement, meters and non-compliance measures. §3.1.1.6: PF compensation below 0.90 at 1% / 1.5% / 2% of current consumption charges per 0.01 from 0.90 (bands 0.85–<0.90, 0.75–<0.85, <0.75). §3.1.1.7: billable demand is the higher of recorded kVA and 90% of contracted demand. §3.1.1.8: 15-minute MD integration. §3.1.1.9: 25% extra on energy charges in 06–10 and 18–22, FY2022-23 to FY2026-27. §3.1.1.10: 5% reduction for 22:00–05:00. §3.1.1.12: Green Energy Consumption certificate at 110% of the category tariff (procedure of M.P. 11 of 2023). §3.1.1.13: next-year tariff = prevailing × CPI change (April on April) or 6%, whichever is lower, from 1 July. §3.1.1.14: electricity tax levied in addition, rate printed on the bill. §3.1.2: High Tension Tariff I, ₹608/kVA/month and 750 paise/kWh for FY2025-26; FY2026-27 inflation adjustment from 1 Jul 2026. | Primary |
 | T2 | [TNPDCL HT bill, Aug 2025 (published by PRIST)](https://www.prist.ac.in/wp-content/uploads/2025/09/BillFor8-2025.pdf) (re-read) | Bill lines include peak-hour and night-hour (5% rebate) consumption, "Levy for exceeding con. demand", "Compensation Charges for low PF", "Harmonics Compensation Charges", and Electricity Tax (E-Tax shown at 5%). A real third-party bill, not an UrjaLens plant. | Primary (utility bill) |
 | T3 | [The Hindu, 25 Jun 2026](https://www.thehindu.com/news/cities/Coimbatore/tamil-nadu-industries-welcome-announcement-that-there-will-be-no-increase-of-electricity-tariff-in-2026/article71146632.ece) | The TN Energy Minister announced no tariff increase this year; HT rates quoted as ₹608 demand and ₹7.50/unit. | Secondary |
 | T4 | [The Hindu, 28 Nov 2026](https://www.thehindu.com/news/cities/Coimbatore/msmes-concerned-over-proposed-changes-to-peak-hours-for-electricity-consumption/article71755079.ece) | TNERC and TNPDCL are reported to be considering peak hours of 06–08 and 17–24 instead of 06–10 and 18–22; MSME associations object. A proposal, not an order. | Secondary |

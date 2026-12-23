@@ -1,6 +1,6 @@
 # UrjaLens Energy X-Ray: what it delivers, and a sample findings page
 
-**Status:** a proposed first offer. No Energy X-Ray has been delivered to any plant. The sample page in §5 uses the **simulated** Coimbatore foundry of the prototype; every number on it comes from the frozen evidence pack and is simulated. The price of ₹25,000 is an assumption in the UrjaLens plan.
+**Status:** a proposed first offer. No Energy X-Ray has been delivered to any plant. The sample page in §5 uses the **simulated** Coimbatore foundry of the prototype; every number on it comes from the saved evidence files and is simulated. The "Try simulated example" button in the app loads a different made-up meter file, so its figures are not the same as these. The price of ₹25,000 is an assumption in the UrjaLens plan.
 
 ## 1. What it is
 
@@ -64,48 +64,47 @@ At ₹25,000 this is about ₹7,100 per labour-day before travel, with no hardwa
 
 ## 5. Sample findings page (simulated)
 
-> **SAMPLE PAGE. SIMULATED PLANT. NOT A REAL CUSTOMER.** Every number below comes from the frozen evidence pack of the prototype (demo clock 28 Nov 2026 20:05 IST, data revision `rc5ebbfe8bff09a4`), from the twin's incomer data in 15-minute blocks, the same frame a TNPDCL load-survey file gives. They are simulated, not results from a plant.
+> **SAMPLE PAGE. SIMULATED PLANT. NOT A REAL CUSTOMER.** Every number below comes from the prototype's saved evidence files (demo clock 28 Nov 2026 20:05 IST; the build is named in [VALIDATION.md](../VALIDATION.md)). They use the simulated plant's main meter in 15-minute blocks, the same shape a TNPDCL load-survey file has. They are simulated, not results from a plant.
 
 ---
 
-**UrjaLens Energy X-Ray** · Sri Murugan Castings (simulated) · Coimbatore · TNERC HT Tariff I · Contract demand 1,900 kVA · Period **1–28 Nov 2026** to the demo clock (MD history Aug–Nov) · Input: 15-minute blocks, 28 days, 99.6% of minutes present (last 30 full days); heat log: 305 of 314 detected heats matched (last 30 full days)
+**UrjaLens Energy X-Ray** · Sri Murugan Castings (simulated) · Coimbatore · TNERC HT Tariff I · Contract demand 1,900 kVA · Period **1–28 Nov 2026** to the demo clock (MD history Aug–Nov) · Input: 15-minute blocks, 28 days, 99.6% of minutes present (last 30 full days); heat log: 293 of 308 detected heats matched to a weight (last 30 full days)
 
 | | Finding | Number | What to do |
 |---|---|---|---|
-| 1 | Energy in peak hours (06–10, 18–22) | 1,72,528 of 3,77,546 kWh = **45.7%** of kWh; peak premium **₹3,23,490** for 1–28 Nov (1,72,528 × ₹7.50 × 25%) | Trial the next-day heat plan. On the twin it moves 580 kWh a day out of the peak (₹1,088/day), because both peaks sit inside the shift |
-| 2 | Maximum demand against the 1,710 kVA floor | Max 15-min MD **1,824.5 kVA** on **28 Nov 06:30**; billed on the floor in **3 of 4 months** (Aug 1,670, Sep 1,687, Oct 1,619 kVA) | November is billed on 1,824 kVA: ₹69,611 a month above the floor if such a block repeats. Stagger sand-plant and furnace starts |
-| 3 | Contract-demand check | Candidate **1,800 kVA** saves **₹3.73 lakh/yr** on the complete months (Aug–Oct); no complete month exceeded it, but the 28 Nov 06:30 block (1,824.5 kVA) would have | Owner decision after 3 months of MD well under the new floor; check the Supply Code procedure and the excess-demand levy |
-| 4 | Power factor | Nov 2026 to date **0.98**: above the 0.90 threshold, so no compensation tier; compensation **₹0** | No bill action. The 28 Nov APFC stage dip (PF 0.92) is information only; keep the APFC maintained |
-| 5 | Night base load | A normal night draws about **5 kW** (27 Nov, 00:00–05:00 median). On **28 Nov 00:00–06:00 the site drew about 50 kW**: about **270 kWh** more, about **₹1,900** for that one night at the night and normal rates | Walk the plant at night; the file shows the load but not the machine. Meter the compressor and cooling feeders to find it |
-| 6 | Bill reconciliation | Not applicable on the simulated plant: there is no separate TNPDCL bill. On a real plant the file's kWh, peak kWh (here 1,72,528) and night kWh (here 1,876) are checked line by line against the bill | Raise any unexplained difference with TNPDCL |
-| 7 | Energy per tonne | Site **1,430 kWh/t good** over 23 production days, 2–27 Nov (includes auxiliaries; good tonnes at an assumed 65% yield); range **1,359–1,674** across days | The range is wide: furnace metering would show heat-level SEC and holding |
+| 1 | Energy in peak hours (06–10, 18–22) | 1,65,979 of 3,69,911 kWh = **44.9%** of kWh; peak premium **₹3,11,211** for 1–28 Nov (1,65,979 × ₹7.50 × 25%) | Trial the next-day heat plan. On the simulated plant it moves 580 kWh out of the peak on the next production day (₹1,088) |
+| 2 | Maximum demand against the 1,710 kVA floor | Max 15-min MD **1,826.6 kVA** on **28 Nov 06:30**; billed on the floor in **3 of 4 months** (Aug 1,669, Sep 1,655, Oct 1,590 kVA) | November is billed on 1,827 kVA: ₹70,917 a month above the floor if such a block repeats. This is a risk, not a saving. Stagger sand-plant and furnace starts |
+| 3 | Contract-demand check | Candidate **1,800 kVA** saves **₹4.52 lakh/yr** on the complete months (Aug–Oct); no complete month exceeded it, but the 28 Nov 06:30 block (1,826.6 kVA) would have | Owner decision after 3 months of MD well under the new floor; check the Supply Code procedure and the excess-demand levy |
+| 4 | Power factor | Nov 2026 to date **0.98**: above the 0.90 threshold, so no compensation tier; compensation **₹0** | No bill action. The 27 Nov APFC stage dip (PF 0.92) is information only; keep the APFC maintained |
+| 5 | Night base load | A normal night draws about **5 kW** (27 Nov, 00:00–06:00 median). On **28 Nov 00:00–06:00 the site drew about 55 kW** (median): about **270 kWh** more, about **₹1,940** for that one night at the night and normal rates | Walk the plant at night; the file shows the load but not the machine. Meter the compressor and cooling feeders to find it |
+| 6 | Bill reconciliation | Not applicable on the simulated plant: there is no separate TNPDCL bill. On a real plant the file's kWh, peak kWh (here 1,65,979) and night kWh (here 1,904) are checked line by line against the bill | Raise any unexplained difference with TNPDCL |
+| 7 | Energy per tonne | Site **1,385 kWh/t good** over the 12 production days in 1–27 Nov on which every heat has a weight and the meter record is complete (includes auxiliaries; good tonnes at an assumed 65% yield); range **1,344–1,420** across those days | 11 other production days cannot be used: 10 have a detected heat that could not be matched to a weight and 1 has a meter gap. Weigh every heat and check the count against the pour log. Furnace metering would then show each heat's energy and holding |
 
 **What this page cannot see:** which machine runs at night; furnace holding time; cooling after-run; feeder-level demand spikes; THD.
 
-**Recommended next step:** **Full kit**, because a 50 kW night load appeared that the file cannot trace and the daily kWh per tonne varies widely. Full kit about ₹6.2–7.9 lakh installed at MRP; the Starter kit (about ₹2.7–3.7 lakh) would cover only the furnace and incomer. Planning ranges in `HARDWARE_BOM_AND_INSTALLATION.md`.
+**Recommended next step:** **Full kit**, because about 50 kW of extra night load appeared that the file cannot trace. Full kit about ₹6.2–7.9 lakh installed at MRP; the Starter kit (about ₹2.7–3.7 lakh) would cover only the furnace and incomer. Planning ranges in `HARDWARE_BOM_AND_INSTALLATION.md`.
 
-**Basis:** TNERC T.O. 6 of 2025 (§3.1.1.6–3.1.1.10, §3.1.2), electricity tax excluded. Simulated plant; model estimates, not a bill or an audit.
+**Basis:** TNERC T.O. 7 of 2026 (§3.1.1.6–3.1.1.10, §3.1.2), electricity tax excluded. Simulated plant; model estimates, not a bill or an audit.
 
 ---
 
 ### Where each sample number comes from
 
-| Finding | Evidence (all in `urjalens/docs/evidence/`) |
+| Finding | Evidence (all in [docs/evidence](../evidence/)) |
 |---|---|
-| 1, 4, 6 | The bot's bill reply for Nov 2026 (`bot_transcripts.md`, "what is my bill"): 3,77,546 kWh, peak 1,72,528 kWh, night 1,876 kWh, MD 1,824 kVA, PF 0.98; VALIDATION §11 |
-| 2, 3 | `api/impact.json` → `owner_options.contract_demand` (monthly MD and candidate rows); VALIDATION §8; `api/actions_24h.json` (₹69,611 risk) |
+| 1, 4, 6 | The bot's bill reply for Nov 2026 (`bot_transcripts.md`, "what is my bill"): 3,69,911 kWh, peak 1,65,979 kWh, night 1,904 kWh, MD 1,827 kVA, PF 0.979; VALIDATION §11 |
+| 2, 3 | `api/impact.json` → `owner_options.contract_demand` (monthly MD and candidate rows); VALIDATION §8; `api/actions_24h.json` (₹70,917 risk) |
 | 4 (dip) | `api/actions_24h.json`, card "Power factor fell to 0.92" (₹0, information) |
-| 5 | `api/overview.json` → `load.points` (28 Nov, 15-minute incomer kW, median 50.2 kW over 00:00–06:00) and `api/renewables.json` → `day_profile` (27 Nov, median 5.1 kW over 00:00–05:00); about 45 kW × (5 h × ₹7.125 + 1 h × ₹7.50) = about ₹1,945 |
-| 7 | `api/mv.json` → `scatter` (daily kWh and liquid tonnes, 2–27 Nov) |
+| 5 | `api/overview.json` → `load.points` (28 Nov, 15-minute incomer kW, median 55.1 kW over 00:00–06:00, 302 kWh) and `api/renewables.json` → `day_profile` (27 Nov, median 5.1 kW, 31 kWh over the same hours). The difference in each block is priced at ₹7.125 to 05:00 and ₹7.50 after it |
+| 7 | `api/mv.json` → `scatter` (daily kWh and liquid tonnes) for the days in `series`; the days left out are in `uncounted_days` |
 | Input coverage | `api/carbon_passport_last_30d.json` → `data_quality`, `coverage` |
 
-The installation allowance is in `HARDWARE_BOM_AND_INSTALLATION.md` §2; the software fee and the no-subsidy downside are in the business model (write-up §11).
+The installation allowance is in `HARDWARE_BOM_AND_INSTALLATION.md` §2; the price and the software fee are in the [write-up](../release/UrjaLens_Prototype_Writeup.pdf).
 
 ## Sources
 
 Content paraphrased. Details in [`SOURCES_R2.md`](SOURCES_R2.md).
 
-- TNERC T.O. No. 6 of 2025, §3.1.1.6 (PF tiers), §3.1.1.7 (90% floor), §3.1.1.8 (15-min MD), §3.1.1.9–3.1.1.10 (peak and night), §3.1.2 (₹608/kVA, 750 paise/kWh): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf).
+- TNERC Suo-motu T.O. No. 7 of 2026, §3.1.1.6 (PF tiers), §3.1.1.7 (90% floor), §3.1.1.8 (15-min MD), §3.1.1.9–3.1.1.10 (peak and night), §3.1.2 (₹608/kVA, 750 paise/kWh): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf). The rates are the same as in T.O. 6 of 2025.
 - TNPDCL HT bill lines used in the reconciliation: [Aug 2025 bill (PRIST)](https://www.prist.ac.in/wp-content/uploads/2025/09/BillFor8-2025.pdf).
 - TN PEACE audit subsidy needs a BEE-empanelled auditor: [TN single-window portal](https://tnswp.com/DIGIGOV/TN-pages/msme-tnswp.jsp?pagedisp=static).
-- Review finding addressed: `reviews/r2_astra.md` R2A15.
