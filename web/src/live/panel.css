@@ -1,0 +1,200 @@
+/* Phone panel and vote board on the lab page. */
+.live-panel {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  background: #fff;
+  color: #16241d;
+  border-radius: 12px;
+  padding: 14px 18px 14px 14px;
+}
+.live-panel.off {
+  display: block;
+  align-self: stretch;
+}
+.live-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  color: #0b3d2e;
+}
+.live-panel p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.live-panel.off p {
+  margin: 6px 0 12px;
+}
+.live-qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.live-qr-button {
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 2px 6px;
+  background: #fff;
+}
+.live-qr-button span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #3f4d45;
+}
+.live-panel .live-code {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+}
+.live-code strong {
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: 5px;
+  color: #0b3d2e;
+}
+.live-panel .live-presence {
+  font-weight: 600;
+}
+.live-presence i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #a6aca3;
+}
+.live-presence i.on {
+  background: #1f9d3a;
+}
+.live-panel .live-local {
+  margin-top: 4px;
+  color: #7a4a00;
+}
+.live-vote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 32px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.live-vote label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+.live-vote input {
+  width: 17px;
+  height: 17px;
+  accent-color: #0b3d2e;
+}
+.live-vote select {
+  min-height: 30px;
+  border: 1px solid #aeb6ac;
+  border-radius: 6px;
+  background: #fff;
+}
+.live-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  width: min(92vw, 74vh);
+  max-height: 96vh;
+  text-align: center;
+  color: #16241d;
+}
+.live-dialog::backdrop {
+  background: rgba(6, 28, 21, 0.72);
+}
+.live-dialog > div {
+  position: relative;
+  padding: 22px 26px;
+}
+.live-dialog .live-qr {
+  width: min(74%, 56vh);
+  margin: 0 auto;
+}
+.live-dialog .icon-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.live-dialog strong {
+  display: block;
+  font-size: 54px;
+  line-height: 1.2;
+  letter-spacing: 10px;
+  color: #0b3d2e;
+}
+.live-dialog p {
+  font-size: 18px;
+}
+.live-board {
+  border: 1px solid #cddbd0;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+.live-board p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.live-board ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.live-board li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f1f3ee;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.live-board i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #bfe6c8;
+  transition: width 0.3s;
+}
+.live-board li span,
+.live-board li b {
+  position: relative;
+}
+.live-board-note {
+  font-size: 13px;
+  color: #7a4a00;
+}
+@media (max-width: 560px) {
+  .live-panel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .live-qr-button {
+    width: 176px;
+  }
+  .live-code,
+  .live-vote {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-board i {
+    transition: none;
+  }
+}

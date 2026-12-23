@@ -1,27 +1,77 @@
-# UrjaLens experiments · 19 December 2026
+# UrjaLens experiments · 23 December 2026
 
 A foundry supervisor sees a delay on the moulding line. Is it worth postponing a furnace start? These experiments test that decision on a simulation. No supervisor has used the prototype in a working foundry, and no machine receives commands.
 
 ## One-minute walkthrough
 
 1. Open **Factory Lab** in the server build or the standalone HTML. Select **Replay a mould delay**. The seed is 7. The incident starts at 07:25 and the clock pauses at 08:42. A 400-sample forecast estimates the hold risk for heat 3.
-2. Switch the supervisor chat to Tamil, then back to English. Select **Yes, will delay**. The operator accepts a 45-minute delay before power-on. The forecast for one heat and the final shift comparison cover different time periods.
-3. Select **Whole day**. Both branches pour 12 heats and finish at 21:23. The intervention uses 90.2 kWh less. The simulated energy charge falls by ₹1,404, including the effect of time-of-day pricing. The model estimates 60.9 kg less CO₂. The calculation excludes demand charges. Do not sum overlapping action estimates.
+2. Switch the supervisor chat to Tamil, then back to English. Select **Yes, will delay**. The operator accepts a 45-minute delay before power-on. The forecast covers this heat and the rest of the furnace shift, assuming no further advice.
+3. Select **Whole day**. Both branches pour 12 heats and finish at 21:24. The later start uses 27.9 kWh less and lowers the simulated energy charge by ₹913. Most of the money (₹703) comes from moving melting out of peak hours; ₹209 comes from the energy itself. The model estimates 18.8 kg less CO₂. Demand charges are left out. Do not add overlapping action estimates together.
 4. Open **Evidence** (or **Public evidence** offline). Change the delay from 60 to 90 minutes. Fifteen pairs now fail the production or quality checks. No savings are credited for them. Select the no-delay control and all 30 pairs show no difference.
 5. Return to the lab and inject a different disruption. Try a compressor fault, missing meter data or an urgent order. Verify what happened in the action history. Compare the same seed and incident timeline across branches.
+
+## Does an empty furnace not lose heat too?
+
+It does, and the model now charges for it. Until 23 December the simulation let a hot furnace wait for free. An outside review caught this. We chose the values below from published sources before re-running the study.
+
+While the furnace stands empty its lining cools, and the next melt must put that heat back:
+
+`extra kWh = cold lining kWh × (1 − exp(−idle minutes ÷ time constant))`, with time constant = cold lining kWh ÷ empty loss kW.
+
+Idle means every empty minute beyond the 4-minute charging time. The extra energy also takes extra melting minutes. Both branches pay the same way, for planned gaps and for chosen delays.
+
+| Value at the meter, 1.5 t crucible | Low | Base | High | Where it comes from |
+|---|---:|---:|---:|---|
+| Empty furnace, first loss | 35 kW | 50 kW | 80 kW | Base: 33 kW/t for holding iron, read from [GPG 50](https://s3.us-east-1.amazonaws.com/foundrygate-uploads/artigo_1678129865682_Efficient%20melting%20in%20coreless%20induction%20furnaces.pdf) Fig 11 and extended from 2 t to 1.5 t. An empty lining starts as hot as a full one. High: lid left open (GPG 50 Table 4, scaled by area). Low: our estimate, 0.7 × base. |
+| Fully cold lining | 60 kWh | 85 kWh | 170 kWh | Base: a cold furnace "can require 10% more energy" (GPG 50 p. 9). High: our estimate of all the heat in a 100 mm silica lining. Low: our estimate, 0.7 × base. |
+| Holding a full bath | 70 kW | 100 kW | 170 kW | Base: 50 kW plus about 32 kW for an open lid, rounded to 80, plus the 20 kW standby an idle furnace also draws. Low: lid shut. High: the old value. |
+
+GPG 50 is the UK Good Practice Guide "Efficient melting in coreless induction furnaces" (ETSU, revised 2000).
+
+The old 170 kW holding figure was too high as a normal value for 1.5 t. Only the lid-open loss published by [Otto Junker](https://foundry-planet.com/d/saving-energy-when-melting-metals-in-induction-furnaces-through-practical-measures-and-by-analyzing-digital-melting-process-data) for a 15 t furnace, scaled down by area, reaches it. The lab now uses 100 kW.
+
+UrjaLens gives timing advice only when all of these hold:
+
+- The furnace is confirmed hot, fully tapped, lining cleared and cooling running. Unknown means no timing advice.
+- The furnace would stand empty for 60 minutes or less. This limit is our estimate; each site must set its own. Re-plans follow it too.
+- Both the energy and the rupees are expected to fall over the rest of the shift, after paying for the reheat.
+
+Each forecast also states its break-even. In the walkthrough it expects 33.0 kWh saved after 25.6 kWh of reheating. The energy saving would vanish if reheating took a further 33.0 kWh.
 
 ## What survives a repeat test?
 
 [Paired replay](paired_holds.json) covers seeds 101–130, repeated across four incident lengths at 07:25. The policy accepts the first pre-start advisory at or after the incident. Every other decision is left unanswered. The model cannot see the actual repair time in advance. The intervention must finish by 22:00 with both branches delivering their scheduled heat count, at least as much good output, no increase in rejects and all intervention tap readings in range.
 
-| Delay | Advised | Passed checks | Used less energy and passed | Median reduction among passing pairs |
-|---|---:|---:|---:|---:|
-| None | 0 | 30 | 0 | 0 kWh |
-| 30 min | 2 | 30 | 2 | 0 kWh |
-| 60 min | 29 | 30 | 29 | 68.33 kWh |
-| 90 min | 6 | 15 | 6 | 0 kWh |
+| Repair estimate | Advised | Advised, used less energy and passed | Not advised, on time | Late in both branches, not advised | Median saving when advised |
+|---|---:|---:|---:|---:|---:|
+| None | 0 | 0 | 30 | 0 | – |
+| 30 min | 1 | 1 | 29 | 0 | 23.1 kWh |
+| 60 min | 28 | 28 | 2 | 0 | 24.7 kWh, ₹571 |
+| 90 min | 6 | 6 | 9 | 15 | 8.6 kWh, ₹118 |
 
-The table includes ties. It measures the model under one incident policy. Reject sensitivity, temperatures, repair time and operator response need calibration. These experiments must stay separate from the [reference twin's production-adjusted estimate](VALIDATION.md). The 90.2 kWh example cannot be added to the 34,913 kWh reference estimate.
+Charging for the reheat and correcting the holding figure cut the saving by about two thirds:
+
+| | Before | Now |
+|---|---:|---:|
+| Walkthrough (seed 7, 60 min) | 90.2 kWh, ₹1,404 | 27.9 kWh, ₹913 |
+| 60 min, runs advised | 29 of 30 | 28 of 30 |
+| 60 min, median over all passing pairs | 68.33 kWh | 22.36 kWh |
+
+Where the saving comes from, average of the 28 advised 60-minute runs: 46.1 kWh less holding and 6.2 kWh less cooling, minus 19.1 kWh to reheat the lining and 8.9 kWh more standby. Net 24.3 kWh. Of the ₹521 average, ₹339 is tariff timing.
+
+What if the furnace values are different? Median saving of advised 60-minute runs, with the number advised out of 30:
+
+| Heat lost while waiting empty | Holding 70 kW, lid shut | Holding 100 kW | Holding 170 kW |
+|---|---:|---:|---:|
+| Low | 14.9 kWh (28) | 29.9 kWh (28) | 61.9 kWh (28) |
+| Base | 5.5 kWh (28) | 24.7 kWh (28) | 56.7 kWh (28) |
+| High | **No advice (0)** | 12.2 kWh (28) | 46.6 kWh (28) |
+
+With a shut lid and a high heat loss, waiting is not worth it, so UrjaLens stays silent. A plant that keeps its lid shut has little energy to gain from this advice. If the forecast assumes base values and the furnace really loses the high amount, all 28 advised runs still save, with a median of 13.5 kWh.
+
+On 200 other seeds (1001–1200) the forecast for the 182 advised runs was 1.5 kWh below the simulated saving on average, with a spread of 1.4 kWh. That checks the forecast against this simulation only. It says nothing about a real furnace.
+
+These results measure the model under one incident policy. Heat loss, holding power, reject sensitivity, temperatures, repair time and operator response need calibration at a site. They must stay separate from the [reference twin's production-adjusted estimate](VALIDATION.md), and the walkthrough saving cannot be added to the 34,913 kWh reference estimate.
 
 The [independent synthetic stress test](STRESS_V2.md) uses a second generator. It met 27 of 28 targets. Peak melting flagged 13 of 18 standard positive cases. All five misses involved a single shifted heat. The test labels a deliberately shifted heat as positive, whereas the product requires at least ₹500 of avoidable cost against a feasible optimum. We retained the misses. In 144 clean simulated days there were zero scored false alerts and 32 peak findings left unscored because the optimum was unknown. Large gaps during a fault hid several incidents. Field false-alert rates remain unknown.
 
@@ -47,7 +97,7 @@ python scripts/meta_lab.py simulate --scenarios --demo-today 2026-11-02
 python scripts/stress_v2.py --scale full --workers 6
 cd web
 npm ci
-node --test tests/*.ts src/*/*.test.mjs src/lab/lab.test.ts
+node --test tests/*.ts src/*/*.test.mjs src/*/*.test.ts
 node scripts/paired-holds.mjs ../docs/paired_holds.json
 npm run build
 npm run portable

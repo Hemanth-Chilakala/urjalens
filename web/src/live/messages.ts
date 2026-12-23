@@ -1,0 +1,78 @@
+/** Lab state turned into the short messages the phone shows. */
+import { hhmm, type Advisory, type HoldPrediction } from "../lab/model.ts";
+import type { Outcome } from "../lab/outcome.ts";
+import { SAFE_TO_WAIT, advisoryBody, quickReplies } from "../lab/supervisor.ts";
+import { LANGS, type Lang, type LiveAdvisory, type LiveOutcome, type Words } from "./protocol.ts";
+
+const grp = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(v));
+const each = (f: (l: Lang) => string) => Object.fromEntries(LANGS.map((l) => [l, f(l)])) as Words;
+
+const TITLE: Record<Advisory["kind"], Words> = {
+  prestart_hold: { en: "Moulds are late", ta: "அச்சுகள் தாமதம்", hi: "सांचे देर से आएँगे" },
+  compressor_idle: { en: "Compressor running for nothing", ta: "கம்ப்ரசர் வீணாக ஓடுகிறது", hi: "कंप्रेसर बेकार चल रहा है" },
+  air_leak: { en: "Air leak suspected", ta: "காற்றுக் கசிவு சந்தேகம்", hi: "हवा के रिसाव का शक" },
+  meter_loss: { en: "A meter is offline", ta: "மீட்டர் இணைப்பு இல்லை", hi: "एक मीटर बंद है" },
+  solar_dip: { en: "Less solar power", ta: "சூரிய மின்சாரம் குறைவு", hi: "सोलर बिजली कम" },
+  replan: { en: "New plan for today", ta: "இன்றைக்கு புதிய திட்டம்", hi: "आज के लिए नया प्लान" },
+};
+
+const ASK: Record<Exclude<Advisory["kind"], "prestart_hold">, Words> = {
+  compressor_idle: { en: "Get C2 checked?", ta: "C2-ஐ சரிபார்க்கச் சொல்லலாமா?", hi: "C2 की जाँच कराएँ?" },
+  air_leak: { en: "Send Maintenance to check?", ta: "பராமரிப்புக் குழுவை அனுப்பலாமா?", hi: "मेंटेनेंस को जाँच के लिए भेजें?" },
+  meter_loss: { en: "Note readings by hand?", ta: "அளவீட்டைக் கையால் குறிக்கலாமா?", hi: "रीडिंग हाथ से लिखें?" },
+  solar_dip: { en: "Nothing to change. OK?", ta: "மாற்றம் தேவையில்லை. சரியா?", hi: "कुछ बदलना नहीं है। ठीक है?" },
+  replan: { en: "Use the new plan?", ta: "புதிய திட்டத்தைப் பயன்படுத்தலாமா?", hi: "नया प्लान अपनाएँ?" },
+};
+
+function holdText(p: HoldPrediction): Words {
+  const ready = hhmm(p.mouldReady.p50);
+  const wait = Math.round(p.p50);
+  const saves = `${grp(p.savingKwh)} kWh (₹${grp(p.savingRs)})`;
+  const d = p.recommendedDelay;
+  return {
+    en: `Moulds will be ready around ${ready}. If you start on plan, molten metal waits about ${wait} min and burns power. Starting ${d} min later saves about ${saves}. ${SAFE_TO_WAIT.en}`,
+    ta: `அச்சுகள் சுமார் ${ready} மணிக்குத் தயாராகும். திட்டப்படி தொடங்கினால் உருகிய உலோகம் சுமார் ${wait} நிமிடம் காத்திருக்கும், மின்சாரம் வீணாகும். ${d} நிமிடம் தாமதித்தால் சுமார் ${saves} சேமிக்கலாம். ${SAFE_TO_WAIT.ta}`,
+    hi: `सांचे लगभग ${ready} बजे तैयार होंगे। तय समय पर शुरू किया तो पिघली धातु लगभग ${wait} मिनट रुकेगी और बिजली बर्बाद होगी। ${d} मिनट बाद शुरू करने से लगभग ${saves} बचेंगे। ${SAFE_TO_WAIT.hi}`,
+  };
+}
+
+/** `id` must differ between runs, because the simulator reuses advisory ids. */
+export function liveAdvisory(a: Advisory, id: string): LiveAdvisory {
+  const p = a.kind === "prestart_hold" ? a.prediction : undefined;
+  const n = (a.heatIndex ?? 0) + 1;
+  const on = p ? hhmm(p.powerOnAt + p.recommendedDelay) : "";
+  const options = quickReplies(a, "en").map((_, i) => ({
+    id: `r${i}`,
+    label: each((l) => quickReplies(a, l)[i].label),
+  }));
+  return {
+    id,
+    kind: a.kind,
+    title: TITLE[a.kind],
+    ask: a.kind === "prestart_hold"
+      ? {
+          en: `Start heat ${n} later, at ${on}?`,
+          ta: `ஹீட் ${n}-ஐ தாமதித்து ${on} மணிக்குத் தொடங்கலாமா?`,
+          hi: `हीट ${n} को देर से, ${on} बजे शुरू करें?`,
+        }
+      : ASK[a.kind],
+    text: p ? holdText(p) : each((l) => advisoryBody(a, l)),
+    options,
+    clock: hhmm(a.at),
+    deadline: hhmm(a.deadline),
+    allow_text: a.kind !== "solar_dip",
+  };
+}
+
+/** The reply text the lab logs for a tapped option, in the lab's language. */
+export const optionText = (a: Advisory, option: string, lang: Lang) =>
+  quickReplies(a, lang)[Number(option.slice(1))]?.text;
+
+export const liveOutcome = (o: Outcome): LiveOutcome => ({
+  none: { heats: o.none.heats, kwh: o.none.kwh, rs: o.none.rs },
+  act: { heats: o.act.heats, kwh: o.act.kwh, rs: o.act.rs },
+  credited: o.credited,
+  advised: o.advised,
+  reason: o.reason,
+  checks: o.checks.map(({ id, ok }) => ({ id, ok })),
+});

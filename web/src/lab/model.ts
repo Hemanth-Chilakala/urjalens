@@ -27,7 +27,8 @@ export const PLAN = {
 export const FURNACE = {
   ratedKw: 1200,
   meltKw: 1160,
-  holdKw: 170,
+  /** Lid-open holding of 1.5 t (about 80 kW) plus standby. Was 170; see thermal.ts and docs/WORKBENCH.md. */
+  holdKw: 100,
   standbyKw: 20,
   pauseKw: 25,
   chargeMin: 4,
@@ -125,7 +126,7 @@ export const PREDICTION = { samples: 400, maxDelayMin: 60, adviseMinDelay: 10, a
 
 export const LATENCY = { replyMin: 2, compressorWalkMin: 3, leakIsolationMin: 20 } as const;
 
-export type Lang = "en" | "ta";
+export type Lang = "en" | "ta" | "hi";
 
 export type DisruptionKind =
   | "mould_delay"
@@ -159,13 +160,50 @@ export interface SupervisorResponse {
   minutes?: number;
   text: string;
   lang: Lang;
+  /** "cannot_wait": the furnace is not cleared to idle, so the start stays as planned. */
+  reason?: "cannot_wait";
+  /** Who answered when it was not this screen, e.g. "Phone 2". */
+  via?: string;
+}
+
+/** Site values for heat lost by a hot furnace, all at the electricity meter. */
+export interface ThermalParams {
+  /** kW an empty hot furnace loses at first. */
+  emptyKw: number;
+  /** kWh the next melt needs extra when the lining is fully cold. */
+  coldKwh: number;
+  /** kW drawn while a full bath waits. */
+  holdKw: number;
+}
+
+/** What must be confirmed before a furnace start may wait. Null or missing means unknown. */
+export interface FurnaceState {
+  hot: boolean | null;
+  tapped: boolean | null;
+  liningCleared: boolean | null;
+  coolingOn: boolean | null;
 }
 
 export interface Scenario {
   seed: number;
   disruptions: Disruption[];
   responses: SupervisorResponse[];
+  /** Left out: the simulated furnace reports all four conditions as met. */
+  furnace?: Partial<FurnaceState>;
+  /** Left out: the base values in thermal.ts. */
+  thermal?: ThermalParams;
+  /** What the forecast believes, when it differs from `thermal`. Used to test wrong site values. */
+  forecastThermal?: ThermalParams;
 }
+
+/** Why no timing advice is given for a heat. */
+export type QuietReason =
+  | "low_risk"
+  | "furnace_unknown"
+  | "furnace_not_ready"
+  | "no_slack"
+  | "idle_limit"
+  | "no_net_saving";
 
 export type Phase =
   | "idle"
@@ -209,6 +247,18 @@ export interface HoldPrediction {
   p90TapDelay: number;
   meltSigma: number;
   advise: boolean;
+  /** Null when advice is given. */
+  quiet: QuietReason | null;
+  /** Expected extra kWh to reheat the lining because of the delay; already taken off savingKwh. */
+  restartKwh: number;
+  /** Further restart kWh that would wipe out the energy saving. */
+  breakEvenKwh: number;
+  /** Further restart kWh, at the price of the later start, that would wipe out the rupee saving. */
+  breakEvenRsKwh: number;
+  savingKwhP10: number;
+  savingKwhP90: number;
+  /** Minutes the furnace would stand empty with the advised delay. */
+  emptyMin: number;
 }
 
 export interface PlannedHeat {
@@ -293,6 +343,9 @@ export interface HeatRec {
   tapTemp: number;
   dipReading: number;
   reheatKwh: number;
+  /** Minutes empty before power-on, and the part of kwhMelt that reheats the lining. */
+  emptyMin: number;
+  kwhRestart: number;
   kwhMelt: number;
   kwhHold: number;
   kwhStandby: number;

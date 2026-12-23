@@ -141,6 +141,37 @@ export function mouldReadyTimes(seed: number, stops: [number, number][], count: 
   );
 }
 
+/** One sample of every line stoppage known at `tau`; the same repair time then holds for all later sets. */
+export function sampleStops(
+  seed: number,
+  disruptions: Disruption[],
+  repairMin: Record<string, number>,
+  tau: number,
+  rand: () => number,
+) {
+  const known: [number, number][] = [];
+  for (const d of disruptions) {
+    if (d.kind !== "mould_delay" || d.at > tau) continue;
+    const r = repairMin[d.id] ?? repairDuration(seed, d);
+    known.push([d.at, d.at + (d.at + r <= tau ? r : conditionalRepair(d, tau - d.at, rand()))]);
+  }
+  return union(known);
+}
+
+/** Finish minute of set k under sampled stoppages. A set already finished is known exactly. */
+export function sampleReady(
+  k: number,
+  stops: [number, number][],
+  realised: number[],
+  tau: number,
+  rand: () => number,
+) {
+  const jitter = clamp(normal(rand(), rand()) * MOULD.jitterSdMin, -6, 6);
+  const real = realised[k];
+  if (real != null && real <= tau) return real;
+  return Math.max(Math.round(readyAfterStops(baseSetTime(k) + jitter, stops)), tau + 1);
+}
+
 /**
  * One forecast of set k's finish time as known at `tau`. With `rand` it is a
  * Monte Carlo sample; without, the conditional median (planning value).

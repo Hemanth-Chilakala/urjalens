@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, CircleSlash, Zap } from "lucide-react";
 import { Card, StackTable } from "../../components/ui";
 import { num, rs } from "../../lib/format";
@@ -14,8 +14,12 @@ import {
   type SimResult,
   type SupervisorResponse,
 } from "../model.ts";
-import { creditGate, demandNote, totals, verificationRows, type VStatus } from "../verify.ts";
-import { kindLabel } from "./Timeline.tsx";
+import { liveOutcome } from "../../live/messages.ts";
+import { verdict } from "../../live/verdict.ts";
+import type { Step } from "../useStory.ts";
+import { compare, sources, type Outcome } from "../outcome.ts";
+import { demandNote, verificationRows, type VStatus } from "../verify.ts";
+import { HeatLanes, kindLabel } from "./Timeline.tsx";
 
 /* ---------------- Disruption injection ---------------- */
 
@@ -92,23 +96,38 @@ export function InjectPanel({
 
 /* ---------------- Same-condition comparison ---------------- */
 
-export function Comparison({ sim, cursor }: { sim: SimResult; cursor: number }) {
+const NOT_CREDITED = {
+  meter_gap: "Site meter gap. The model can compare paths but cannot check the saving.",
+  incomplete: "Order incomplete. Select Whole day to see the projected outcome.",
+  late: "Delivery falls outside the planned shift.",
+  quality: "A tap falls outside the quality window.",
+  checks: "The production or quality check failed.",
+  no_saving: "No reduction in the energy charge.",
+};
+
+/** Verdict first, then the figures behind it. */
+export function Comparison({ sim, cursor, run, step }: { sim: SimResult; cursor: number; run: number; step?: Step }) {
   const [scope, setScope] = useState<"now" | "eod">("now");
+  useEffect(() => setScope("now"), [run]);
+  useEffect(() => {
+    if (step === "result") setScope("eod");
+  }, [step]);
   const upTo = scope === "now" ? cursor : HORIZON;
-  const n = totals(sim.none, upTo);
-  const a = totals(sim.act, upTo);
-  const gate = creditGate(n, a);
-  const incomplete = a.heats < sim.act.targetHeats || n.heats < sim.none.targetHeats;
-  const gap = sim.shared.incomerMeterOk.subarray(0,upTo).includes(0);
-  const holdReason = gap ? "Site meter gap. The model can compare paths but cannot verify the saving."
-    : incomplete ? "Order incomplete. Select Whole day to test the projected outcome."
-    : a.overtimeMin > 0 ? "Delivery falls outside the planned shift."
-    : a.qaFails ? "A tap falls outside the quality window."
-    : !gate.credited ? "The production or quality check failed."
-    : n.rs - a.rs <= 0.005 ? "No reduction in electricity cost." : "";
+  const o = compare(sim, upTo);
+  const { none: n, act: a, reason } = o;
+  const whole = upTo >= HORIZON - 1;
+  const running = step === "run" && !whole;
+  const less = n.kwh - a.kwh;
+  const line = running
+    ? `Finishing both shifts… ${hhmm(cursor)}`
+    : whole
+      ? verdict(liveOutcome(o)).en
+      : Math.abs(less) < 0.5
+        ? "No difference so far. Both shifts are the same until a decision changes one."
+        : `So far: ${num(Math.abs(less))} kWh ${less > 0 ? "less" : "more"} than without advice.`;
   const rows: [string, number, number, (v: number) => string, boolean][] = [
     ["Grid energy", n.kwh, a.kwh, (v) => `${num(v)} kWh`, true],
-    ["Energy cost", n.rs, a.rs, (v) => rs(v, false), true],
+    ["Energy charge", n.rs, a.rs, (v) => rs(v, false), true],
     ["CO₂ (grid 0.675 kg/kWh)", n.co2, a.co2, (v) => `${num(v)} kg`, true],
     ["Furnace hold", n.holdMin, a.holdMin, (v) => `${num(v)} min`, true],
     ["of which waiting for moulds", n.mouldWaitMin, a.mouldWaitMin, (v) => `${num(v)} min`, true],
@@ -119,8 +138,8 @@ export function Comparison({ sim, cursor }: { sim: SimResult; cursor: number }) 
   ];
   return (
     <Card
-      title="Same conditions: with vs without UrjaLens"
-      sub="Identical disruptions, mould line, solar, tariff and per-heat physics. Only the decisions differ."
+      title="Same shift, run twice"
+      sub="Identical disruptions, mould line, solar, tariff and furnace physics. Only the decisions differ."
       provenance="simulated"
       id="lab-compare"
       action={
@@ -130,45 +149,86 @@ export function Comparison({ sim, cursor }: { sim: SimResult; cursor: number }) 
         </div>
       }
     >
-      <StackTable className="lab-compare-table">
-        <thead>
-          <tr><th>Measure</th><th>No intervention</th><th>With UrjaLens</th><th>Difference</th></tr>
-        </thead>
-        <tbody>
-          {rows.map(([label, nv, av, f, lowerBetter]) => {
-            const d = av - nv;
-            const good = Math.abs(d) < 1e-6 ? "" : (d < 0) === lowerBetter ? "lab-good" : "lab-bad";
-            return (
-              <tr key={label}>
-                <td data-label="Measure">{label}</td>
-                <td data-label="No intervention">{f(nv)}</td>
-                <td data-label="With UrjaLens">{f(av)}</td>
-                <td data-label="Difference" className={good}>{Math.abs(d) < 1e-6 ? "same" : `${d > 0 ? "+" : "−"}${f(Math.abs(d))}`}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </StackTable>
-      <div className={`lab-gate ${!holdReason ? "ok" : "held"}`} role="status">
-        {!holdReason ? <CheckCircle2 size={16} /> : <AlertTriangle size={16} />}
-        <div>
-          <strong>
-              {!holdReason
-                ? `Simulated bill reduction ${rs(n.rs - a.rs, false)} · ${num(Math.abs(n.kwh - a.kwh),1)} kWh ${a.kwh <= n.kwh ? "less" : "more"} · ${num(Math.abs(n.co2 - a.co2),1)} kg CO₂ ${a.co2 <= n.co2 ? "less" : "more"}`
-                : "Saving not credited. " + holdReason}
-          </strong>
-          <ul>
-            {gate.checks.map((c) => (
-              <li key={c.id} className={c.ok ? "" : "lab-bad"}>{c.ok ? "✓" : "✗"} {c.label}: {c.detail}</li>
-            ))}
-          </ul>
+      <p className={`lab-verdict${whole ? (o.credited ? " good" : " held") : ""}`} id="lab-verdict">{line}</p>
+      <HeatLanes sim={sim} cursor={Math.min(upTo, HORIZON - 1)} />
+      <div className="lab-result">
+        <StackTable className="lab-compare-table">
+          <thead>
+            <tr><th>Measure</th><th>No intervention</th><th>With UrjaLens</th><th>Difference</th></tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, nv, av, f, lowerBetter]) => {
+              const d = av - nv;
+              const good = Math.abs(d) < 1e-6 ? "" : (d < 0) === lowerBetter ? "lab-good" : "lab-bad";
+              return (
+                <tr key={label}>
+                  <td data-label="Measure">{label}</td>
+                  <td data-label="No intervention">{f(nv)}</td>
+                  <td data-label="With UrjaLens">{f(av)}</td>
+                  <td data-label="Difference" className={good}>{Math.abs(d) < 1e-6 ? "same" : `${d > 0 ? "+" : "−"}${f(Math.abs(d))}`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </StackTable>
+        <div className="lab-why">
+          <h3>Checks before any saving counts</h3>
+          <div className={`lab-gate ${reason ? "held" : "ok"}`} role="status">
+            {reason ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
+            <div>
+              <strong>
+                {reason
+                  ? "Saving not credited. " + NOT_CREDITED[reason]
+                  : `Energy charge ${rs(n.rs - a.rs, false)} lower · ${num(Math.abs(less),1)} kWh ${less >= 0 ? "less" : "more"} · ${num(Math.abs(n.co2 - a.co2),1)} kg CO₂ ${a.co2 <= n.co2 ? "less" : "more"}`}
+              </strong>
+              <ul>
+                {o.checks.map((c) => (
+                  <li key={c.id} className={c.ok ? "" : "lab-bad"}>{c.ok ? "✓" : "✗"} {c.label}: {c.detail}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          {whole && <Whence sim={sim} o={o} upTo={upTo} />}
+          <p className="small">
+            {scope === "eod" ? "Whole day assumes no further replies; later advice left unanswered is treated as not acted on. " : ""}
+            The simulation assumes a hot, fully tapped furnace that is cleared to wait. Demand charges are not part of the energy charge. {demandNote(Math.max(n.peak15Kw, a.peak15Kw))} Good castings = liquid × {num(QUALITY.castingYield * 100, 1)}% casting yield × (1 − reject %), which is the reference plant's {num(QUALITY.referenceGoodYield * 100)}% at the 2% base reject.
+          </p>
         </div>
       </div>
-      <p className="small">
-        {scope === "eod" ? "Whole day assumes no further replies; unanswered future advice is treated as not acted on. " : ""}
-        Good castings = liquid × {num(QUALITY.castingYield * 100, 1)}% casting yield × (1 − reject %), which is the reference plant's {num(QUALITY.referenceGoodYield * 100)}% at the 2% base reject. {demandNote(Math.max(n.peak15Kw, a.peak15Kw))}
-      </p>
     </Card>
+  );
+}
+
+/** Where the difference comes from, in energy and in rupees. */
+function Whence({ sim, o, upTo }: { sim: SimResult; o: Outcome; upTo: number }) {
+  const first = sim.act.heats.find((h) => h.delay > 0 && h.tapEnd >= 0 && h.tapEnd <= upTo);
+  if (!first) return null;
+  // The forecast is for the advised delay, so it only describes a heat that waited that long.
+  const p = first.prediction && Math.abs(first.delay - first.prediction.recommendedDelay) < 1 ? first.prediction : null;
+  const s = sources(sim, o, upTo);
+  const parts: [string, number][] = [
+    ["Holding molten metal", s.holding],
+    ["Reheating the furnace lining", s.reheat],
+    ["Standby while the furnace is empty", s.standby],
+    ["Cooling pumps and other loads", s.other],
+  ];
+  return (
+    <>
+      <h3>Where the difference comes from</h3>
+      <dl className="lab-dl lab-share">
+        {parts.map(([label, v]) => (
+          <div key={label}><dt>{label}</dt><dd>{v < -0.05 ? "+" : v > 0.05 ? "−" : ""}{num(Math.abs(v), 1)} kWh</dd></div>
+        ))}
+      </dl>
+      <p className="small" id="lab-whence">
+        In rupees: about {rs(Math.abs(s.energyRs), false)} {s.energyRs >= 0 ? "less" : "more"} from the energy used, and about {rs(Math.abs(s.timingRs), false)} {s.timingRs >= 0 ? "less from melting in cheaper hours" : "more from melting in dearer hours"}.
+      </p>
+      {p && p.advise && (
+        <p className="small" id="lab-break-even">
+          Break-even: the forecast already takes off {num(p.restartKwh)} kWh to reheat the furnace. If reheating took {num(p.breakEvenKwh)} kWh more over the shift, this delay would save no energy.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -180,13 +240,7 @@ const GuardIcon = ({ s }: { s: Guardrail["status"] }) =>
 export function PlanCard({ advisories, responses, cursor }: { advisories: Advisory[]; responses: SupervisorResponse[]; cursor: number }) {
   const list = advisories.filter((a) => a.kind === "replan" && a.at <= cursor);
   const adv = list[list.length - 1];
-  if (!adv?.replan) {
-    return (
-      <Card title="Re-plan with guardrails" sub="Appears after a tariff notice, urgent order or charge delay." provenance="modelled" id="lab-plan">
-        <p className="muted">No re-plan yet. The current plan is 12 heats every 78 min from 06:00.</p>
-      </Card>
-    );
-  }
+  if (!adv?.replan) return null;
   const p = adv.replan;
   const r = responses.find((x) => x.advisoryId === adv.id);
   const cur = new Map(p.current.heats.map((h) => [h.heatIndex, h]));
@@ -288,7 +342,7 @@ export function HeatLog({ sim, cursor }: { sim: SimResult; cursor: number }) {
 const STATUS: Record<VStatus, [string, string]> = {
   awaiting: ["Awaiting", "neutral"],
   tracking: ["Tracking", "info"],
-  verified: ["Verified", "good"],
+  verified: ["Credited", "good"],
   estimated: ["Estimated", "warning"],
   unverifiable: ["Unverifiable", "critical"],
   declined: ["Declined", "neutral"],
@@ -299,7 +353,7 @@ const STATUS: Record<VStatus, [string, string]> = {
 export function History({ sim, responses, cursor }: { sim: SimResult; responses: SupervisorResponse[]; cursor: number }) {
   const rows = verificationRows(sim, responses, cursor);
   return (
-    <Card title="Action verification history" sub="Every advisory, the supervisor's reply and what meter data shows against the same-condition twin." provenance="simulated" id="lab-history">
+    <Card title="Every warning and what it did" sub="Each reply, and what the simulated meters show against the same shift without it." provenance="simulated" id="lab-history">
       {rows.length === 0 ? (
         <p className="muted">No advisories yet.</p>
       ) : (

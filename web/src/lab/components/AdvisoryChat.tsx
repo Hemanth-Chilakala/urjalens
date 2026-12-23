@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BellRing, Send, ShieldCheck } from "lucide-react";
+import { BellRing, Send, ShieldCheck, Smartphone } from "lucide-react";
 import { hhmm, type Advisory, type Lang } from "../model.ts";
 import { advisoryMessage, advisoryTitle, quickReplies } from "../supervisor.ts";
+import type { silence } from "../outcome.ts";
 import type { ChatLine } from "../useLab.ts";
+import { useVoteSeconds, type LiveLab } from "../../live/useLiveLab.ts";
+import { VoteBoard } from "../../live/PhonePanel.tsx";
 
 export function AdvisoryChat({
   chat,
@@ -12,6 +15,8 @@ export function AdvisoryChat({
   setLang,
   onReply,
   onSkip,
+  live,
+  quiet,
 }: {
   chat: ChatLine[];
   advisories: Advisory[];
@@ -20,8 +25,11 @@ export function AdvisoryChat({
   setLang: (l: Lang) => void;
   onReply: (a: Advisory, text: string) => boolean;
   onSkip: (a: Advisory) => void;
+  live: LiveLab;
+  quiet: ReturnType<typeof silence>;
 }) {
   const [draft, setDraft] = useState("");
+  const seconds = useVoteSeconds(live);
   const list = useRef<HTMLOListElement>(null);
   const byId = new Map(advisories.map((a) => [a.id, a]));
   useEffect(() => {
@@ -33,22 +41,25 @@ export function AdvisoryChat({
     if (onReply(pending, text.trim())) setDraft("");
   };
   return (
-    <section className="card lab-chat" aria-labelledby="lab-chat-title">
+    <section className="card lab-chat" id="lab-chat" aria-labelledby="lab-chat-title">
       <header className="lab-chat-head">
         <div>
           <h2 id="lab-chat-title">Supervisor chat</h2>
-          <p>Simulated WhatsApp thread with shift supervisor S. Kumar. Advice only.</p>
+          <p>What the shift supervisor sees. Advice only: no machine is commanded.</p>
         </div>
         <div className="lab-seg" role="group" aria-label="Message language">
           <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
           <button aria-pressed={lang === "ta"} onClick={() => setLang("ta")} lang="ta">தமிழ்</button>
+          <button aria-pressed={lang === "hi"} onClick={() => setLang("hi")} lang="hi">हिन्दी</button>
         </div>
       </header>
       <ol className="lab-chat-list" ref={list} aria-live="polite" aria-relevant="additions">
         {chat.length === 0 && (
           <li className="lab-chat-empty">
             <ShieldCheck size={18} />
-            No advisories yet. Run the clock or inject a disruption: UrjaLens will message the supervisor when an action is worth taking.
+            {quiet
+              ? <span><b>Heat {quiet.heat + 1}, {hhmm(quiet.at)}: no message sent.</b> {quiet.quiet === "low_risk" ? "" : `There is a ${Math.round(quiet.risk * 100)}% chance of a long wait for moulds, but `}{quiet.quiet === "low_risk" ? quiet.why[0].toUpperCase() + quiet.why.slice(1) : quiet.why}</span>
+              : "No messages yet. UrjaLens writes to the supervisor only when an action is worth taking."}
           </li>
         )}
         {chat.map((c) => {
@@ -64,7 +75,8 @@ export function AdvisoryChat({
               </li>
             );
           return (
-            <li key={c.id} className={`lab-bubble ${c.from === "supervisor" ? "out" : c.from === "system" ? "sys" : "in"}`}>
+            <li key={c.id} className={`lab-bubble ${c.from === "supervisor" ? "out" : c.from === "system" ? "sys" : "in"}${c.via ? " via" : ""}`}>
+              {c.via && <span className="lab-bubble-title"><Smartphone size={13} /> {c.via}</span>}
               <span>{c.text}</span>
               <time>{hhmm(c.at)}</time>
             </li>
@@ -76,6 +88,7 @@ export function AdvisoryChat({
           <p className="lab-reply-prompt" role="status">
             Paused at {hhmm(pending.at)}: reply as the supervisor (deadline {hhmm(pending.deadline)}).
           </p>
+          <VoteBoard live={live} seconds={seconds} labels={quickReplies(pending, lang).map((q) => q.label)} />
           <div className="button-row">
             {quickReplies(pending, lang).map((q) => (
               <button key={q.text} onClick={() => send(q.text)} lang={lang}>
@@ -94,13 +107,13 @@ export function AdvisoryChat({
             }}
           >
             <label className="sr-only" htmlFor="lab-reply-text">
-              Type a reply in English or Tamil
+              Type a reply in English, Tamil or Hindi
             </label>
             <input
               id="lab-reply-text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder={lang === "ta" ? "பதில் எழுதவும் (எ.கா. 15 நிமிடம் மட்டும்)" : "Type a reply, e.g. “only 15 minutes”"}
+              placeholder={{ en: "Type a reply, e.g. “only 15 minutes”", ta: "பதில் எழுதவும் (எ.கா. 15 நிமிடம் மட்டும்)", hi: "जवाब लिखें (जैसे: सिर्फ़ 15 मिनट)" }[lang]}
               autoComplete="off"
             />
             <button className="primary icon-button" aria-label="Send reply" disabled={!draft.trim()}>
@@ -109,7 +122,7 @@ export function AdvisoryChat({
           </form>
         </div>
       ) : (
-        <p className="lab-chat-foot">Replies are parsed by keyword (yes/no/minutes, ஆம்/இல்லை/நிமிடம்). The supervisor's reply is logged 2 min after the advisory.</p>
+        <p className="lab-chat-foot">Replies are read by keyword in English, Tamil and Hindi, and logged 2 min after the warning.</p>
       )}
     </section>
   );

@@ -20,6 +20,7 @@ import {
 import { bandMult, meterOk, priceArrays, prefix } from "./plant.ts";
 import { predictHold } from "./predict.ts";
 import { parseReply } from "./supervisor.ts";
+import { SIMULATED_FURNACE } from "./thermal.ts";
 import { creditGate, totals, verificationRows } from "./verify.ts";
 
 const SEED = 2026;
@@ -103,7 +104,11 @@ test("same conditions: shared mould line and per-heat draws", () => {
   for (let k = 0; k < Math.min(n.length, a.length); k++) {
     assert.equal(n[k].tonnes, a[k].tonnes);
     assert.equal(n[k].mouldReady, a[k].mouldReady);
-    assert.equal(n[k].meltMin, a[k].meltMin);
+    // Minutes may differ, because a lining that stood empty longer needs reheating. The metal's own need may not.
+    const own = (h: typeof n[number]) => h.kwhMelt - h.kwhRestart;
+    assert.ok(Math.abs(own(n[k]) - own(a[k])) < 1e-9);
+    assert.equal(n[k].chemMin, a[k].chemMin);
+    assert.equal(n[k].tempMeltEnd, a[k].tempMeltEnd);
   }
   assert.equal(heatDraws(SEED, 3).tonnes, heatDraws(SEED, 3).tonnes);
 });
@@ -148,6 +153,7 @@ test("hold prediction is well formed and respects the slack cap", () => {
     remainingAfter: 9,
     lastSetP50: 900,
     meterOffline: false,
+    furnace: SIMULATED_FURNACE,
   };
   const p = predictHold(base);
   assert.ok(p.p10 <= p.p50 && p.p50 <= p.p90);

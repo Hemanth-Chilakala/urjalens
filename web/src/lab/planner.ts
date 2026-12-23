@@ -2,7 +2,7 @@
  * Re-plan of the remaining heats. Dynamic programme over (heat, furnace free
  * minute) on a 5-minute start grid. Lexicographic objective: complete as many
  * heats as the end limit allows, then minimise expected energy cost (melt at
- * its ToD price, hold at 170 kW), monetised extra rejects from long holds and
+ * its ToD price, holding, standby and reheating a cooled lining), monetised extra rejects from long holds and
  * auxiliary load kept on past 22:00. Mould readiness uses the P50 forecast.
  */
 import {
@@ -15,17 +15,23 @@ import {
   SHIFT_END,
   TEMP,
   hhmm,
-  nominalMeltMin,
   rejectPct,
   type Guardrail,
   type PlanResult,
   type PlannedHeat,
+  type ThermalParams,
 } from "./model.ts";
 import { energyRs } from "./predict.ts";
+import { MAX_EMPTY_MIN, THERMAL, cycleKwh, cycleRs, heatCycle, tailRs } from "./thermal.ts";
 
 export interface PlanInput {
   from: number;
   freeAt: number;
+  /** When the furnace was last emptied; freeAt when left out. */
+  prevTapEnd?: number;
+  thermal?: ThermalParams;
+  /** False: the furnace is not confirmed safe to wait, so no heat starts later than it must. */
+  mayWait?: boolean;
   unavailableUntil: number;
   firstHeat: number;
   heatCount: number;
@@ -48,28 +54,33 @@ export const OVERTIME_AUX_KW =
   COMPRESSOR.ratedKw * COMPRESSOR.demandLineRunning +
   COMPRESSOR.unloadedKw * (1 - COMPRESSOR.demandLineRunning);
 
-export function plannedHeat(input: PlanInput, k: number, start: number): PlannedHeat {
-  const powerOn = start + FURNACE.chargeMin;
-  const meltEnd = powerOn + nominalMeltMin(input.tonnes);
-  const ready = meltEnd + CHEM_HOLD.nominal;
-  const mould = input.mouldP50[k] ?? ready;
-  const tap = Math.max(ready, mould);
-  const hold = tap - meltEnd;
-  const meltKwh = (input.tonnes * FURNACE.secMeltKwhPerT);
-  const costRs =
-    energyRs(input.pricePre, meltKwh / ((meltEnd - powerOn) / 60), powerOn, meltEnd) +
-    energyRs(input.pricePre, FURNACE.holdKw, meltEnd, tap);
+/** Heat k started at `start`, with the furnace empty since `prevEnd`. Same heat cycle as the simulator. */
+export function plannedHeat(input: PlanInput, k: number, start: number, prevEnd: number): PlannedHeat {
+  const th = input.thermal ?? THERMAL.base;
+  const kwh = input.tonnes * FURNACE.secMeltKwhPerT;
+  const c = heatCycle(
+    {
+      prevEnd,
+      start,
+      delay: 0,
+      kwh,
+      chem: CHEM_HOLD.nominal,
+      mouldReady: input.mouldP50[k] ?? 0,
+      tempMeltEnd: TEMP.meltEnd,
+    },
+    th,
+  );
   return {
     heatIndex: k,
     start,
-    powerOn,
-    meltEnd,
-    tap,
-    end: tap + FURNACE.tapMin,
-    wait: tap - ready,
-    hold,
-    costRs,
-    kwh: meltKwh + (FURNACE.holdKw * hold) / 60,
+    powerOn: c.powerOn,
+    meltEnd: c.meltEnd,
+    tap: c.tapStart,
+    end: c.tapEnd,
+    wait: c.wait,
+    hold: c.tapStart - c.meltEnd,
+    costRs: cycleRs(input.pricePre, c, prevEnd, th),
+    kwh: cycleKwh(c, kwh, prevEnd, th),
   };
 }
 
@@ -96,21 +107,27 @@ function summarise(heats: PlannedHeat[], dropped: number[]): PlanResult {
 export function planRemaining(input: PlanInput): PlanResult {
   const n = input.heatCount - input.firstHeat;
   if (n <= 0) return summarise([], []);
+  const emptied = (j: number, f: number) => (j ? f : (input.prevTapEnd ?? f));
   const memo = new Map<number, { v: number; s: number; end: number }>();
   const V = (j: number, f: number): number => {
-    if (j === n) return 0;
+    if (j === n) return f < SHIFT_END ? tailRs(input.pricePre, f) : 0;
     const key = j * 8192 + f;
     const hit = memo.get(key);
     if (hit) return hit.v;
     const k = input.firstHeat + j;
     const s0 = Math.max(f, input.from, input.unavailableUntil);
+    // A chosen wait may not leave the furnace empty past the permissible time.
+    const lastStart =
+      input.mayWait === false
+        ? s0
+        : Math.min(s0 + MAX_LOOKAHEAD, Math.max(s0, emptied(j, f) + MAX_EMPTY_MIN - FURNACE.chargeMin));
     let best = DROP_PENALTY * (n - j);
     let bestS = -1;
     let bestEnd = f;
     let c = Math.ceil(s0 / 5) * 5;
     if (c === s0) c += 5;
-    for (let s = s0; s <= s0 + MAX_LOOKAHEAD; s = s === s0 ? c : s + 5) {
-      const h = plannedHeat(input, k, s);
+    for (let s = s0; s <= lastStart; s = s === s0 ? c : s + 5) {
+      const h = plannedHeat(input, k, s, emptied(j, f));
       if (h.end > input.endLimit) break;
       const v =
         h.costRs +
@@ -137,7 +154,7 @@ export function planRemaining(input: PlanInput): PlanResult {
       for (let r = j; r < n; r++) dropped.push(input.firstHeat + r);
       break;
     }
-    const h = plannedHeat(input, input.firstHeat + j, m.s);
+    const h = plannedHeat(input, input.firstHeat + j, m.s, emptied(j, f));
     heats.push(h);
     f = h.end;
   }
@@ -149,6 +166,7 @@ export function evaluatePlan(input: PlanInput, starts: number[]): PlanResult {
   const heats: PlannedHeat[] = [];
   const dropped: number[] = [];
   let f = input.freeAt;
+  let emptiedAt = input.prevTapEnd ?? f;
   for (let k = input.firstHeat; k < input.heatCount; k++) {
     const p = starts[k];
     if (p == null || !Number.isFinite(p)) {
@@ -156,9 +174,10 @@ export function evaluatePlan(input: PlanInput, starts: number[]): PlanResult {
       continue;
     }
     const s = Math.max(p, f, input.from, input.unavailableUntil);
-    const h = plannedHeat(input, k, s);
+    const h = plannedHeat(input, k, s, emptiedAt);
     heats.push(h);
     f = h.end;
+    emptiedAt = f;
   }
   return summarise(heats, dropped);
 }

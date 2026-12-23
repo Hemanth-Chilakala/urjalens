@@ -1,22 +1,46 @@
-import { useState, type CSSProperties } from "react";
-import { FlaskConical, Pause, Play, RotateCcw, Route, SkipBack, SkipForward } from "lucide-react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { FlaskConical, Pause, Play, RotateCcw, Route, SkipBack, SkipForward, Undo2 } from "lucide-react";
 import { Card, PageTitle } from "../components/ui";
 import { AdvisoryChat } from "../lab/components/AdvisoryChat.tsx";
 import { FactoryFloor } from "../lab/components/FactoryFloor.tsx";
 import { Comparison, HeatLog, History, InjectPanel, PlanCard } from "../lab/components/Panels.tsx";
 import { RiskCard } from "../lab/components/RiskCard.tsx";
+import { StoryStrip } from "../lab/components/StoryStrip.tsx";
 import { Timeline } from "../lab/components/Timeline.tsx";
-import { GRID_EF_KG_PER_KWH, HORIZON, QUALITY, TARIFF, hhmm } from "../lab/model.ts";
-import { SPEEDS, useLab } from "../lab/useLab.ts";
+import { FURNACE, GRID_EF_KG_PER_KWH, HORIZON, QUALITY, TARIFF, hhmm } from "../lab/model.ts";
+import { silence } from "../lab/outcome.ts";
+import { DEFAULT_SEED, SPEEDS, useLab } from "../lab/useLab.ts";
+import { lessMotion, useStory } from "../lab/useStory.ts";
+import { PhonePanel } from "../live/PhonePanel.tsx";
+import { useLiveLab } from "../live/useLiveLab.ts";
 import "./FactoryLab.css";
 
-const SEEDS = [2026, 7, 42];
+const SEEDS = [DEFAULT_SEED, 7, 42];
+
+const show = (id: string) =>
+  document.getElementById(id)?.scrollIntoView({ block: "start", behavior: lessMotion() ? "auto" : "smooth" });
 
 export default function FactoryLab() {
   const lab = useLab();
+  const story = useStory(lab);
   const [view, setView] = useState<"act" | "none">("act");
   const { sim, cursor } = lab;
-  const injectReason = lab.pending
+  const step = story.now?.step;
+  // After the staged decision the shift runs to its end; later warnings stay unanswered.
+  const pending = step === "decide" || step === "run" || step === "result" ? undefined : lab.pending;
+  const live = useLiveLab(lab, story.now, pending);
+
+  // Bring each moment into view, so nothing important happens off screen.
+  useEffect(() => {
+    if (step === "fail") show("lab-stage");
+    else if (step === "warn") show(window.matchMedia("(max-width: 1100px)").matches ? "lab-chat" : "lab-stage");
+    else if (step === "run" || step === "result") show("lab-compare");
+  }, [step, lab.run]);
+
+  /** Any use of the clock controls takes over from the story. */
+  const { leave } = story;
+  const own = useCallback((f: () => void) => () => { leave(); f(); }, [leave]);
+  const injectReason = pending
     ? "Reply to the open advisory first."
     : !lab.atLiveEdge
       ? `You are replaying ${hhmm(cursor)}. Return to the live edge (${hhmm(lab.liveEdge)}) to inject.`
@@ -25,17 +49,35 @@ export default function FactoryLab() {
     <div className="lab-page">
       <PageTitle
         title="Factory Lab"
-        description="Run a simulated shift, disrupt it and see whether acting on UrjaLens advice beats doing nothing under identical conditions."
+        description="One simulated foundry shift. One warning. Your decision."
         badge={
           <span className="lab-badge">
-            <FlaskConical size={13} /> Simulated sandbox
+            <FlaskConical size={13} /> Simulated
           </span>
         }
       />
-      <div className="lab-banner" role="note">
-        <strong>Can a later start prevent a costly hold?</strong> Replay a mould delay, reply as the supervisor and compare the whole day. Both simulated shifts run locally with identical conditions. No machine commands are sent.
-        <button className="primary" onClick={lab.replayDelay}>Replay a mould delay</button>
-      </div>
+      <section className={`lab-hero${live.enabled ? "" : " solo"}`} aria-labelledby="lab-hero-title">
+        <div className="lab-hero-text">
+          <h2 id="lab-hero-title">The moulds are late. Do you still start the furnace?</h2>
+          <p>
+            Molten iron cannot wait for free: holding it burns power. UrjaLens warns the supervisor before the melt.
+            Decide, then see the same shift finish with and without that decision.
+          </p>
+          <div className="lab-hero-actions">
+            <button className="primary lab-go" onClick={() => void story.play("signature")}>
+              <Play size={18} aria-hidden="true" /> Replay a mould delay
+            </button>
+            {step === "result" && story.now?.advised && (
+              <button onClick={() => void story.play(story.now!.scene, true)}><Undo2 size={15} aria-hidden="true" /> Decide again</button>
+            )}
+            <button onClick={() => void story.play("hard")}>Try a 90-minute repair</button>
+          </div>
+        </div>
+        <PhonePanel live={live} />
+      </section>
+
+      <div id="lab-stage" />
+      <StoryStrip lab={lab} story={story} live={live} />
 
       <section className="card lab-controls" aria-label="Simulation controls">
         <div className="lab-clock" aria-live="off">
@@ -44,25 +86,25 @@ export default function FactoryLab() {
           <small>{lab.atLiveEdge ? "live edge" : `replay · live ${hhmm(lab.liveEdge)}`}</small>
         </div>
         <div className="button-row">
-          {lab.playing ? (
-            <button className="primary" onClick={lab.pause}>
+          {lab.playing || step === "run" ? (
+            <button className="primary" onClick={own(lab.pause)}>
               <Pause size={14} /> Pause
             </button>
           ) : (
-            <button className="primary" onClick={lab.play} disabled={!!lab.pending || cursor >= HORIZON - 1}>
+            <button className="primary" onClick={own(lab.play)} disabled={!!pending || cursor >= HORIZON - 1}>
               <Play size={14} /> {cursor === 0 ? "Run shift" : "Resume"}
             </button>
           )}
-          <button onClick={() => lab.stepBy(-15)} aria-label="Back 15 minutes" disabled={cursor === 0}>
+          <button onClick={own(() => lab.stepBy(-15))} aria-label="Back 15 minutes" disabled={cursor === 0}>
             <SkipBack size={14} /> 15 min
           </button>
-          <button onClick={() => lab.stepBy(15)} aria-label="Forward 15 minutes" disabled={!!lab.pending}>
+          <button onClick={own(() => lab.stepBy(15))} aria-label="Forward 15 minutes" disabled={!!pending}>
             15 min <SkipForward size={14} />
           </button>
-          <button onClick={lab.reset}>
+          <button onClick={own(lab.reset)}>
             <RotateCcw size={14} /> Reset
           </button>
-          <button onClick={lab.loadScript} title="Resets, then schedules six disruptions through the day">
+          <button onClick={own(lab.loadScript)} title="Resets, then schedules six disruptions through the day">
             <Route size={14} /> Load guided incident day
           </button>
         </div>
@@ -75,7 +117,7 @@ export default function FactoryLab() {
         </div>
         <label className="lab-field lab-seed">
           <span>Seed</span>
-          <select value={lab.seed} onChange={(e) => lab.setSeed(Number(e.target.value))}>
+          <select value={lab.seed} onChange={(e) => { leave(); lab.setSeed(Number(e.target.value)); }}>
             {SEEDS.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -89,7 +131,7 @@ export default function FactoryLab() {
             max={HORIZON - 1}
             step={1}
             value={cursor}
-            onChange={(e) => lab.scrub(Number(e.target.value))}
+            onChange={(e) => { leave(); lab.scrub(Number(e.target.value)); }}
             aria-valuetext={`${hhmm(cursor)}, live edge ${hhmm(lab.liveEdge)}`}
             style={{ "--live": `${(lab.liveEdge / (HORIZON - 1)) * 100}%` } as CSSProperties}
           />
@@ -117,24 +159,28 @@ export default function FactoryLab() {
           <Card title="Load and heats" sub="Incomer kW for both branches against TNERC time-of-day bands; heats below." provenance="simulated">
             <Timeline sim={sim} cursor={cursor} disruptions={lab.disruptions} />
           </Card>
+          <InjectPanel cursor={cursor} enabled={!injectReason} reason={injectReason} onInject={(k, p) => { leave(); lab.inject(k, p); }} />
         </div>
         <aside className="lab-side" aria-label="Advisories and disruptions">
           <AdvisoryChat
             chat={lab.chat}
             advisories={sim.act.advisories}
-            pending={lab.pending}
+            pending={pending}
             lang={lab.lang}
             setLang={lab.setLang}
-            onReply={(a, t) => lab.respond(a, t)}
-            onSkip={lab.skip}
+            onReply={live.answerHere}
+            onSkip={live.skipHere}
+            live={live}
+            quiet={silence(sim, cursor)}
           />
-          <InjectPanel cursor={cursor} enabled={!injectReason} reason={injectReason} onInject={lab.inject} />
           <RiskCard act={sim.act} cursor={cursor} />
         </aside>
       </div>
 
-      <div className="lab-two section-gap">
-        <Comparison sim={sim} cursor={cursor} />
+      <div className="section-gap">
+        <Comparison sim={sim} cursor={cursor} run={lab.run} step={step} />
+      </div>
+      <div className="section-gap lab-maybe">
         <PlanCard advisories={sim.act.advisories} responses={lab.responses} cursor={cursor} />
       </div>
       <div className="section-gap">
@@ -150,7 +196,7 @@ export default function FactoryLab() {
             <h3>Plant</h3>
             <ul>
               <li>One 1.5 t crucible, 1,200 kW supply; 1.45 t charges at 585 kWh/t, melted at 1,160 kW with two 3-min charging pauses (about 50 min).</li>
-              <li>Sampling hold 5-9 min at 170 kW, then tap when a mould set is ready. Bath drifts 0.35 °C/min while held; below {1485} °C it is reheated to 1,500 °C at 0.5 kWh/°C before the dip.</li>
+              <li>Sampling hold 5-9 min at {FURNACE.holdKw} kW, then tap when a mould set is ready. Bath drifts 0.35 °C/min while held; below {1485} °C it is reheated to 1,500 °C at 0.5 kWh/°C before the dip.</li>
               <li>Plan: 12 heats every 78 min from 06:00. Moulding line finishes a set every ~75 min (±2.5 min); repairs take 0.75-1.6× the estimate.</li>
               <li>Auxiliaries about 190 kW in shift; compressor C1 37 kW loaded / 11 kW unloaded, 6.2 m³/min. Rooftop solar 200 kWp (clear December day) is always used on site.</li>
             </ul>
