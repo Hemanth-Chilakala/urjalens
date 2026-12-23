@@ -151,6 +151,25 @@ class DemoBotData:
         h = h.loc[(h.start.dt.date == day) & h.tonnes.notna()]
         furnace_sec = float(h.kwh.sum() / h.tonnes.sum()) if len(h) and h.tonnes.sum() > 0 else None
         targets = {grade: float(v) for grade, v in s.cfg.heat_targets.practice_sec_kwh_per_t.items()}
+        uncounted = mv.get("uncounted_days") or []
+        missing_entry = next(
+            (d for d in uncounted if d.get("missing_weight_count", 0) > 0 and d.get("can_count_with_weights")),
+            None,
+        )
+        missing_weights = (
+            dict(
+                date=missing_entry["date"],
+                short_date=missing_entry["short_date"],
+                count=missing_entry["missing_weight_count"],
+                can_count_with_weights=missing_entry["can_count_with_weights"],
+                bot_supports_date=False,
+                preview_only=not self.state.settings.heat_log_commits,
+                missing_heats=missing_entry["missing_heats"],
+                prompt=missing_entry["prompt"],
+            )
+            if missing_entry and missing_entry.get("missing_heats")
+            else None
+        )
         return jsonsafe(dict(date=str(day), day_label=services.day_label(day), heats=row.get("heats", 0), liquid_t=row.get("liquid_t", 0),
             sec_kwh_per_t_good=row.get("sec_kwh_per_t_good"), baseline_sec=baseline,
             target_sec=baseline * ratio if baseline is not None else None, target_basis=TARGET_BASIS,
@@ -158,6 +177,7 @@ class DemoBotData:
             furnace_targets_basis="Furnace practice target by grade (kWh/t liquid), config.HeatTargets",
             wasted_rs=sum(by_root.values()), verified_saving_rs_month=mv["verified_saving_rs_month"],
             verified_days=(mv.get("money") or {}).get("days"), mv_status=mv["status"],
+            missing_weights=missing_weights,
             top_actions=actions, peak_share=row.get("peak_share"), pf=row.get("power_factor"), provenance="simulated"))
 
     def actions(self, k=3):

@@ -89,3 +89,47 @@ def test_production_status_survives_losing_all_heat_detections(twin, detected):
     # A Sunday stays idle unless the log or the meter shows production.
     sunday = daily.loc[pd.to_datetime(daily.date).dt.day_of_week == 6].iloc[0]
     assert not sunday.production_day and sunday.production_source == "none"
+
+
+def test_unresolved_incomer_minutes_and_paired_pf(twin, detected):
+    from urjalens.aggregate import unresolved_incomer_minutes
+    # Internal <=5 min gap resolves; 6 min gap and edge NaN and dropped rows do not.
+    r = twin.readings.iloc[:1440].copy()
+    r[:] = 100.0
+    r.iloc[10:15] = np.nan      # 5-min internal: interpolated
+    r.iloc[100:106] = np.nan    # 6-min internal: unresolved
+    r.iloc[0:1] = np.nan        # edge: unresolved
+    dropped = r.drop(r.index[500:510])  # 10 dropped timestamps
+    unres = unresolved_incomer_minutes(dropped, tz=twin.cfg.plant.timezone)
+    day = dropped.index[0].date()
+    assert unres[day] == 17
+
+    # Missing kvar on 60 minutes must never inflate power factor above 1.0.
+    r2 = twin.readings.iloc[:1440].copy()
+    r2["incomer_kw"] = 100.0
+    r2["incomer_kvar"] = 75.0   # exact PF 0.80
+    r2.iloc[60:120, r2.columns.get_loc("incomer_kvar")] = np.nan
+    d2 = daily_summary(r2, detected.iloc[:0], twin.phases, twin.cfg)
+    assert d2.power_factor.iloc[0] == pytest.approx(0.80)
+    assert d2.power_factor.iloc[0] <= 1.0
+
+    # All-NaN day reports NaN kWh/cost rather than 0.0.
+    r3 = twin.readings.iloc[:1440].copy()
+    r3[["incomer_kw", "incomer_kvar"]] = np.nan
+    d3 = daily_summary(r3, detected.iloc[:0], twin.phases, twin.cfg)
+    assert pd.isna(d3.kwh.iloc[0]) and pd.isna(d3.cost_rs.iloc[0])
+
+
+def test_daily_sec_and_peak_share_require_complete_data(twin, detected):
+    daily = daily_summary(twin.readings, detected, twin.phases, twin.cfg, heat_log=twin.heat_log)
+    # Any day with fewer matched weights than detected heats must have NaN SEC.
+    incomplete_weights = daily.production_day & (daily.heats_matched < daily.heats)
+    assert incomplete_weights.any()
+    assert daily.loc[incomplete_weights, "sec_kwh_per_t_good"].isna().all()
+    # Any day with unresolved incomer minutes must have NaN SEC and NaN peak_share.
+    unres = daily.attrs["unresolved_incomer_min"]
+    has_unres = daily.date.map(lambda d: unres.get(d, 0) > 0)
+    assert has_unres.any()
+    assert daily.loc[has_unres, "sec_kwh_per_t_good"].isna().all()
+    assert daily.loc[has_unres, "peak_share"].isna().all()
+

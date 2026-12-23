@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from urjalens.aggregate import interpolate_short_gaps
 from urjalens.config import CHANNELS
 from urjalens.detectives import (group_findings, group_totals, machine_health, rank_actions, run_detectives,
                                  score_detectives, score_machine_health, rupees)
@@ -87,8 +88,9 @@ def test_clean_reporting_days_have_no_critical_false_alarm(twin, findings):
 def test_pricing_uses_observed_tod_and_pf(twin, findings):
     finding = next(f for f in findings if f.detective == "off_shift_idle" and f.root_cause == "compressor_night")
     cost = 0
+    interpolated = interpolate_short_gaps(twin.readings)
     for evidence in finding.evidence:
-        r = twin.readings.loc[(twin.readings.index >= evidence.start) & (twin.readings.index < evidence.end)]
+        r = interpolated.loc[(interpolated.index >= evidence.start) & (interpolated.index < evidence.end)]
         pf = r.incomer_kw / np.hypot(r.incomer_kw, r.incomer_kvar)
         cost += (r.compressor * twin.cfg.tariff.unit_factor(pf) * rate_rs_per_kvah(r.index, twin.cfg.tariff)).sum() / 60
     assert finding.params["rs_per_occurrence"] == pytest.approx(cost, rel=.005)

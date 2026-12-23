@@ -497,8 +497,9 @@ def commercials(cfg, money):
         status="ok", basis_label="30-day equivalent", run_rate_rs_month=run, conservative_rs_month=cons,
         capex=capex,
         pro=dict(run_rate=_pro_case(c, run), conservative=_pro_case(c, cons), headline="payback_months_all_in",
-                 basis=(f"Owner pays the all-in capex (Rs {c.all_in_capex_rs / 1e5:,.1f} L headline; Rs {c.savings_capex_rs / 1e5:,.1f} L on the "
-                        f"Full kit + savings bundle) and Rs {c.saas_rs_per_month:,.0f}/month SaaS; saving = twin run-rate."),
+                 basis=(f"Owner pays Rs {c.all_in_capex_rs / 1e5:,.1f} L for meters, repairs and compliance equipment together "
+                        f"(Rs {c.savings_capex_rs / 1e5:,.1f} L for the Full kit + savings bundle only) and "
+                        f"Rs {c.saas_rs_per_month:,.0f}/month SaaS; saving = twin run-rate."),
                  provenance="modelled"),
         zero=dict(run_rate=_zero_case(c, run), conservative=_zero_case(c, cons), principal_rs=c.zero_financed_rs, funds=list(c.zero_funds),
                   basis=(f"Financier funds the Full kit + savings bundle (Rs {c.zero_financed_rs / 1e5:,.1f} L) and receives "
@@ -528,13 +529,218 @@ def _zero_capex(cfg, money):
                 provenance="modelled")
 
 
+def _attach_unresolved(s, now, complete):
+    """Attach post-interpolation unresolved incomer minutes from readings.
+
+    Computed from readings rather than relying on DataFrame attrs, because
+    SQLite round-trips and concatenation drop attrs.
+    """
+    complete = complete.reset_index(drop=True).copy()
+    if complete.empty:
+        complete["unresolved_incomer_min"] = pd.Series(dtype=int)
+        return complete
+    unres = s.cached(
+        ("unresolved_incomer", now),
+        lambda: aggregate.unresolved_incomer_minutes(readings(s, now), tz=s.cfg.plant.timezone),
+    )
+    complete["unresolved_incomer_min"] = complete["date"].map(lambda d: int(unres.get(d, 1440))).astype(int)
+    return complete
+
+
+def _short_date(day):
+    ts = pd.Timestamp(day)
+    return f"{ts.day} {ts.strftime('%b')}"
+
+
+def _missing_heats_for_day(heats_frame, day, tz):
+    if heats_frame.empty:
+        return []
+    starts = pd.DatetimeIndex(heats_frame.start).tz_convert(tz)
+    rows = heats_frame.loc[(starts.date == day) & heats_frame.tonnes.isna()].sort_values("start")
+    out = []
+    for r in rows.itertuples(index=False):
+        from_log = pd.notna(r.heat_no)
+        no = heat_number(r.heat_no) if from_log else heat_number(r.heat_id)
+        start_ts = pd.Timestamp(r.start).tz_convert(tz)
+        end_ts = pd.Timestamp(r.end).tz_convert(tz)
+        log_flag = getattr(r, "log_flag", None)
+        if log_flag not in ("missing_log", "implausible_tonnage"):
+            log_flag = "implausible_tonnage" if from_log else "missing_log"
+        example = f"H {no} <FG|SG> <real kg>" if no is not None else "H <no> <FG|SG> <real kg>"
+        out.append(dict(
+            date=str(day),
+            heat_id=str(r.heat_id),
+            heat_no=no,
+            heat_no_source="heat_log" if from_log else "detected_order",
+            start=start_ts.isoformat(),
+            start_time=start_ts.strftime("%H:%M"),
+            end=end_ts.isoformat(),
+            log_flag=log_flag,
+            prompt_example=example,
+        ))
+    return out
+
+
+def _uncounted_days(s, now, complete, excluded):
+    """Enrich excluded days and build actionable uncounted_days for recent/reporting days."""
+    if not excluded:
+        return [], []
+    tz = s.cfg.plant.timezone
+    h = visible_heats(s, now)
+    by_date = {str(r.date): r for r in complete.itertuples(index=False)}
+    enriched = []
+    candidates = []
+    has_reporting = bool((complete["phase"] == "reporting").any()) if "phase" in complete else False
+    recent_cutoff = str((now.normalize() - pd.Timedelta(days=7)).date())
+    for item in excluded:
+        d_str = item["date"]
+        row = by_date.get(d_str)
+        day_obj = row.date if row is not None else pd.Timestamp(d_str).date()
+        unres = int(getattr(row, "unresolved_incomer_min", 0)) if row is not None else 0
+        heats_det = int(getattr(row, "heats", 0)) if row is not None else 0
+        heats_mat = int(getattr(row, "heats_matched", 0)) if row is not None else 0
+        heat_kwh = float(getattr(row, "heat_kwh", 0.0) or 0.0) if row is not None else 0.0
+        furn_kwh = float(getattr(row, "kwh_furnace", 0.0) or 0.0) if row is not None else 0.0
+        missing = _missing_heats_for_day(h, day_obj, tz) if heats_det > heats_mat else []
+        miss_n = len(missing)
+        enriched.append({**item, "unresolved_minutes": unres, "missing_weight_count": miss_n})
+        include = (item.get("phase") == "reporting") if has_reporting else (d_str >= recent_cutoff)
+        if not include:
+            continue
+        furn_share = (heat_kwh / furn_kwh) if furn_kwh > 0 else 0.0
+        can_count = bool(
+            unres == 0
+            and item.get("code") in ("heat_log_gap", "no_tonnage")
+            and heats_det > 0
+            and furn_share >= mv.HEAT_ENERGY_MIN
+        )
+        short = _short_date(day_obj)
+        if miss_n > 0 and can_count:
+            if not s.settings.heat_log_commits:
+                prompt = (
+                    f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} "
+                    f"{'has' if miss_n == 1 else 'have'} no weight "
+                    f"({', '.join(m['heat_id'] for m in missing[:3])}{'…' if miss_n > 3 else ''}). "
+                    f"Record the real weight for {'that heat' if miss_n == 1 else 'those heats'} on {short} "
+                    "in the plant log to count the day; the bot message has no date and public demo entries are previews only."
+                )
+            else:
+                prompt = (
+                    f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} "
+                    f"{'has' if miss_n == 1 else 'have'} no weight "
+                    f"({', '.join(m['heat_id'] for m in missing[:3])}{'…' if miss_n > 3 else ''}). "
+                    f"Record the real grade and weight for {'that heat' if miss_n == 1 else 'those heats'} on {short} "
+                    "to count the day; the bot message format has no date."
+                )
+        elif unres > 0:
+            prompt = (
+                f"{unres} incomer minute{'s' if unres != 1 else ''} missing on {short}; "
+                "this day cannot be counted until a cumulative register reconciles it."
+            )
+        elif miss_n > 0:
+            prompt = f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} {'has' if miss_n == 1 else 'have'} no weight ({item['reason']})."
+        else:
+            prompt = f"{day_label(day_obj)} excluded: {item['reason']}."
+        candidates.append(dict(
+            date=d_str,
+            day_label=day_label(day_obj),
+            short_date=short,
+            phase=item.get("phase"),
+            code=item.get("code"),
+            check=item.get("check"),
+            reason=item.get("reason"),
+            unresolved_minutes=unres,
+            missing_weight_count=miss_n,
+            heats_detected=heats_det,
+            heats_matched=heats_mat,
+            can_count_with_weights=can_count,
+            missing_heats=missing,
+            prompt=prompt,
+            provenance="simulated",
+        ))
+    candidates.sort(key=lambda x: x["date"], reverse=True)
+    return enriched, candidates
+
+
+def eligible_phase_statistics(s, now, complete, usable_mask):
+    """Per-phase production stats restricted to the exact completed, eligible M&V dates.
+
+    Reports calendar days and eligible production days separately. Uses matched
+    detected heats (never simulator truth) on the eligible production dates only.
+    """
+    from urjalens.cycle import heat_cycle
+    cfg = s.cfg
+    p, t = cfg.plant, cfg.twin
+    nominal = float(heat_cycle(cfg).minutes)
+    tap = float(np.mean(t.tap_off_min_range))
+    tz = p.timezone
+    h = visible_heats(s, now).copy()
+    if len(h):
+        starts_local = pd.DatetimeIndex(h.start).tz_convert(tz)
+        ends_local = pd.DatetimeIndex(h.end).tz_convert(tz)
+        h["_date"] = starts_local.date
+        start_min = starts_local.hour * 60 + starts_local.minute
+        end_min = (ends_local - ends_local.normalize()).total_seconds() / 60
+        end_min = np.where(ends_local.normalize() == starts_local.normalize(), end_min, 1440 + end_min)
+        duration = (ends_local - starts_local).total_seconds() / 60
+        h["_start_min"] = start_min
+        h["_end_min"] = end_min
+        h["_dur"] = duration
+    usable = complete.loc[usable_mask] if len(complete) else complete
+    rows = {}
+    for phase in ("baseline", "adoption", "reporting"):
+        all_p = complete.loc[complete.phase == phase] if "phase" in complete else complete.iloc[:0]
+        elig_p = usable.loc[usable.phase == phase] if "phase" in usable else usable.iloc[:0]
+        elig_prod = elig_p.loc[elig_p.production_day.astype(bool)] if len(elig_p) else elig_p
+        cal_days = int(len(all_p))
+        elig_days = int(len(elig_p))
+        prod_days = int(len(elig_prod))
+        idle_days = elig_days - prod_days
+        excl_days = cal_days - elig_days
+        prod_dates = set(elig_prod.date) if prod_days else set()
+        hp = h.loc[h["_date"].isin(prod_dates)] if (len(h) and prod_dates) else h.iloc[:0]
+        liquid = float(elig_prod.liquid_t.sum()) if prod_days else 0.0
+        good = liquid * p.casting_yield
+        rows[phase] = dict(
+            days=cal_days,
+            calendar_days=cal_days,
+            eligible_days=elig_days,
+            idle_days=idle_days,
+            excluded_days=excl_days,
+            production_days=prod_days,
+            eligible_production_days=prod_days,
+            heats=int(len(hp)),
+            total_liquid_t=liquid if prod_days else None,
+            total_good_t=good if prod_days else None,
+            heats_per_day=(len(hp) / prod_days) if prod_days else None,
+            liquid_t_per_day=(liquid / prod_days) if prod_days else None,
+            good_t_per_day=(good / prod_days) if prod_days else None,
+            starts_before_shift=int((hp["_start_min"] < p.shift_start_hour * 60).sum()) if len(hp) else 0,
+            ends_after_shift=int((hp["_end_min"] > p.shift_end_hour * 60).sum()) if len(hp) else 0,
+            mean_hold_min=float(hp.hold_min.mean()) if len(hp) else None,
+            heats_over_nominal_cycle=int((hp["_dur"] + tap > nominal).sum()) if len(hp) else 0,
+        )
+    return dict(
+        phases=rows,
+        nominal_cycle_min=nominal,
+        casting_yield=p.casting_yield,
+        yield_label=f"good tonnes at an assumed {p.casting_yield:.0%} casting yield (not measured)",
+        shift=f"{p.shift_start_hour:02d}:00-{p.shift_end_hour:02d}:00",
+        over_cycle_rule=f"power-on minutes + mean tap {tap:g} min > nominal cycle {nominal:g} min",
+        basis="Completed, eligible M&V dates only (same day set as the regression); rates divide by eligible production days, with calendar and idle days shown separately.",
+        wording="Production-adjusted on the twin, with the same assumed yield.",
+        provenance="simulated",
+    )
+
+
 def _by_measure(s, now, complete, usable_mask):
     """Sub-meter engineering estimates per 30 days, normalised (R2K13d).
 
     Furnace: (baseline - reporting) furnace kWh per liquid tonne x reporting liquid
     tonnes per day x 30. Other channels: mean kWh per production day and per
     non-production day, baseline minus reporting, weighted by the reporting mix.
-    Usable days only. Not additive to the whole-facility estimate.
+    Usable days with complete channel coverage only (missing hours never become
+    zero or a saving). Not additive to the whole-facility estimate.
     """
     cfg = s.cfg
     usable = complete.loc[usable_mask] if len(complete) else complete
@@ -545,7 +751,15 @@ def _by_measure(s, now, complete, usable_mask):
     days = set(base.date) | set(rep.date)
     r = readings(s, now.normalize())
     r = r.loc[np.isin(r.index.date, list(days))]
-    per_day = (r[["furnace", "compressor", "cooling", "lighting"]].groupby(r.index.date).sum() / 60) if len(r) else pd.DataFrame()
+    channels = ("furnace", "compressor", "cooling", "lighting")
+    if len(r):
+        r_filled = aggregate.interpolate_short_gaps(r[list(channels)])
+        per_day = (r_filled.groupby(r_filled.index.date).sum(min_count=1) / 60)
+        valid_counts = r_filled.apply(lambda col: np.isfinite(col.to_numpy(dtype=float)) & (col.to_numpy(dtype=float) >= 0))
+        counts_by_day = valid_counts.groupby(r_filled.index.date).sum()
+        per_day = per_day.where(counts_by_day == 1440)
+    else:
+        per_day = pd.DataFrame(columns=list(channels))
     unit = cfg.tariff.unit_factor(cfg.urjalens.power_factor)
     rate = cfg.tariff.energy_rs_per_unit * unit
 
@@ -554,28 +768,43 @@ def _by_measure(s, now, complete, usable_mask):
                                                     liquid=pd.to_numeric(f.liquid_t, errors="coerce").fillna(0.0).to_numpy())
     b, a = frame(base), frame(rep)
     n_rep = len(a)
-    for channel in ("furnace", "compressor", "cooling", "lighting"):
+    for channel in channels:
         if channel == "furnace":
-            bp, ap = b.loc[b.production & (b.liquid > 0)], a.loc[a.production & (a.liquid > 0)]
+            bp = b.loc[b.production & (b.liquid > 0) & b.furnace.notna()]
+            ap = a.loc[a.production & (a.liquid > 0) & a.furnace.notna()]
             sec_b = float(bp.furnace.sum() / bp.liquid.sum()) if len(bp) and bp.liquid.sum() > 0 else None
             sec_a = float(ap.furnace.sum() / ap.liquid.sum()) if len(ap) and ap.liquid.sum() > 0 else None
-            tonnes_30d = float(a.liquid.sum()) / n_rep * 30 if n_rep else None
+            # Only scale by reporting days whose furnace channel was complete.
+            rep_complete_n = int((a.loc[a.production, "furnace"].notna()).sum() + (~a.production).sum())
+            tonnes_30d = float(ap.liquid.sum()) / rep_complete_n * 30 if rep_complete_n and len(ap) else None
             kwh = (sec_b - sec_a) * tonnes_30d if None not in (sec_b, sec_a, tonnes_30d) else None
             method = (f"(baseline {sec_b:,.1f} - reporting {sec_a:,.1f} furnace kWh/t liquid) x {tonnes_30d:,.1f} t liquid per 30 days"
-                      if kwh is not None else "Insufficient production days")
+                      if kwh is not None else "Insufficient complete production days")
+            days_before, days_after = int(len(bp)), int(len(ap))
         else:
             kwh = 0.0
             parts = []
+            missing_ref = False
+            days_before = days_after = 0
             for flag, name in ((True, "production"), (False, "non-production")):
-                bb, aa = b.loc[b.production == flag, channel], a.loc[a.production == flag, channel]
-                if len(bb) and len(aa):
+                bb = b.loc[b.production == flag, channel].dropna()
+                aa = a.loc[a.production == flag, channel].dropna()
+                days_before += int(len(bb))
+                days_after += int(len(aa))
+                if len(aa) and not len(bb):
+                    missing_ref = True
+                elif len(bb) and len(aa):
                     kwh += (float(bb.mean()) - float(aa.mean())) * len(aa) * 30 / n_rep
                     parts.append(f"{name} days {float(bb.mean()):,.0f} -> {float(aa.mean()):,.0f} kWh/day")
-            method = "Mean kWh per day by day type, weighted by the reporting mix: " + "; ".join(parts)
+            if missing_ref or not parts:
+                kwh = None
+                method = "Insufficient complete days for channel comparison"
+            else:
+                method = "Mean kWh per day by day type, weighted by the reporting mix: " + "; ".join(parts)
         out.append(dict(measure=channel, kwh_month=kwh, kwh_30d=kwh, rs_month=kwh * rate if kwh is not None else None,
                         method="Sub-meter engineering estimate", normalisation=method,
-                        days_before=int(len(b)), days_after=int(n_rep),
-                        note="Per 30 days on usable baseline and reporting days; normalised for production (furnace) or day type (others); not additive to the whole-facility estimate.",
+                        days_before=days_before, days_after=days_after,
+                        note="Per 30 days on usable baseline and reporting days with complete channel data; normalised for production (furnace) or day type (others); not additive to the whole-facility estimate.",
                         provenance="simulated"))
     return out
 
@@ -586,8 +815,10 @@ def mv_response(s, now):
         # Regression and uncertainty require complete calendar days; the partial day
         # is excluded. One guarded path for the route and the boot snapshot
         # (demo.gated_mv_fit -> engine mv.gated_savings).
-        fit = gated_mv_fit(daily.loc[daily.date < now.date()])
+        gated_input = _attach_unresolved(s, now, daily.loc[daily.date < now.date()])
+        fit = gated_mv_fit(gated_input)
         complete, usable_mask, excluded = fit["complete"], fit["usable_mask"], fit["excluded"]
+        enriched_excluded, uncounted = _uncounted_days(s, now, complete, excluded)
         baseline, report, model, reason = fit["baseline"], fit["report"], fit["model"], fit["reason"]
         status, verified = fit["status"], fit["verified"]
         series = []
@@ -612,7 +843,8 @@ def mv_response(s, now):
         verified_block = {k: verified.get(k) for k in ("avoided_kwh", "avoided_pct", "avoided_rs", "fractional_uncertainty_90",
                                                        "absolute_uncertainty_kwh_90", "meets_50pct_rule", "kwh_band_90",
                                                        "kwh_range_90", "days", "uncertainty_basis")}
-        return dict(status=status, insufficient_reason=None if status == "ok" else reason, excluded_days=excluded,
+        return dict(status=status, insufficient_reason=None if status == "ok" else reason, excluded_days=enriched_excluded,
+            uncounted_days=uncounted,
             exclusions=exclusions,
             model=asdict(model) if model else None, fit_label=model.ashrae["label"] if model else None,
             baseline_period=period(baseline), reporting_period=period(report),
@@ -627,7 +859,7 @@ def mv_response(s, now):
             series=series, scatter=jsonsafe(complete[["date", "liquid_t", "kwh", "phase"]]),
             by_measure=_by_measure(s, now, complete, usable_mask),
             zero_capex=_zero_capex(cfg, money), commercials=commercials(cfg, money),
-            phase_statistics=s.phase_statistics,
+            phase_statistics=eligible_phase_statistics(s, now, complete, usable_mask),
             real_data={k: real[k] for k in ("r2", "cv_rmse", "nmbe", "ashrae")} | dict(
                 holdout=real.get("holdout"), wording=real.get("wording"), cv_rmse_label=real.get("cv_rmse_label"),
                 dataset="UCI Steel Industry Energy Consumption (Korea, 2018)", provenance="measured"),
@@ -639,7 +871,8 @@ def mv_response(s, now):
                                  rs_30d_equivalent=money["run_rate_rs_30d"] if money else None,
                                  uncertainty_pct_90=fu, provenance="simulated"),
             reconciliation=_reconciliation(s, money),
-            note=("Daily M&V excludes the current partial day and days that fail the meter or heat-data checks. "
+            note=("Daily M&V excludes the current partial day, any day with unresolved incomer minutes after short-gap interpolation, "
+                  "and any production day without an accepted weight for every detected heat. "
                   "Cumulative bands apply to reporting days only; the band is on kWh only."), provenance="simulated")
     return s.cached(("mv", now), build)
 
@@ -833,33 +1066,47 @@ def _plan_overlay(s, now, sched, week):
             for i, t in enumerate(planned.index) if t > now]
 
 
+def _paired_pf(frame):
+    """Energy-weighted power factor using only minutes with both kW and kvar finite."""
+    if frame is None or frame.empty:
+        return None
+    kw = frame["incomer_kw"].to_numpy(dtype=float)
+    kvar = frame["incomer_kvar"].to_numpy(dtype=float)
+    valid = np.isfinite(kw) & (kw >= 0) & np.isfinite(kvar)
+    if not valid.any():
+        return None
+    kva_sum = float(np.hypot(kw[valid], kvar[valid]).sum())
+    return float(kw[valid].sum() / kva_sum) if kva_sum > 0 else None
+
+
 def overview(s, now, session=DEFAULT_SESSION):
     # Actions are overlaid after retrieving the cached numeric payload.
     def build():
         d = daily_visible(s, now)
         h = visible_heats(s, now)
         today_h = h.loc[h.start >= now.normalize()]
-        # Comparable windows: complete production days that pass the M&V data gate,
-        # ratio of sums on both sides. A partial day swings with the first
-        # (cold-crucible) heats, so the tile always uses complete days.
-        complete = d.loc[d.date < now.date()].reset_index(drop=True)
+        # Comparable windows: complete production days that pass the M&V data gate
+        # (zero unresolved incomer minutes and every detected heat weighed), ratio
+        # of sums on both sides. Whole reporting period is primary; last 7 eligible
+        # production days is kept as a second number.
+        complete = _attach_unresolved(s, now, d.loc[d.date < now.date()])
         usable_mask, _ = mv.coverage_gate(complete)
         usable = complete.loc[usable_mask] if len(complete) else complete
         baseline = usable.loc[(usable.phase == "baseline") & usable.production_day]
         baseline_sec = _ratio(baseline, "kwh", "good_t")
+        rep_prod = usable.loc[(usable.phase == "reporting") & usable.production_day]
+        sec = _ratio(rep_prod, "kwh", "good_t")
         recent = usable.loc[usable.production_day].tail(7)
-        sec = _ratio(recent, "kwh", "good_t")
+        sec_last_7d = _ratio(recent, "kwh", "good_t")
         peak_kwh = lambda f: (f.peak_share * f.kwh)
         recent_peak = float(peak_kwh(recent).sum() / recent.kwh.sum()) if len(recent) and recent.kwh.sum() else None
         base_peak = float(peak_kwh(baseline).sum() / baseline.kwh.sum()) if len(baseline) and baseline.kwh.sum() else None
         week = readings(s, now, now - pd.Timedelta(days=7))
-        kva = aggregate.apparent_kva(week)
-        pf = week.incomer_kw.sum() / kva.sum() if kva.sum() else None
+        pf = _paired_pf(week)
         base_dates = d.loc[d.phase == "baseline", "date"]
         base_r = readings(s, now, pd.Timestamp(base_dates.min(), tz=TZ)) if len(base_dates) else week.iloc[:0]
         base_r = base_r.loc[base_r.index < pd.Timestamp(base_dates.max(), tz=TZ) + pd.Timedelta(days=1)] if len(base_r) else base_r
-        base_kva = aggregate.apparent_kva(base_r) if len(base_r) else None
-        pf_base = base_r.incomer_kw.sum() / base_kva.sum() if base_kva is not None and base_kva.sum() else None
+        pf_base = _paired_pf(base_r)
         pp = passport(s, now)
         pp_base = passport(s, now, "baseline")
         mvdata = mv_response(s, now)
@@ -875,6 +1122,13 @@ def overview(s, now, session=DEFAULT_SESSION):
             ok = value is not None and np.isfinite(value)
             return dict(id=id, label=label, value=value if ok else None, unit=unit, display=f"{value:,.{digits}f}" if ok else "\u2014", delta_label=delta, delta_good=good, context=context, provenance="simulated")
         improvement = 1 - sec / baseline_sec if sec is not None and baseline_sec else None
+        improvement_7d = 1 - sec_last_7d / baseline_sec if sec_last_7d is not None and baseline_sec else None
+        sec_context = (
+            f"All {len(rep_prod)} eligible reporting production days vs {len(baseline)} baseline ({baseline_sec:,.0f} kWh/t, ratio of sums). "
+            f"Last 7 full production days: {sec_last_7d:,.0f} kWh/t ({improvement_7d:.1%} better)."
+            if baseline_sec and sec is not None and sec_last_7d is not None else
+            (f"Last 7 full production days: {sec_last_7d:,.0f} kWh/t." if sec_last_7d is not None else "Last 7 full production days.")
+        )
         carbon_now, carbon_base = pp.get("total_t_co2_per_t"), pp_base.get("total_t_co2_per_t")
         money = mvdata.get("money")
         # R2-D6: the measured value over the usable days, labelled with the day count;
@@ -886,12 +1140,20 @@ def overview(s, now, session=DEFAULT_SESSION):
                            "Insufficient data: no complete reporting-period days with enough meter coverage yet.")
         kwh_delta = (f"{money['measured_kwh']:,.0f} kWh; 90% range {money['kwh_range_90']['low']:,.0f}\u2013{money['kwh_range_90']['high']:,.0f} kWh"
                      if money and money["kwh_range_90"]["low"] is not None else "")
-        kpis = [tile("sec", "Energy per tonne good castings", sec, "kWh/t", f"Last 7 full production days (ratio of sums). Baseline-phase production days {baseline_sec:,.0f} kWh/t." if baseline_sec else "Last 7 full production days.", f"{improvement:.1%} better" if improvement is not None else "Insufficient production", improvement >= 0 if improvement is not None else None, 0),
+        sec_tile = tile("sec", "Energy per tonne good castings", sec, "kWh/t", sec_context, f"{improvement:.1%} better" if improvement is not None else "Insufficient production", improvement >= 0 if improvement is not None else None, 0)
+        sec_tile.update(
+            secondary_value=sec_last_7d,
+            secondary_label="Last 7 full production days",
+            secondary_improvement_pct=improvement_7d,
+            days=int(len(rep_prod)),
+            baseline_days=int(len(baseline)),
+        )
+        kpis = [sec_tile,
             tile("savings_month", savings_label, savings, "\u20b9 lakh", savings_context, kwh_delta),
             tile("peak_share", "Peak-band energy share (kWh)", recent_peak * 100 if recent_peak is not None else None, "%",
                  f"Last 7 full production days, kWh in {s.cfg.tariff.name} peak bands; baseline production days {base_peak:.1%}." if base_peak is not None else "Last 7 full production days.", digits=1),
             tile("carbon", "Carbon intensity", carbon_now, "tCO\u2082/t", f"{PERIOD_LABELS['last_30d']}, {pp.get('grade') or ''} worksheet: CBAM embedded {fmt(pp.get('cbam_embedded_t_co2_per_t'))} + other upstream {fmt(pp.get('other_upstream_t_co2_per_t'))} + electricity {fmt(pp.get('indirect_t_co2_per_t'))}.", f"was {carbon_base:.3f}" if carbon_now is not None and carbon_base is not None else "", bool(carbon_now <= carbon_base) if carbon_now is not None and carbon_base is not None else None, digits=3),
-            tile("pf", "Power factor", pf, "", f"Energy-weighted PF, last 7 days. {s.cfg.tariff.name}: no charge until PF < {s.cfg.tariff.pf_penalty_below:.2f}." if s.cfg.tariff.pf_penalty_below else "Energy-weighted PF, last 7 days.", f"was {pf_base:.3f}" if pf is not None and pf_base is not None else "", bool(pf >= pf_base) if pf is not None and pf_base is not None else None, digits=3)]
+            tile("pf", "Power factor", pf, "", f"Energy-weighted PF (paired kW and kvar minutes), last 7 days. {s.cfg.tariff.name}: no charge until PF < {s.cfg.tariff.pf_penalty_below:.2f}." if s.cfg.tariff.pf_penalty_below else "Energy-weighted PF (paired kW and kvar minutes), last 7 days.", f"was {pf_base:.3f}" if pf is not None and pf_base is not None else "", bool(pf >= pf_base) if pf is not None and pf_base is not None else None, digits=3)]
         if recent_peak is not None and base_peak is not None:
             kpis[2].update(delta_label=f"{(base_peak - recent_peak) * 100:.1f} pp lower", delta_good=bool(recent_peak <= base_peak))
         load = readings(s, now, now.normalize()).resample("15min").mean()
@@ -903,7 +1165,16 @@ def overview(s, now, session=DEFAULT_SESSION):
         r = sched["result"]
         saving_day = r["saving_rs"] if sched["reference"]["feasible"] and r["saving_rs"] is not None and np.isfinite(r["saving_rs"]) else None
         pfa = pf_assumption(s.cfg)
-        return dict(now=now.isoformat(), date=str(now.date()), kpis=kpis, lead_heat=lead_heat(s, now, sec, baseline_sec),
+        sec_comparison = dict(
+            primary=dict(window="reporting", value=sec, baseline_value=baseline_sec, improvement_pct=improvement,
+                         days=int(len(rep_prod)), baseline_days=int(len(baseline))),
+            last_7d=dict(window="last_7_production_days", value=sec_last_7d, baseline_value=baseline_sec,
+                         improvement_pct=improvement_7d, days=int(len(recent)), baseline_days=int(len(baseline))),
+            provenance="simulated",
+        )
+        return dict(now=now.isoformat(), date=str(now.date()), kpis=kpis, sec_comparison=sec_comparison,
+            uncounted_days=mvdata.get("uncounted_days", []),
+            lead_heat=lead_heat(s, now, sec, baseline_sec),
             load=dict(resolution="15min", points=points(actual), plan=plan, bands=bands(now.date(), s.cfg), contract_demand_kw=pfa["contract_demand_kw"],
                       contract_demand_pf=pfa["power_factor"], contract_demand_basis=pfa["basis"], provenance="simulated", plan_provenance="modelled",
                       plan_source="Today's MILP plan (planning heat cycle) plus the last 7 days' mean non-furnace load"),
@@ -930,7 +1201,7 @@ def baseline_site_sec(s, now):
     M&V data gate, ratio of sums. The same basis as the Overview tile, so the bot's
     brief and the dashboard show one baseline."""
     d = daily_visible(s, now)
-    complete = d.loc[d.date < now.date()].reset_index(drop=True)
+    complete = _attach_unresolved(s, now, d.loc[d.date < now.date()])
     if not len(complete):
         return None
     usable_mask, _ = mv.coverage_gate(complete)
@@ -1280,6 +1551,9 @@ def impact(s, now=None):
                 paybacks=dict(all_in_months=summary["payback_months_all_capex"], savings_bundle_months=summary.get("payback_months_savings_bundle"),
                               conservative_all_in_months=s.tn["conservative"].get("payback_months_all_capex"),
                               basis=summary.get("payback_basis"), headline="all_in_months", provenance="modelled"),
+                payback_scenarios=annual.payback_scenarios(s.cfg, s.tn),
+                largest_measure=s.tn.get("largest_measure"),
+                furnace_physics=s.tn.get("furnace_physics"),
                 commercials=mvdata.get("commercials"),
                 bridge=s.bridge, cooling_after_run=s.cooling_sensitivity,
                 proposed_bands=dict(s.tn_proposed, bill_saved_rs=s.tn_proposed["summary"]["bill_saved_rs"],
@@ -1376,7 +1650,7 @@ def validation(s, now):
     return dict(real_data=s.uci, heat_detection={**detection_scores(h, truth), "provenance": "simulated"},
         detectives=dict(by_type={k: v for k, v in scores.items() if k != "overall"}, overall=scores["overall"]["rate"], overall_counts=scores["overall"], provenance="simulated"),
         scheduler={**s.scheduler_validation, "provenance": "modelled"},
-        twin_phase_statistics=s.phase_statistics, demo_heat=lead_heat(s, now),
+        twin_phase_statistics=mv_response(s, now)["phase_statistics"], demo_heat=lead_heat(s, now),
         sensitivity=schedule_sensitivity(s, compute=False),
         round1_reproduced=bool(round(s.round1["summary"]["bill_saved_rs"] / 1e5, 1) == 83.1 and round(s.round1["conservative"]["bill_saved_rs"] / 1e5, 1) == 62.9), tests=tests, assumptions=assumptions(s.cfg))
 

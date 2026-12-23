@@ -21,7 +21,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import pandas as pd
 
-from .i18n import CONSENT_WORDS, INTENTS, LANGUAGES, NAMES, TEMPLATES, month_year, short_date, tr
+from .i18n import CONSENT_WORDS, INTENTS, LANGUAGES, NAMES, TEMPLATES, day_month, month_year, short_date, tr
 from .limits import validate_message, validate_templates
 
 __all__ = ["BotData", "handle", "opted_in", "parse_heat", "render_daily_brief", "render_alert", "render_plan", "validate_message", "validate_templates"]
@@ -236,6 +236,23 @@ def _furnace_line(block: dict, lang: str) -> str | None:
     return tr("brief_furnace", lang, furnace=furnace, targets=targets)
 
 
+def _missing_weights_line(block: dict, lang: str) -> str | None:
+    """One short line asking for real missing heat weights only when a recent day lacks them."""
+    info = block.get("missing_weights")
+    if not isinstance(info, dict):
+        return None
+    try:
+        count = int(info.get("count") or 0)
+    except (TypeError, ValueError):
+        return None
+    if count <= 0:
+        return None
+    ts = _timestamp(info.get("date"))
+    when = day_month(ts.date(), lang) if ts is not None else str(info.get("short_date") or "—")
+    key = "brief_missing_weight_one" if count == 1 else "brief_missing_weights"
+    return tr(key, lang, count=count, date=when)
+
+
 def _brief(data: BotData, phone: str, lang: str) -> list[dict]:
     # The adapter steps back from yesterday to the last complete production day.
     yesterday = (_now(data).normalize() - pd.Timedelta(days=1)).date()
@@ -245,6 +262,8 @@ def _brief(data: BotData, phone: str, lang: str) -> list[dict]:
         lines.append(furnace)
     # The M&V value is the sum over the usable reporting days, so the brief names the day count.
     lines.append(tr("brief_body", lang, sec=_num(block.get("sec_kwh_per_t_good")), baseline=_num(block.get("baseline_sec")), wasted=rupees(block.get("wasted_rs")), verified=rupees(block.get("verified_saving_rs_month")), days=_num(block.get("verified_days"))))
+    if missing_line := _missing_weights_line(block, lang):
+        lines.append(missing_line)
     # Label current alerts so they are not read as the past day's metrics.
     return [_msg(_source("\n".join(lines), block, lang))] + _actions(data, phone, lang, block.get("top_actions") or [], labelled=False, header=tr("alerts_now", lang))
 

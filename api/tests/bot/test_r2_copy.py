@@ -366,3 +366,24 @@ def test_approval_uses_the_server_when_available(data, approved):
     else:
         assert tr("plan_stale", "en").split("\n")[0] in reply["text"]
         assert data.store().get_meta("bot.plan_approved.2026-11-04") is None
+
+
+@pytest.mark.parametrize("lang, count, expected", [
+    ("en", 1, "1 heat on 26 Nov has no weight. Record the real weight on 26 Nov (bot logs today only; preview in demo)."),
+    ("en", 2, "2 heats on 26 Nov have no weight. Record the real weights on 26 Nov (bot logs today only; preview in demo)."),
+    ("ta", 1, "26 நவம்பர் அன்று 1 ஹீட்டுக்கு எடை இல்லை. 26 நவம்பர் பதிவில் உண்மையான எடையை சேருங்கள் (பாட் இன்றையதை மட்டும்; டெமோ முன்னோட்டம்)."),
+    ("ta", 2, "26 நவம்பர் அன்று 2 ஹீட்களுக்கு எடை இல்லை. 26 நவம்பர் பதிவில் உண்மையான எடைகளை சேருங்கள் (பாட் இன்றையதை மட்டும்; டெமோ முன்னோட்டம்)."),
+])
+def test_brief_missing_weights_line_only_when_missing(data, lang, count, expected):
+    original = data.daily_brief
+    # Default brief without missing_weights must not mention missing weights.
+    base_text = send(data, "brief", lang=lang)[0]["text"]
+    assert "26 Nov" not in base_text and "26 நவம்பர்" not in base_text
+    # With missing_weights present, append the one short line without fake weights or demo promises.
+    data.daily_brief = lambda day=None: {
+        **original(day),
+        "missing_weights": {"date": "2026-11-26", "short_date": "26 Nov", "count": count},
+    }
+    text = send(data, "brief", lang=lang)[0]["text"]
+    assert expected in text
+    assert "1450" not in text and "and the day counts" not in text

@@ -1,8 +1,8 @@
-# Tamil Nadu tariff sheet: TNERC HT Tariff I (T.O. 6 of 2025), as used by UrjaLens
+# Tamil Nadu tariff sheet: TNERC HT Tariff I (T.O. 7 of 2026 / T.O. 6 of 2025), as used by UrjaLens
 
 One page for the code and the documents. The live preset in `urjalens/engine/urjalens/config.py` (returned by `GET /api/plant` → `tariff`) models the TNERC tariff for **High Tension Tariff I** (industries and factories). In the API its provenance is **assumption**, because it is configuration for a **simulated** plant, not a reading from a real bill.
 
-**Primary source for every "Sourced" row:** TNERC Tariff Order **T.O. No. 6 of 2025**, dated 30 Jun 2025, TNPDCL copy: [TO62025.pdf](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). Paragraph numbers are the order's own; they sit on printed pages 19–24.
+**Primary source for FY2026-27 HT Tariff I rates and provisions:** TNERC **Suo-motu Order No. 7 of 2026**, dated 07 Dec 2026 (effective from 01 Jul 2026), TNPDCL copy: [TO122026.pdf](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf) (pages 21–26). Prior order for FY2025-26 and open-access charges (§2.4.2): **T.O. No. 6 of 2025**, dated 30 Jun 2025, TNPDCL copy: [TO62025.pdf](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). Paragraph numbers are the orders' own.
 
 Status key: **Sourced** = matches the order (paragraph given). **Bill** = seen on a published TNPDCL HT bill. **Press** = reported, not ordered. **Not modelled** = real, outside the model.
 
@@ -10,23 +10,23 @@ Status key: **Sourced** = matches the order (paragraph given). **Bill** = seen o
 
 | # | Element | Value | Source | Status | In the model |
 |---|---|---|---|---|---|
-| 1 | Tariff category | **HT Tariff I**: industries, factories, IT services. The CSS table calls it "HT IA: HT-Industry" | Sourced: T.O. 6 of 2025 §3.1.2, §3.1.2.1, §2.4.2 | Sourced | `tariff.name` |
-| 2 | Billing unit | Energy charge in paise per **kWh** (not kVAh) | Sourced: §3.1.2 | Sourced | `tariff.billing_unit` |
-| 3 | Energy charge | **750 paise/kWh (₹7.50)**, FY2025-26 | Sourced: §3.1.2 | Sourced; FY2026-27 see row 17 | `tariff.energy_rs_per_unit` |
-| 4 | Demand charge | **₹608/kVA/month**, FY2025-26 | Sourced: §3.1.2 | Sourced; FY2026-27 see row 17 | `tariff.demand_rs_per_kva_month` |
-| 5 | Billable demand | Higher of the kVA recorded in the month and **90% of contracted demand** | Sourced: §3.1.1.7 | Sourced | `tariff.demand_floor_share` = 0.90 |
+| 1 | Tariff category | **HT Tariff I**: industries, factories, IT services. The CSS table calls it "HT IA: HT-Industry" | Sourced: T.O. 7 of 2026 §3.1.2, §3.1.2.1; T.O. 6 of 2025 §2.4.2 | Sourced | `tariff.name` (kept as `TNERC HT Tariff I (T.O. 6 of 2025)` for API stability) |
+| 2 | Billing unit | Energy charge in paise per **kWh** (not kVAh) | Sourced: T.O. 7 of 2026 §3.1.2 | Sourced | `tariff.billing_unit` |
+| 3 | Energy charge | **750 paise/kWh (₹7.50)**, FY2025-26 and FY2026-27 | Sourced: T.O. 7 of 2026 §3.1.2 (p. 26); T.O. 6 of 2025 §3.1.2 | Sourced | `tariff.energy_rs_per_unit` |
+| 4 | Demand charge | **₹608/kVA/month**, FY2025-26 and FY2026-27 | Sourced: T.O. 7 of 2026 §3.1.2 (p. 26); T.O. 6 of 2025 §3.1.2 | Sourced | `tariff.demand_rs_per_kva_month` |
+| 5 | Billable demand | Higher of the kVA recorded in the month and **90% of contracted demand** | Sourced: T.O. 7 of 2026 §3.1.1.7 (p. 24) | Sourced | `tariff.demand_floor_share` = 0.90 |
 | 6 | Floor for the simulated plant | 1,710 kVA (90% × 1,900 kVA) | Arithmetic on row 5 | Plant-specific | `tariff.demand_floor_kva` |
-| 7 | MD integration period | **15 minutes** | Sourced: §3.1.1.8 | Sourced | `tariff.md_interval_min` |
-| 8 | Peak hours | **+25% on energy charges, 06:00–10:00 and 18:00–22:00**, stated for FY2022-23 to FY2026-27 | Sourced: §3.1.1.9 | Sourced | `tariff.bands[band=peak]` ×1.25 |
-| 9 | Night rebate | **−5% on energy charges, 22:00–05:00** | Sourced: §3.1.1.10 | Sourced | `tariff.bands[band=night]` ×0.95 |
+| 7 | MD integration period | **15 minutes** | Sourced: T.O. 7 of 2026 §3.1.1.8 (p. 24) | Sourced | `tariff.md_interval_min` |
+| 8 | Peak hours | **+25% on energy charges, 06:00–10:00 and 18:00–22:00**, stated for FY2022-23 to FY2026-27 | Sourced: T.O. 7 of 2026 §3.1.1.9 (p. 24) | Sourced | `tariff.bands[band=peak]` ×1.25 |
+| 9 | Night rebate | **−5% on energy charges, 22:00–05:00** | Sourced: T.O. 7 of 2026 §3.1.1.10 (p. 24) | Sourced | `tariff.bands[band=night]` ×0.95 |
 | 10 | Normal hours | 05:00–06:00 and 10:00–18:00 at ×1.00 | Follows from §3.1.1.9–3.1.1.10 | Sourced | `tariff.bands[band=normal]` |
 | 11 | Solar-hour rebate | None in the HT general provisions | Sourced: §3.1.1 read in full (no such band) | Sourced | No band |
-| 12 | Low-PF compensation | Applies when the **average PF is below 0.90**, on the **whole deficit from 0.90**, per 0.01: **1%** of current consumption charges for 0.85 to below 0.90; **1.5%** for 0.75 to below 0.85; **2%** below 0.75. Examples: PF 0.88 → 2%; 0.85 → 5%; 0.84 → 9%; 0.80 → 15%; 0.74 → 32%. The jump at 0.85 (5% to 7.5%) is real. | Sourced: §3.1.1.6; a published HT bill shows the line "Compensation Charges for low PF" | Sourced | `tariff.pf_penalty_below` = 0.90 with the three tiers (implemented; VALIDATION §11). The model's base is the energy charge, interpreted as the "current consumption charges"; confirm on a bill which lines TNPDCL counts. |
-| 13 | PF incentive | None (the order gives only compensation charges) | Sourced: §3.1.1.6 | Sourced | None |
-| 14 | Harmonics | CEA connectivity standards (2019 amendment) mandate **IEEE 519-2014**; TNERC amended the TN Electricity Supply Code with harmonic limits, measurement methods, meter standards and measures for non-compliance, to be followed statutorily. TNPDCL HT bills carry a "Harmonics Compensation Charges" line. | Sourced: §3.1.1.2; Bill line 16 | Sourced; Bill | Not modelled. THD is measured at commissioning (M1) against IEEE 519 at the point of common coupling; APFC and filters are budgeted as compliance items. |
-| 15 | Green Energy Consumption certificate | On request, energy billed at **110% of the category tariff** (procedure of M.P. 11 of 2023). On the energy charge that is about +₹0.75/kWh, or about ₹1,100 per t CO₂ at 0.675 t/MWh (row 27). It counts for market-based Scope 2, not for CBAM on iron and steel. Confirm whether the 110% also applies to the demand charge. | Sourced: §3.1.1.12 | Sourced | Not modelled; an owner option on the Decarbonise page (engine package) |
-| 16 | Electricity tax | Levied **in addition** to the tariff under GoTN orders; the rate and the order reference are printed on the bill. A published Aug 2025 HT bill shows E-Tax at 5%. | Sourced: §3.1.1.14; Bill line 18 | Sourced | **Not modelled.** Bill totals and percentages exclude it. |
-| 17 | Annual revision (FY2026-27) | Next year's tariff = prevailing × (1 + CPI change, April on April), or +6%, whichever is lower, from 1 July. §3.1.2 applies it to both demand and energy charges from **1 Jul 2026**. GoTN announced **no increase in 2026** (The Hindu, 25 Jun 2026). | Sourced: §3.1.1.13, §3.1.2; Press | Sourced (rule); Press (no increase) | The model uses the FY2025-26 rates unchanged. **Confirm the billed rate on the plant's own bill.** |
+| 12 | Low-PF compensation | Applies when the **average PF is below 0.90**, on the **whole deficit from 0.90**, per 0.01: **1%** of current consumption charges for 0.85 to below 0.90; **1.5%** for 0.75 to below 0.85; **2%** below 0.75. Examples: PF 0.88 → 2%; 0.85 → 5%; 0.84 → 9%; 0.80 → 15%; 0.74 → 32%. The jump at 0.85 (5% to 7.5%) is real. | Sourced: T.O. 7 of 2026 §3.1.1.6 (p. 23); a published HT bill shows the line "Compensation Charges for low PF" | Sourced | `tariff.pf_penalty_below` = 0.90 with the three tiers (implemented; VALIDATION §11). The model's base is the energy charge, interpreted as the "current consumption charges"; confirm on a bill which lines TNPDCL counts. |
+| 13 | PF incentive | None (the order gives only compensation charges) | Sourced: T.O. 7 of 2026 §3.1.1.6 | Sourced | None |
+| 14 | Harmonics | CEA connectivity standards (2019 amendment) mandate **IEEE 519-2014**; TNERC amended the TN Electricity Supply Code with harmonic limits, measurement methods, meter standards and measures for non-compliance, to be followed statutorily. TNPDCL HT bills carry a "Harmonics Compensation Charges" line. | Sourced: T.O. 7 of 2026 §3.1.1.2 (pp. 21–22); Bill line 16 | Sourced; Bill | Not modelled. THD is measured at commissioning (M1) against IEEE 519 at the point of common coupling; APFC and filters are budgeted as compliance items. |
+| 15 | Green Energy Consumption certificate | On request, energy billed at **110% of the category tariff** (procedure of M.P. 11 of 2023). On the energy charge that is about +₹0.75/kWh, or about ₹1,100 per t CO₂ at 0.675 t/MWh (row 27). It counts for market-based Scope 2, not for CBAM on iron and steel. Confirm whether the 110% also applies to the demand charge. | Sourced: T.O. 7 of 2026 §3.1.1.12 (p. 24) | Sourced | Not modelled; an owner option on the Decarbonise page (engine package) |
+| 16 | Electricity tax | Levied **in addition** to the tariff under GoTN orders; the rate and the order reference are printed on the bill. A published Aug 2025 HT bill shows E-Tax at 5%. | Sourced: T.O. 7 of 2026 §3.1.1.13 (p. 25; was §3.1.1.14 in T.O. 6 of 2025); Bill line 18 | Sourced | **Not modelled.** Bill totals and percentages exclude it. |
+| 17 | Annual revision (FY2026-27) | T.O. 6 of 2025 §3.1.1.13 provided an inflation-linked revision from 1 Jul 2026. **T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026)** kept HT Tariff I at ₹608/kVA-month and 750 paise/kWh, following GoTN's no-increase announcement (The Hindu, 25 Jun 2026). | Sourced: T.O. 7 of 2026 pp. 1, 26; Press | Sourced | The model uses ₹7.50/kWh and ₹608/kVA-month. **Confirm the billed rate on the plant's own bill.** |
 | 18 | Excess-demand levy | The bill has a "Levy for exceeding con. demand" line. Its rate is not in the order pages read. | Bill line 14 | Bill; rate to confirm | Not priced as a rate; the MD finding prices a repeat spike as a risk, and the scheduler keeps each slot under the contract demand |
 | 19 | Other bill items | Low-PF surcharge detail, self-generation tax on DG units, LT charges for separately metered quarters (§3.1.1.4) | Bill; §3.1.1.4 | Bill | Not modelled; they do not change with the UrjaLens measures, but they change the bill total |
 | 20 | Wheeling / network charge (open access) | **HT ₹1.04/kWh** (FY2025-26) | Sourced: §2.4.2 | Sourced | Open-access screening (engine package) |
@@ -77,7 +77,7 @@ Figures in this table come from the frozen evidence pack (demo clock 28 Nov 2026
 - [ ] Check the ToD split printed on the bill (peak, normal, night kWh) against rows 8–10.
 - [ ] Check the low-PF compensation line against row 12, and which charges it is computed on.
 - [ ] Check the harmonics compensation line (row 14), the electricity-tax rate (row 16) and any excess-demand levy (row 18).
-- [ ] Record the tariff order cited on the bill. Check TNERC for any order after T.O. 6 of 2025 (and whether the proposed peak hours, row 25, have been ordered).
+- [ ] Record the tariff order cited on the bill. Check TNERC for any order after T.O. No. 7 of 2026 (and whether the proposed peak hours, row 25, have been ordered).
 - [ ] If contract-demand right-sizing is considered: 12 months of MD, the TN Supply Code procedure and notice period for reducing demand, and the excess-demand levy rate.
 - [ ] If green supply is considered: the green-certificate procedure (row 15), and for open access the current wheeling, CSS and additional surcharge (rows 20–22).
 - [ ] Update `config.py` if any row differs, re-run `scripts/validation_report.py`, and update the documents.
@@ -86,7 +86,8 @@ Figures in this table come from the frozen evidence pack (demo clock 28 Nov 2026
 
 Content paraphrased; no passage of more than 30 words is quoted. Full list with what each source confirms: [`SOURCES_R2.md`](SOURCES_R2.md).
 
-- TNERC, T.O. No. 6 of 2025, 30 Jun 2025 (§2.4.2, §3.1.1.2, §3.1.1.6–3.1.1.10, §3.1.1.12–3.1.1.14, §3.1.2): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf).
+- TNERC, Suo-motu T.O. No. 7 of 2026, 07 Dec 2026 (effective 01 Jul 2026; §2.4.1, §3.1.1.2, §3.1.1.6–3.1.1.10, §3.1.1.12–3.1.1.13, §3.1.2): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf).
+- TNERC, T.O. No. 6 of 2025, 30 Jun 2025 (§2.4.2 open-access charges, §3.1.1.2, §3.1.1.6–3.1.1.10, §3.1.1.12–3.1.1.14, §3.1.2): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf).
 - TNPDCL HT bill, Aug 2025 (lines 14 excess-demand levy, 15 low-PF compensation, 16 harmonics compensation, 18 electricity tax; peak and night consumption): [PRIST PDF](https://www.prist.ac.in/wp-content/uploads/2025/09/BillFor8-2025.pdf).
 - No TN tariff increase in 2026: [The Hindu, 25 Jun 2026](https://www.thehindu.com/news/cities/Coimbatore/tamil-nadu-industries-welcome-announcement-that-there-will-be-no-increase-of-electricity-tariff-in-2026/article71146632.ece).
 - Proposed peak hours 06–08 and 17–24: [The Hindu, 28 Nov 2026](https://www.thehindu.com/news/cities/Coimbatore/msmes-concerned-over-proposed-changes-to-peak-hours-for-electricity-consumption/article71755079.ece).

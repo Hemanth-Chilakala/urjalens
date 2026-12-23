@@ -174,9 +174,60 @@ class Schedule(Numeric):
     annual_saving_rs: float | None
 
 
+class MissingWeightHeat(Contract):
+    date: str
+    heat_id: str
+    heat_no: int | None
+    heat_no_source: Literal["heat_log", "detected_order"]
+    start: str
+    start_time: str
+    end: str
+    log_flag: Literal["missing_log", "implausible_tonnage"]
+    prompt_example: str
+
+
+class UncountedDay(Numeric):
+    date: str
+    day_label: str
+    short_date: str
+    phase: str | None
+    code: str
+    check: Literal["meter", "heat-data"]
+    reason: str
+    unresolved_minutes: int
+    missing_weight_count: int
+    heats_detected: int
+    heats_matched: int
+    can_count_with_weights: bool
+    missing_heats: list[MissingWeightHeat]
+    prompt: str | None
+
+
+class PaybackScenarioCase(Numeric):
+    key: Literal["full_adoption", "half_gross_saving", "without_furnace_sec_assumption"]
+    label: str
+    realisation_share: float | None
+    furnace_sec_after_kwh_per_t_liquid: float
+    gross_saving_rs_yr: float
+    saas_rs_yr: float
+    net_saving_after_saas_rs_yr: float
+    payback_months_all_in: float | None
+    payback_months_savings_bundle: float | None
+
+
+class PaybackScenarios(Numeric):
+    base_case_formula: str
+    saas_rs_per_month: float
+    saas_rs_per_year: float
+    capex_cases: dict[str, Any]
+    inputs: dict[str, Any]
+    cases: list[PaybackScenarioCase]
+
+
 class MV(Numeric):
     status: Literal["ok", "insufficient_data"]
     excluded_days: list[dict[str, Any]]
+    uncounted_days: list[UncountedDay] = Field(default_factory=list)
     model: Numeric | None
     baseline_period: dict[str, Any]
     reporting_period: dict[str, Any]
@@ -229,6 +280,9 @@ class Impact(Numeric):
     monte_carlo: Numeric
     tornado: list[dict[str, Any]]
     scale: Numeric
+    payback_scenarios: PaybackScenarios | None = None
+    largest_measure: dict[str, Any] | None = None
+    furnace_physics: dict[str, Any] | None = None
 
 
 class Product(Numeric):

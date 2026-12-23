@@ -1,15 +1,15 @@
 # UrjaLens validation report
 
-**November reference report.** All foundry operating data comes from the digital twin. Section 1 uses measured Korean steel-plant data. See the [December experiments](WORKBENCH.md), [additional public data](INDEPENDENT_EVIDENCE.md) and [current software tests](test_report.json) for the updated release.
+**Simulated Coimbatore iron foundry.** All foundry operating data comes from the digital twin; no plant has run UrjaLens. The only measured data is the public Korean steel-plant dataset in section 1.
 
 | Field | Value |
 | --- | --- |
 | Demo clock | 2026-11-28 20:05 IST (mode `frozen`, DEMO_AT `2026-11-28T20:05:00+05:30`) |
-| Data revision | `rc5ebbfe8bff09a4` |
+| Data revision | `re932171661bd3d5` |
 | App version | 0.2.0 |
-| Git commit | `5ef62a7` on `prototype-round` |
+| Git commit | `unknown` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-13092fc22cabff8681c33b0c` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-065bfcaef3cd90ddf84999b1` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -18,19 +18,19 @@ Provenance labels: **measured** (real meter data), **simulated** (digital twin),
 
 | Quantity | Value | Basis |
 | --- | --- | --- |
-| Avoided electricity on the twin | 34,913 kWh over 26 usable reporting days (9.1% of the adjusted baseline) | 90% regression-only range 29,987–39,839 kWh (±4,926 kWh, ±14.1%); simulated |
-| Value of that electricity | ₹2,89,476 over 26 usable days | each day's TN energy rate; no rupee band; simulated |
-| 30-day equivalent (run-rate) | ₹3,34,011 per 30 days; ₹40.6 lakh/yr | per usable day × 30; annualised × 365/30 |
-| Conservative sensitivity | ₹2,89,476 per month (-13%) | excluded days earn nothing |
-| Site specific energy | 1,396 kWh/t good (9.5% better) | Last 7 full production days (ratio of sums). Baseline-phase production days 1,542 kWh/t. |
+| Avoided electricity on the twin | 27,342 kWh over 21 usable reporting days (9.2% of the adjusted baseline) | 90% regression-only range 26,240–28,444 kWh (±1,102 kWh, ±4.0%); simulated |
+| Value of that electricity | ₹2,26,421 over 21 usable days | each day's TN energy rate; no rupee band; simulated |
+| 30-day equivalent (run-rate) | ₹3,23,459 per 30 days; ₹39.4 lakh/yr | per usable day × 30; annualised × 365/30 |
+| Conservative sensitivity | ₹2,26,421 per month (-30%) | excluded days earn nothing |
+| Site specific energy | 1,392 kWh/t good (7.9% better) | All 17 eligible reporting production days vs 35 baseline (1,512 kWh/t, ratio of sums). Last 7 full production days: 1,396 kWh/t (7.7% better). |
 | Lead heat | Heat 20261128-02: hold 36 min vs 7 min practice; 948 kWh, 660 kWh/t vs FG260 practice target 600; Rs 748 of holding excess on this heat, about Rs 8,031/month for the cause if it recurs. | In this scenario the twin injected a mould delay; the supervisor checks the cause. |
 | Next-day scheduler saving | ₹1,088/day | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.63 heat-equivalents of 922.5 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 | TN annual model | ₹44.7 lakh/yr (7.9% of the bill), 517,638 kWh, 349 t CO₂ | payback all-in 8.7 months (headline); Full kit + savings bundle 4.1 months |
 | Open actions (24 h) | ₹25,828/month: 4 opportunity root causes, 1 risk, 1 Rs 0 information item | risk ₹69,611 reported separately, never added |
-| Pro (twin run-rate) | payback 9.8 months all-in, 4.6 months on kit + savings bundle | conservative: 11.3 months / 5.3 months |
-| Zero (twin run-rate) | ₹15.0 lakh principal, ₹1,00,203/month, recovery 15.0 months | 20% shortfall: 18.7 months; conservative + 20% shortfall: 21.6 months |
+| Pro (twin run-rate) | payback 10.1 months all-in, 4.7 months on kit + savings bundle | conservative: 14.5 months / 6.8 months |
+| Zero (twin run-rate) | ₹15.0 lakh principal, ₹97,038/month, recovery 15.5 months | 20% shortfall: 19.3 months; conservative + 20% shortfall: 27.6 months |
 | Carbon worksheet, SG500-7 | 2.172 t CO₂/t good (CBAM embedded 1.017) | Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive) |
-| Tests | 1372/1372 passed in a recorded internal run (2026-11-29 12:46 UTC, commit 5ef62a7) | engine + API + bot suites |
+| Tests | 1572/1572 passed in a recorded internal run (2026-12-19 12:38 UTC, commit b289945) | engine + API + bot suites |
 
 ## 1. Real meter data: UCI steel plant (measured)
 
@@ -88,59 +88,72 @@ One card per root cause; each card's Rs/month is the latest occurrence's trailin
 
 ## 4. Savings estimated on the twin (simulated)
 
-Whole-facility daily regression in the style of IPMVP Option C. Baseline 2026-08-01 to 2026-09-29; reporting 2026-10-30 to 2026-11-27. Production-adjusted on the twin, with the same assumed yield.
+Whole-facility daily regression in the style of IPMVP Option C. Baseline 2026-08-01 to 2026-09-28; reporting 2026-10-30 to 2026-11-27. Production-adjusted on the twin, with the same assumed yield.
 
 | Item | Value |
 | --- | --- |
-| Model | kWh/day = 1,645 + 537.2 × liquid_t + 6,225.0 × production_day |
-| Baseline days n / effective n′ (lag-1 ρ, calendar-adjacent days) | 58 / 52.1 (ρ 0.054, 55 pairs) |
-| VIF of the selected drivers | liquid_t 32.0, production_day 32.0 (liquid tonnes and the production-day flag are structurally collinear: idle days have zero tonnes) |
-| R² / training CV(RMSE) / NMBE | 0.9946 / 2.88% / 0.00% |
-| Chronological holdout on the baseline | out-of-sample CV 2.93%, bias -0.46% (44 train / 14 test days) |
-| Usable reporting days | 26 |
-| Avoided electricity | 34,913 kWh (9.11% of the adjusted baseline) |
-| 90% regression-only band (kWh only) | ±4,926 kWh (±14.11%); range 29,987–39,839 kWh |
-| Data-quality exclusions | 8 days excluded by meter or heat-data checks (3 in reporting) — by phase baseline 2, adoption 3, reporting 3; by reason heat_log_gap 6, heat_energy_gap 2 |
+| Model | kWh/day = 1,645 + 645.7 × liquid_t + 4,144.4 × production_day |
+| Baseline days n / effective n′ (lag-1 ρ, calendar-adjacent days) | 44 / 45.4 (ρ -0.016, 32 pairs) |
+| VIF of the selected drivers | liquid_t 55.7, production_day 55.7 (liquid tonnes and the production-day flag are structurally collinear: idle days have zero tonnes) |
+| R² / training CV(RMSE) / NMBE | 0.9997 / 0.80% / 0.00% |
+| Chronological holdout on the baseline | out-of-sample CV 1.02%, bias 0.13% (33 train / 11 test days) |
+| Usable reporting days | 21 |
+| Avoided electricity | 27,342 kWh (9.19% of the adjusted baseline) |
+| 90% regression-only band (kWh only) | ±1,102 kWh (±4.03%); range 26,240–28,444 kWh |
+| Data-quality exclusions | 33 days excluded by meter or heat-data checks (8 in reporting) — by phase baseline 16, adoption 9, reporting 8; by reason heat_log_gap 31, meter_coverage 2 |
 
 **Money basis (R2-D6).** Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. Run-rate: that value per usable day x 30 (the 30-day equivalent); it is used for annualisation (x 365/30), the savings ladder and the Pro and Zero cash flows. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). The 90% band applies to avoided kWh only.
 
 | Quantity | ₹ | kWh | Definition |
 | --- | --- | --- | --- |
-| Measured | ₹2,89,476 | 34,913 | Rs 289,476 over 26 usable reporting days |
-| 30-day equivalent (run-rate) | ₹3,34,011 | 40,284 | Rs 289,476 / 26 usable days x 30 = Rs 334,011 |
-| Annualised | ₹40,63,798 | 490,127 | 30-day equivalent x 365/30 |
-| Conservative sensitivity, per month | ₹2,89,476 | — | Conservative sensitivity: excluded days earn nothing (the 26-day sum treated as a month) |
-| Conservative sensitivity, annualised | ₹35,21,958 | — | -13.3% against the run-rate |
+| Measured | ₹2,26,421 | 27,342 | Rs 226,421 over 21 usable reporting days |
+| 30-day equivalent (run-rate) | ₹3,23,459 | 39,060 | Rs 226,421 / 21 usable days x 30 = Rs 323,459 |
+| Annualised | ₹39,35,414 | 475,229 | 30-day equivalent x 365/30 |
+| Conservative sensitivity, per month | ₹2,26,421 | — | Conservative sensitivity: excluded days earn nothing (the 21-day sum treated as a month) |
+| Conservative sensitivity, annualised | ₹27,54,790 | — | -30.0% against the run-rate |
 
 The 90% band is on avoided kWh only (absolute, relative and range); rupees carry no relative band because daily rates vary. Zero invoices its share of the estimated saving on usable days only: days excluded by the meter or heat-data checks are not invoiced.
 
 **Twin phase statistics** (per production day; good tonnes at an assumed 65% yield, not measured):
 
-| Phase | Production days | Heats/day | Liquid t/day | Good t/day | Starts before 06:00 | Ends after 22:00 | Mean hold | Heats over 75 min |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| baseline | 51 | 11.92 | 17.28 | 11.23 | 50 | 33 | 16.3 min | 308 |
-| adoption | 26 | 11.96 | 17.36 | 11.28 | 12 | 0 | 12.1 min | 107 |
-| reporting | 26 | 12.04 | 17.43 | 11.33 | 0 | 0 | 7.8 min | 29 |
+| Phase | Calendar days | Eligible days | Idle (eligible) | Excluded | Eligible prod. days | Heats/day | Liquid t/day | Good t/day | Starts before 06:00 | Ends after 22:00 | Mean hold | Heats over 75 min |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline | 60 | 44 | 9 | 16 | 35 | 11.86 | 17.19 | 11.17 | 34 | 23 | 16.2 min | 211 |
+| adoption | 30 | 21 | 4 | 9 | 17 | 11.88 | 17.24 | 11.20 | 8 | 0 | 11.9 min | 64 |
+| reporting | 29 | 21 | 4 | 8 | 17 | 12.12 | 17.54 | 11.40 | 0 | 0 | 7.7 min | 20 |
 
 Production-adjusted on the twin, with the same assumed yield. Rule for the last column: power-on minutes + mean tap 6 min > nominal cycle 75 min.
+
+**Uncounted reporting days** (missing weights or unresolved incomer minutes):
+
+| Date | Reason | Unresolved min | Missing heats | Action |
+| --- | --- | --- | --- | --- |
+| 2026-11-26 | 37 unresolved incomer minutes after short-gap interpolation | 37 | — | 37 incomer minutes missing on 26 Nov; this day cannot be counted until a cumulative register reconciles it. |
+| 2026-11-12 | 1 of 13 heats has no accepted weight | 0 | 20261112-09 (15:30) | 1 heat on 12 Nov has no weight. Send H 9 SG 1450 and the day counts. |
+| 2026-11-10 | 1 of 12 heats has no accepted weight | 0 | 20261110-06 (12:28) | 1 heat on 10 Nov has no weight. Send H 6 SG 1450 and the day counts. |
+| 2026-11-09 | 2 of 12 heats have no accepted weight | 0 | 20261109-10 (17:33), 20261109-11 (18:18) | 2 heats on 9 Nov have no weight. Send H 10 SG 1450 and the day counts. |
+| 2026-11-06 | 1 of 12 heats has no accepted weight | 0 | 20261106-04 (09:53) | 1 heat on 6 Nov has no weight. Send H 4 SG 1450 and the day counts. |
+| 2026-11-03 | 2 of 12 heats have no accepted weight | 0 | 20261103-01 (06:08), 20261103-07 (13:35) | 2 heats on 3 Nov have no weight. Send H 1 SG 1450 and the day counts. |
+| 2026-11-02 | 1 of 13 heats has no accepted weight | 0 | 20261102-02 (07:13) | 1 heat on 2 Nov has no weight. Send H 2 SG 1450 and the day counts. |
+| 2026-10-31 | 1 of 11 heats has no accepted weight | 0 | 20261031-01 (06:01) | 1 heat on 31 Oct has no weight. Send H 1 SG 1450 and the day counts. |
 
 Sub-meter engineering estimates (per 30 days, not additive to the whole-facility estimate):
 
 | Channel | kWh / 30 days | ₹ / 30 days | Normalisation |
 | --- | --- | --- | --- |
-| furnace | 15,336 | ₹1,15,020 | (baseline 655.6 - reporting 620.5 furnace kWh/t liquid) x 437.5 t liquid per 30 days |
-| compressor | 12,518 | ₹93,882 | Mean kWh per day by day type, weighted by the reporting mix: production days 1,058 -> 675 kWh/day; non-production days 603 -> 0 kWh/day |
-| cooling | 11,390 | ₹85,423 | Mean kWh per day by day type, weighted by the reporting mix: production days 718 -> 400 kWh/day; non-production days 718 -> 0 kWh/day |
-| lighting | 2,189 | ₹16,416 | Mean kWh per day by day type, weighted by the reporting mix: production days 494 -> 439 kWh/day; non-production days 287 -> 120 kWh/day |
+| furnace | 12,570 | ₹94,274 | (baseline 643.3 - reporting 613.8 furnace kWh/t liquid) x 426.0 t liquid per 30 days |
+| compressor | 12,826 | ₹96,199 | Mean kWh per day by day type, weighted by the reporting mix: production days 1,062 -> 676 kWh/day; non-production days 605 -> 0 kWh/day |
+| cooling | 11,848 | ₹88,864 | Mean kWh per day by day type, weighted by the reporting mix: production days 720 -> 402 kWh/day; non-production days 720 -> 0 kWh/day |
+| lighting | 2,317 | ₹17,379 | Mean kWh per day by day type, weighted by the reporting mix: production days 496 -> 440 kWh/day; non-production days 288 -> 120 kWh/day |
 
 ### Reconciliation with the annual model (TN tariff, per 30 days)
 
 | Per 30 days | Annual model (base case) | Estimated on the twin |
 | --- | --- | --- |
-| Energy saved, all | 42,546 kWh | 40,284 kWh (95%) |
-| of which operational measures | 42,102 kWh | (96% of operational) |
+| Energy saved, all | 42,546 kWh | 39,060 kWh (92%) |
+| of which operational measures | 42,102 kWh | (93% of operational) |
 | of which cooling that moves with the heat plan | 444 kWh | included in the twin total |
-| Value of energy measures | ₹3,37,939 | ₹3,34,011 |
+| Value of energy measures | ₹3,37,939 | ₹3,23,459 |
 | ToD-aware heat scheduling | ₹29,755 | Not a kWh saving: Bill ToD split: peak-band share of kWh, before vs after (peak energy share tile). |
 | Power-factor (APFC) tuning | ₹0 | Not a kWh saving: Monthly bill: average PF against the tariff's 0.90 penalty threshold. |
 
@@ -156,12 +169,12 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 665 ms |
-| Plan id | `3e6c01e2eaf23165` (expires 2026-11-30T06:00:00+05:30) |
+| Solver status / time | optimal / 690 ms |
+| Plan id | `a8b0e8198448acd6` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
 | Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.63 heat-equivalents of 922.5 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
-**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.6 s):
+**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 9.4 s):
 
 | Case | Status | ₹/day | Peak kWh moved | Mould sets/h | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -256,6 +269,14 @@ Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):
 | All-in, conservative scenario | ₹32,00,000 | 12.8 months |
 | Zero plan principal (kit + savings bundle) | ₹15,00,000 | — |
 
+**Annual payback scenarios** (Assumed input (650 to 615 kWh/t liquid), not a measured effect of holding alerts or lid repair. Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.)
+
+| Scenario | Gross ₹/yr | Net after SaaS ₹/yr | All-in (₹32 lakh) | Kit + bundle (₹15 lakh) |
+| --- | --- | --- | --- | --- |
+| Full adoption (100% of modelled gross saving) | ₹44.74 lakh | ₹44.02 lakh | 8.7 months | 4.1 months |
+| Half realisation (50% of modelled gross saving) | ₹22.37 lakh | ₹21.65 lakh | 17.7 months | 8.3 months |
+| Without assumed furnace-SEC reduction (650 kWh/t unchanged) | ₹28.79 lakh | ₹28.07 lakh | 13.7 months | 6.4 months |
+
 The savings ladder (each rung answers a different question; they are not added):
 
 | Rung | ₹ / yr | Low | High | Basis |
@@ -263,7 +284,7 @@ The savings ladder (each rung answers a different question; they are not added):
 | Legacy Round-1 reproduction (illustrative kVAh tariff) | ₹83.10 lakh | ₹62.95 lakh | — | Legacy Round-1 annual model, kept for reproducibility: kVAh billing, solar 09-17 x0.90, peak 18-22 x1.20, Rs 600/kVA on recorded MD, 0.72 t/MWh. Low = conservative scenario. |
 | TN HT Tariff I, modelled | ₹44.74 lakh | ₹30.67 lakh | — | Same annual model on TNERC HT Tariff I (T.O. 6 of 2025): kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario. |
 | Monte Carlo P10-P90 (TN) | ₹38.47 lakh | ₹34.68 lakh | ₹42.38 lakh | 5,000 of 5,000 assumed draws on the TN annual model; P50 shown with P10 and P90. Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%. |
-| Estimated on twin, annualised (30-day equivalent x 365/30) | ₹40.64 lakh | ₹35.22 lakh | — | Whole-facility regression on 26 usable twin reporting days: Rs 289,476 over 26 usable reporting days; 30-day equivalent Rs 334,011 x 365/30. Low = excluded days earn nothing (26-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only. |
+| Estimated on twin, annualised (30-day equivalent x 365/30) | ₹39.35 lakh | ₹27.55 lakh | — | Whole-facility regression on 21 usable twin reporting days: Rs 226,421 over 21 usable reporting days; 30-day equivalent Rs 323,459 x 365/30. Low = excluded days earn nothing (21-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only. |
 
 Monte Carlo: 5,000 of 5,000 assumed draws; P10 / P50 / P90 ₹34.68 lakh / ₹38.47 lakh / ₹42.38 lakh; all-in payback P50 10.2 months; P(payback < 12 months) 97.9%. Independent triangular draws over the stated input ranges on the annual model; percentiles describe those assumptions, not a confidence interval. PF tuning, scheduling and switch-off/interlock are treated as adopted in every draw. Heat plans are solved on bucketed inputs (SEC 5 kWh/t, peak multiplier 0.05) and priced at each draw's exact values; payback is all-in (kit + savings bundle + compliance). Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%.
 
@@ -275,12 +296,12 @@ Owner pays the all-in capex (Rs 32.0 L headline; Rs 15.0 L on the Full kit + sav
 
 | Plan / case | Saving ₹/month | Payback or recovery | 36-month result |
 | --- | --- | --- | --- |
-| Pro, 30-day equivalent | ₹3,34,011 | 9.8 months all-in; 4.6 months kit + bundle | net after all-in capex ₹86.08 lakh |
-| Pro, conservative (excluded days earn nothing) | ₹2,89,476 | 11.3 months all-in; 5.3 months kit + bundle | net after all-in capex ₹70.05 lakh |
-| Zero, 30-day equivalent | ₹3,34,011 | financier recovers ₹15.0 lakh in 15.0 months | invoice ₹1,00,203/month; financier net ₹21.07 lakh; plant keeps ₹84.17 lakh |
-| Zero, conservative | ₹2,89,476 | 17.3 months | financier net ₹16.26 lakh |
-| Zero lender downside, 20% shortfall | ₹3,34,011 | 18.7 months | surplus ₹13.86 lakh; break-even shortfall 58% |
-| Zero lender downside, conservative + 20% shortfall | ₹2,89,476 | 21.6 months | surplus ₹10.01 lakh |
+| Pro, 30-day equivalent | ₹3,23,459 | 10.1 months all-in; 4.7 months kit + bundle | net after all-in capex ₹82.29 lakh |
+| Pro, conservative (excluded days earn nothing) | ₹2,26,421 | 14.5 months all-in; 6.8 months kit + bundle | net after all-in capex ₹47.35 lakh |
+| Zero, 30-day equivalent | ₹3,23,459 | financier recovers ₹15.0 lakh in 15.5 months | invoice ₹97,038/month; financier net ₹19.93 lakh; plant keeps ₹81.51 lakh |
+| Zero, conservative | ₹2,26,421 | 22.1 months | financier net ₹9.45 lakh |
+| Zero lender downside, 20% shortfall | ₹3,23,459 | 19.3 months | surplus ₹12.95 lakh; break-even shortfall 57% |
+| Zero lender downside, conservative + 20% shortfall | ₹2,26,421 | 27.6 months | surplus ₹4.56 lakh |
 
 Twin energy savings only; excludes finance cost, service fees beyond the SaaS, and bill-only measures (ToD, PF), which need agreed bill-based terms. All non-Schneider capex is a planning assumption, no quote. Zero funds the Full kit + savings bundle only. Undiscounted receipts before cost of funds, service, defaults and tax; all non-Schneider capex is a planning assumption, no quote.
 
@@ -314,12 +335,12 @@ Rooftop notes: No network charge on self-consumed rooftop solar (Madras HC struc
 
 ## 10. Carbon worksheets (simulated)
 
-Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `rc5ebbfe8bff09a4`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=rc5ebbfe8bff09a4`).
+Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `re932171661bd3d5`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=re932171661bd3d5`).
 
 | Product | CN | Heats | Good t | kWh / t good | CBAM embedded | Other upstream | Electricity | Total | Passport id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 122 | 114.8 | 1,430 | 1.017 | 0.190 | 0.965 | 2.172 | `e961c281d20c` |
-| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 183 | 172.2 | 1,385 | 0.335 | 0.127 | 0.935 | 1.396 | `96356569bdf6` |
+| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 122 | 114.8 | 1,430 | 1.017 | 0.190 | 0.965 | 2.172 | `ebeeadb658d3` |
+| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 183 | 172.2 | 1,385 | 0.335 | 0.127 | 0.935 | 1.396 | `d6fb3b16221f` |
 
 | Product | Charge mix (assumption) | Pig-iron lever | EU default (CN) | With 2026 mark-up | Default / worksheet |
 | --- | --- | --- | --- | --- | --- |
@@ -334,9 +355,9 @@ Unallocated auxiliary energy: 0 kWh; unmatched furnace energy 6,148 kWh (97.8% m
 
 ## 11. Tariff and the November bill (assumption, simulated)
 
-**TNERC HT Tariff I (T.O. 6 of 2025)** (In force: T.O. 6 of 2025 rates): kWh at ₹7.50; demand ₹608/kVA-month on max(15-minute MD, 90% of 1,900 kVA = 1,710 kVA). ToD: 00–05 ×0.95, 05–06 ×1.00, 06–10 ×1.25, 10–18 ×1.00, 18–22 ×1.25, 22–24 ×0.95. PF: Whole deficit below 0.90 charged at its band's rate: PF from 0.85 1.0% per 0.01; PF from 0.75 1.5% per 0.01; lower PF 2.0% per 0.01. Applied to the energy (consumption) charge; confirm on the plant bill.
+**TNERC HT Tariff I (T.O. 6 of 2025)** (In force: T.O. 7 of 2026 (same HT Tariff I rates as T.O. 6 of 2025)): kWh at ₹7.50; demand ₹608/kVA-month on max(15-minute MD, 90% of 1,900 kVA = 1,710 kVA). ToD: 00–05 ×0.95, 05–06 ×1.00, 06–10 ×1.25, 10–18 ×1.00, 18–22 ×1.25, 22–24 ×0.95. PF: Whole deficit below 0.90 charged at its band's rate: PF from 0.85 1.0% per 0.01; PF from 0.75 1.5% per 0.01; lower PF 2.0% per 0.01. Applied to the energy (consumption) charge; confirm on the plant bill.
 
-Source: TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled).. FY2026-27: para 3.1.2 provides an inflation-linked revision from 1 Jul 2026; GoTN announced no increase in 2026 (The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.
+Source: TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (supersedes TNERC T.O. No. 6 of 2025 (30 Jun 2025), https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf, keeping HT Tariff I rates and provisions unchanged for FY2026-27). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (T.O. 7 of 2026 para 3.1.1.13; T.O. 6 of 2025 para 3.1.1.14; not modelled).. FY2026-27: T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains Rs 7.50/kWh, Rs 608/kVA-month, the 06-10/18-22 peak and 22-05 night bands, and the 90% billable-demand floor (following GoTN's no-increase announcement, The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.
 
 November to the clock, from the bot's bill reply (same API data): *Bill so far · Nov 2026* (28 days); Energy: 3,77,546 kWh · ₹31,54,382; Peak kWh (+25%): 1,72,528; Night kWh (-5%): 1,876; Max demand: 1,824 kVA · billed on 1,824 kVA (floor 1,710 kVA); Demand charge: ₹11,09,291; PF: 0.98 · PF penalty: ₹0; *Total: ₹42,63,673*; Electricity tax: not included; Tariff: TNERC HT Tariff I (T.O. 6 of 2025); Demo · simulated data
 
@@ -346,11 +367,12 @@ One PF assumption for kW ↔ kVA: Contract demand 1,900 kVA x assumed PF 0.985 (
 
 | Suite | Passed | Total | Failed | Seconds |
 | --- | --- | --- | --- | --- |
-| engine | 242 | 242 | 0 | 49.3 |
-| api | 86 | 86 | 0 | 106.2 |
-| bot | 1044 | 1044 | 0 | 1.6 |
+| engine | 266 | 266 | 0 | 52.8 |
+| api | 1181 | 1181 | 0 | 126.9 |
+| gateway | 22 | 22 | 0 | 25.5 |
+| web | 103 | 103 | 0 | 1.2 |
 
-A recorded internal run at 2026-11-29 12:46 UTC on Python 3.12.3, commit `5ef62a7` (`python scripts/test_report.py`).
+A recorded internal run at 2026-12-19 12:38 UTC on Python 3.12.3, commit `b289945` with uncommitted changes (`python scripts/test_report.py`).
 
 ## 13. What this prototype does not prove
 
@@ -358,7 +380,7 @@ A recorded internal run at 2026-11-29 12:46 UTC on Python 3.12.3, commit `5ef62a
 - **Output and quality are assumed, not measured.** The twin draws its own job list; good tonnes use an assumed 65% casting yield. A pilot must log good tonnes, rejects and tap temperature.
 - **The twin is less noisy than a real plant**, so its M&V band is optimistic (compare section 1).
 - **Detective accuracy** is shown on injected events only; false alarms per clean shift are not yet scored.
-- **Tariff:** T.O. 6 of 2025 rates; the FY2026-27 billed rate must be confirmed on the plant's own bill. Electricity tax is not included.
+- **Tariff:** T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains the T.O. 6 of 2025 HT Tariff I rates; the billed rate must still be confirmed on the plant's own bill. Electricity tax is not included.
 - **Capex:** Schneider lines are MRP from the price list; every other line is a planning assumption with no quote.
 - **Carbon precursors** come from an assumed charge mix; CN classification needs a customs broker.
 - **WhatsApp copy** in Tamil, Hindi, Kannada and Telugu awaits native-speaker review (`docs/TRANSLATIONS.md`).

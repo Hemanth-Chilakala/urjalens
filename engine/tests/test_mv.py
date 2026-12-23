@@ -287,3 +287,105 @@ def test_chronological_holdout_and_gated_path():
         bad = df.loc[df.phase == "reporting"].copy()
         bad.iloc[0, bad.columns.get_loc("kwh")] = 0.0
         verify_savings(fit_baseline(df.loc[df.phase == "baseline"], try_extra=()), bad, 8)
+
+
+def test_full_weight_and_zero_unresolved_minutes_required():
+    from urjalens.mv import HEAT_LOG_MIN
+    assert HEAT_LOG_MIN == 1.0
+    df = _daily(20)
+    i = int(np.flatnonzero(df.production_day)[0])
+    # 9 of 10 heats weighed (old 90% threshold) must now fail unless reconciled.
+    df.loc[i, "heats"] = 10
+    df.loc[i, "heats_matched"] = 9
+    mask, excl = coverage_gate(df)
+    assert not mask[i]
+    entry = next(e for e in excl if e["date"] == str(df.at[i, "date"]))
+    assert entry["code"] == "heat_log_gap" and "1 of 10 heats has no accepted weight" == entry["reason"]
+    df_rec = df.copy()
+    df_rec["total_tapped_reconciled"] = False
+    df_rec.loc[i, "total_tapped_reconciled"] = True
+    mask_rec, _ = coverage_gate(df_rec)
+    assert mask_rec[i]
+
+    # Even 1 unresolved incomer minute (99.9% coverage) fails unless register-reconciled.
+    df2 = _daily(20)
+    df2["unresolved_incomer_min"] = 0
+    df2.loc[i, "unresolved_incomer_min"] = 1
+    mask2, excl2 = coverage_gate(df2)
+    assert not mask2[i] and excl2[0]["code"] == "meter_coverage"
+    df2_rec = df2.copy()
+    df2_rec["register_reconciled"] = False
+    df2_rec.loc[i, "register_reconciled"] = True
+    assert coverage_gate(df2_rec)[0][i]
+
+
+def test_losing_meter_hour_heat_weight_or_heat_never_raises_day_credit():
+    """Property-style test (A04 / A01): losing data never raises a reporting day's credited saving."""
+    from datetime import date
+    from urjalens import aggregate, config, heats as heat_mod, twin as twin_mod
+    from urjalens.mv import gated_savings
+
+    cfg = config.DEFAULT
+    end = date(2026, 11, 28)
+    ds = twin_mod.generate(cfg, end_date=end)
+    base_det = heat_mod.detect_heats(ds.readings.furnace, cfg.plant.furnace_power_kw)
+    base_matched = heat_mod.match_heat_log(base_det, ds.heat_log)
+    base_daily = aggregate.daily_summary(ds.readings, base_matched, ds.phases, cfg, heat_log=ds.heat_log)
+    base_res = gated_savings(base_daily, cutoff=end, holdout=False)
+    assert base_res["status"] == "ok"
+    credited = {r["date"]: r["saving"] for r in base_res["verified"]["series"]}
+    rep_prod_dates = sorted(
+        d for d in base_daily.loc[(base_daily.phase == "reporting") & base_daily.production_day & (base_daily.date < end), "date"]
+        if str(d) in credited
+    )
+    # After the GPG 50 THERMAL_LOSS update (22 -> 5.4 kWh/t), slightly shorter
+    # melt arrays shift the twin's 2% random missing-log draw: 12 reporting
+    # production days pass 100% weight coverage (was 17 at 22 -> 8 kWh/t).
+    assert len(rep_prod_dates) == 12
+
+    # 1. Exact A04 reproduction: remove 2026-11-27 07:00-07:59 IST incomer_kw only.
+    #    Also verify every single hour (00..23) of 2026-11-27 never credits or raises savings.
+    tz = cfg.plant.timezone
+    nov27 = date(2026, 11, 27)
+    before_nov27 = credited[str(nov27)]
+    for hour in range(24):
+        r = ds.readings.copy()
+        t0 = pd.Timestamp(nov27, tz=tz) + pd.Timedelta(hours=hour)
+        r.loc[(r.index >= t0) & (r.index < t0 + pd.Timedelta(hours=1)), "incomer_kw"] = np.nan
+        d = aggregate.daily_summary(r, base_matched, ds.phases, cfg, heat_log=ds.heat_log)
+        res = gated_savings(d, cutoff=end, holdout=False)
+        after_map = {row["date"]: row["saving"] for row in res["verified"].get("series", [])}
+        assert str(nov27) not in after_map
+        if hour == 7:
+            assert res["verified"]["avoided_kwh"] <= base_res["verified"]["avoided_kwh"]
+            assert before_nov27 > 0
+
+    # 2. For every eligible reporting production day: remove peak hour (07:00),
+    #    remove a heat weight, and remove a detected heat.
+    starts_local = pd.DatetimeIndex(base_matched.start).tz_convert(tz)
+    for day in rep_prod_dates:
+        # (a) Remove an hour of meter data (incomer_kw).
+        r = ds.readings.copy()
+        t0 = pd.Timestamp(day, tz=tz) + pd.Timedelta(hours=7)
+        r.loc[(r.index >= t0) & (r.index < t0 + pd.Timedelta(hours=1)), "incomer_kw"] = np.nan
+        d_meter = aggregate.daily_summary(r, base_matched, ds.phases, cfg, heat_log=ds.heat_log)
+        res_meter = gated_savings(d_meter, cutoff=end, holdout=False)
+        after_meter = {row["date"]: row["saving"] for row in res_meter["verified"].get("series", [])}
+        assert str(day) not in after_meter
+
+        # (b) Remove one heat weight on this day.
+        day_ix = base_matched.index[starts_local.date == day]
+        m_wt = base_matched.copy()
+        m_wt.loc[day_ix[0], "tonnes"] = np.nan
+        d_wt = aggregate.daily_summary(ds.readings, m_wt, ds.phases, cfg, heat_log=ds.heat_log)
+        res_wt = gated_savings(d_wt, cutoff=end, holdout=False)
+        after_wt = {row["date"]: row["saving"] for row in res_wt["verified"].get("series", [])}
+        assert str(day) not in after_wt
+
+        # (c) Remove one detected heat from heats on this day (furnace channel intact).
+        m_drop = base_matched.drop(index=day_ix[0])
+        d_drop = aggregate.daily_summary(ds.readings, m_drop, ds.phases, cfg, heat_log=ds.heat_log)
+        res_drop = gated_savings(d_drop, cutoff=end, holdout=False)
+        after_drop = {row["date"]: row["saving"] for row in res_drop["verified"].get("series", [])}
+        assert str(day) not in after_drop
+

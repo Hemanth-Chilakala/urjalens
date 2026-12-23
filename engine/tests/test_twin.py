@@ -46,8 +46,9 @@ def test_determinism_and_seed(twin):
 @pytest.mark.parametrize("phase,target,site,pf_bounds,peak_bounds", [
     # TN peaks 06-10 and 18-22 both fall inside the two-shift day.
     # Baseline ~48%, reporting ~42%: the plan avoids peaks only as far as 12 cycles allow.
-    ("baseline", 650, 1510, (0.94, 0.955), (0.44, 0.52)),
-    ("reporting", 615, 1357, (0.98, 1), (0.38, 0.46)),
+    # GPG 50 / Otto Junker holding (70-130 kW, mean 100) and empty-tap loss (5.4 -> 3.4 kWh/t).
+    ("baseline", 614.3, 1455, (0.94, 0.955), (0.44, 0.52)),
+    ("reporting", 603.5, 1345, (0.98, 1), (0.38, 0.46)),
 ])
 def test_calibration(twin, phase, target, site, pf_bounds, peak_bounds):
     dates = set(twin.phases.loc[twin.phases.phase == phase, "date"])
@@ -66,7 +67,8 @@ def test_calibration(twin, phase, target, site, pf_bounds, peak_bounds):
 def test_energy_and_operator_log(twin):
     observed = twin.readings.dropna()
     ratio = observed.incomer_kw / (observed.loc[:, CHANNELS].sum(axis=1) * (1 + twin.cfg.plant.unmetered_share))
-    assert ratio.between(.98, 1.02).all()  # independent bounded CT / incomer errors
+    # Independent uniform(0.99, 1.01) CT and incomer errors: exact ratio range is [0.99/1.01, 1.01/0.99].
+    assert ratio.between(0.99 / 1.01, 1.01 / 0.99).all()  # independent bounded CT / incomer errors
     truth = twin.truth_heats
     np.testing.assert_allclose(truth.kwh, truth.kwh_melt + truth.kwh_hold)
     assert truth.kwh.sum() == pytest.approx(twin.readings.furnace.sum() / 60, rel=.01)
@@ -159,7 +161,7 @@ def test_scripted_demo_events_survive_the_five_minute_plan():
     ds = generate(end_date=date(2026, 11, 28))
     h2 = demo_heat(ds)
     assert h2["heat_no"] == "20261128-02" and h2["hold_min"] == 36
-    assert 900 < h2["kwh"] < 1000 and 640 < h2["sec_kwh_per_t"] < 680 and h2["practice_target_kwh_per_t"] == 600
+    assert 900 < h2["kwh"] < 1000 and 610 < h2["sec_kwh_per_t"] < 660 and h2["practice_target_kwh_per_t"] == 600
     types = set(ds.events.type)
     assert {"long_holding", "compressor_slippage", "demand_spike", "cooling_overnight"} <= types
     spike = ds.events.loc[ds.events.type == "demand_spike"].iloc[0]

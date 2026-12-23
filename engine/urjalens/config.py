@@ -73,7 +73,12 @@ class PlantProfile:
 
 @dataclass(frozen=True)
 class Practices:
-    """Operating practices; baseline vs with-UrjaLens (Round-1 values)."""
+    """Operating practices; baseline vs with-UrjaLens.
+
+    Furnace liquid SEC is derived from the twin + GPG 50 physics
+    (``cycle.furnace_sec_physics``). ``round1_config`` pins the legacy Round-1
+    inputs (650 / 615 / 635 kWh/t liquid) for exact reproduction.
+    """
     furnace_sec_kwh_per_t: float         # liquid metal, incl. holding losses
     compressor_leak_share: float         # share of compressed air lost to leaks
     compressor_left_on_24h: bool
@@ -85,17 +90,17 @@ class Practices:
 
 
 BASELINE = Practices(
-    furnace_sec_kwh_per_t=650, compressor_leak_share=0.30, compressor_left_on_24h=True,
+    furnace_sec_kwh_per_t=614.3, compressor_leak_share=0.30, compressor_left_on_24h=True,
     cooling_kw=30, cooling_runs_24h=True, cooling_after_run_h=0, night_lighting_kw=12,
     power_factor=0.95,
 )
 URJALENS = Practices(
-    furnace_sec_kwh_per_t=615, compressor_leak_share=0.10, compressor_left_on_24h=False,
+    furnace_sec_kwh_per_t=603.5, compressor_leak_share=0.10, compressor_left_on_24h=False,
     cooling_kw=24, cooling_runs_24h=False, cooling_after_run_h=2, night_lighting_kw=5,
     power_factor=0.985,
 )
 CONSERVATIVE = Practices(              # roughly half the operational gains realised
-    furnace_sec_kwh_per_t=635, compressor_leak_share=0.20, compressor_left_on_24h=False,
+    furnace_sec_kwh_per_t=608.9, compressor_leak_share=0.20, compressor_left_on_24h=False,
     cooling_kw=27, cooling_runs_24h=False, cooling_after_run_h=3, night_lighting_kw=8,
     power_factor=0.97,
 )
@@ -150,6 +155,8 @@ TN_HT_PROPOSED_BANDS = (
 TN_PF_TIERS = ((0.85, 0.010), (0.75, 0.015), (0.0, 0.020))
 TN_ORDER = "TNERC T.O. No. 6 of 2025 (30 Jun 2025)"
 TN_ORDER_URL = "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf"
+TN_ORDER_2026 = "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026)"
+TN_ORDER_2026_URL = "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf"
 
 
 @dataclass(frozen=True)
@@ -177,15 +184,17 @@ class Tariff:
     md_interval_min: int = 15                   # DISCOM maximum-demand integration
     # Para 3.1.1.12: Green Energy Consumption certificate at 110% of the category tariff.
     green_energy_premium_share: float = 0.10
-    status: str = "In force: T.O. 6 of 2025 rates"
-    source: str = (f"{TN_ORDER}, TNPDCL copy {TN_ORDER_URL}. HT Tariff I (para 3.1.2): energy 750 paise/kWh "
-                   "(Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted "
-                   "demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges "
-                   "06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below "
-                   "0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not "
-                   "modelled).")
-    note: str = ("FY2026-27: para 3.1.2 provides an inflation-linked revision from 1 Jul 2026; GoTN announced no "
-                 "increase in 2026 (The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. "
+    status: str = "In force: T.O. 7 of 2026 (same HT Tariff I rates as T.O. 6 of 2025)"
+    source: str = (f"{TN_ORDER_2026}, TNPDCL copy {TN_ORDER_2026_URL} (supersedes {TN_ORDER}, {TN_ORDER_URL}, "
+                   "keeping HT Tariff I rates and provisions unchanged for FY2026-27). HT Tariff I (para 3.1.2): "
+                   "energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, "
+                   "90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on "
+                   "energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation "
+                   "below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (T.O. 7 of 2026 para "
+                   "3.1.1.13; T.O. 6 of 2025 para 3.1.1.14; not modelled).")
+    note: str = ("FY2026-27: T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains Rs 7.50/kWh, Rs 608/kVA-month, "
+                 "the 06-10/18-22 peak and 22-05 night bands, and the 90% billable-demand floor (following GoTN's no-increase "
+                 "announcement, The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. "
                  "PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below "
                  "0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 "
                  "(PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.")
@@ -588,7 +597,7 @@ class Uncertainty:
     """Monte Carlo distributions: (low, mode, high) triangular unless noted."""
     draws: int = 5000
     seed: int = 7
-    furnace_sec_after: tuple[float, float, float] = (630, 615, 605)
+    furnace_sec_after: tuple[float, float, float] = (608.1, 603.5, 600.8)  # 70 kW no lid / 100 kW + 2 / 130 kW + 2
     leak_share_after: tuple[float, float, float] = (0.20, 0.10, 0.08)
     cooling_kw_after: tuple[float, float, float] = (28, 24, 22)
     power_factor_after: tuple[float, float, float] = (0.96, 0.985, 0.99)
@@ -622,7 +631,12 @@ class TwinConfig:
     cold_start_penalty: float = 0.08
     lid_open_penalty_range: tuple[float, float] = (0.02, 0.04)
     melt_kw_range: tuple[float, float] = (1120.0, 1200.0)
-    hold_kw_range: tuple[float, float] = (120.0, 220.0)
+    # Holding power (mean 100 kW), aligned with web/src/lab/thermal.ts:
+    # UK Good Practice Guide 50 (ETSU, revised Feb 2000) Fig. 11 (~50 kW lid-shut
+    # full 1.5 t bath) + Table 4 (+32 kW meter power lid-open, scaled from 6 t)
+    # + 20 kW standby = ~100 kW base; low 70 kW (lid shut + standby); high 130 kW
+    # (matches Otto Junker 15 t lid-open scaled by area: 129 kW meter input).
+    hold_kw_range: tuple[float, float] = (70.0, 130.0)
     hold_median_min_baseline: float = 14.0
     hold_median_min_after: float = 7.0
     hold_sigma: float = 0.55                    # lognormal shape
@@ -685,8 +699,12 @@ def proposed_bands_config(cfg: PlantConfig = DEFAULT) -> PlantConfig:
 
 
 def round1_config(cfg: PlantConfig = DEFAULT) -> PlantConfig:
-    """The Round-1 reproduction config: illustrative kVAh tariff and 0.72 t/MWh grid EF."""
-    return replace(cfg, tariff=ROUND1_TARIFF, commercials=ROUND1_COMMERCIALS,
+    """The Round-1 reproduction config: illustrative kVAh tariff, 0.72 t/MWh grid EF and Round-1 furnace SEC."""
+    return replace(cfg,
+                   baseline=replace(cfg.baseline, furnace_sec_kwh_per_t=650),
+                   urjalens=replace(cfg.urjalens, furnace_sec_kwh_per_t=615),
+                   conservative=replace(cfg.conservative, furnace_sec_kwh_per_t=635),
+                   tariff=ROUND1_TARIFF, commercials=ROUND1_COMMERCIALS,
                    scheduler=replace(cfg.scheduler, annual_plan="dp_hourly"),
                    carbon=replace(cfg.carbon, grid_ef_t_per_mwh=ROUND1_GRID_EF_T_PER_MWH,
                                   grid_ef_source="Round-1 value (CEA approx.)"))

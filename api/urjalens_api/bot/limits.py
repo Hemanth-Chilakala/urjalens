@@ -25,6 +25,7 @@ SAMPLE_PARAMS = {
     "tariff": "TN HT-I A (FY2025-26)",
     "furnace": "1,612", "targets": "FG 600, SG 625", "peak_kwh": "1,02,34,567", "night_kwh": "1,02,34,567",
     "peak_pct": "+25%", "night_pct": "-5%",
+    "count": "2", "date": "30 செப்டம்பர்", "example": "H 7 SG 1450",
 }
 
 

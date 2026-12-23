@@ -46,12 +46,37 @@ def production_calendar(dates, cfg: PlantConfig) -> np.ndarray:
                       & ~pd.Index(index.date).isin(holidays), dtype=bool)
 
 
+def unresolved_incomer_minutes(readings: pd.DataFrame, tz: str | None = None,
+                               column: str = "incomer_kw") -> dict:
+    """Count unresolved minutes per local calendar day after <=5 min internal interpolation.
+
+    Counts explicit NaNs (including edge NaNs and runs >5 min), non-finite or
+    negative values, and dropped timestamp rows against a full 1,440-minute day.
+    """
+    if readings.empty or column not in readings:
+        return {}
+    series = readings[column]
+    if tz is not None and isinstance(series.index, pd.DatetimeIndex) and series.index.tz is not None:
+        series = series.tz_convert(tz)
+    filled = interpolate_short_gaps(series)
+    values = filled.to_numpy(dtype=float)
+    valid = pd.Series(np.isfinite(values) & (values >= 0), index=filled.index)
+    counts = valid.resample("1D").sum()
+    return {ts.date(): int(max(0, 1440 - int(v))) for ts, v in counts.items()}
+
+
 def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFrame,
                   cfg: PlantConfig, *, heat_log: pd.DataFrame | None = None) -> pd.DataFrame:
     """Integrate available minutes, interpolating internal gaps <=5 min only.
 
-    Longer gaps are omitted without scaling; coverage is the original observed
-    incomer-minute share of a complete local day. Days below 90% remain present.
+    Longer gaps are omitted without scaling; ``coverage`` is the original observed
+    incomer-minute share of a complete local day. Days with unresolved incomer
+    minutes after short-gap interpolation are recorded in
+    ``attrs["unresolved_incomer_min"]`` and have NaN ``sec_kwh_per_t_good`` and
+    ``peak_share``. ``power_factor`` always sums kWh and kVAh over the exact same
+    paired valid minutes. ``sec_kwh_per_t_good`` is computed only on production
+    days with zero unresolved incomer minutes, all detected heats carrying an
+    accepted weight, and detected heats explaining the furnace energy threshold.
     Demand charges are excluded; blocks with missing data cannot establish MD.
 
     Production status comes from the plant calendar and the operator heat log
@@ -62,20 +87,29 @@ def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFr
     """
     if readings.empty:
         return pd.DataFrame(columns=DAILY_COLUMNS)
+    from .mv import HEAT_ENERGY_MIN
     coverage = readings.incomer_kw.notna().resample("1D").sum() / 1440
+    unres_map = unresolved_incomer_minutes(readings, tz=cfg.plant.timezone)
     readings = interpolate_short_gaps(readings)
     step = _step_hours(readings.index)
+    kw = readings.incomer_kw
+    kvar = readings.incomer_kvar
     kva = apparent_kva(readings)
     peak = band_mask(readings.index, cfg.tariff, "peak")
-    billed = readings.incomer_kw if cfg.tariff.billing_unit == "kWh" else kva
-    energy = pd.DataFrame({"kwh": readings.incomer_kw * step, "kvah": kva * step,
+    billed = kw if cfg.tariff.billing_unit == "kWh" else kva
+    energy = pd.DataFrame({"kwh": kw * step, "kvah": kva * step,
         "kwh_furnace": readings.furnace * step,
         "cost_rs": billed * step * rate_rs_per_unit(readings.index, cfg.tariff),
-        "peak_kwh": readings.incomer_kw * step * peak}).resample("1D").sum()
+        "peak_kwh": kw * step * peak}).resample("1D").sum(min_count=1)
+    # Power factor must divide kWh and kVAh over the exact same valid minutes.
+    paired = np.isfinite(kw.to_numpy(dtype=float)) & (kw.to_numpy(dtype=float) >= 0) & np.isfinite(kvar.to_numpy(dtype=float))
+    kwh_paired = (kw.where(paired) * step).resample("1D").sum(min_count=1)
+    kvah_paired = (kva.where(paired) * step).resample("1D").sum(min_count=1)
     blocks = kva.resample(f"{cfg.tariff.md_interval_min}min")
     energy["max_demand_kva"] = blocks.mean().where(blocks.count() == cfg.tariff.md_interval_min).resample("1D").max()
     energy["coverage"] = coverage
     energy["date"] = energy.index.date
+    unresolved = energy.date.map(lambda d: unres_map.get(d, 1440)).astype(int)
     h = heats.copy()
     if not h.empty:
         h["tonnes"] = h.tonnes.where(h.tonnes.between(.5, 3))
@@ -100,8 +134,21 @@ def daily_summary(readings: pd.DataFrame, heats: pd.DataFrame, phases: pd.DataFr
     energy["production_source"] = ["+".join(names[row]) if row.any() else "none" for row in sources]
     energy.loc[~energy.production_day, "liquid_t"] = 0.0
     energy["good_t"] = energy.liquid_t * cfg.plant.casting_yield
-    energy["power_factor"] = energy.kwh / energy.kvah.replace(0, np.nan)
+    energy["power_factor"] = kwh_paired / kvah_paired.replace(0, np.nan)
     energy["peak_share"] = energy.peak_kwh / energy.kwh.replace(0, np.nan)
-    energy["sec_kwh_per_t_good"] = energy.kwh / energy.good_t.replace(0, np.nan)
+    energy.loc[unresolved > 0, "peak_share"] = np.nan
+    furnace_share = energy.heat_kwh / energy.kwh_furnace.where(energy.kwh_furnace > 0)
+    sec_eligible = (
+        energy.production_day
+        & (unresolved == 0)
+        & np.isfinite(energy.kwh) & (energy.kwh > 0)
+        & (energy.heats > 0)
+        & (energy.heats_matched == energy.heats)
+        & np.isfinite(energy.good_t) & (energy.good_t > 0)
+        & (furnace_share >= HEAT_ENERGY_MIN)
+    )
+    energy["sec_kwh_per_t_good"] = (energy.kwh / energy.good_t.replace(0, np.nan)).where(sec_eligible)
     energy["phase"] = energy.date.map(phases.set_index("date").phase)
-    return energy.loc[:, DAILY_COLUMNS].reset_index(drop=True)
+    result = energy.loc[:, DAILY_COLUMNS].reset_index(drop=True)
+    result.attrs["unresolved_incomer_min"] = unres_map
+    return result

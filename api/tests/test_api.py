@@ -431,7 +431,7 @@ def test_schedule_plan_reference_and_cycle(client):
     assert plan["day"] == "2026-11-03" and plan["inputs"]["slot_minutes"] == 5
     cycle = plan["heat_cycle"]
     assert cycle["slots"] == 15 and cycle["minutes"] == 75 and cycle["profile_kw"][-1] == 0 and cycle["rounding"] == "up"
-    assert cycle["kwh_per_heat"] == pytest.approx(922.5)
+    assert cycle["kwh_per_heat"] == pytest.approx(905.25)
     assert plan["reference"]["feasible"] and plan["reference"]["violations"] == []
     assert plan["reference"]["method"] == "tariff-blind feasible plan nearest the usual start hours"
     assert plan["reference"]["configured_violations"]

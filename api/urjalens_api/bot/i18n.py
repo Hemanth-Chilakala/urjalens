@@ -41,6 +41,12 @@ def short_date(day: date, lang: str) -> str:
     return f"{WEEKDAYS[lang][day.weekday()]} {day.day} {MONTHS[lang][day.month - 1]}"
 
 
+def day_month(day: date, lang: str) -> str:
+    """'26 Nov', '26 நவம்பர்', '26 नवंबर'."""
+    lang = lang if lang in LANGUAGES else "en"
+    return f"{day.day} {MONTHS[lang][day.month - 1]}"
+
+
 def month_year(day: date, lang: str) -> str:
     lang = lang if lang in LANGUAGES else "en"
     return f"{MONTHS[lang][day.month - 1]} {day.year}"
@@ -79,6 +85,18 @@ _add("brief_body",
      "प्लांट: {sec} kWh/t अच्छी कास्टिंग · बेसलाइन: {baseline} kWh/t\nबर्बादी: {wasted}\nडेमो डेटा पर अनुमानित बचत (M&V), {days} उपयोगी दिन: {verified}",
      "ಪ್ಲಾಂಟ್: {sec} kWh/t ಉತ್ತಮ ಕಾಸ್ಟಿಂಗ್ · ಹಿಂದಿನ ಮಟ್ಟ: {baseline} kWh/t\nವ್ಯರ್ಥ: {wasted}\nಡೆಮೊ ಡೇಟಾದಲ್ಲಿ ಅಂದಾಜಿಸಿದ ಉಳಿತಾಯ (M&V), ಬಳಸಬಹುದಾದ {days} ದಿನ: {verified}",
      "ప్లాంట్: {sec} kWh/t మంచి కాస్టింగ్ · బేస్‌లైన్: {baseline} kWh/t\nవృథా: {wasted}\nడెమో డేటాపై అంచనా వేసిన ఆదా (M&V), ఉపయోగపడే {days} రోజులు: {verified}")
+_add("brief_missing_weight_one",
+     "{count} heat on {date} has no weight. Record the real weight on {date} (bot logs today only; preview in demo).",
+     "{date} அன்று {count} ஹீட்டுக்கு எடை இல்லை. {date} பதிவில் உண்மையான எடையை சேருங்கள் (பாட் இன்றையதை மட்டும்; டெமோ முன்னோட்டம்).",
+     "{date} की {count} हीट का वज़न नहीं है। {date} के लॉग में असली वज़न दर्ज करें (बॉट सिर्फ़ आज; डेमो प्रीव्यू).",
+     "{date} ರಂದು {count} ಹೀಟ್ ತೂಕ ಇಲ್ಲ. {date} ಲಾಗ್‌ನಲ್ಲಿ ನಿಜವಾದ ತೂಕ ದಾಖಲಿಸಿ (ಬಾಟ್ ಇಂದಿನದು ಮಾತ್ರ; ಡೆಮೊ ಮುನ್ನೋಟ).",
+     "{date} న {count} హీట్‌కు బరువు లేదు. {date} లాగ్‌లో అసలు బరువు నమోదు చేయండి (బాట్ ఈరోజే; డెమో ప్రివ్యూ).")
+_add("brief_missing_weights",
+     "{count} heats on {date} have no weight. Record the real weights on {date} (bot logs today only; preview in demo).",
+     "{date} அன்று {count} ஹீட்களுக்கு எடை இல்லை. {date} பதிவில் உண்மையான எடைகளை சேருங்கள் (பாட் இன்றையதை மட்டும்; டெமோ முன்னோட்டம்).",
+     "{date} की {count} हीट का वज़न नहीं है। {date} के लॉग में असली वज़न दर्ज करें (बॉट सिर्फ़ आज; डेमो प्रीव्यू).",
+     "{date} ರಂದು {count} ಹೀಟ್‌ಗಳಿಗೆ ತೂಕ ಇಲ್ಲ. {date} ಲಾಗ್‌ನಲ್ಲಿ ನಿಜವಾದ ತೂಕ ದಾಖಲಿಸಿ (ಬಾಟ್ ಇಂದಿನದು ಮಾತ್ರ; ಡೆಮೊ ಮುನ್ನೋಟ).",
+     "{date} న {count} హీట్‌లకు బరువు లేదు. {date} లాగ్‌లో అసలు బరువు నమోదు చేయండి (బాట్ ఈరోజే; డెమో ప్రివ్యూ).")
 _add("alerts_now", "*Alerts now*", "*இப்போதைய எச்சரிக்கைகள்*", "*अभी के अलर्ट*", "*ಈಗಿನ ಎಚ್ಚರಿಕೆಗಳು*", "*ఇప్పటి అలర్ట్‌లు*")
 _add("action_body", "*{n}. {finding}*\nPotential: {saving}/month", "*{n}. {finding}*\nசேமிக்கலாம்: {saving}/மாதம்", "*{n}. {finding}*\nसंभावित बचत: {saving}/महीना", "*{n}. {finding}*\nಉಳಿಸಬಹುದು: {saving}/ತಿಂಗಳು", "*{n}. {finding}*\nఆదా అవకాశం: {saving}/నెల")
 _add("risk_body", "*{n}. {finding}*\nDemand-charge risk if repeated: {saving}/month", "*{n}. {finding}*\nமீண்டும் நடந்தால் டிமாண்ட் கட்டண அபாயம்: {saving}/மாதம்", "*{n}. {finding}*\nदोबारा हुआ तो डिमांड चार्ज का जोखिम: {saving}/महीना", "*{n}. {finding}*\nಮತ್ತೆ ಆದರೆ ಡಿಮಾಂಡ್ ಶುಲ್ಕದ ಅಪಾಯ: {saving}/ತಿಂಗಳು", "*{n}. {finding}*\nమళ్లీ జరిగితే డిమాండ్ చార్జ్ ప్రమాదం: {saving}/నెల")
