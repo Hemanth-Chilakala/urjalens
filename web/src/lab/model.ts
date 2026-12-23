@@ -86,7 +86,7 @@ export const COMPRESSOR = {
 export const SOLAR = { kwp: 200, peakAcShare: 0.8, riseHour: 6.5, setHour: 18 } as const;
 
 export const TARIFF = {
-  name: "TNERC HT Tariff I (T.O. 6 of 2025)",
+  name: "TNERC HT Tariff I (T.O. 7 of 2026)",
   energyRsPerKwh: 7.5,
   peak: 1.25,
   normal: 1.0,

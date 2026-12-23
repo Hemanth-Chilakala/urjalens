@@ -1,3 +1,4 @@
+import { MIN_DAYS_TO_ANNUALISE } from "./csv.ts";
 import {
   bandDisplayLabel,
   billableDemandKva,
@@ -229,7 +230,7 @@ function buildReconciliation(
       bill.nightKwh,
       "kWh",
       "Enter night kWh printed on the bill to verify rebate band alignment.",
-      "Verify night window (22:00–05:00 in T.O. 6 of 2025) and midnight row labeling.",
+      "Verify night window (22:00–05:00 in T.O. 7 of 2026) and midnight row labeling.",
     ),
     makeLine(
       "normal_kwh",
@@ -303,7 +304,7 @@ function buildReconciliation(
       diff: null,
       diffPct: null,
       status: "missing",
-      hint: "GoTN electricity tax sits outside T.O. 6 of 2025 rates and is excluded from savings.",
+      hint: "GoTN electricity tax sits outside T.O. 7 of 2026 rates and is excluded from savings.",
     });
   }
   if (bill.totalBillRs != null && selectedMonth?.totalPreTaxRs != null) {
@@ -1309,7 +1310,7 @@ export function analyseEnergyXray(
     kind: "opportunity",
     summary: `${fmtNum(peakKwh)} of ${fmtNum(totalKwh)} kWh (${fmtNum(peakShare * 100, 1)}%) fell in peak hours, adding ${fmtRs(peakPremiumRs, false)} in peak surcharge over the loaded period.`,
     recommendation:
-      "Trial shifting movable melting/batch loads out of peak windows (06–10 and 18–22 on T.O. 6 of 2025) into normal hours where mould capacity allows.",
+      "Trial shifting movable melting/batch loads out of peak windows (06–10 and 18–22 on T.O. 7 of 2026) into normal hours where mould capacity allows.",
     rsImpact: peakPremiumRs,
     rsPeriod: "period",
     rsBasis: `${fmtNum(peakKwh)} kWh × ₹${fmtNum(tariff.energyRateRsPerUnit, 2)} × peak premium multiplier (total peak surcharge in loaded window)`,
@@ -1474,7 +1475,7 @@ export function analyseEnergyXray(
         : "No PF bill action needed on TN kWh tariff while monthly PF ≥ 0.90. Maintain APFC stages and verify THD for IEEE 519 compliance.",
       rsImpact: totalPfPenaltyRs ?? 0,
       rsPeriod: "period",
-      rsBasis: `T.O. 6 of 2025 §3.1.1.6 tiers below ${tariff.pfPenaltyBelow.toFixed(2)} on intervals with valid kWh and kVAh (${fmtNum(overallPfCoveragePct, 1)}% of period intervals)`,
+      rsBasis: `T.O. 7 of 2026 §3.1.1.6 tiers below ${tariff.pfPenaltyBelow.toFixed(2)} on intervals with valid kWh and kVAh (${fmtNum(overallPfCoveragePct, 1)}% of period intervals)`,
       kwhImpact: null,
       confidence: overallPfCoveragePct >= 99 ? "high" : "medium",
       provenance: dataProv,
@@ -1742,7 +1743,11 @@ export function analyseEnergyXray(
     reconciliation,
     reconciliationSummary,
     heatAnalysis,
-    findings,
+    // A few days cannot support a yearly figure, whatever the meter quality.
+    findings:
+      validation.daysSpanned < MIN_DAYS_TO_ANNUALISE
+        ? findings.map((f) => ({ ...f, confidence: "low" as const }))
+        : findings,
     metering,
     annualisationFactor,
     observedDays,

@@ -370,6 +370,11 @@ function SavingsBody({
         />
       </div>
       <p className="small money-scope">{uiText(m.scope)}</p>
+      <p className="small">
+        Why Overview shows different figures: it compares electricity per tonne before and after. This page compares each
+        day with what the same tonnes should have used. The yearly figure here stretches {num(m.days)} days over a year;
+        Overview and Impact use the full-year model.
+      </p>
       <div className="metric-grid three section-gap">
         <Metric
           label="Electricity saved"

@@ -25,8 +25,11 @@ export const HEAT_LOG_TEMPLATE_CSV = [
   "2026-11-04,12,18.0,SG iron batch",
 ].join("\n");
 
+/** With fewer days than one working week, a yearly figure is mostly guesswork. */
+export const MIN_DAYS_TO_ANNUALISE = 7;
+
 /** Split one RFC-4180 style CSV line cleanly. */
-function splitCsvLine(line: string): string[] {
+function splitCsvLine(line: string, delimiter = ","): string[] {
   const out: string[] = [];
   let cur = "";
   let inQuotes = false;
@@ -39,7 +42,7 @@ function splitCsvLine(line: string): string[] {
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (ch === "," && !inQuotes) {
+    } else if (ch === delimiter && !inQuotes) {
       out.push(cur.trim());
       cur = "";
     } else {
@@ -48,6 +51,20 @@ function splitCsvLine(line: string): string[] {
   }
   out.push(cur.trim());
   return out;
+}
+
+/** Meter software and European Excel often save "CSV" with semicolons or tabs. */
+function detectDelimiter(header: string): string {
+  let best = ",";
+  let columns = splitCsvLine(header).length;
+  for (const d of [";", "\t"]) {
+    const n = splitCsvLine(header, d).length;
+    if (n > columns) {
+      best = d;
+      columns = n;
+    }
+  }
+  return best;
 }
 
 function normalizeHeader(h: string): string {
@@ -59,9 +76,13 @@ function normalizeHeader(h: string): string {
     .replace(/^_+|_+$/g, "");
 }
 
-function parseNumber(raw: string | undefined): number | null {
+function parseNumber(raw: string | undefined, decimalComma = false): number | null {
   if (raw == null) return null;
-  const cleaned = raw.replace(/,/g, "").trim();
+  const cleaned = (
+    decimalComma && raw.includes(",")
+      ? raw.replace(/\./g, "").replace(",", ".")
+      : raw.replace(/,/g, "")
+  ).trim();
   if (!cleaned) return null;
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : null;
@@ -253,7 +274,8 @@ export function parseLoadSurveyCsv(
     );
   }
 
-  const headers = splitCsvLine(lines[0]).map(normalizeHeader);
+  const delimiter = detectDelimiter(lines[0]);
+  const headers = splitCsvLine(lines[0], delimiter).map(normalizeHeader);
   const tsIdx = findColumn(headers, [
     "timestamp",
     "ts",
@@ -324,12 +346,27 @@ export function parseLoadSurveyCsv(
   const rawRows: RawParsedRow[] = [];
   let prevRawMs: number | null = null;
   let outOfOrderCount = 0;
+  let monthFirstRows = 0;
+  let dayFirstRows = 0;
+
+  // "200,5" beside semicolons or tabs means 200.5. Read as a thousands
+  // separator it would give 2005, so look for a comma that cannot group digits.
+  const decimalComma =
+    delimiter !== "," &&
+    lines.slice(1).some((l) =>
+      splitCsvLine(l, delimiter).some(
+        (c) => /^-?[\d.]+,(\d{1,2}|\d{4,})$/.test(c) || /^-?0,\d+$/.test(c),
+      ),
+    );
 
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i];
-    const cols = splitCsvLine(line);
+    const cols = splitCsvLine(line, delimiter);
     const tsRaw = cols[tsIdx];
     const parsedTs = parseLocalTimestamp(tsRaw ?? "");
+    const slashed = tsRaw?.match(/^(\d{1,2})[/-](\d{1,2})[/-]\d{4}\b/);
+    if (slashed && Number(slashed[2]) > 12) monthFirstRows++;
+    if (slashed && Number(slashed[1]) > 12) dayFirstRows++;
     if (!parsedTs) {
       issues.push({
         row: i + 1,
@@ -338,13 +375,13 @@ export function parseLoadSurveyCsv(
       });
       continue;
     }
-    const kwh = kwhIdx !== -1 ? parseNumber(cols[kwhIdx]) : null;
-    const kw = kwIdx !== -1 ? parseNumber(cols[kwIdx]) : null;
-    const kvah = kvahIdx !== -1 ? parseNumber(cols[kvahIdx]) : null;
-    const kva = kvaIdx !== -1 ? parseNumber(cols[kvaIdx]) : null;
-    const kvarhLag = lagIdx !== -1 ? parseNumber(cols[lagIdx]) : null;
-    const kvarhLead = leadIdx !== -1 ? parseNumber(cols[leadIdx]) : null;
-    const pfRaw = pfIdx !== -1 ? parseNumber(cols[pfIdx]) : null;
+    const kwh = kwhIdx !== -1 ? parseNumber(cols[kwhIdx], decimalComma) : null;
+    const kw = kwIdx !== -1 ? parseNumber(cols[kwIdx], decimalComma) : null;
+    const kvah = kvahIdx !== -1 ? parseNumber(cols[kvahIdx], decimalComma) : null;
+    const kva = kvaIdx !== -1 ? parseNumber(cols[kvaIdx], decimalComma) : null;
+    const kvarhLag = lagIdx !== -1 ? parseNumber(cols[lagIdx], decimalComma) : null;
+    const kvarhLead = leadIdx !== -1 ? parseNumber(cols[leadIdx], decimalComma) : null;
+    const pfRaw = pfIdx !== -1 ? parseNumber(cols[pfIdx], decimalComma) : null;
     const pf =
       pfRaw == null
         ? null
@@ -397,6 +434,13 @@ export function parseLoadSurveyCsv(
       kvarhLead,
       pf,
     });
+  }
+
+  // Reading 10/01 as 10 January would load the wrong days without a word.
+  if (dayFirstRows === 0 && monthFirstRows > lines.length * 0.05) {
+    throw new Error(
+      "The dates look like month/day/year. Use day/month/year (13/10/2026 06:15) or 2026-10-13 06:15.",
+    );
   }
 
   if (rawRows.length < 2) {
@@ -575,6 +619,34 @@ export function parseLoadSurveyCsv(
         ? "kvarh_net"
         : "none";
 
+  const skippedCount = Math.max(0, issues.length - duplicateCount);
+  const count = (n: number) => n.toLocaleString("en-IN");
+  if (skippedCount > 0) {
+    warnings.push(
+      `${count(skippedCount)} of ${count(lines.length - 1)} rows skipped because a value was missing, negative or unreadable. The first few are listed below.`,
+    );
+  }
+  if (decimalComma) {
+    warnings.push("Commas in the numbers were read as decimal points (200,5 is 200.5).");
+  }
+  if (uniqueDays < MIN_DAYS_TO_ANNUALISE) {
+    warnings.push(
+      `Only ${uniqueDays} day(s) of data. Yearly figures stretch these days over a full year, so do not rely on them. Load at least a week, or better a month.`,
+    );
+  }
+  // Block times are IST wall clock held as UTC, so compare with "now" in IST.
+  if (provenance === "measured" && endMs > Date.now() + 5.5 * 3600000 + 86400000) {
+    warnings.push(
+      `The last reading is dated ${blocks[blocks.length - 1].day}, which is in the future. Check the meter clock or the date column.`,
+    );
+  }
+  const maxKw = blocks.reduce((m, b) => Math.max(m, b.kw), 0);
+  if (contractDemandKva > 0 && maxKw > contractDemandKva * 10) {
+    warnings.push(
+      `Load reaches ${count(Math.round(maxKw))} kW, more than ten times the contract demand of ${count(contractDemandKva)} kVA. Check the units (Wh or kWh) and the contract demand.`,
+    );
+  }
+
   if (hasIgnoredMdKva) {
     warnings.push(
       "Column 'md_kva' was ignored for apparent-energy/PF calculation because maximum-demand registers do not equal interval average kVA; supply kvah, kvarh_lag, or pf instead.",
@@ -655,7 +727,7 @@ export function parseLoadSurveyCsv(
       coveragePct,
       duplicateCount,
       outOfOrderCount,
-      skippedCount: Math.max(0, issues.length - duplicateCount),
+      skippedCount,
       kvahAnomalyCount,
       zeroBlocksCount,
       exceedCdCount,
@@ -681,7 +753,8 @@ export function parseHeatLogCsv(text: string): HeatLogDay[] {
   if (lines.length < 2) {
     throw new Error("Heat log CSV needs a header row and at least 1 daily row.");
   }
-  const headers = splitCsvLine(lines[0]).map(normalizeHeader);
+  const delimiter = detectDelimiter(lines[0]);
+  const headers = splitCsvLine(lines[0], delimiter).map(normalizeHeader);
   const dayIdx = findColumn(headers, ["date", "day", "iso_date"]);
   const heatsIdx = findColumn(headers, ["heats", "heat_count", "num_heats"]);
   const tonnesIdx = findColumn(headers, [
@@ -701,7 +774,7 @@ export function parseHeatLogCsv(text: string): HeatLogDay[] {
 
   const out: HeatLogDay[] = [];
   for (let i = 1; i < lines.length; i++) {
-    const cols = splitCsvLine(lines[i]);
+    const cols = splitCsvLine(lines[i], delimiter);
     const rawDay = cols[dayIdx] ?? "";
     let isoDay = rawDay.slice(0, 10);
     const dmy = rawDay.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);

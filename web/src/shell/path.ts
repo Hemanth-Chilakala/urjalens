@@ -6,6 +6,8 @@ export interface Stop {
   look: string;
   /** Outlined when present; the path still works if a page changes. */
   target: string;
+  /** A fold to open first, when the stop asks for something inside it. */
+  unfold?: string;
 }
 export const stops: Stop[] = [
   {
@@ -21,6 +23,7 @@ export const stops: Stop[] = [
     title: "Plan the next day around the peak",
     look: "Move the Heats slider. The plan re-solves within mould stock, furnace time and contract demand, and shows the rupee arithmetic.",
     target: "#schedule-controls",
+    unfold: "#schedule-controls details",
   },
   {
     route: "/savings",

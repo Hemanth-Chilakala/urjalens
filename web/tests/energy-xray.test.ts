@@ -32,7 +32,7 @@ import {
 } from "../src/xray/tariff.ts";
 import type { OverlapRule, RetrofitMeasure } from "../src/xray/types.ts";
 
-describe("Tariff engine (TNERC HT Tariff I, T.O. 6 of 2025)", () => {
+describe("Tariff engine (TNERC HT Tariff I, T.O. 7 of 2026)", () => {
   it("classifies live ToD bands accurately including midnight wrap", () => {
     assert.equal(classifyBand(0, TN_HT_2025_26).band, "night");
     assert.equal(classifyBand(4.75, TN_HT_2025_26).band, "night");
@@ -56,7 +56,7 @@ describe("Tariff engine (TNERC HT Tariff I, T.O. 6 of 2025)", () => {
     assert.ok(TN_HT_PROPOSED.warning?.includes("not a current TNERC"));
   });
 
-  it("matches T.O. 6 of 2025 §3.1.1.6 low-PF compensation tiers exactly", () => {
+  it("matches T.O. 7 of 2026 §3.1.1.6 low-PF compensation tiers exactly", () => {
     assert.equal(pfPenaltyShare(0.98, TN_HT_2025_26), 0);
     assert.equal(pfPenaltyShare(0.9, TN_HT_2025_26), 0);
     assert.ok(Math.abs(pfPenaltyShare(0.88, TN_HT_2025_26) - 0.02) < 1e-9);
@@ -132,6 +132,65 @@ describe("CSV parsing, validation, and gap detection", () => {
     assert.equal(parsed.validation.intervalMin, 30);
     assert.equal(parsed.blocks[0].kw, 100);
     assert.ok(parsed.validation.warnings.some((w) => w.includes("30-minute")));
+  });
+
+  // 15-minute blocks from 1 Oct 2026, with any separator, date style and value.
+  const survey = (
+    n: number,
+    {
+      sep = ",",
+      kwh = "200",
+      stamp = (iso: string) => iso.slice(0, 16).replace("T", " "),
+      from = Date.UTC(2026, 9, 1),
+    } = {},
+  ) =>
+    [
+      ["timestamp", "kwh", "kvah"].join(sep),
+      ...Array.from({ length: n }, (_, i) =>
+        [stamp(new Date(from + i * 900000).toISOString()), kwh, kwh].join(sep),
+      ),
+    ].join("\n");
+  const warned = (csv: string, re: RegExp) =>
+    parseLoadSurveyCsv(csv, { contractDemandKva: 1900 }).validation.warnings.some((w) =>
+      re.test(w),
+    );
+
+  it("reads semicolon and tab files, with decimal commas", () => {
+    for (const sep of [";", "\t"]) {
+      const plain = parseLoadSurveyCsv(survey(960, { sep }));
+      assert.equal(plain.blocks.length, 960);
+      assert.equal(plain.blocks[0].kwh, 200);
+      const comma = parseLoadSurveyCsv(survey(960, { sep, kwh: "1.200,5" }));
+      assert.equal(comma.blocks[0].kwh, 1200.5);
+    }
+    // Digit grouping still means thousands.
+    assert.equal(parseLoadSurveyCsv(survey(960, { sep: ";", kwh: "1,200.5" })).blocks[0].kwh, 1200.5);
+    assert.equal(parseLoadSurveyCsv(survey(960, { kwh: '"1,200.5"' })).blocks[0].kwh, 1200.5);
+    assert.equal(
+      parseHeatLogCsv("date;heats;liquid_tonnes\n2026-11-02;12;18.0")[0].liquidTonnes,
+      18,
+    );
+  });
+
+  it("refuses month-first dates instead of loading the wrong days", () => {
+    const us = (iso: string) =>
+      `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)} ${iso.slice(11, 16)}`;
+    const indian = (iso: string) =>
+      `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)} ${iso.slice(11, 16)}`;
+    assert.throws(() => parseLoadSurveyCsv(survey(2880, { stamp: us })), /month\/day\/year/);
+    assert.equal(parseLoadSurveyCsv(survey(2880, { stamp: indian })).blocks.length, 2880);
+  });
+
+  it("warns about short, future, oversized and part-skipped files", () => {
+    const month = survey(2880);
+    assert.deepEqual(
+      parseLoadSurveyCsv(month, { contractDemandKva: 1900 }).validation.warnings,
+      [],
+    );
+    assert.ok(warned(survey(8), /Only 1 day/));
+    assert.ok(warned(survey(960, { from: Date.now() + 90 * 86400000 - (Date.now() % 900000) }), /in the future/));
+    assert.ok(warned(survey(960, { kwh: "1e9" }), /ten times the contract demand/));
+    assert.ok(warned(month + "\n2026-11-02 00:00,-5,5", /1 of 2,881 rows skipped/));
   });
 
   it("handles end-labelled meter export timestamps correctly", () => {
