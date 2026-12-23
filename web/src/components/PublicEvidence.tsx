@@ -137,19 +137,19 @@ export default function PublicEvidence({
           <div>
             <h3>Furnace electricity per tonne of liquid metal</h3>
             <p>
-              A field audit at Ammarun Foundries in Coimbatore estimated <strong>695.8 kWh/t</strong> for a 1,500 kg
-              crucible on a 1,000 kW supply.
+              A 2018 report for the Bureau of Energy Efficiency (BEE) on Ammarun Foundries in Coimbatore estimated{" "}
+              <strong>695.8 kWh/t</strong> for a 1,500 kg crucible on a 1,000 kW supply.
             </p>
             {heat?.sec_kwh_per_t != null && (
               <p>
                 Our <Link to="/heats">simulated heat {heat.heat_id}</Link> used{" "}
                 <strong>{n(heat.sec_kwh_per_t, 1)} kWh/t</strong>. The 1,200 kW supply, operating conditions and
-                observation period differ. A single heat cannot establish a saving against that audit.
+                observation period differ. A single heat cannot establish a saving against that report.
               </p>
             )}
             <p>
-              <a href="https://sidhiee.beeindia.gov.in/images/DigitalLibrary/637876946453666768.pdf#page=20">
-                BEE audit, section 3.1.2
+              <a href="https://web.archive.org/web/20220804224609/http://sidhiee.beeindia.gov.in/images/DigitalLibrary/637876946453666768.pdf">
+                BEE project report, section 3.1.2, page 20 (archived copy)
               </a>
             </p>
           </div>
@@ -172,9 +172,8 @@ export default function PublicEvidence({
               </p>
             )}
             <p>
-              <a href="https://sidhiee.beeindia.gov.in/images/DigitalLibrary/638895821125185325.pdf#page=80">
-                BEE cluster mapping, table 4.2.6.4
-              </a>
+              Source: BEE cluster mapping, table 4.2.6.4. BEE has taken its document library offline, so there is no
+              link to open.
             </p>
           </div>
           <div>
