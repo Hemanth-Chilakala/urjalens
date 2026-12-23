@@ -50,7 +50,7 @@ Files named `api/…` are in [docs/evidence/api](../evidence/api/).
 |---|---|---|---|
 | Longest wait on 28 November, heat 2 | 36 minutes against a normal 7 | Simulated | [api/heat_detail_lead.json](../evidence/api/heat_detail_lead.json) |
 | Electricity in that heat | 924 kWh, or 625 kWh per tonne of liquid iron against a target of 600 | Simulated | same |
-| Cost of the extra wait | ₹455 for that heat; about ₹2,367 a month if it keeps happening | Simulated | [api/overview.json](../evidence/api/overview.json), `lead_heat` |
+| Cost of the extra wait | ₹455 for that heat; about ₹2,367 a month at the rate such delays came up in the four weeks before | Simulated | [api/overview.json](../evidence/api/overview.json), `lead_heat` |
 | Site electricity per tonne of good castings | 1,469 to 1,385 kWh, 5.7% less; 33 production days before, 12 after | Simulated | [VALIDATION.md](../VALIDATION.md), headline table |
 | Saving against expected use | 17,546 kWh over 16 usable days, 8.7%. On production days alone, 5.9%, because 4 of the 16 days had no production | Simulated | [api/mv.json](../evidence/api/mv.json) |
 | Range of that saving, from the regression only | 17,007 to 18,086 kWh | Simulated | same |
