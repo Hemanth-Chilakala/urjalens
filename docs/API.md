@@ -10,7 +10,7 @@ The TypeScript types in `web/src/api/types.ts` and the pydantic models in `api/u
 - **Units:** in the field name: `_kw`, `_kwh`, `_kva`, `_rs`, `_t`, `_pct` (a fraction, 0.154 = 15.4%), `_min`, `_h`.
 - **Non-finite numbers:** sent as `null`, never `NaN` or `Infinity`.
 - **Provenance:** every numeric block carries `"provenance": "simulated" | "measured" | "modelled" | "assumption"`. The UI shows it as a tag. Plain name → number maps are never tagged, so their keys can be iterated: `coef`, `vif`, `by_phase`, `by_reason`, `by_check`, `kwh_by_band`, `band_multipliers`, `multipliers`, `shares`, `ef_t_co2_per_t`, `peak_starts`, `count_by_severity` and the two inner maps of `furnace_kwh_by_band`.
-- **Money basis (R2-D6):** the twin estimate is measured in ₹ and kWh over the **usable reporting days** (26 at `DEMO_AT`), always labelled with that count. The run-rate is the value per usable day × 30 (the **30-day equivalent**); it drives annualisation (× 365/30), the savings ladder and the Pro and Zero cash flows. The conservative sensitivity treats the usable-day sum as a month ("excluded days earn nothing"). The 90% band is on kWh only (absolute, relative, range); no response carries a rupee band. Zero invoices its share of savings on usable days only. See `GET /api/mv` → `money` and `commercials`.
+- **Money basis:** the twin estimate is measured in ₹ and kWh over the **usable reporting days** (16 at `DEMO_AT`), always labelled with that count. The run-rate is the value per usable day × 30 (the **30-day equivalent**); it drives the Pro and Zero cash flows. The yearly figure on the savings ladder is weighted by the plant calendar instead: 300 production and 65 idle days a year. The conservative sensitivity treats the usable-day sum as a month ("excluded days earn nothing"). The 90% band is on kWh only (absolute, relative, range); no response carries a rupee band. Zero invoices its share of savings on usable days only. See `GET /api/mv` → `money` and `commercials`.
 - **One PF assumption:** kW ↔ kVA conversions (the contract-demand line on the Overview, the scheduler's per-slot demand limit, the open-access kW proxy) use `cfg.urjalens.power_factor` (0.985), exposed as `plant.pf_assumption`, `overview.load.contract_demand_pf` and `schedule.inputs.power_factor`. Clients must not hard-code a PF.
 - **Demo clock:** the twin dataset ends on the snapshot day (IST). The default `now` depends on the clock mode, reported by `GET /api/health` as `clock.mode`:
   - `frozen` (`DEMO_AT` set, e.g. `2026-11-28T20:05:00+05:30`): `now` is exactly `DEMO_AT` for every route, the PDF, the simulator and bot replies, plan expiry and share links. The public demo runs in this mode.
@@ -122,7 +122,7 @@ This is the wireframe's data.
   sec_comparison: { primary: { window, value, baseline_value, improvement_pct, days, baseline_days },
                     last_7d: { window, value, baseline_value, improvement_pct, days, baseline_days }, provenance },
   uncounted_days: UncountedDay[],                           // recent/reporting excluded days with missing heats and prompt
-  lead_heat: LeadHeat | null,                               // NEW (R2-D19): the scripted long-hold heat, once it has ended
+  lead_heat: LeadHeat | null,                               // NEW: the scripted long-hold heat, once it has ended
   load: { resolution: "15min", points: SeriesPoint[],      // ts, incomer_kw, furnace_kw, other_kw (≤ now)
           plan: SeriesPoint[],                              // ts, plan_kw, furnace_plan_kw: rest of today, from today's MILP plan
           plan_source, bands: Band[], contract_demand_kw,   // = contract kVA x contract_demand_pf
@@ -140,14 +140,14 @@ This is the wireframe's data.
   action_totals: <GET /api/actions totals for this session, 24 h> }   // NEW: "4 opportunity root causes, 1 risk, ..."
 
 interface LeadHeat {
-  heat_id, heat_no, grade, start, hold_start, hold_end,   // H2 "20261128-02": 07:15, hold 08:12–08:48 at DEMO_AT
-  hold_min /* 36 */, practice_hold_min /* 7 */, kwh /* 948 */, tonnes, sec_kwh_per_t /* 660 */, target_sec_kwh_per_t /* 600 */,
-  excess_kwh, excess_rs /* ₹748: furnace kW in the holding-excess windows x each minute's ToD rate */,
-  excess_windows: [{ start, end, kwh }], cause_rs_per_month /* ₹8,031: the grouped card's trailing 28-day price */,
+  heat_id, heat_no, grade, start, hold_start, hold_end,   // H2 "20261128-02": 07:13, hold 08:07–08:43 at DEMO_AT
+  hold_min /* 36 */, practice_hold_min /* 7 */, kwh /* 924 */, tonnes, sec_kwh_per_t /* 625 */, target_sec_kwh_per_t /* 600 */,
+  excess_kwh, excess_rs /* ₹455: furnace kW in the holding-excess windows x each minute's ToD rate */,
+  excess_windows: [{ start, end, kwh }], cause_rs_per_month /* ₹2,367: the grouped card's trailing 28-day price */,
   action_id, owner_role: "production", site_sec_kwh_per_t_good, baseline_site_sec_kwh_per_t_good,
   excess_basis, cause_basis, text, scenario_note /* "In this scenario the twin injected a mould delay; ..." */, provenance }
 ```
-The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated savings on twin, {N} usable days"; `value` = `mv.money.measured_rs` in lakh; `context` gives the 30-day equivalent and the exclusion sentence; `delta_label` is kWh only ("34,913 kWh; 90% range 29,987–39,839 kWh"), with no ± and no rupee band. The carbon tile reads the canonical worksheet ("Last 30 full days"). Its value is `null` when M&V has insufficient data. SEC and peak share use complete production days that pass the M&V data gate, as a ratio of sums on both sides. Peak share is kWh in the tariff's peak bands.
+The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated savings on twin, {N} usable days"; `value` = `mv.money.measured_rs` in lakh; `context` gives the 30-day equivalent and the exclusion sentence; `delta_label` is kWh only ("17,546 kWh; 90% range 17,007–18,086 kWh"), with no ± and no rupee band. The carbon tile reads the canonical worksheet ("Last 30 full days"). Its value is `null` when M&V has insufficient data. SEC and peak share use complete production days that pass the M&V data gate, as a ratio of sums on both sides. Peak share is kWh in the tariff's peak bands.
 
 ### `GET /api/timeseries?channels=a,b&start=&end=&res=1min|15min|1h|1d`
 `{ resolution, columns: string[], points: SeriesPoint[], provenance }`. There is a 5,000-point cap; the server coarsens resolution if needed and says so in `resolution`.
@@ -156,7 +156,7 @@ The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated s
 ```
 { heats: [{ heat_id, heat_no, start, melt_end, end, kwh, kwh_melt, kwh_hold, hold_min, peak_kw,
             grade, tonnes, sec_kwh_per_t, in_peak: boolean, shift: "A"|"B",
-            flag: null | "possible_merged" | "implausible_tonnage" | "missing_log" | "long_hold" | "high_sec",
+            flag: null | "possible_merged" | "possible_split" | "implausible_tonnage" | "missing_log" | "long_hold" | "high_sec",
             flags: string[],                 // all flags, most important first; flag = flags[0]
             target_sec_kwh_per_t, melt_benchmark_kwh_per_t }],
   by_grade: [{ grade, heats, mean_sec_kwh_per_t, sec_kwh_per_t,
@@ -169,7 +169,7 @@ The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated s
   detection: { precision, recall, median_abs_kwh_err_pct, provenance: "simulated" },
   provenance }
 ```
-`long_hold`: hold > 15 min. `high_sec`: SEC > 1.05 × the practice target. `possible_merged`: SEC > 1.6 × the melt benchmark.
+`long_hold`: hold > 15 min. `high_sec`: SEC > 1.05 × the practice target. `possible_merged`: SEC > 1.6 × the melt benchmark. `possible_split`: SEC < 0.70 × the melt benchmark, which suggests one heat was detected as two.
 
 ### `GET /api/heats/{heat_id}`
 `{ heat, trace: SeriesPoint[] /* ts, furnace_kw, 1-min */, phases: [{ name: "ramp"|"melt"|"hold"|"tap", start, end }], benchmark_sec_kwh_per_t /* practice target */, melt_benchmark_kwh_per_t, waste_kwh, waste_rs, waste_basis, provenance }`
@@ -177,9 +177,9 @@ The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated s
 ### `GET /api/actions?status=open,assigned&window=today|24h|7d|30d` (default `24h`)
 `{ actions: ActionCard[], totals: { open_rs_per_month, risk_rs_per_month, done_rs_per_month, open_root_causes, opportunity_root_causes, risk_root_causes, information_items, questions, to_confirm_rs, open_cards, text, count_by_severity, basis }, window, provenance }`
 
-**Peak melting is a question (23 Dec 2026).** `peak_melting` findings have `kind: "question"`, `rs_per_month: 0` and `params.rs_per_occurrence: 0`. `title` is "Heat 10 ran in peak hours"; `body` and `params.question` ask whether the moulds were ready earlier (or whether the pour could wait). `to_confirm_rs` is that day's amount. `params.moved_heats` lists `{ heat_no, ran_at, could_run_at, earlier, peak_min_avoided }`. The amount is never in open, done, wasted, monthly or annual figures. `totals.questions` counts the open question cards and `totals.to_confirm_rs` adds their latest day's amounts.
+**Peak melting is a question (23 Dec 2026).** `peak_melting` findings have `kind: "question"`, `rs_per_month: 0` and `params.rs_per_occurrence: 0`. `title` names the heats that ran in peak hours; `body` and `params.question` ask the supervisor whether they could have moved. The meter cannot tell. `to_confirm_rs` is that day's amount: the gap to a simplified plan for the whole day, not a checked saving for one heat. `params.moved_heats` lists the heats that plan would move. The amount is never in open, done, wasted, monthly or annual figures. `totals.questions` counts the open question cards and `totals.to_confirm_rs` adds their latest day's amounts.
 
-**Changed in N3 (R2-D12):** `open_root_causes` now counts opportunity root causes with a positive estimate only (it equals `opportunity_root_causes`); `risk_root_causes` and `information_items` (₹0 cards) are separate; `open_cards` is the number of open cards of every kind; `text` is the display sentence ("4 opportunity root causes, 1 risk, 1 Rs 0 information item"). Cards are grouped by `root_cause`. A card's `rs_per_month` is the **latest occurrence's trailing 28-day estimate** (`price_basis`), so the 24 h and 30 d views show the same price; the price, reason text and params come from one occurrence. Holding evidence carries `heat_id` and `meta` (the heat's own SEC vs its grade practice target). `open_rs_per_month` adds distinct opportunity root causes only; `risk_rs_per_month` carries the risks. A daily occurrence is priced once over its full-day evidence, even when the window starts mid-day.
+**Changed in N3:** `open_root_causes` now counts opportunity root causes with a positive estimate only (it equals `opportunity_root_causes`); `risk_root_causes` and `information_items` (₹0 cards) are separate; `open_cards` is the number of open cards of every kind; `text` is the display sentence ("4 opportunity root causes, 1 risk, 1 Rs 0 information item"). Cards are grouped by `root_cause`. A card's `rs_per_month` is the **latest occurrence's trailing 28-day estimate** (`price_basis`), so the 24 h and 30 d views show the same price; the price, reason text and params come from one occurrence. Holding evidence carries `heat_id` and `meta` (the heat's own SEC vs its grade practice target). `open_rs_per_month` adds distinct opportunity root causes only; `risk_rs_per_month` carries the risks. A daily occurrence is priced once over its full-day evidence, even when the window starts mid-day.
 
 - The demand spike is a risk: `(spike − max(other-day MD this month, 1,710 kVA floor)) × ₹608`, labelled "demand-charge risk if repeated".
 - Cooling has one finding only (`cooling_after_run`): "Cooling ran X h after the last heat. Ask maintenance to check the after-run interlock against the furnace OEM's coil-cooling requirement." Nothing advises isolating cooling.
@@ -214,7 +214,7 @@ Read-only approval state of one exact plan in the caller's session scope, so the
                 quantile, quantile_minutes /* 71 */, kwh_per_heat /* 905.25 */,
                 melt_slots, hold_slots, tap_slots, rounding: "up", rounding_policy,   // NEW: "p75 71.0 min rounded up to 15 x 5 min = 75 min"
                 basis },
-  explanation: {           // NEW (R2K11), null when there is no feasible plan and reference
+  explanation: {           // NEW, null when there is no feasible plan and reference
     heats_moved_out_of_peak, peak_starts: { reference, optimised },
     furnace_kwh_by_band: { reference: { peak, normal, ... }, optimised: {...} },
     peak_kwh_moved /* 580 */, heat_equivalents_moved, kwh_per_heat, rs_per_kwh,
@@ -233,7 +233,7 @@ Read-only approval state of one exact plan in the caller's session scope, so the
   annual_saving_rs,        // null when the reference is infeasible
   provenance: "modelled" }
 ```
-**Mould supply (R2-D4).** `GET /schedule/tomorrow` and an optimise request without `n_heats` use the configured fixed supply (0.75 sets/h). A request that sets `n_heats` plans the mould line matched to that count (n / 16 h) and says so in `inputs.mould_supply` and `inputs.mould_basis`, so the heats control never silently changes a fixed line. A count that cannot be planned returns `result.status: "infeasible"`, `result.cost_rs: null`, `annual_saving_rs: null` and an `infeasible.reason`; nothing is stored. The status code is still 200.
+**Mould supply.** `GET /schedule/tomorrow` and an optimise request without `n_heats` use the configured fixed supply (0.75 sets/h). A request that sets `n_heats` plans the mould line matched to that count (n / 16 h) and says so in `inputs.mould_supply` and `inputs.mould_basis`, so the heats control never silently changes a fixed line. A count that cannot be planned returns `result.status: "infeasible"`, `result.cost_rs: null`, `annual_saving_rs: null` and an `infeasible.reason`; nothing is stored. The status code is still 200.
 
 Each heat draws its per-slot profile (melt kW, hold kW, 0 kW for the tap). The contract-demand constraint and the cost use it. `baseline_*` is the reference ("Before") plan: a MILP under the same constraints with a flat tariff, minimising the distance of its sorted starts to the usual start hours. `configured_violations` lists why the raw configured hours are not a valid plan.
 
@@ -248,7 +248,7 @@ The ₹/day sensitivity of the default next-day plan, one input changed at a tim
            heats_moved_out_of_peak, peak_kwh_moved, cycle_min, n_heats, mould_stock0, mould_sets_per_hour, solve_ms, note }],
   cache_key, computed_ms, cache: "computed" | "stored", data_revision, provenance: "modelled" }
 ```
-It takes about 17 s and is computed **once per snapshot** (the key hashes the config, engine sources and day; readings and heat-log edits do not change its inputs), then kept in memory and in the store. `python -m urjalens_api.demo` (the Docker prebuild) bakes it in; `SENSITIVITY_WARMUP=1` computes it in a background thread at startup. The route never holds the request lock, so other requests are served while it computes; concurrent first callers wait for one run. `/api/validation` reports `sensitivity.status: "pending"` until it exists. At `DEMO_AT`: default ₹1,088; cycle 70/75/80 ₹1,703 / ₹1,088 / ₹0; fixed supply 10–13 heats infeasible / ₹1,088 / ₹1,088 / infeasible; matched ₹3,561 / ₹2,636 / ₹1,088 / infeasible; stock 1–4 ₹1,141 ×3 / ₹1,088; proposed bands ₹1,234.
+It takes several seconds (8.5 s in the saved evidence, field `computed_ms`) and is computed **once per snapshot** (the key hashes the config, engine sources and day; readings and heat-log edits do not change its inputs), then kept in memory and in the store. `python -m urjalens_api.demo` (the Docker prebuild) bakes it in; `SENSITIVITY_WARMUP=1` computes it in a background thread at startup. The route never holds the request lock, so other requests are served while it computes; concurrent first callers wait for one run. `/api/validation` reports `sensitivity.status: "pending"` until it exists. At `DEMO_AT`: default ₹1,088; cycle 70/75/80 ₹1,682 / ₹1,088 / ₹0; fixed supply 10–13 heats infeasible / ₹1,088 / ₹1,088 / infeasible; matched ₹3,545 / ₹2,604 / ₹1,088 / infeasible; stock 1–4 ₹1,119 ×3 / ₹1,088; proposed bands ₹1,257.
 
 ### `POST /api/schedule/approve` with body `{ plan_id, approved_by? }` (session token required)
 Approves one exact plan for this session, judged by the dispatch clock (`DEMO_AT` when frozen).
@@ -262,19 +262,19 @@ Approves one exact plan for this session, judged by the dispatch clock (`DEMO_AT
   excluded_days: [{ date, reason, code, check: "meter" | "heat-data", phase, unresolved_minutes, missing_weight_count }],
   uncounted_days: UncountedDay[],   // reporting excluded days (or last 7 completed if none), newest first
   exclusions: { total, by_phase: { baseline, adoption, reporting }, by_reason: { [code]: n }, by_check, text },
-                                       // text: "8 days excluded by meter or heat-data checks (3 in reporting)"
+                                       // text: "39 days excluded by meter or heat-data checks (13 in reporting)"
   model: { features, coef, intercept, n, r2, adj_r2, cv_rmse, nmbe, rho, n_effective, ashrae: { ..., label },
            vif: { [driver]: number }, lag1_pairs, rho_method: "calendar-adjacent days" } | null,   // vif/lag1_pairs/rho_method NEW
   fit_label: "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)",
   labels: { result: "Estimated on twin", fit, rs_tile: "Estimated value of avoided electricity", kwh_band, method,
-            rs_basis /* "Rs 289,476 over 26 usable reporting days" */, kwh_range, exclusions, twin },   // last four NEW
+            rs_basis /* "Rs 144,361 over 16 usable reporting days" */, kwh_range, exclusions, twin },   // last four NEW
   baseline_period: { start, end, days }, reporting_period: { start, end, days },
   verified: { avoided_kwh, avoided_pct, avoided_rs, fractional_uncertainty_90, absolute_uncertainty_kwh_90, meets_50pct_rule,
               kwh_band_90: { absolute_kwh, relative }, kwh_range_90: { low, high }, days, uncertainty_basis },   // last four NEW
   holdout: { status, train_days, test_days, features, training_cv_rmse, out_of_sample_cv, out_of_sample_bias,
              train_period, test_period, formulas } | null,                                       // NEW: twin chronological holdout
-  money: Money | null,                                                                          // NEW (R2-D6)
-  commercials: Commercials,                                                                     // NEW (R2-D6, R2-D7)
+  money: Money | null,                                                                          // NEW
+  commercials: Commercials,                                                                     // NEW
   series: [{ date, phase, baseline, actual, saving, cum_saving, cum_lo, cum_hi }],    // usable complete days
   scatter: [{ date, liquid_t, kwh, phase }],
   by_measure: [{ measure, kwh_month, kwh_30d /* NEW, same value */, rs_month, method: "Sub-meter engineering estimate",
@@ -284,7 +284,7 @@ Approves one exact plan for this session, judged by the dispatch clock (`DEMO_AT
                 saving_rs_month, basis_label: "30-day equivalent", conservative: <same shape>, lender_downside, invoice_rule, basis },
   phase_statistics: { phases: { baseline | adoption | reporting: { days, production_days, heats, heats_per_day, liquid_t_per_day,
                       good_t_per_day, starts_before_shift, ends_after_shift, mean_hold_min, heats_over_nominal_cycle } },
-                      nominal_cycle_min, casting_yield, yield_label, shift, over_cycle_rule, wording },   // NEW (R2-D14)
+                      nominal_cycle_min, casting_yield, yield_label, shift, over_cycle_rule, wording },   // NEW
   verified_saving_rs_month,            // = money.measured_rs (the bot brief keeps this name); null when insufficient
   verified_window: { start, end, days, avoided_kwh, kwh_30d_equivalent, rs_30d_equivalent /* NEW */, uncertainty_pct_90 },
   reconciliation: Reconciliation | null,
@@ -292,11 +292,13 @@ Approves one exact plan for this session, judged by the dispatch clock (`DEMO_AT
   provenance: "simulated" }
 
 interface Money {          // all over the usable reporting days (verified.days)
-  days /* 26 */, measured_rs /* 2,89,476 */, measured_kwh /* 34,913 */, measured_label,
+  days /* 16 */, measured_rs /* 1,44,361 */, measured_kwh /* 17,546 */, measured_label,
   kwh_band_90: { absolute_kwh, relative }, kwh_range_90: { low, high }, kwh_range_label,
-  run_rate_rs_30d /* 3,34,011 */, run_rate_kwh_30d, run_rate_label: "30-day equivalent (value per usable day x 30)", run_rate_formula,
-  annual_rs_yr /* 40.6 L */, annual_kwh_yr, annualisation: "30-day equivalent x 365/30",
-  conservative_rs_month /* = measured_rs */, conservative_rs_yr, conservative_change /* -13.3% */, conservative_label,
+  run_rate_rs_30d /* 2,70,676 */, run_rate_kwh_30d, run_rate_label: "Unweighted 30-day equivalent (12 prod + 4 idle usable days)", run_rate_formula,
+  annual_rs_yr /* 31.8 L */, annual_kwh_yr, annualisation: "Calendar-weighted: 300 production + 65 idle days/yr (17.8% idle, plant calendar mix)",
+  unweighted_annual_rs_yr /* 32.9 L: 30-day equivalent x 365/30 */, unweighted_annual_kwh_yr, calendar_weighted_rs_30d,
+  sample_mix, production_only /* 12 days, 5.86% */, idle_only /* 4 days */, calendar_mix,
+  conservative_rs_month /* = measured_rs */, conservative_rs_yr, conservative_change /* -46.7% */, conservative_label,
   rupee_band: null, band_note, invoice_rule, basis, scope, provenance }
 
 interface Commercials {    // twin energy savings only; identical in /api/mv and /api/impact
@@ -323,13 +325,13 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
   scheduling_cooling_interaction_kwh_yr: { round1, tn_ht }, scheduling_cooling_interaction_rs_yr,
   tariff_measures: [{ measure, rs_30d_modelled, rs_month_modelled, verified_by }], note }
 ```
-**Changed in N3:** `verified_saving_rs_month` and `verified_rs_month` no longer mix bases: the first is the measured usable-day value, the second the 30-day equivalent. `zero_capex` now uses the 30-day equivalent and the ₹15 L principal (was the 26-day sum and kit + retrofit). `by_measure` is normalised: furnace = (baseline − reporting furnace kWh/t liquid) × reporting liquid t per 30 days; other channels by production / non-production day type. Boot and route share one guarded path (`demo.gated_mv_fit` → engine `mv.gated_savings`), and production status comes from the calendar and the heat log (`aggregate.daily_summary(..., heat_log=)`). The UI labels `verified_*` "Estimated on twin". The uncertainty uses the ASHRAE autocorrelated form `(n/n′)(1 + 2/n′)`.
+**Changed in N3:** `verified_saving_rs_month` and `verified_rs_month` no longer mix bases: the first is the measured usable-day value, the second the 30-day equivalent. `zero_capex` now uses the 30-day equivalent and the ₹15 L principal (was the sum over the usable days, and kit + retrofit). `by_measure` is normalised: furnace = (baseline − reporting furnace kWh/t liquid) × reporting liquid t per 30 days; other channels by production / non-production day type. Boot and route share one guarded path (`demo.gated_mv_fit` → engine `mv.gated_savings`), and production status comes from the calendar and the heat log (`aggregate.daily_summary(..., heat_log=)`). The UI labels `verified_*` "Estimated on twin". The uncertainty uses the ASHRAE autocorrelated form `(n/n′)(1 + 2/n′)`.
 
 ### `GET /api/carbon/products`
 `[{ key: "sg_fitting" | "grey_fitting", product, cn_code, grade, cbam_covered, cn_note, provenance }]`. SG500-7 → "Ductile-iron pipe fitting (EN-GJS-500-7)", CN **7307 19 10**. FG260 → "Grey-iron pipe fitting", CN **7307 11 90** (8-digit; classification to be confirmed by a customs broker, `cn_note`).
 
 ### `GET /api/carbon/passport?period=last_30d|reporting|baseline&product=sg_fitting|grey_fitting&data_revision=` (default `sg_fitting`)
-**Changed in N3 (R2K13a, R2SOL17):** every period is full closed days. `last_30d` is `carbon.closed_day_period(now, 30)`: the 30 days ending at local midnight on or before the clock (29 Oct–28 Nov 00:00 at `DEMO_AT`); `baseline` and `reporting` end at the earlier of the phase end and today's midnight. The page, the PDF and the share link therefore show the same numbers for one clock and revision. New fields: `period`, `period_label` ("Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive)"), `share: { pdf_url, json_url, at, data_revision, period, product, note }` (links carry `at` and `data_revision`), and from the engine `passport_id` (includes the revision), `data_revision`, `cn_note`, `charge_mix: { grade, label, shares, ef_t_co2_per_t, pig_iron_ef_note }`, `pig_iron_lever: { text, formula, ... }`, `default_comparison: { cn_code, year, markup, default_t_co2e_per_t, default_with_markup_t_co2e_per_t, ratio_default_to_worksheet, difference_t_co2e_per_t, source, jurisdiction, free_allocation_adjustment, importer_threshold_t_per_year, certificate_sales_from, first_declaration_by, caveat, ... }`, `direct_inventory: [{ source, included, t_co2, t_co2_per_t_good, basis }]`, and `coverage.aux_kwh_unallocated`, `unallocated_months`, `lpg_t_co2_unallocated`. A `data_revision` that differs from the current one is 409.
+**Changed in N3:** every period is full closed days. `last_30d` is `carbon.closed_day_period(now, 30)`: the 30 days ending at local midnight on or before the clock (29 Oct–28 Nov 00:00 at `DEMO_AT`); `baseline` and `reporting` end at the earlier of the phase end and today's midnight. The page, the PDF and the share link therefore show the same numbers for one clock and revision. New fields: `period`, `period_label` ("Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive)"), `share: { pdf_url, json_url, at, data_revision, period, product, note }` (links carry `at` and `data_revision`), and from the engine `passport_id` (includes the revision), `data_revision`, `cn_note`, `charge_mix: { grade, label, shares, ef_t_co2_per_t, pig_iron_ef_note }`, `pig_iron_lever: { text, formula, ... }`, `default_comparison: { cn_code, year, markup, default_t_co2e_per_t, default_with_markup_t_co2e_per_t, ratio_default_to_worksheet, difference_t_co2e_per_t, source, jurisdiction, free_allocation_adjustment, importer_threshold_t_per_year, certificate_sales_from, first_declaration_by, caveat, ... }`, `direct_inventory: [{ source, included, t_co2, t_co2_per_t_good, basis }]`, and `coverage.aux_kwh_unallocated`, `unallocated_months`, `lpg_t_co2_unallocated`. A `data_revision` that differs from the current one is 409.
 `CarbonPassport` (engine) + `{ heats: [{ heat_id, grade, t_co2_per_t_good }], monthly: [...], trend: [...], cbam: { covered, cn_code, note }, buyer_scope3_t_co2_per_t }`.
 
 - The engine passport adds `other_upstream_t_co2_per_t`, `product_key`, `grade`, `title: "Illustrative supplier emissions worksheet"`, `coverage: { heats_matched, heats_detected, furnace_kwh, furnace_kwh_matched, furnace_kwh_unmatched, share_furnace_kwh_matched }` and `grid_ef_source`.
@@ -353,9 +355,9 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
   schedule_with_solar: { saving_rs_day_extra: number | null, optimised: string[], plan_id, status: "ok" | "unavailable", note },
   open_access: { eligible /* contract kVA x PF >= 100 kW */, supply: "solar", supply_hours: [9, 17], coverage_share,
                  dispatch: "residual",           // NEW: dispatched against the residual reporting load (no rooftop here)
-                 rooftop_kwp, residual_note, covered_kwh_yr, grid_rs_per_kwh /* load-weighted, 7.717 */, avoided_rate_basis,
+                 rooftop_kwp, residual_note, covered_kwh_yr, grid_rs_per_kwh /* load-weighted, 7.714 */, avoided_rate_basis,
                  wheeling_rs_per_kwh /* 1.04 */, css_rs_per_kwh /* 1.99 */, additional_surcharge_rs_per_kwh /* 0.63 */,
-                 break_even_generator_rs_per_kwh /* 4.69 */, break_even_generator_with_as_rs_per_kwh /* 4.06 */, break_even_note,
+                 break_even_generator_rs_per_kwh /* 4.68 */, break_even_generator_with_as_rs_per_kwh /* 4.05 */, break_even_note,
                  co2: { attributes_retired_t_yr, attributes_not_retired_t_yr: 0, note },
                  landed_rs_per_kwh_note: "quote needed", charges: [{ name, rs_per_kwh, source }], t_co2_avoided_yr,
                  green_attributes_note, assumptions, ... },
@@ -404,7 +406,7 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
             items: [{ item, rs_yr, basis }], reconciles, reference_hours, optimised_hours },   // NEW: annual.scheduler_bridge
   cooling_after_run: [{ after_run_h, cooling_measure_rs, cooling_measure_kwh, tod_measure_rs, bill_saved_rs, kwh_saved }],   // NEW
   proposed_bands: { tariff, status: "Proposed, not ordered (The Hindu, 28 Nov 2026)", summary, measures, bill_saved_rs, tod_measure_rs, label },   // NEW scenario
-  owner_options: { in_headline: false,         // NEW (R2-D9)
+  owner_options: { in_headline: false,         // NEW
                    contract_demand: { current_cd_kva, current_floor_kva, months, rows: [{ contract_demand_kva, floor_kva, saving_rs_yr,
                                       months_md_above_cd, max_md_kva, headroom_kva, levy_risk, verdict }], basis,
                                       months_used /* complete months */, monthly_md: [{ month, md_kva, md_at, complete }],
@@ -418,8 +420,8 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
   tornado: [...],
   ladder: [{ key: "round1_modelled" | "monte_carlo" | "tn_modelled" | "twin_estimated",
              label, value_rs_yr, low_rs_yr: number | null, high_rs_yr: number | null, basis, provenance }],
-             // twin_estimated (CHANGED): value = money.annual_rs_yr (30-day equivalent x 365/30, ₹40.6 L);
-             //   low = money.conservative_rs_yr (excluded days earn nothing, ₹35.2 L); high = null (no rupee band);
+             // twin_estimated (CHANGED): value = money.annual_rs_yr (weighted by production and idle days, ₹31.8 L);
+             //   low = money.conservative_rs_yr (excluded days earn nothing, ₹17.6 L); high = null (no rupee band);
              //   + sensitivity_rs_yr, sensitivity_label, kwh_range_90
   scale: { plants: 1000, avg_plant_gwh: 2, gwh_yr, t_co2_yr, rs_crore_yr, kwh_saved_pct, bill_saved_pct,
            presentation: { gwh_saved, kt_co2_saved, rs_crore_saved, per_site_mwh_saved, per_10_sites_gwh_saved, text },   // NEW: rounded
@@ -505,6 +507,6 @@ The bot package codes against this protocol. `DemoBotData(state, now, session)` 
 - `daily_brief(day=None)`: `date` is the last complete production day, so a Monday brief covers Saturday. `target_sec` = twin baseline SEC × (1357/1510), with `target_basis: "Annual-model practice ratio (1,357 / 1,510 kWh/t good) applied to the twin baseline; the owner sets the plant target in a pilot"`. `furnace_targets_kwh_per_t: { "FG260": 600.0, "SG500-7": 625.0 }` (from `config.HeatTargets.practice_sec_kwh_per_t`) and `furnace_kwh_per_t_liquid` (matched heats on that day, kWh ÷ tonnes tapped, or null). `wasted_rs` excludes risks. `verified_saving_rs_month` keeps its name: it is `mv.money.measured_rs` (the usable reporting days, all inside the last 30 calendar days) and null when M&V has insufficient data.
 - `bill(month=None)` → month-to-date `{ month, status: "ok" | "partial" | "no_observations", days, kwh, kvah, md_kva, billable_kva, floor_kva, pf, energy_rs, demand_rs, pf_penalty_rs, pf_penalty_share, total_rs, kwh_by_band: { peak, normal, night }, band_multipliers, electricity_tax_included: false, observed_minutes, expected_minutes, coverage, coverage_detail, engine_note, tariff_name, billing_unit, basis, provenance: "simulated" }` (`pf_penalty_share`, `coverage_detail`, `engine_note` NEW). **Changed in N3:** every amount, kWh by band, `coverage` and `status` come from the engine's `tariff.monthly_bill` (60 s cadence; MD only from complete 15-minute blocks; tiered PF); `coverage_detail` is its `coverage` block. The demand charge is the full monthly charge on max(MD, floor). `partial`: any elapsed minute missing (was: below 95%); `ok`: every minute present. `no_observations` (a future month, or one before the data): every amount, kWh and `kwh_by_band` value is null, so nothing is overstated.
 - `actions(k)`: items carry `kind`.
-- `live_status()` → `{ ts, incomer_kw, furnace_kw, furnace_state, furnace_phase, state_basis, today_kwh, heats_today, provenance }`. `furnace_state` ∈ `melting | holding | tapping | idle | unknown`, from power bands and the heat phase over the last hour: melting at ≥ 80% of the lowest melt kW (896 kW); between the hold band and that, a melt pause (`furnace_phase: "melt_pause"`) when the furnace melted just before, else the ramp of a new heat (`"ramping"`); holding in the hold band (≤ 253 kW) after a melt with no tap since; tapping below 40 kW within 10 minutes of activity after a melt; idle otherwise (`"standby"` for 40–253 kW without a melt); unknown when the last 3 minutes have no reading. Example: a minute at 300–400 kW right after a 1,150 kW minute is `melting` / `melt_pause` (since the twin follows the 5-minute plan, the 28 Nov evening example is 365 kW at 19:57).
+- `live_status()` → `{ ts, incomer_kw, furnace_kw, furnace_state, furnace_phase, state_basis, today_kwh, heats_today, provenance }`. `furnace_state` ∈ `melting | holding | tapping | idle | unknown`, from power bands and the heat phase over the last hour: melting at ≥ 80% of the lowest melt kW (896 kW); between the hold band and that, a melt pause (`furnace_phase: "melt_pause"`) when the furnace melted just before, else the ramp of a new heat (`"ramping"`); holding in the hold band (≤ 253 kW) after a melt with no tap since; tapping below 40 kW within 10 minutes of activity after a melt; idle otherwise (`"standby"` for 40–253 kW without a melt); unknown when the last 3 minutes have no reading. Example: a minute at 300–400 kW right after a 1,150 kW minute is `melting` / `melt_pause`.
 - `log_heat(heat_no, grade, tonnes)` → `{ ok, heat_id, kwh, sec_kwh_per_t, hold_min, message, saved_to_plant_log, preview, provenance }`. Default and public demo: a preview computed against the session's own overlay (`saved_to_plant_log: false, preview: true`, message "Demo preview, not written to the plant log."); the shared dataset, heat log, store tables and data revision never change, and the session's later logs see its earlier previews. Operator mode (`HEAT_LOG_WRITES=1`, not public): written to the plant log (`saved_to_plant_log: true, preview: false`).
 - `store()` returns a view whose `get_meta`/`set_meta` keys are prefixed with the session.

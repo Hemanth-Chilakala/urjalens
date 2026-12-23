@@ -1,13 +1,13 @@
 # UrjaLens: 90-day pilot plan and letter-of-intent template
 
-**Status today:** there is no pilot site, customer or signed letter. All UrjaLens results so far come from a digital twin of a **simulated** Coimbatore foundry and one public Korean dataset. This document is the plan we would run at the first Coimbatore foundry that agrees, and an **unsigned template** for that agreement.
+**Status today:** there is no pilot site, customer or signed letter. Every UrjaLens saving so far comes from a **simulated** Coimbatore foundry. Real public data has only tested parts of the method: a Korean steel plant's meter, two factory machines, and the compressors on metro trains. This document is the plan we would run at the first Coimbatore foundry that agrees, and an **unsigned template** for that agreement.
 
 ## 1. Purpose
 
 Answer four questions on a real plant, in this order:
 
 1. Does the data arrive complete and correct? (meter replay, heat log, sensors)
-2. Does a production-adjusted baseline fit this plant well enough to measure a saving? (The Korean data without a heat log did not meet our criterion: CV(RMSE) 37.9% in training.)
+2. Does a production-adjusted baseline fit this plant well enough to measure a saving? (The Korean data without a heat log did not meet our criterion: CV(RMSE) 37.9% in training and 27.95% on unseen days, against a limit of 25%.)
 3. Are the findings and the heat plan right and usable by the supervisor, without hurting output or quality?
 4. Does the saving show up on the TNPDCL HT bill?
 
@@ -37,7 +37,7 @@ Answer four questions on a real plant, in this order:
 | Energy X-Ray: replay 1–3 months of the TNPDCL load-survey file through `realdata.load_survey`; check against the bills (`ENERGY_XRAY_SAMPLE.md`) | Load profile, MD history, ToD split; first bill-based findings (base load, peak share, MD against the floor, PF tier) |
 | Confirm every tariff element on the plant's bills (`TN_TARIFF_SHEET.md` checklist) | Plant-specific tariff in `config.py` |
 | Survey and install metering in one planned shutdown (`HARDWARE_BOM_AND_INSTALLATION.md`) | Commissioned meters posting to the pilot server with `measured` provenance; the boundary reconciliation against M0 |
-| **Measure THD at commissioning** (PM2230 at M1, and at the furnace input) against **IEEE 519 at the point of common coupling**, as required through the TN Supply Code (T.O. 6 of 2025 §3.1.1.2) | THD record; decides whether APFC needs detuning and whether an active filter is needed |
+| **Measure THD at commissioning** (PM2230 at M1, and at the furnace input) against **IEEE 519 at the point of common coupling**, as required through the TN Supply Code (T.O. 7 of 2026 §3.1.1.2) | THD record; decides whether APFC needs detuning and whether an active filter is needed |
 | **Obtain the furnace OEM's written coil-cooling after-run requirement** | Sets the cooling finding's threshold; no cooling advice before it exists |
 | Start the WhatsApp heat log (`H 7 SG 1450`) and a daily quality log | Heat-level SEC; good tonnes, rejects, tap temperature per heat |
 | Detectives run, but no actions are sent | False-alarm count per shift on an untouched plant |
@@ -108,7 +108,7 @@ The pilot continues to a paid Pro or Zero agreement only if all of these hold:
 
 Decisions taken at day 90 whatever the result:
 
-- **Contract-demand right-sizing.** With 3 months of measured MD, decide whether to apply to TNPDCL to lower the contract demand (billable demand is the higher of recorded kVA and 90% of contracted demand, T.O. 6 of 2025 §3.1.1.7). Check the TN Supply Code procedure for reducing demand and the excess-demand levy first. An owner option, not part of the UrjaLens saving.
+- **Contract-demand right-sizing.** With 3 months of measured MD, decide whether to apply to TNPDCL to lower the contract demand (billable demand is the higher of recorded kVA and 90% of contracted demand, T.O. 7 of 2026 §3.1.1.7). Check the TN Supply Code procedure for reducing demand and the excess-demand levy first. An owner option, not part of the UrjaLens saving.
 - **TN subsidy, if the plant wants it.** The TN PEACE implementation subsidy needs an energy audit by a BEE-empanelled auditor, at least 10% energy saved against the **preceding 12 months' average**, and an application no earlier than three months after implementation (TN single-window portal). So the plant **keeps 12 months of bills as its baseline** from now. BEE ADEETIE (interest subvention) needs at least 10% sustained savings and an eligible bank loan; Coimbatore foundries are listed among its target clusters in a TERI newsletter, to be confirmed with BEE. Neither is assumed in the business case.
 - **Metering:** keep, extend or remove the kit.
 
@@ -160,9 +160,8 @@ For UrjaLens: Name `________` · Signature `________`
 
 Content paraphrased. Details in [`SOURCES_R2.md`](SOURCES_R2.md).
 
-- TNERC T.O. No. 6 of 2025, §3.1.1.2 (harmonics, IEEE 519 through the TN Supply Code) and §3.1.1.7 (90% floor): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf).
+- TNERC Suo-motu T.O. No. 7 of 2026, §3.1.1.2 (harmonics, IEEE 519 through the TN Supply Code) and §3.1.1.7 (90% floor): [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf).
 - TN PEACE terms (BEE-empanelled auditor; at least 10% saving against the last 12 months' average; apply after three months): [TN single-window portal](https://tnswp.com/DIGIGOV/TN-pages/msme-tnswp.jsp?pagedisp=static); [TN MSME scheme compendium, p.56](https://msmeonline.tn.gov.in/images/TN_Schemes_Booklet_Draft_09072022_v10.pdf).
 - BEE ADEETIE eligibility: [BEE scheme page](https://www.beeindia.gov.in/show_content.php?lang=1&level=1&lid=384&ls_id=234); target clusters: [SAMEEEKSHA newsletter, Mar 2026](https://sameeeksha.org/newsletter/SAMEEEKSH_March_Issue_2026.pdf) (secondary).
 - WhatsApp opt-in must come from the recipient and name the business: [Meta, getting opt-in](https://developers.facebook.com/docs/whatsapp/overview/getting-opt-in).
 - DPDP Rules 2025 notified, operationalising the DPDP Act 2023: [PIB, Nov 2025](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf).
-- Review findings addressed: `reviews/r2_kiro.md` §5 (pilot plan) and R2K15; `reviews/r2_astra.md` §5 (pilot plan row) and R2A16.

@@ -6,9 +6,9 @@ A foundry supervisor sees a delay on the moulding line. Is it worth postponing a
 
 1. Open **Factory Lab** in the server build or the standalone HTML. Select **Replay a mould delay**. The seed is 7. The incident starts at 07:25 and the clock pauses at 08:42. A 400-sample forecast estimates the hold risk for heat 3.
 2. Switch the supervisor chat to Tamil, then back to English. Select **Yes, will delay**. The operator accepts a 45-minute delay before power-on. The forecast covers this heat and the rest of the furnace shift, assuming no further advice.
-3. Select **Whole day**. Both branches pour 12 heats and finish at 21:24. The later start uses 27.9 kWh less and lowers the simulated energy charge by ₹913. Most of the money (₹703) comes from moving melting out of peak hours; ₹209 comes from the energy itself. The model estimates 18.8 kg less CO₂. Demand charges are left out. Do not add overlapping action estimates together.
+3. Select **Whole day**. Both branches pour 12 heats and finish at 21:24. The later start uses 27.9 kWh less and lowers the simulated energy charge by ₹913. Most of the money (₹703) comes from moving melting out of peak hours; ₹209 comes from the energy itself. The model estimates 18.8 kg less CO₂. Demand charges are left out. This is a good case, not a usual one; the repeats below show the spread. Do not add overlapping action estimates together.
 4. Open **Evidence** (or **Public evidence** offline). Change the delay from 60 to 90 minutes. Fifteen pairs now fail the production or quality checks. No savings are credited for them. Select the no-delay control and all 30 pairs show no difference.
-5. Return to the lab and inject a different disruption. Try a compressor fault, missing meter data or an urgent order. Verify what happened in the action history. Compare the same seed and incident timeline across branches.
+5. Return to the lab and inject a different disruption. Try a 90-minute repair, a compressor fault, missing meter data or an urgent order. Verify what happened in the action history. Compare the same seed and incident timeline across branches.
 
 ## Does an empty furnace not lose heat too?
 
@@ -49,6 +49,23 @@ Each forecast also states its break-even. In the walkthrough it expects 33.0 kWh
 | 60 min | 28 | 28 | 2 | 0 | 24.7 kWh, ₹571 |
 | 90 min | 6 | 6 | 9 | 15 | 8.6 kWh, ₹118 |
 
+That is 120 shifts, 35 warnings, and all 35 paid off. The breakdown always came at 07:25, so this does not show what happens at other hours.
+
+### The breakdown at any time of day
+
+We then moved the breakdown through the whole shift: every 15 minutes, three repair lengths, three seeds (`wide` in the same file). That is 540 more shifts.
+
+| Result | Shifts |
+|---|---:|
+| UrjaLens warned | 173 |
+| Warned, and the energy charge fell | 161 |
+| Warned, and the energy charge rose | 12, by at most ₹65 |
+| Losing shifts that got credit | 0 |
+
+The median saving across all 173 warnings is ₹147. So the ₹913 walkthrough is well above the middle. When a warning loses, the check after the shift finds no fall in the energy charge and credits nothing.
+
+### What changed when we corrected the furnace model
+
 Charging for the reheat and correcting the holding figure cut the saving by about two thirds:
 
 | | Before | Now |
@@ -71,9 +88,13 @@ With a shut lid and a high heat loss, waiting is not worth it, so UrjaLens stays
 
 On 200 other seeds (1001–1200) the forecast for the 182 advised runs was 1.5 kWh below the simulated saving on average, with a spread of 1.4 kWh. That checks the forecast against this simulation only. It says nothing about a real furnace.
 
-These results measure the model under one incident policy. Heat loss, holding power, reject sensitivity, temperatures, repair time and operator response need calibration at a site. They must stay separate from the [reference twin's production-adjusted estimate](VALIDATION.md), and the walkthrough saving cannot be added to the 34,913 kWh reference estimate.
+These results measure the model under one incident policy. Heat loss, holding power, reject sensitivity, temperatures, repair time and operator response need calibration at a site. They must stay separate from the [reference twin's production-adjusted estimate](VALIDATION.md), and the walkthrough saving cannot be added to that estimate.
 
-The [independent synthetic stress test](STRESS_V2.md) uses a second generator. It met 27 of 28 targets. Peak melting flagged 13 of 18 standard positive cases. All five misses involved a single shifted heat. The test labels a deliberately shifted heat as positive, whereas the product requires at least ₹500 of avoidable cost against a feasible optimum. We retained the misses. In 144 clean simulated days there were zero scored false alerts and 32 peak findings left unscored because the optimum was unknown. Large gaps during a fault hid several incidents. Field false-alert rates remain unknown.
+The [synthetic stress test](STRESS_V2.md) uses a second signal generator. In 144 clean simulated days it found no scored false alerts. 32 peak-melting findings on those days were left unscored, because the best possible plan was not known. Long meter gaps during a fault hid several incidents.
+
+Peak melting has its own two [tests on new simulated days](PEAK_HOLDOUT.md). The first failed: the rule claimed a saving on 40 of 63 days when the plant had no choice. We changed the rule. The second test, on fresh days, passed: it asked on 208 of 210 days when a cheaper time was possible, and on none of the 88 days without peak melting. A meter cannot see when moulds were ready, so the finding is a question to the supervisor and its rupees enter no total. On 60 of the 268 days it asked about, less than ₹500 could have been saved.
+
+The [air-leak study](AIR_LEAK_STUDY.md) uses real compressor readings from metro trains. Our rule caught 4 of 4 recorded leaks in the 2020 data it was built on, and 0 of 2 in 2022 data it had never seen. It is not switched on in the product. False-alert rates on a real shift remain unknown.
 
 ## Other things to try
 
@@ -106,6 +127,6 @@ npm run verify:workbench
 npm run verify
 ```
 
-The [December VM run](test_report.json) passed 266 engine, 1,181 API including bot, 22 gateway and 103 web tests. The [reference-route browser checks](workbench_browser_checks.json) include plan delivery, mobile navigation and tab isolation. The stress targets above measure performance under perturbations and are reported separately. The reference report in VALIDATION.md records November's earlier run.
+The [test report](test_report.json) has the last recorded run of the engine, API, gateway and web tests. The [reference-route browser checks](workbench_browser_checks.json) include plan delivery, mobile navigation and tab isolation. The stress test above is reported separately.
 
 The standalone HTML includes Factory Lab, Energy X-Ray, Portfolio and Public evidence. It runs from disk without network access. In the full production build the service worker caches the static shell only. The server's data, signed sessions and API calls still require connectivity.

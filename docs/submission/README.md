@@ -1,16 +1,16 @@
-# Prototype-Round submission documents
+# Documents behind the prototype
 
-[Open the December release](../release/) for the deck, architecture, write-up, video, screenshots and offline experiments. All foundry operations are simulated. The [public sources](../INDEPENDENT_EVIDENCE.md) support meter analysis and engineering benchmarks.
+The deck, write-up, film, screenshots and offline page are in [the release folder](../release/). The files here give the detail. The foundry in them is simulated, and nobody has installed UrjaLens yet. Real public data is used only to test the meter import, the leak check and the savings method; see [the public sources](../INDEPENDENT_EVIDENCE.md).
 
 | File | What it is |
 |---|---|
-| [JUDGE_GUIDE.md](JUDGE_GUIDE.md) | One-minute and five-minute paths through the live demo |
-| [architecture/](architecture/) | As-built architecture and the four-box version (PNG); the one-page PDF is the YouNoodle upload |
-| [hardware/UrjaLens_Single_Line_Diagram.png](hardware/UrjaLens_Single_Line_Diagram.png) | Pilot metering single-line diagram |
-| [HARDWARE_BOM_AND_INSTALLATION.md](HARDWARE_BOM_AND_INSTALLATION.md) | Metering BOM at Schneider India MRP, kits, installation |
-| [TN_TARIFF_SHEET.md](TN_TARIFF_SHEET.md) | TNERC HT Tariff I (T.O. 6 of 2025), paragraph by paragraph |
-| [ENERGY_XRAY_SAMPLE.md](ENERGY_XRAY_SAMPLE.md) | What the ₹25,000 Energy X-Ray delivers, with a sample page |
-| [PILOT_PLAN_AND_LOI_TEMPLATE.md](PILOT_PLAN_AND_LOI_TEMPLATE.md) | 30/60/90-day pilot plan and an unsigned LOI template |
-| [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md) | What the demo video shows and where its numbers come from |
-| [NUMBERS_CHECK.md](NUMBERS_CHECK.md) | Each headline figure, where it appears, and its source line |
-| [SOURCES_R2.md](SOURCES_R2.md) | Sources checked for the tariff, prices, CBAM defaults and schemes |
+| [JUDGE_GUIDE.md](JUDGE_GUIDE.md) | Try the live app in five minutes, starting with the lab |
+| [NUMBERS_CHECK.md](NUMBERS_CHECK.md) | Each main figure, what kind of figure it is, and the file it comes from |
+| [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md) | The film's full script, and the exact value behind each spoken number |
+| [ENERGY_XRAY_SAMPLE.md](ENERGY_XRAY_SAMPLE.md) | What the ₹25,000 Energy X-Ray would deliver, with a sample page |
+| [HARDWARE_BOM_AND_INSTALLATION.md](HARDWARE_BOM_AND_INSTALLATION.md) | Meters at Schneider India list price, the kits, and how they would be installed |
+| [PILOT_PLAN_AND_LOI_TEMPLATE.md](PILOT_PLAN_AND_LOI_TEMPLATE.md) | A 90-day pilot plan and an unsigned letter template |
+| [TN_TARIFF_SHEET.md](TN_TARIFF_SHEET.md) | TNERC HT Tariff I (T.O. 7 of 2026), paragraph by paragraph |
+| [SOURCES_R2.md](SOURCES_R2.md) | Sources for the tariff, prices, EU default values and schemes |
+| [architecture/](architecture/) | How the system is built, in detail and in four boxes |
+| [hardware/UrjaLens_Single_Line_Diagram.png](hardware/UrjaLens_Single_Line_Diagram.png) | Where the meters would sit in a pilot |

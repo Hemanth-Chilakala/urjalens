@@ -2,7 +2,7 @@
 
 **Status: drafts. None of these templates is registered with Meta, and no code sends them yet.** The copy is machine-drafted and awaits the same native-speaker review as [TRANSLATIONS.md](TRANSLATIONS.md).
 
-**Sample values:** every number in the variable tables and sample blocks below comes from the frozen evidence capture (`docs/evidence/bot_transcripts.md` and `docs/evidence/api/*.json`, demo clock 28 Nov 2026 20:05 IST, data revision `rc5ebbfe8bff09a4`). They describe the **simulated** demo plant, not a real one.
+**Sample values:** every number in the variable tables and sample blocks below comes from the frozen evidence capture ([bot_transcripts.md](evidence/bot_transcripts.md) and [evidence/api](evidence/api/), demo clock 28 Nov 2026 20:05 IST). They describe the **simulated** demo plant, not a real one.
 
 ## Why templates are needed
 
@@ -12,7 +12,7 @@ Each template below is a one-message entry point. When the user taps a quick-rep
 
 ## Cost and lead time
 
-- **Price.** Meta charges per delivered template by category and recipient country. For Indian numbers a **utility** template costs about **₹0.115** per message plus 18% GST, against about ₹0.86 for marketing ([ChatMaxima, India rates](https://chatmaxima.com/whatsapp-api-pricing/india/); [Manifest, 2026 pricing](https://blog.getmanifest.ai/whatsapp-business-api-pricing-2026/); source S14 in `reviews/kiro.md`). Content was rephrased for compliance with licensing restrictions.
+- **Price.** Meta charges per delivered template by category and recipient country. For Indian numbers a **utility** template costs about **₹0.115** per message plus 18% GST, against about ₹0.86 for marketing ([ChatMaxima, India rates](https://chatmaxima.com/whatsapp-api-pricing/india/); [Manifest, 2026 pricing](https://blog.getmanifest.ai/whatsapp-business-api-pricing-2026/)). Content was rephrased for compliance with licensing restrictions.
 - **Pricing basis.** [Meta’s public pricing page](https://business.whatsapp.com/products/platform-pricing) describes free service replies during the customer service window. Confirm the applicable Indian rate card and any provider charges at pilot start.
 - **Per plant.** The planning case assumes 110 chargeable utility templates per month for each of two recipients. At an assumed ₹0.115 each plus 18% GST, that comes to about ₹30 per month. Actual category, rates and volume may differ.
 - **At cluster scale.** Track delivered messages by market and category. Reconcile the invoice before quoting a recurring price.
@@ -46,7 +46,7 @@ What the bot does (`api/urjalens_api/bot`):
 - The body starts and ends with fixed text, variables are never adjacent, and each variable is a single line (Meta rejects newlines and tabs inside variables).
 - Positional variables `{{1}}` … in Meta syntax. Every submission needs sample values; the samples below come from the frozen evidence capture (simulated plant).
 - Send only to phones that have opted in (see [Opt-in](#opt-in)).
-- Numbers use Western digits with Indian grouping, for kWh as for rupees (`3,77,546 kWh`, `₹2,89,476`). Dates use the bot's local short date (`short_date`), e.g. `Mon 30 Nov`, `திங்கள் 30 நவம்பர்`.
+- Numbers use Western digits with Indian grouping, for kWh as for rupees (`3,69,911 kWh`, `₹1,44,361`). Dates use the bot's local short date (`short_date`), e.g. `Mon 30 Nov`, `திங்கள் 30 நவம்பர்`.
 - Quick-reply **payloads are set at send time** (`components: [{type: "button", sub_type: "quick_reply", index: "0", parameters: [{type: "payload", payload: "approve:<plan_id>"}]}]`), so one registered button can carry a plan id or finding id.
 - Language codes: `en`, `ta`, `hi`, `kn`, `te`.
 
@@ -56,16 +56,16 @@ What the bot does (`api/urjalens_api/bot`):
 
 **Category:** Utility · **Sent:** 07:30 on production days · **Recipient:** owner and supervisor
 
-The brief leads with the figure the supervisor controls (R2K14): furnace kWh per liquid tonne against the grade targets. The plant-level kWh per good tonne and its baseline stay in the in-session brief behind *Full brief*. The site target is an owner figure and appears only in the owner's weekly summary.
+The brief leads with the figure the supervisor controls: furnace kWh per liquid tonne against the grade targets. The plant-level kWh per good tonne and its baseline stay in the in-session brief behind *Full brief*. The site target is an owner figure and appears only in the owner's weekly summary.
 
 | Variable | Meaning | Source | Sample (sample from the frozen evidence capture) |
 | --- | --- | --- | --- |
 | `{{1}}` | Plant name | `plant().name` | Sri Murugan Castings |
 | `{{2}}` | Last production day, local short date | `daily_brief().date` | Fri 27 Nov |
-| `{{3}}` | Furnace kWh per liquid tonne on that day | `furnace_kwh_per_t_liquid` | 611 |
+| `{{3}}` | Furnace kWh per liquid tonne on that day | `furnace_kwh_per_t_liquid` | 598 |
 | `{{4}}` | Grade targets, kWh per liquid tonne | `furnace_targets_kwh_per_t` | FG 600, SG 625 |
-| `{{5}}` | Wasted on that day | `wasted_rs` | ₹3,006 |
-| `{{6}}` | Top current alert, one line in the recipient's language | first of `top_actions`, rendered by `_finding` | 15-min demand 1,824.5 kVA: demand-charge risk if repeated ₹69,611/month |
+| `{{5}}` | Wasted on that day | `wasted_rs` | ₹2,086 |
+| `{{6}}` | Top current alert, one line in the recipient's language | first of `top_actions`, rendered by `_finding` | 15-min demand 1,826.6 kVA: demand-charge risk if repeated ₹70,917/month |
 | `{{7}}` | Data label | `provenance` → `source_*` | Demo · simulated data |
 
 **Buttons (quick reply):** Full brief → `brief` · Today's actions → `actions`
@@ -83,9 +83,9 @@ The brief leads with the figure the supervisor controls (R2K14): furnace kWh per
 ```text
 *Daily brief* · Sri Murugan Castings
 Last production day: Fri 27 Nov
-Furnace: 611 kWh/t liquid (grade targets FG 600, SG 625)
-Wasted: ₹3,006
-Top alert: 15-min demand 1,824.5 kVA: demand-charge risk if repeated ₹69,611/month
+Furnace: 598 kWh/t liquid (grade targets FG 600, SG 625)
+Wasted: ₹2,086
+Top alert: 15-min demand 1,826.6 kVA: demand-charge risk if repeated ₹70,917/month
 Data: Demo · simulated data. Tap a button for details.
 UrjaLens
 [Full brief] [Today's actions]
@@ -99,7 +99,7 @@ UrjaLens
 | --- | --- | --- | --- |
 | `{{1}}` | Plan day, local short date | `tomorrow_plan(plan_id).day` | Mon 30 Nov |
 | `{{2}}` | Number of heats | `n_heats` | 12 |
-| `{{3}}` | Start times | `starts` (HH:MM, space-separated) | 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50 |
+| `{{3}}` | Start times | `starts` (HH:MM, space-separated) | 06:00 07:15 08:35 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50 |
 | `{{4}}` | Mould readiness | `mould_ready` (as in the bot's `plan_moulds` line) | 4 heats ready by 06:00, then 1 every ~80 min |
 | `{{5}}` | Saving per day, or "not estimated" | `saving_rs_day` | ₹1,088 |
 | `{{6}}` | Data label | `provenance` | model estimate |
@@ -116,11 +116,11 @@ The plan day may be after a closed Sunday, so the title says "Production plan" a
 | kn | \*ಪ್ರೊಡಕ್ಷನ್ ಪ್ಲಾನ್ · {{1}}\*<br>{{2}} ಹೀಟ್‌ಗಳು. ಆರಂಭ: {{3}}<br>ಮೋಲ್ಡ್: {{4}}<br>ಅಂದಾಜು ಉಳಿತಾಯ: ದಿನಕ್ಕೆ {{5}} ({{6}}).<br>ಶಿಫ್ಟ್‌ಗೆ ಮೊದಲು ಒಪ್ಪಿಗೆ ನೀಡಿ ಅಥವಾ ಬದಲಿಸಿ. | ಒಪ್ಪಿಗೆ · ಪ್ಲಾನ್ ನೋಡಿ |
 | te | \*ప్రొడక్షన్ ప్లాన్ · {{1}}\*<br>{{2}} హీట్‌లు. ప్రారంభం: {{3}}<br>మోల్డ్‌లు: {{4}}<br>అంచనా ఆదా: రోజుకు {{5}} ({{6}}).<br>షిఫ్ట్‌కు ముందే ఆమోదించండి లేదా మార్చండి. | ఆమోదం · ప్లాన్ చూడండి |
 
-**Sample (ta), from the frozen evidence capture (simulated; plan `3e6c01e2eaf23165`):**
+**Sample (ta), from the frozen evidence capture (simulated; default plan for Mon 30 Nov):**
 
 ```text
 *உற்பத்தி திட்டம் · திங்கள் 30 நவம்பர்*
-12 ஹீட்கள். தொடக்கம்: 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50
+12 ஹீட்கள். தொடக்கம்: 06:00 07:15 08:35 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50
 மோல்டுகள்: 06:00-க்குள் 4 ஹீட்டுக்கு தயார், பிறகு ~80 நிமிடத்துக்கு 1
 கணித்த சேமிப்பு: நாளுக்கு ₹1,088 (மாடல் கணிப்பு).
 ஷிஃப்ட்டுக்கு முன் ஒப்புதல் தாருங்கள் அல்லது மாற்றுங்கள்.
@@ -134,10 +134,10 @@ UrjaLens
 
 | Variable | Meaning | Source | Sample (sample from the frozen evidence capture) |
 | --- | --- | --- | --- |
-| `{{1}}` | When, local short date and time | evidence end | Sat 28 Nov, 08:48 |
+| `{{1}}` | When, local short date and time | evidence end | Sat 28 Nov, 08:43 |
 | `{{2}}` | Finding, one line in the recipient's language | `_finding(finding, lang)` | Hold reached 36 min; target 7. Please check the cause (e.g. moulds not ready) before the next heat. |
 | `{{3}}` | Money label: potential saving (`kind == "opportunity"`) or demand-charge risk if repeated (`kind == "risk"`) | `action_body` / `risk_body` wording | Potential saving |
-| `{{4}}` | ₹ per month | `rs_per_month` | ₹8,031 |
+| `{{4}}` | ₹ per month | `rs_per_month` | ₹2,367 |
 | `{{5}}` | Data label | `provenance` | Demo · simulated data |
 
 **Buttons (quick reply):** Show actions → `actions` · Assign → `assign:<finding id>`
@@ -157,9 +157,9 @@ Labels for `{{3}}`: en *Potential saving* / *Demand-charge risk if repeated*; ta
 **Sample (en), from the frozen evidence capture (simulated; heat 20261128-02):**
 
 ```text
-*Energy alert* · Sat 28 Nov, 08:48
+*Energy alert* · Sat 28 Nov, 08:43
 Hold reached 36 min; target 7. Please check the cause (e.g. moulds not ready) before the next heat.
-Potential saving: ₹8,031/month
+Potential saving: ₹2,367/month
 Data: Demo · simulated data. Tap a button to act.
 UrjaLens
 [Show actions] [Assign]
@@ -173,14 +173,14 @@ UrjaLens
 | --- | --- | --- | --- |
 | `{{1}}` | Plant name | `plant().name` | Sri Murugan Castings |
 | `{{2}}` | Week, local short dates | Monday–Saturday of the past week | Mon 23 Nov – Sat 28 Nov |
-| `{{3}}` | Electricity used | sum of daily kWh | 94,213 |
-| `{{4}}` | Estimated bill for the week | energy + pro-rata demand | ₹10,24,851 |
-| `{{5}}` | kWh per good tonne | ratio of sums over production days | 1,405 |
+| `{{3}}` | Electricity used | sum of daily kWh | 93,389 |
+| `{{4}}` | Estimated bill for the week | energy + pro-rata demand | ₹10,16,792 |
+| `{{5}}` | kWh per good tonne | ratio of sums over the days on which every heat has a weight | 1,378 |
 | `{{6}}` | Plant target (set by owner) | `target_sec` | 1,400 |
-| `{{7}}` | Highest 15-min demand | max MD | 1,824.5 |
-| `{{8}}` | Billable demand so far this month | `bill().billable_kva` | 1,824 |
+| `{{7}}` | Highest 15-min demand | max MD | 1,826.6 |
+| `{{8}}` | Billable demand so far this month | `bill().billable_kva` | 1,827 |
 | `{{9}}` | Open actions | count of open opportunities | 4 |
-| `{{10}}` | Savings estimated by M&V over the usable reporting days (the day count is `verified_days`) | `verified_saving_rs_month` | ₹2,89,476 |
+| `{{10}}` | Savings estimated by M&V over the usable reporting days (the day count is `verified_days`) | `verified_saving_rs_month` | ₹1,44,361 |
 | `{{11}}` | Data label | `provenance` | Demo · simulated data |
 
 **Buttons (quick reply):** Bill so far → `bill` · Daily brief → `brief`
@@ -198,16 +198,16 @@ UrjaLens
 ```text
 *Weekly energy summary* · Sri Murugan Castings
 Week: Mon 23 Nov – Sat 28 Nov
-Electricity: 94,213 kWh · ₹10,24,851
-Energy per tonne: 1,405 kWh/t (plant target 1,400)
-Max demand: 1,824.5 kVA (billed on 1,824 kVA)
-Open actions: 4 · Estimated savings (M&V): ₹2,89,476
+Electricity: 93,389 kWh · ₹10,16,792
+Energy per tonne: 1,378 kWh/t (plant target 1,400)
+Max demand: 1,826.6 kVA (billed on 1,827 kVA)
+Open actions: 4 · Estimated savings (M&V): ₹1,44,361
 Data: Demo · simulated data. Tap a button for details.
 UrjaLens
 [Bill so far] [Daily brief]
 ```
 
-How the weekly sample was put together: 79,345 kWh on 23–27 Nov (`api/mv.json` → `scatter`) plus 14,868 kWh on 28 Nov to the demo clock (bot `status` reply); the bill is that kWh at November's average energy rate (₹31,54,382 ÷ 3,77,546 kWh) plus 6/28 of November's ₹11,09,291 demand charge; kWh per good tonne is 23–27 Nov at the assumed 65% yield; the plant target 1,400 is an illustrative owner entry; MD and billable kVA are from the bill reply; open actions and M&V savings from `api/actions_24h.json` and the brief.
+How the weekly sample was put together: 77,818 kWh on 23–27 Nov (`api/mv.json` → `scatter`) plus 15,571 kWh on 28 Nov to the demo clock (bot `status` reply); the bill is that kWh at November's average energy rate (₹30,84,829 ÷ 3,69,911 kWh) plus 6/28 of November's ₹11,10,597 demand charge; kWh per good tonne is 27 Nov alone, at the assumed 65% yield, because it is the only day from 23 to 27 Nov with every heat weighed and no meter gap; the plant target 1,400 is an illustrative owner entry; MD and billable kVA are from the bill reply; open actions and M&V savings from `api/actions_24h.json` and the brief.
 
 Eleven variables is a high ratio for Meta's review. If it is rejected for "too many variables", drop `{{9}}` and `{{10}}` into the in-session reply behind the Daily brief button.
 

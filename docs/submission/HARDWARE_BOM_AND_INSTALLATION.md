@@ -2,7 +2,7 @@
 
 **Status:** candidate design for a pilot at the **simulated** Coimbatore foundry used by the prototype (1,900 kVA contract demand, one 1.5 t crucible on a 1,200 kW medium-frequency supply). No hardware has been bought or installed and no panel has been surveyed. Schneider prices are **MRP from Schneider Electric India's price list w.e.f. 15 Jan 2026** (Sources [S1]). Every non-Schneider figure is a **planning assumption with no quote**. A qualified electrical integrator owns the site design, isolation, permits, phase/CT/voltage checks and commissioning; UrjaLens supplies the register map and acceptance checks.
 
-Single-line diagram: [`hardware/UrjaLens_Single_Line_Diagram.png`](hardware/UrjaLens_Single_Line_Diagram.png) (source `hardware/UrjaLens_Single_Line_Diagram.html`).
+Single-line diagram: [`hardware/UrjaLens_Single_Line_Diagram.png`](hardware/UrjaLens_Single_Line_Diagram.png).
 
 ![Single-line diagram](hardware/UrjaLens_Single_Line_Diagram.png)
 
@@ -93,7 +93,7 @@ All of M0–M9 with three Panel Servers (one per group, §2.3).
 | GST 18% on the two lines above | 16,200 | 41,400 |
 | **Total if bought at MRP** | **6,21,803** | **7,87,003** |
 
-The planning range is **about ₹6.2–7.9 lakh installed at MRP (planning figure ₹7.0 lakh)**. A channel discount on the Schneider items would lower it. The engine uses the Full kit planning figure of ₹7.0 lakh. Paybacks on the TN annual model (VALIDATION §6): **8.7 months all-in** (Full kit + savings bundle + compliance, ₹32.0 lakh) and **4.1 months** on the Full kit + savings bundle (₹15.0 lakh).
+The planning range is **about ₹6.2–7.9 lakh installed at MRP (planning figure ₹7.0 lakh)**. A channel discount on the Schneider items would lower it. The engine uses the Full kit planning figure of ₹7.0 lakh. Paybacks from the yearly model ([VALIDATION](../VALIDATION.md) §6), for the Full kit, savings bundle and compliance items together (₹32.0 lakh): **13.2 months in the middle estimate**, 11.6 months if every fix is kept up, and 23.8 months if half of that saving arrives. For the Full kit and savings bundle alone (₹15.0 lakh): 6.2, 5.5 and 11.2 months.
 
 ### 2.3 Panel Server placement (3 m rule)
 
@@ -122,7 +122,7 @@ Harmonics to check at commissioning: **5th/7th (6-pulse) or 11th/13th (12-pulse)
 
 ### 2.5 Retrofits (sized from measured data, not in the kit)
 
-UrjaLens does not install these; it measures before and after. The split follows decision R2-D7. All figures are planning assumptions with no quote, held in the engine's `Commercials` configuration and reported in VALIDATION §6.
+UrjaLens does not install these; it measures before and after. All figures are planning assumptions with no quote, held in the engine's `Commercials` configuration and reported in VALIDATION §6.
 
 | Retrofit | Group | Planning ₹ | Schneider reference | Sized from |
 |---|---|---|---|---|
@@ -134,7 +134,7 @@ UrjaLens does not install these; it measures before and after. The split follows
 | APFC with detuned reactors | Compliance, not credited to TN savings | 6,00,000 | VarSet, 7% detuned | Measured kvar profile and THD at M1 |
 | Active harmonic filter | Compliance, only if measured THD fails | 11,00,000 | AccuSine PCS+ | THD at M1 and M9 against IEEE 519 at the point of common coupling |
 
-On the TN kWh tariff, PF correction saves no bill money while the monthly PF stays at or above 0.90 (T.O. 6 of 2025 §3.1.1.6). The reason to budget APFC and a filter is compliance: §3.1.1.2 of the order makes IEEE 519-2014 harmonic limits statutory through the TN Electricity Supply Code, and TNPDCL HT bills carry a "Harmonics Compensation Charges" line (Sources [T1], [T2]). Plain capacitors on an induction-furnace bus can resonate with converter harmonics, so APFC is detuned and both items are sized only after THD is measured. Never stop coil cooling on UrjaLens advice alone.
+On the TN kWh tariff, PF correction saves no bill money while the monthly PF stays at or above 0.90 (T.O. 7 of 2026 §3.1.1.6). The reason to budget APFC and a filter is compliance: §3.1.1.2 of the order makes IEEE 519-2014 harmonic limits statutory through the TN Electricity Supply Code, and TNPDCL HT bills carry a "Harmonics Compensation Charges" line (Sources [T1], [T2]). Plain capacitors on an induction-furnace bus can resonate with converter harmonics, so APFC is detuned and both items are sized only after THD is measured. Never stop coil cooling on UrjaLens advice alone.
 
 ### 2.6 Where Schneider EcoStruxure Energy Hub fits
 
@@ -185,7 +185,7 @@ The ingest API (`POST /api/ingest`, header `X-Api-Key`) accepts batches of 1–2
                "lighting": 24.4, "office": 10.0}]}
 ```
 
-Values are illustrative and simulated (plant and furnace kW from the bot transcript; kvar for PF 0.98; feeders from the load sizes in `docs/DESIGN.md` §5). Each value is the **mean kW (or kvar) over the minute starting at `ts`**, IST, in the range 0–5,000. Unknown channels, non-finite values and future rows are rejected; a partial row keeps the other channels; resending a minute overwrites it, so retries are safe. The register column below is a map to fill in at commissioning, not a tested configuration.
+These values are only an example of the format, not a reading from any plant. Each value is the **mean kW (or kvar) over the minute starting at `ts`**, IST, in the range 0–5,000. Unknown channels, non-finite values and future rows are rejected; a partial row keeps the other channels; resending a minute overwrites it, so retries are safe. The register column below is a map to fill in at commissioning, not a tested configuration.
 
 | JSON channel | Device and point | Quantity to read | Conversion in the edge adapter | Register address |
 |---|---|---|---|---|
@@ -240,6 +240,5 @@ Content paraphrased. Full list with what each source confirms: [`SOURCES_R2.md`]
 - [S5] [Schneider EcoStruxure Panel Server selection guide](https://download.se.com/files?p_Doc_Ref=CA908058E&p_File_Name=CA908058E.pdf&p_enDocType=User+guide): Panel Server models and the devices each one supports.
 - [S6] [EcoStruxure Energy Hub IT and Security Guide](https://download.se.com/files?p_Doc_Ref=EEH_IT_Security_Guide&p_enDocType=Brochure); [FAQ000279792](https://www.se.com/be/en/faqs/FAQ000279792/).
 - Product pages: [PM2230D, India](https://www.se.com/in/en/product/METSEPM2230D/easylogic-pm2230-power-energy-meter-up-to-31sth-lcd-rs485-class-0-5s/); [A9MEM1593 (480 V rating)](https://www.se.com/uk/en/product/A9MEM1593/energy-sensor-powertag-rope-2000a-3p-3p%2Bn-top-and-bottom-position/); [PowerTag Rope instruction sheet GDE25175](https://download.se.com/files?p_Doc_Ref=GDE25175&p_File_Name=GDE25175-07.pdf&p_enDocType=Instruction+sheet); [AccuSine PCS brochure](https://download.se.com/files?p_Doc_Ref=DMEED108005EN_01&p_enDocType=Brochure).
-- [T1] TNERC T.O. No. 6 of 2025, §3.1.1.2 (harmonics) and §3.1.1.6 (PF), [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf).
+- [T1] TNERC Suo-motu T.O. No. 7 of 2026, §3.1.1.2 (harmonics) and §3.1.1.6 (PF), [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf).
 - [T2] TNPDCL HT bill, Aug 2025, with a Harmonics Compensation Charges line, [PRIST PDF](https://www.prist.ac.in/wp-content/uploads/2025/09/BillFor8-2025.pdf).
-- Review findings addressed: `reviews/r2_kiro.md` R2K01, R2K02, R2K18; `reviews/r2_astra.md` R2A03, R2A15, R2A16, R2A18; `reviews/r2_sol.md` R2SOL20.
