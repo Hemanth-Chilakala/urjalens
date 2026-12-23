@@ -742,20 +742,18 @@ def _uncounted_days(s, now, complete, excluded):
                 "this day cannot be counted until a cumulative register reconciles it."
             )
         elif needs_reconciliation:
-            sig_ids = list(dict.fromkeys([*(m["heat_id"] for m in missing), *(sh["heat_id"] for sh in suspect)]))
-            which = "the two signatures" if len(sig_ids) == 2 else "the signatures"
-            shown = f" ({', '.join(sig_ids[:3])}{'…' if len(sig_ids) > 3 else ''})" if sig_ids else ""
-            if suspect:
-                detail = "; ".join(reconciliation_reasons)
-                prompt = (
-                    f"On {short}: {detail}. Check {which}{shown} against the pour log before entering any weight."
-                )
+            # A supervisor reads this: say what the meter and the log show, then what to look at.
+            named = [f"heat {m['heat_no']} ({m['start_time']})" for m in missing if m.get("heat_no")]
+            look = ", ".join(named[:3]) + (" and more" if len(named) > 3 else "")
+            counts = f"On {short} the meter shows {heats_det} heats and the log has {heats_logged}."
+            if any(sh["flag"] == "possible_split" for sh in suspect):
+                at = " and ".join(sorted({*(m["start_time"] for m in missing), *(sh["start_time"] for sh in suspect)})[:3])
+                prompt = f"{counts} One heat may have been counted twice. Check {at} in the pour log before adding a weight."
+            elif heats_logged is not None and heats_det != heats_logged:
+                prompt = f"{counts} Check {look or 'every heat'} in the pour log."
             else:
-                prompt = (
-                    f"{heats_det} heat signatures detected on {short} vs {heats_logged} log "
-                    f"entr{'y' if heats_logged == 1 else 'ies'}{shown}. "
-                    f"Check {which} against the pour log first before entering any weight."
-                )
+                ids = ", ".join(sh["heat_id"] for sh in suspect[:3])
+                prompt = f"On {short} the electricity for {ids} does not fit its logged weight. Check the pour log."
         elif miss_n > 0 and can_count:
             if not s.settings.heat_log_commits:
                 prompt = (
