@@ -21,6 +21,7 @@ import type {
   BandSummary,
   BillInput,
   CdCandidate,
+  DataValidationReport,
   DemandBlockRef,
   DiurnalPoint,
   HeatAnalysisSummary,
@@ -604,9 +605,17 @@ function buildNightBaseLoad(
 const MIN_COMPLETE_MONTHS_FOR_CD = 3;
 const MIN_CD_HEADROOM_FACTOR = 1.1;
 
+function fmtProvableKva(val: number): string {
+  return Math.abs(val - Math.round(val)) < 0.05
+    ? fmtNum(Math.round(val), 0)
+    : fmtNum(val, 1);
+}
+
 function buildCdCandidates(
   monthly: MonthlySummary[],
   blocks: LoadBlock[],
+  validation: DataValidationReport,
+  highestProvableKva: number,
   calendar: PlantCalendar,
   tariff: TariffConfig,
   assumptionsConfirmed: boolean,
@@ -615,22 +624,46 @@ function buildCdCandidates(
   recommended: CdCandidate | null;
   blockedReason: string | null;
 } {
-  const withMd = monthly.filter((m) => m.maxKva != null);
-  if (withMd.length === 0) {
+  const provableStr = fmtProvableKva(highestProvableKva);
+
+  if (validation.intervalMin !== tariff.mdIntervalMin) {
     return {
       candidates: [],
       recommended: null,
-      blockedReason: "Needs kVAh or kvarh data to evaluate contract demand.",
+      blockedReason: `Contract-demand reduction is withheld because ${validation.intervalMin}-minute meter blocks cannot verify ${tariff.mdIntervalMin}-minute billing demand (§3.1.1.8), and at least one interval needs ${provableStr} kVA or more.`,
+    };
+  }
+
+  if (!validation.hasReactiveData) {
+    return {
+      candidates: [],
+      recommended: null,
+      blockedReason: `Contract-demand reduction is withheld because apparent power (kVAh or kvarh) is missing across the file, and at least one interval needs ${provableStr} kVA or more.`,
+    };
+  }
+
+  const withMd = monthly.filter((m) => m.maxKva != null);
+  const kvaCompleteMonths = monthly.filter((m) => m.isKvaComplete);
+
+  if (withMd.length === 0) {
+    const detail =
+      validation.kvahAnomalyCount > 0
+        ? `${validation.missingReactiveBlocks} interval(s) lack valid apparent power (${validation.kvahAnomalyCount} with impossible kVAh < kWh)`
+        : `${validation.missingReactiveBlocks} interval(s) lack apparent power (kVAh/kvarh)`;
+    return {
+      candidates: [],
+      recommended: null,
+      blockedReason: `Contract-demand reduction is withheld because ${detail} across every observed month, and at least one interval needs ${provableStr} kVA or more.`,
     };
   }
 
   const currentCd = calendar.contractDemandKva;
   const currentFloor = currentCd * tariff.demandFloorShare;
-  const completeMonths = withMd.filter((m) => m.isComplete);
-  const peakMdAll = Math.max(...withMd.map((m) => m.maxKva ?? 0));
+  // Active kW is a physical lower bound on kVA whenever apparent power is missing/invalid.
+  const peakMdAll = highestProvableKva;
   const peakMdComplete =
-    completeMonths.length > 0
-      ? Math.max(...completeMonths.map((m) => m.maxKva ?? 0))
+    kvaCompleteMonths.length > 0
+      ? Math.max(...kvaCompleteMonths.map((m) => m.maxKva ?? m.minDemandKva))
       : peakMdAll;
   const minSafeCdKva = peakMdAll * MIN_CD_HEADROOM_FACTOR;
 
@@ -647,7 +680,7 @@ function buildCdCandidates(
     if (levels.length >= 6) break;
   }
 
-  const completeMonthSet = new Set(completeMonths.map((m) => m.month));
+  const completeMonthSet = new Set(kvaCompleteMonths.map((m) => m.month));
 
   const candidates: CdCandidate[] = levels.map((candCd) => {
     const candFloor = candCd * tariff.demandFloorShare;
@@ -662,9 +695,7 @@ function buildCdCandidates(
       (currentFloor - billableComplete) * tariff.demandRateRsPerKvaMonth * 12,
     );
 
-    const exceedAllBlocks = blocks.filter(
-      (b) => b.kva != null && b.kva > candCd,
-    );
+    const exceedAllBlocks = blocks.filter((b) => (b.kva ?? b.kw) > candCd);
     const exceedCompleteBlocks = exceedAllBlocks.filter((b) =>
       completeMonthSet.has(b.month),
     );
@@ -681,13 +712,13 @@ function buildCdCandidates(
         note = `${exceedAllBlocks.length} block(s) across ${exceedDaysAll} day(s) would exceed ${fmtNum(candCd)} kVA (excess-demand levy risk).`;
       }
     } else if (!hasHeadroom) {
-      note = `Only ${fmtNum(headroomPct, 1)}% headroom above observed peak (${fmtNum(peakMdAll, 1)} kVA); requires ≥10% headroom.`;
-    } else if (completeMonths.length < MIN_COMPLETE_MONTHS_FOR_CD) {
-      note = `${fmtNum(headroomPct, 1)}% headroom above peak, but only ${completeMonths.length} complete month(s) observed (need ≥${MIN_COMPLETE_MONTHS_FOR_CD}).`;
+      note = `Only ${fmtNum(headroomPct, 1)}% headroom above highest provable load (${fmtNum(peakMdAll, 1)} kVA); requires ≥10% headroom.`;
+    } else if (kvaCompleteMonths.length < MIN_COMPLETE_MONTHS_FOR_CD) {
+      note = `${fmtNum(headroomPct, 1)}% headroom above peak, but only ${kvaCompleteMonths.length} complete month(s) have full aligned apparent power (need ≥${MIN_COMPLETE_MONTHS_FOR_CD}).`;
     } else if (!assumptionsConfirmed) {
       note = `${fmtNum(headroomPct, 1)}% headroom above peak; confirm site contract demand before recommending reduction.`;
     } else {
-      note = `No observed block exceeded this candidate CD (${fmtNum(headroomPct, 1)}% headroom above ${fmtNum(peakMdAll, 1)} kVA peak across ${completeMonths.length} complete months).`;
+      note = `No observed block exceeded this candidate CD (${fmtNum(headroomPct, 1)}% headroom above ${fmtNum(peakMdAll, 1)} kVA peak across ${kvaCompleteMonths.length} complete months).`;
     }
 
     return {
@@ -707,17 +738,27 @@ function buildCdCandidates(
 
   let blockedReason: string | null = null;
   if (!assumptionsConfirmed) {
-    blockedReason =
-      "Contract-demand recommendation is withheld until site contract demand, shifts, and tariff assumptions are explicitly confirmed.";
-  } else if (completeMonths.length < MIN_COMPLETE_MONTHS_FOR_CD) {
-    blockedReason = `Need at least ${MIN_COMPLETE_MONTHS_FOR_CD} complete months of 15-min data before recommending a contract-demand reduction (observed ${completeMonths.length}).`;
+    blockedReason = `Contract-demand reduction is withheld until site contract demand, shifts, and tariff assumptions are explicitly confirmed (at least one interval needs ${provableStr} kVA or more).`;
+  } else if (kvaCompleteMonths.length < MIN_COMPLETE_MONTHS_FOR_CD) {
+    if (validation.unalignedBlockCount > 0) {
+      blockedReason = `Contract-demand reduction is withheld because ${validation.unalignedBlockCount} timestamp(s) are not aligned to the ${tariff.mdIntervalMin}-minute billing interval, leaving ${kvaCompleteMonths.length} of ${MIN_COMPLETE_MONTHS_FOR_CD} required complete months, and at least one interval needs ${provableStr} kVA or more.`;
+    } else if (validation.missingReactiveBlocks > 0) {
+      const anomalyText =
+        validation.kvahAnomalyCount > 0
+          ? ` (${validation.kvahAnomalyCount} with impossible kVAh < kWh)`
+          : "";
+      blockedReason = `Contract-demand reduction is withheld because ${validation.missingReactiveBlocks} interval(s) lack valid apparent power${anomalyText}, leaving ${kvaCompleteMonths.length} of ${MIN_COMPLETE_MONTHS_FOR_CD} required complete months, and at least one interval needs ${provableStr} kVA or more.`;
+    } else {
+      blockedReason = `Contract-demand reduction is withheld because only ${kvaCompleteMonths.length} of ${MIN_COMPLETE_MONTHS_FOR_CD} required complete ${tariff.mdIntervalMin}-minute months have every billing interval with valid apparent power, and at least one interval needs ${provableStr} kVA or more.`;
+    }
   }
 
-  // Require explicit confirmation, >=3 complete months, zero observed exceedances,
-  // and at least 10% headroom above the highest observed peak MD.
+  // Require explicit confirmation, >=3 fully aligned months with valid apparent power
+  // on every billing interval, zero observed exceedances (using kW as lower bound),
+  // and at least 10% headroom above the highest provable load.
   const viable =
     assumptionsConfirmed &&
-    completeMonths.length >= MIN_COMPLETE_MONTHS_FOR_CD &&
+    kvaCompleteMonths.length >= MIN_COMPLETE_MONTHS_FOR_CD &&
     peakMdAll > 0
       ? candidates.filter(
           (c) =>
@@ -742,8 +783,8 @@ function buildCdCandidates(
   } else if (!blockedReason) {
     blockedReason =
       peakMdAll > 0
-        ? `No candidate CD below ${fmtNum(currentCd)} kVA retains at least 10% headroom over the observed ${fmtNum(peakMdAll, 1)} kVA peak (minimum safe CD ${fmtNum(minSafeCdKva, 0)} kVA) with billable-floor savings.`
-        : "No positive peak kVA recorded to evaluate contract demand.";
+        ? `Contract-demand reduction is withheld because no candidate below ${fmtNum(currentCd)} kVA retains at least 10% headroom above the highest provable load (at least one interval needs ${provableStr} kVA or more; minimum safe CD ${fmtNum(minSafeCdKva, 0)} kVA).`
+        : "Contract-demand reduction is withheld because no positive load was recorded to evaluate demand.";
   }
 
   return { candidates, recommended, blockedReason };
@@ -847,6 +888,7 @@ export function analyseEnergyXray(
   const { blocks, validation, provenance } = survey;
   const intervalMin = validation.intervalMin;
   const blockHours = intervalMin / 60;
+  const stepMs = intervalMin * 60000;
   const expectedPerDay = 1440 / intervalMin;
 
   // Overall band accumulators
@@ -878,6 +920,14 @@ export function analyseEnergyXray(
     kwh: number;
     kvah: number;
     hasKvah: boolean;
+    validKvaBlocks: number;
+    missingKvaBlocks: number;
+    invalidKvahBlocks: number;
+    unalignedBlocks: number;
+    pfCoveredBlocks: number;
+    pfCoveredKwh: number;
+    pfCoveredKvah: number;
+    pfCoveredEnergyCostRs: number;
     peakKwh: number;
     nightKwh: number;
     normalKwh: number;
@@ -887,8 +937,9 @@ export function analyseEnergyXray(
     nightRebateRs: number;
     maxKw: number;
     maxKwTs: string;
-    maxKva: number | null;
-    maxKvaTs: string | null;
+    maxMeasuredKva: number | null;
+    maxMeasuredKvaTs: string | null;
+    minDemandKva: number;
     exceedCdBlocks: number;
     pfWeightedSum: number;
     pfWeightedKwh: number;
@@ -899,10 +950,14 @@ export function analyseEnergyXray(
 
   let totalKwh = 0;
   let totalKvahSum = 0;
+  let totalPfCoveredKwh = 0;
+  let totalPfCoveredKvah = 0;
+  let totalPfCoveredBlocks = 0;
   let hasAnyKvah = false;
   let totalEnergyCostRs = 0;
   let peakPremiumRs = 0;
   let nightRebateRs = 0;
+  let highestProvableKva = 0;
   let blocksAbove90PctCd = 0;
   let blocksAbove95PctCd = 0;
   let blocksAbove100PctCd = 0;
@@ -917,10 +972,18 @@ export function analyseEnergyXray(
     const cost = billed * rate;
     const normalCost = billed * tariff.energyRateRsPerUnit;
     const delta = cost - normalCost;
+    const provableKva = b.kva ?? b.kw;
+    const isBlockAligned = b.tsMs % stepMs === 0;
+
+    if (provableKva > highestProvableKva) {
+      highestProvableKva = provableKva;
+    }
 
     const bandEntry = ensureBand(cls.band, cls.multiplier);
     bandEntry.kwh += b.kwh;
-    bandEntry.kvah += b.kvah ?? b.kwh;
+    if (b.kvah != null) {
+      bandEntry.kvah += b.kvah;
+    }
     bandEntry.billedUnits += billed;
     bandEntry.costRs += cost;
     bandEntry.deltaVsNormalRs += delta;
@@ -929,14 +992,18 @@ export function analyseEnergyXray(
     totalKwh += b.kwh;
     if (b.kvah != null) {
       totalKvahSum += b.kvah;
+      totalPfCoveredKwh += b.kwh;
+      totalPfCoveredKvah += b.kvah;
+      totalPfCoveredBlocks += 1;
       hasAnyKvah = true;
     }
     totalEnergyCostRs += cost;
     if (cls.band === "peak" && delta > 0) peakPremiumRs += delta;
     if (cls.band === "night" && delta < 0) nightRebateRs += -delta;
 
-    if (cd > 0 && b.kva != null) {
-      const ratio = b.kva / cd;
+    // Active kW is a physical lower bound on apparent kVA when kVA is missing/invalid.
+    if (cd > 0) {
+      const ratio = provableKva / cd;
       if (ratio >= 0.9) blocksAbove90PctCd++;
       if (ratio >= 0.95) blocksAbove95PctCd++;
       if (ratio > 1.0) blocksAbove100PctCd++;
@@ -949,6 +1016,14 @@ export function analyseEnergyXray(
         kwh: 0,
         kvah: 0,
         hasKvah: false,
+        validKvaBlocks: 0,
+        missingKvaBlocks: 0,
+        invalidKvahBlocks: 0,
+        unalignedBlocks: 0,
+        pfCoveredBlocks: 0,
+        pfCoveredKwh: 0,
+        pfCoveredKvah: 0,
+        pfCoveredEnergyCostRs: 0,
         peakKwh: 0,
         nightKwh: 0,
         normalKwh: 0,
@@ -958,8 +1033,9 @@ export function analyseEnergyXray(
         nightRebateRs: 0,
         maxKw: -1,
         maxKwTs: b.ts,
-        maxKva: null,
-        maxKvaTs: null,
+        maxMeasuredKva: null,
+        maxMeasuredKvaTs: null,
+        minDemandKva: 0,
         exceedCdBlocks: 0,
         pfWeightedSum: 0,
         pfWeightedKwh: 0,
@@ -970,9 +1046,18 @@ export function analyseEnergyXray(
     }
     acc.blocks.push(b);
     acc.kwh += b.kwh;
-    if (b.kvah != null) {
+    if (!isBlockAligned) acc.unalignedBlocks++;
+    if (b.kvahInvalid) acc.invalidKvahBlocks++;
+    if (b.kvah != null && b.kva != null) {
       acc.kvah += b.kvah;
       acc.hasKvah = true;
+      acc.validKvaBlocks++;
+      acc.pfCoveredBlocks++;
+      acc.pfCoveredKwh += b.kwh;
+      acc.pfCoveredKvah += b.kvah;
+      acc.pfCoveredEnergyCostRs += cost;
+    } else {
+      acc.missingKvaBlocks++;
     }
     if (cls.band === "peak") acc.peakKwh += b.kwh;
     else if (cls.band === "night") acc.nightKwh += b.kwh;
@@ -987,13 +1072,16 @@ export function analyseEnergyXray(
       acc.maxKw = b.kw;
       acc.maxKwTs = b.ts;
     }
-    if (b.kva != null && (acc.maxKva == null || b.kva > acc.maxKva)) {
-      acc.maxKva = b.kva;
-      acc.maxKvaTs = b.ts;
+    if (provableKva > acc.minDemandKva) {
+      acc.minDemandKva = provableKva;
     }
-    if (cd > 0 && b.kva != null && b.kva > cd) acc.exceedCdBlocks++;
+    if (b.kva != null && (acc.maxMeasuredKva == null || b.kva > acc.maxMeasuredKva)) {
+      acc.maxMeasuredKva = b.kva;
+      acc.maxMeasuredKvaTs = b.ts;
+    }
+    if (cd > 0 && provableKva > cd) acc.exceedCdBlocks++;
 
-    if (b.pf != null && b.kwh > 0) {
+    if (b.pf != null && b.kvah != null && b.kwh > 0) {
       acc.pfWeightedSum += b.pf * b.kwh;
       acc.pfWeightedKwh += b.kwh;
       if (acc.minBlockPf == null || b.pf < acc.minBlockPf) acc.minBlockPf = b.pf;
@@ -1018,27 +1106,52 @@ export function analyseEnergyXray(
       const expectedBlocks = expectedDays * expectedPerDay;
       const coveragePct =
         expectedBlocks > 0 ? (acc.blocks.length / expectedBlocks) * 100 : 0;
+      const isAligned = acc.unalignedBlocks === 0;
+      // A calendar month is complete only when every expected interval is present and grid-aligned.
       const isComplete =
-        daysPresent >= expectedDays - 1 && coveragePct >= 90;
+        daysPresent === expectedDays &&
+        acc.blocks.length === expectedBlocks &&
+        isAligned;
+      const isKvaComplete =
+        isComplete &&
+        intervalMin === tariff.mdIntervalMin &&
+        acc.validKvaBlocks === expectedBlocks &&
+        acc.missingKvaBlocks === 0;
+
+      // Never report a partial measured kVA maximum when any interval lacks valid apparent power;
+      // active kW remains available in minDemandKva as a provable lower bound.
+      const maxKva =
+        acc.missingKvaBlocks === 0 ? acc.maxMeasuredKva : null;
+      const maxKvaTs =
+        acc.missingKvaBlocks === 0 ? acc.maxMeasuredKvaTs : null;
+
+      // PF and PF compensation use only intervals that have both valid kWh and valid kVAh.
       const billingPf =
-        acc.hasKvah && acc.kvah > 0
-          ? Math.min(1, acc.kwh / acc.kvah)
+        acc.pfCoveredKvah > 0
+          ? Math.min(1, acc.pfCoveredKwh / acc.pfCoveredKvah)
           : null;
       const avgIntervalPf =
         acc.pfWeightedKwh > 0 ? acc.pfWeightedSum / acc.pfWeightedKwh : null;
       const pfShare = pfPenaltyShare(billingPf, tariff);
       const pfCompRs =
-        billingPf != null ? pfPenaltyRs(acc.energyCostRs, billingPf, tariff) : null;
+        billingPf != null
+          ? pfPenaltyRs(acc.pfCoveredEnergyCostRs, billingPf, tariff)
+          : null;
+      const pfCoveragePct =
+        expectedBlocks > 0 ? (acc.pfCoveredBlocks / expectedBlocks) * 100 : 0;
+      const pfObservedCoveragePct =
+        acc.blocks.length > 0
+          ? (acc.pfCoveredBlocks / acc.blocks.length) * 100
+          : 0;
+
       const floorKva = cd * tariff.demandFloorShare;
       const dem =
-        acc.maxKva != null
-          ? billableDemandKva(acc.maxKva, cd, tariff)
-          : null;
+        maxKva != null ? billableDemandKva(maxKva, cd, tariff) : null;
       const demandCostRs =
         dem != null ? dem.billableKva * tariff.demandRateRsPerKvaMonth : null;
       const excessAboveFloorRs =
-        acc.maxKva != null
-          ? Math.max(0, acc.maxKva - floorKva) * tariff.demandRateRsPerKvaMonth
+        maxKva != null
+          ? Math.max(0, maxKva - floorKva) * tariff.demandRateRsPerKvaMonth
           : null;
       const totalPreTaxRs =
         demandCostRs != null
@@ -1050,9 +1163,14 @@ export function analyseEnergyXray(
         daysPresent,
         expectedDays,
         isComplete,
+        isKvaComplete,
         blocks: acc.blocks.length,
         expectedBlocks,
         coveragePct,
+        validKvaBlocks: acc.validKvaBlocks,
+        missingKvaBlocks: acc.missingKvaBlocks,
+        invalidKvahBlocks: acc.invalidKvahBlocks,
+        unalignedBlocks: acc.unalignedBlocks,
         totalKwh: acc.kwh,
         totalKvah: acc.hasKvah ? acc.kvah : null,
         peakKwh: acc.peakKwh,
@@ -1064,13 +1182,14 @@ export function analyseEnergyXray(
         nightRebateRs: acc.nightRebateRs,
         maxKw: acc.maxKw,
         maxKwTs: acc.maxKwTs,
-        maxKva: acc.maxKva,
-        maxKvaTs: acc.maxKvaTs,
+        maxKva,
+        maxKvaTs,
+        minDemandKva: acc.minDemandKva,
         floorKva,
         billableKva: dem?.billableKva ?? null,
         billedOnFloor: dem?.billedOnFloor ?? null,
         headroomKva:
-          acc.maxKva != null ? Math.max(0, floorKva - acc.maxKva) : null,
+          maxKva != null ? Math.max(0, floorKva - maxKva) : null,
         demandCostRs,
         excessAboveFloorRs,
         exceedCdBlocks: acc.exceedCdBlocks,
@@ -1078,6 +1197,12 @@ export function analyseEnergyXray(
         avgIntervalPf,
         minBlockPf: acc.minBlockPf,
         lowPfBlocks: acc.lowPfBlocks,
+        pfCoveredBlocks: acc.pfCoveredBlocks,
+        pfCoveragePct,
+        pfObservedCoveragePct,
+        pfCoveredKwh: acc.pfCoveredKwh,
+        pfCoveredKvah: acc.pfCoveredKvah,
+        pfCoveredEnergyCostRs: acc.pfCoveredEnergyCostRs,
         pfPenaltyPct: billingPf != null ? pfShare : null,
         pfPenaltyRs: pfCompRs,
         pfNextTierGap: pfNextTierNote(billingPf, tariff),
@@ -1086,7 +1211,7 @@ export function analyseEnergyXray(
       };
     });
 
-  // Top 10 demand blocks (by kVA when available, else kW)
+  // Top 10 demand blocks (by kVA when available, else kW lower bound)
   const topDemandBlocks: DemandBlockRef[] = [...blocks]
     .sort((a, b) => (b.kva ?? b.kw) - (a.kva ?? a.kw))
     .slice(0, 10)
@@ -1097,7 +1222,8 @@ export function analyseEnergyXray(
       kva: b.kva,
       pf: b.pf,
       band: classifyBand(b.hour, tariff).band,
-      pctOfCd: cd > 0 && b.kva != null ? (b.kva / cd) * 100 : null,
+      pctOfCd: cd > 0 ? ((b.kva ?? b.kw) / cd) * 100 : null,
+      ...(b.kva == null ? { isLowerBound: true } : {}),
     }));
 
   const assumptionsConfirmed = options.assumptionsConfirmed ?? true;
@@ -1105,21 +1231,15 @@ export function analyseEnergyXray(
     candidates: cdCandidates,
     recommended: recommendedCd,
     blockedReason: cdRecommendationBlockedReason,
-  } =
-    intervalMin === 15
-      ? buildCdCandidates(
-          monthly,
-          blocks,
-          calendar,
-          tariff,
-          assumptionsConfirmed,
-        )
-      : {
-          candidates: [],
-          recommended: null,
-          blockedReason:
-            "30-minute meter blocks cannot support a 15-minute contract-demand reduction recommendation (§3.1.1.8).",
-        };
+  } = buildCdCandidates(
+    monthly,
+    blocks,
+    validation,
+    highestProvableKva,
+    calendar,
+    tariff,
+    assumptionsConfirmed,
+  );
   const nightBaseLoad = buildNightBaseLoad(blocks, calendar, tariff, intervalMin);
   const { lines: reconciliation, summary: reconciliationSummary } =
     buildReconciliation(
@@ -1148,9 +1268,15 @@ export function analyseEnergyXray(
   const peakShare = totalKwh > 0 ? peakKwh / totalKwh : 0;
   const nightShare = totalKwh > 0 ? nightKwh / totalKwh : 0;
   const overallBillingPf =
-    hasAnyKvah && totalKvahSum > 0
-      ? Math.min(1, totalKwh / totalKvahSum)
+    totalPfCoveredKvah > 0
+      ? Math.min(1, totalPfCoveredKwh / totalPfCoveredKvah)
       : null;
+  const overallPfCoveragePct =
+    validation.expectedBlocks > 0
+      ? Math.min(100, (totalPfCoveredBlocks / validation.expectedBlocks) * 100)
+      : 0;
+  const overallPfCoveredKwhSharePct =
+    totalKwh > 0 ? Math.min(100, (totalPfCoveredKwh / totalKwh) * 100) : 0;
   const totalCo2Tonnes = (totalKwh / 1000) * tariff.gridEfTonPerMwh;
   const observedDays = Math.max(
     1,
@@ -1254,6 +1380,31 @@ export function analyseEnergyXray(
       cannotSeeNote:
         "Cannot identify which feeder caused the spike without feeder sub-metering (M2–M8).",
     });
+  } else if (highestProvableKva > 0) {
+    findings.push({
+      id: "md_floor",
+      number: "2",
+      title: "Maximum demand (lower bound only)",
+      severity: "warning",
+      kind: "data_quality",
+      summary: `Apparent power (kVA) is missing or invalid on ${validation.missingReactiveBlocks} interval(s), so true monthly MD cannot be verified; active power proves demand reached at least ${fmtProvableKva(highestProvableKva)} kVA.`,
+      recommendation:
+        "Re-export complete 15-minute kVAh or kvarh channels for every billing interval before estimating billable demand or contract-demand reductions.",
+      rsImpact: null,
+      rsPeriod: null,
+      rsBasis: "Active kW used as physical lower bound (kVA ≥ kW)",
+      kwhImpact: null,
+      confidence: "low",
+      provenance: dataProv,
+      evidence: monthly.map((m) => ({
+        window: fmtMonthLabel(m.month),
+        metric: "Demand lower bound",
+        value: `≥ ${fmtProvableKva(m.minDemandKva)} kVA`,
+        detail: `${m.missingKvaBlocks} interval(s) lacking valid kVA (peak active ${fmtNum(m.maxKw, 1)} kW)`,
+      })),
+      cannotSeeNote:
+        "Missing or invalid apparent-power rows hide reactive demand; true peak kVA may be higher than active kW.",
+    });
   }
 
   // Finding 3: Contract-demand right-sizing
@@ -1308,6 +1459,7 @@ export function analyseEnergyXray(
           : min,
       null,
     );
+    const pfCoverageNote = `Covers ${fmtNum(overallPfCoveragePct, 1)}% of period intervals (${fmtNum(overallPfCoveredKwhSharePct, 1)}% of kWh) with both valid kWh and kVAh.`;
     findings.push({
       id: "power_factor",
       number: "4",
@@ -1315,16 +1467,16 @@ export function analyseEnergyXray(
       severity: anyPenalty ? "critical" : (minMonth?.billingPf ?? 1) < 0.93 ? "warning" : "info",
       kind: anyPenalty ? "opportunity" : "compliance",
       summary: anyPenalty
-        ? `Average billing PF ${fmtPf(overallBillingPf)} triggered low-PF compensation of ${fmtRs(totalPfPenaltyRs, false)} across the loaded period.`
-        : `Average billing PF ${fmtPf(overallBillingPf)} stayed above ${tariff.pfPenaltyBelow.toFixed(2)}: ₹0 compensation billed${worstDip != null && worstDip < 0.95 ? ` (lowest single block dipped to ${fmtPf(worstDip)} — monitor APFC stages)` : ""}.`,
+        ? `Average billing PF ${fmtPf(overallBillingPf)} triggered low-PF compensation of ${fmtRs(totalPfPenaltyRs, false)} across covered energy. ${pfCoverageNote}`
+        : `Average billing PF ${fmtPf(overallBillingPf)} stayed above ${tariff.pfPenaltyBelow.toFixed(2)}: ₹0 compensation on covered intervals${worstDip != null && worstDip < 0.95 ? ` (lowest single block dipped to ${fmtPf(worstDip)} — monitor APFC stages)` : ""}. ${pfCoverageNote}`,
       recommendation: anyPenalty
         ? "Size detuned APFC banks only after measuring kvar and harmonic THD at the incomer (PM2230 M1)."
         : "No PF bill action needed on TN kWh tariff while monthly PF ≥ 0.90. Maintain APFC stages and verify THD for IEEE 519 compliance.",
       rsImpact: totalPfPenaltyRs ?? 0,
       rsPeriod: "period",
-      rsBasis: `T.O. 6 of 2025 §3.1.1.6 tiers below ${tariff.pfPenaltyBelow.toFixed(2)} on energy charges (loaded period)`,
+      rsBasis: `T.O. 6 of 2025 §3.1.1.6 tiers below ${tariff.pfPenaltyBelow.toFixed(2)} on intervals with valid kWh and kVAh (${fmtNum(overallPfCoveragePct, 1)}% of period intervals)`,
       kwhImpact: null,
-      confidence: "high",
+      confidence: overallPfCoveragePct >= 99 ? "high" : "medium",
       provenance: dataProv,
       evidence: monthly
         .filter((m) => m.billingPf != null)
@@ -1332,7 +1484,7 @@ export function analyseEnergyXray(
           window: fmtMonthLabel(m.month),
           metric: "Monthly PF",
           value: fmtPf(m.billingPf),
-          detail: `${m.pfPenaltyRs && m.pfPenaltyRs > 0 ? `Penalty ${fmtRs(m.pfPenaltyRs, false)}` : "₹0 compensation"} · ${m.pfNextTierGap ?? ""}`,
+          detail: `${m.pfPenaltyRs && m.pfPenaltyRs > 0 ? `Penalty ${fmtRs(m.pfPenaltyRs, false)}` : "₹0 compensation"} · ${fmtNum(m.pfCoveragePct, 1)}% intervals covered · ${m.pfNextTierGap ?? ""}`,
         })),
       cannotSeeNote:
         "No THD data in the tariff meter file; plain capacitors can resonate with induction-furnace harmonics.",
@@ -1474,31 +1626,86 @@ export function analyseEnergyXray(
     });
   }
 
-  // Optional Data Quality finding for 30-min interval or coverage gaps
-  if (validation.intervalMin === 30 || validation.coveragePct < 95) {
-    findings.push({
-      id: "data_quality",
-      number: "DQ",
-      title: "Data quality & interval caution",
-      severity: validation.coveragePct < 85 ? "critical" : "warning",
-      kind: "data_quality",
-      summary: `${validation.intervalMin}-minute blocks, ${fmtNum(validation.coveragePct, 1)}% coverage (${validation.missingBlocks} missing block(s)). Missing blocks are never interpolated.`,
-      recommendation:
-        validation.intervalMin === 30
-          ? "Request 15-minute load-survey data from the utility where available, because 30-min averaging can hide true 15-min MD peaks (§3.1.1.8)."
-          : "Re-export the missing days from the meter download before committing to contract-demand or retrofit capex decisions.",
-      rsImpact: null,
-      rsPeriod: null,
-      rsBasis: "Data completeness check",
-      kwhImpact: null,
-      confidence: "high",
-      provenance: dataProv,
-      evidence: validation.gaps.slice(0, 3).map((g) => ({
+  // Data Quality finding for 30-min interval, gaps, unaligned timestamps, or missing/impossible kVAh
+  const hasPartialReactiveGap =
+    validation.hasReactiveData && validation.missingReactiveBlocks > 0;
+  if (
+    validation.intervalMin === 30 ||
+    validation.coveragePct < 95 ||
+    validation.kvahAnomalyCount > 0 ||
+    validation.unalignedBlockCount > 0 ||
+    hasPartialReactiveGap
+  ) {
+    const dqParts: string[] = [
+      `${validation.intervalMin}-minute blocks, ${fmtNum(validation.coveragePct, 1)}% coverage (${validation.missingBlocks} missing block(s))`,
+    ];
+    if (validation.kvahAnomalyCount > 0) {
+      dqParts.push(
+        `${validation.kvahAnomalyCount} interval(s) had impossible kVAh < kWh and were excluded without repair`,
+      );
+    }
+    const blankReactive = Math.max(
+      0,
+      validation.missingReactiveBlocks - validation.kvahAnomalyCount,
+    );
+    if (validation.hasReactiveData && blankReactive > 0) {
+      dqParts.push(`${blankReactive} interval(s) lack apparent power (kVAh/kvarh)`);
+    }
+    if (validation.unalignedBlockCount > 0) {
+      dqParts.push(
+        `${validation.unalignedBlockCount} timestamp(s) are not aligned to the ${validation.intervalMin}-minute billing grid`,
+      );
+    }
+    const dqEvidence = [
+      ...validation.gaps.slice(0, 3).map((g) => ({
         window: `${fmtTsShort(g.startTs)} → ${fmtTsShort(g.endTs)}`,
         metric: "Missing gap",
         value: `${g.missingBlocks} blocks`,
         detail: `${g.missingMinutes} minutes omitted (not filled)`,
       })),
+      ...(validation.kvahAnomalyCount > 0
+        ? [
+            {
+              window: periodLabel,
+              metric: "Impossible kVAh < kWh",
+              value: `${validation.kvahAnomalyCount} interval(s)`,
+              detail:
+                "Excluded from apparent-power and PF math (active kW kept as demand lower bound)",
+            },
+          ]
+        : []),
+      ...(validation.unalignedBlockCount > 0
+        ? [
+            {
+              window: periodLabel,
+              metric: "Unaligned timestamps",
+              value: `${validation.unalignedBlockCount} interval(s)`,
+              detail: `Not aligned to ${validation.intervalMin}-minute billing boundaries`,
+            },
+          ]
+        : []),
+    ];
+    findings.push({
+      id: "data_quality",
+      number: "DQ",
+      title: "Data quality & interval caution",
+      severity:
+        validation.coveragePct < 85 || validation.kvahAnomalyCount > 0
+          ? "critical"
+          : "warning",
+      kind: "data_quality",
+      summary: `${dqParts.join("; ")}. Missing or invalid intervals are never interpolated or silently repaired.`,
+      recommendation:
+        validation.intervalMin === 30
+          ? "Request 15-minute load-survey data from the utility where available, because 30-min averaging can hide true 15-min MD peaks (§3.1.1.8)."
+          : "Inspect and re-export the raw meter file so every 15-minute billing interval has valid aligned kWh and kVAh before committing to contract-demand or retrofit capex decisions.",
+      rsImpact: null,
+      rsPeriod: null,
+      rsBasis: "Data completeness & physical validity check",
+      kwhImpact: null,
+      confidence: "high",
+      provenance: dataProv,
+      evidence: dqEvidence,
     });
   }
 
@@ -1516,6 +1723,10 @@ export function analyseEnergyXray(
     nightShare,
     totalCo2Tonnes,
     overallBillingPf,
+    highestProvableKva,
+    overallPfCoveredBlocks: totalPfCoveredBlocks,
+    overallPfCoveragePct,
+    overallPfCoveredKwhSharePct,
     bandTotals,
     monthly,
     topDemandBlocks,

@@ -17,6 +17,8 @@ export type AdvisorLang = "en" | "ta";
 
 export type AdvisorIntentId =
   | "lead_heat"
+  | "heat_lookup"
+  | "lab_what_if"
   | "actions_waste"
   | "schedule_plan"
   | "savings_mv"
@@ -33,8 +35,30 @@ export type GuardReason =
   | "empty"
   | "out_of_domain"
   | "unsupported_action"
+  | "heat_mismatch"
   | "low_confidence"
   | "ambiguous";
+
+export interface QueryEntities {
+  /** Full heat ID if supplied (e.g. "20261128-02"). */
+  heatId: string | null;
+  /** Explicit heat number (1..99), e.g. 7 from "heat 7" / "ஹீட் 7" / "ஏழாவது ஹீட்" / "heat ezhu". */
+  heatNo: number | null;
+  /** Explicit ISO date YYYY-MM-DD if year was supplied. */
+  isoDate: string | null;
+  /** Month-day MM-DD when user gave a day+month without year (e.g. "28 Nov" -> "11-28"). */
+  monthDay: string | null;
+  /** Relative day reference ("today" | "yesterday"). */
+  relativeDay: "today" | "yesterday" | null;
+  /** Claimed hold duration in minutes if the question asserts one (e.g. 36). */
+  claimedHoldMin: number | null;
+  /** True when the question is a hypothetical/what-if query. */
+  isHypothetical: boolean;
+  /** Hypothetical delay/wait duration in minutes if mentioned. */
+  delayMin: number | null;
+  /** True when the hypothetical asks about delaying/waiting furnace/melt start. */
+  isStartTimeWhatIf: boolean;
+}
 
 export interface IntentScore {
   intent: Exclude<AdvisorIntentId, "unsupported">;
@@ -51,6 +75,7 @@ export interface ClassificationResult {
   runnerUp: IntentScore | null;
   guardReason: GuardReason | null;
   scores: IntentScore[];
+  entities?: QueryEntities;
 }
 
 export interface EvidenceLink {

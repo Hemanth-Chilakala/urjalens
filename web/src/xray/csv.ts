@@ -457,9 +457,12 @@ export function parseLoadSurveyCsv(
   }
 
   const blockHours = intervalMin / 60;
-  const shiftMs = timestampLabel === "end" ? intervalMin * 60000 : 0;
+  const stepMs = intervalMin * 60000;
+  const shiftMs = timestampLabel === "end" ? stepMs : 0;
 
   let kvahAnomalyCount = 0;
+  let validReactiveBlocks = 0;
+  let unalignedBlockCount = 0;
   let zeroBlocksCount = 0;
   let exceedCdCount = 0;
   let hasKvahDirect = false;
@@ -467,30 +470,43 @@ export function parseLoadSurveyCsv(
 
   const blocks: LoadBlock[] = uniqueRows.map((r) => {
     const startMs = r.wallMs - shiftMs;
+    if (startMs % stepMs !== 0) {
+      unalignedBlockCount++;
+    }
     const meta = formatWallMsToBlock(startMs);
     const kwh = r.kwh != null ? r.kwh : (r.kw ?? 0) * blockHours;
     const kw = r.kw != null && r.kwh == null ? r.kw : kwh / blockHours;
 
     let kvah: number | null = null;
+    let rowSource: "kvah_direct" | "kvarh_net" | null = null;
     if (r.kvah != null) {
       kvah = r.kvah;
-      hasKvahDirect = true;
+      rowSource = "kvah_direct";
     } else if (r.kva != null) {
       kvah = r.kva * blockHours;
-      hasKvahDirect = true;
+      rowSource = "kvah_direct";
     } else if (r.kvarhLag != null || r.kvarhLead != null) {
       const lag = r.kvarhLag ?? 0;
       const lead = r.kvarhLead ?? 0;
       kvah = Math.hypot(kwh, lag - lead);
-      hasKvarhNet = true;
+      rowSource = "kvarh_net";
     } else if (r.pf != null && r.pf > 0.05 && r.pf <= 1.0) {
       kvah = kwh / r.pf;
-      hasKvahDirect = true;
+      rowSource = "kvah_direct";
     }
 
+    // Impossible apparent energy (kVAh < kWh) is excluded rather than silently repaired.
+    let kvahInvalid = false;
     if (kvah != null && kvah + 0.05 < kwh) {
       kvahAnomalyCount++;
-      kvah = kwh;
+      kvahInvalid = true;
+      kvah = null;
+    }
+
+    if (kvah != null) {
+      validReactiveBlocks++;
+      if (rowSource === "kvah_direct") hasKvahDirect = true;
+      else if (rowSource === "kvarh_net") hasKvarhNet = true;
     }
 
     const kva = kvah != null ? kvah / blockHours : null;
@@ -498,7 +514,9 @@ export function parseLoadSurveyCsv(
       kvah != null && kvah > 0 ? Math.min(1, Math.max(0, kwh / kvah)) : null;
 
     if (kwh === 0) zeroBlocksCount++;
-    if (contractDemandKva > 0 && kva != null && kva > contractDemandKva) {
+    // Active kW is a physical lower bound on apparent kVA when kVA is missing/invalid.
+    const demandLowerBoundKva = kva ?? kw;
+    if (contractDemandKva > 0 && demandLowerBoundKva > contractDemandKva) {
       exceedCdCount++;
     }
 
@@ -516,11 +534,11 @@ export function parseLoadSurveyCsv(
       kw,
       kva,
       pf,
+      ...(kvahInvalid ? { kvahInvalid: true } : {}),
     };
   });
 
   // Gap detection (never fill missing blocks!)
-  const stepMs = intervalMin * 60000;
   const gaps: GapWindow[] = [];
   let nonAlignedCount = 0;
   for (let i = 1; i < blocks.length; i++) {
@@ -546,13 +564,16 @@ export function parseLoadSurveyCsv(
   const coveragePct =
     expectedBlocks > 0 ? Math.min(100, (blocks.length / expectedBlocks) * 100) : 0;
   const uniqueDays = new Set(blocks.map((b) => b.day)).size;
+  const missingReactiveBlocks = Math.max(0, blocks.length - validReactiveBlocks);
 
-  const hasReactiveData = hasKvahDirect || hasKvarhNet;
-  const reactiveSource: DataValidationReport["reactiveSource"] = hasKvahDirect
-    ? "kvah_direct"
-    : hasKvarhNet
-      ? "kvarh_net"
-      : "none";
+  const hasReactiveData = validReactiveBlocks > 0;
+  const reactiveSource: DataValidationReport["reactiveSource"] = !hasReactiveData
+    ? "none"
+    : hasKvahDirect
+      ? "kvah_direct"
+      : hasKvarhNet
+        ? "kvarh_net"
+        : "none";
 
   if (hasIgnoredMdKva) {
     warnings.push(
@@ -561,7 +582,7 @@ export function parseLoadSurveyCsv(
   }
   if (!hasReactiveData) {
     warnings.push(
-      "No kVAh or kvarh column found. Active energy, ToD bands, and night base load are ready, but MD (kVA) and PF findings are unavailable.",
+      "No valid kVAh or kvarh data found. Active energy, ToD bands, and night base load are ready, but MD (kVA) and PF findings are unavailable.",
     );
   }
   if (outOfOrderCount > 0) {
@@ -574,14 +595,24 @@ export function parseLoadSurveyCsv(
       `${duplicateCount} duplicate timestamp(s) skipped (kept first valid reading).`,
     );
   }
-  if (nonAlignedCount > 0) {
+  if (unalignedBlockCount > 0) {
+    warnings.push(
+      `${unalignedBlockCount} timestamp(s) were not aligned to the ${intervalMin}-minute billing grid (${intervalMin === 15 ? ":00/:15/:30/:45" : ":00/:30"}).`,
+    );
+  } else if (nonAlignedCount > 0) {
     warnings.push(
       `${nonAlignedCount} timestamp transition(s) were not aligned to the ${intervalMin}-minute grid.`,
     );
   }
   if (kvahAnomalyCount > 0) {
     warnings.push(
-      `${kvahAnomalyCount} row(s) had kVAh < kWh and were clamped to kWh for PF math; inspect the source meter file.`,
+      `${kvahAnomalyCount} interval(s) had impossible kVAh < kWh and were excluded from apparent-power and PF math (not repaired); active kW is retained as a demand lower bound.`,
+    );
+  }
+  const blankReactiveBlocks = Math.max(0, missingReactiveBlocks - kvahAnomalyCount);
+  if (hasReactiveData && blankReactiveBlocks > 0) {
+    warnings.push(
+      `${blankReactiveBlocks} interval(s) are missing apparent power (kVAh/kvarh); active kW is used as a lower bound for demand and contract-demand reduction is withheld for affected months.`,
     );
   }
   if (missingBlocks > 0) {
@@ -590,8 +621,13 @@ export function parseLoadSurveyCsv(
     );
   }
 
+  const hasApparentOrGridIssue =
+    kvahAnomalyCount > 0 ||
+    unalignedBlockCount > 0 ||
+    (hasReactiveData && missingReactiveBlocks > 0);
+
   const status: DataValidationReport["status"] =
-    coveragePct >= 95 && issues.length === 0
+    coveragePct >= 95 && issues.length === 0 && !hasApparentOrGridIssue
       ? "good"
       : coveragePct >= 85
         ? "partial"
@@ -625,6 +661,9 @@ export function parseLoadSurveyCsv(
       exceedCdCount,
       hasReactiveData,
       reactiveSource,
+      validReactiveBlocks,
+      missingReactiveBlocks,
+      unalignedBlockCount,
       gaps: largestGaps,
       issues: issues.slice(0, 20),
       warnings,

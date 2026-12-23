@@ -75,8 +75,10 @@ export interface LoadBlock {
   kw: number;
   /** Average apparent power in kVA = kvah / (intervalMin / 60). */
   kva: number | null;
-  /** Block PF = kwh / kvah (null if kvah missing or zero). */
+  /** Block PF = kwh / kvah (null if kvah missing, zero, or invalid). */
   pf: number | null;
+  /** True when the raw row reported impossible kVAh < kWh and apparent power was excluded (not repaired). */
+  kvahInvalid?: boolean;
 }
 
 export interface GapWindow {
@@ -112,6 +114,12 @@ export interface DataValidationReport {
   exceedCdCount: number;
   hasReactiveData: boolean;
   reactiveSource: "kvah_direct" | "kvarh_net" | "none";
+  /** Blocks with valid apparent power/energy (kvah != null). */
+  validReactiveBlocks: number;
+  /** Blocks lacking valid apparent power/energy (missing or excluded impossible kVAh < kWh). */
+  missingReactiveBlocks: number;
+  /** Blocks whose start timestamp is not aligned to the billing interval grid (:00/:15/:30/:45 or :00/:30). */
+  unalignedBlockCount: number;
   gaps: GapWindow[];
   issues: CsvRowIssue[];
   warnings: string[];
@@ -183,9 +191,15 @@ export interface MonthlySummary {
   daysPresent: number;
   expectedDays: number;
   isComplete: boolean;
+  /** True only when every billing-aligned interval of the calendar month is present and has valid apparent power. */
+  isKvaComplete: boolean;
   blocks: number;
   expectedBlocks: number;
   coveragePct: number;
+  validKvaBlocks: number;
+  missingKvaBlocks: number;
+  invalidKvahBlocks: number;
+  unalignedBlocks: number;
   totalKwh: number;
   totalKvah: number | null;
   peakKwh: number;
@@ -199,6 +213,8 @@ export interface MonthlySummary {
   maxKwTs: string;
   maxKva: number | null;
   maxKvaTs: string | null;
+  /** Provable lower bound on monthly maximum demand: max(measured kVA, active kW) across all intervals. */
+  minDemandKva: number;
   floorKva: number;
   billableKva: number | null;
   billedOnFloor: boolean | null;
@@ -210,6 +226,15 @@ export interface MonthlySummary {
   avgIntervalPf: number | null;
   minBlockPf: number | null;
   lowPfBlocks: number;
+  /** Number of intervals with both valid kWh and valid kVAh used for PF and PF compensation. */
+  pfCoveredBlocks: number;
+  /** Share of expected calendar-month intervals covered by valid kWh and kVAh (0..100). */
+  pfCoveragePct: number;
+  /** Share of present intervals in the month covered by valid kWh and kVAh (0..100). */
+  pfObservedCoveragePct: number;
+  pfCoveredKwh: number;
+  pfCoveredKvah: number;
+  pfCoveredEnergyCostRs: number;
   pfPenaltyPct: number | null;
   pfPenaltyRs: number | null;
   pfNextTierGap: string | null;
@@ -225,6 +250,8 @@ export interface DemandBlockRef {
   pf: number | null;
   band: BandName;
   pctOfCd: number | null;
+  /** True when kVA is missing/invalid and active kW is used as a lower bound. */
+  isLowerBound?: boolean;
 }
 
 export interface CdCandidate {
@@ -376,6 +403,14 @@ export interface XrayAnalysis {
   nightShare: number;
   totalCo2Tonnes: number;
   overallBillingPf: number | null;
+  /** Highest provable apparent demand across all observed intervals: max(kVA ?? kW). */
+  highestProvableKva: number;
+  /** Count of observed intervals with both valid kWh and valid kVAh used in PF math. */
+  overallPfCoveredBlocks: number;
+  /** Share of expected period intervals with both valid kWh and valid kVAh (0..100). */
+  overallPfCoveragePct: number;
+  /** Share of total active energy (kWh) in intervals that also have valid kVAh (0..100). */
+  overallPfCoveredKwhSharePct: number;
   bandTotals: BandSummary[];
   monthly: MonthlySummary[];
   topDemandBlocks: DemandBlockRef[];
@@ -449,6 +484,10 @@ export interface OverlapRule {
   /** Deduction in t CO2/yr (if null, computed from kwhPenalty * gridEf). */
   co2PenaltyOverride: number | null;
   reason: string;
+  /** Must be true for negative deductions (synergies) to be applied. */
+  userEntered?: boolean;
+  /** Marks built-in sample library rules that must not run on uploaded customer measure sets. */
+  sampleOnly?: boolean;
 }
 
 export type OptimiserObjective = "npv" | "annual_rs" | "co2" | "payback";

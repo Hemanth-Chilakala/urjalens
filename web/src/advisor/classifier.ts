@@ -4,6 +4,7 @@ import type {
   ClassificationResult,
   GuardReason,
   IntentScore,
+  QueryEntities,
 } from "./types.ts";
 
 type SupportedIntent = Exclude<AdvisorIntentId, "unsupported">;
@@ -34,13 +35,43 @@ const TANGLISH_MARKERS = new Set([
   "evlo",
   "evvalavu",
   "enna",
+  "yen",
   "yaar",
   "naalai",
   "indru",
   "inniku",
+  "nethu",
+  "netru",
+  "ippo",
   "karban",
   "padhivu",
   "pathivu",
+  "nimisham",
+  "nimidam",
+  "aachu",
+  "aagum",
+  "nadakkum",
+  "irunthuchu",
+  "iruku",
+  "irukku",
+  "sollu",
+  "panna",
+  "pannu",
+  "potta",
+  "thalli",
+  "mazhai",
+  "varuma",
+  "onnu",
+  "rendu",
+  "moonu",
+  "naalu",
+  "anju",
+  "aaru",
+  "ezhu",
+  "elu",
+  "ettu",
+  "onbathu",
+  "paththu",
 ]);
 
 /** Out-of-domain or unsupported requests that the local assistant must refuse clearly. */
@@ -56,12 +87,22 @@ const OUT_OF_DOMAIN_PATTERNS: readonly { re: RegExp; reason: GuardReason; cue: s
     cue: "ஆலைக்கு அப்பாற்பட்ட கேள்வி",
   },
   {
+    re: /\b(mazhai|malai\s+varuma|vanilai)\b/i,
+    reason: "out_of_domain",
+    cue: "ஆலைக்கு அப்பாற்பட்ட கேள்வி",
+  },
+  {
     re: /\b(turn off|shut down|trip|stop the furnace|control plc|override breaker|change setpoint|send real whatsapp|message my boss|edit meter|delete reading|modify database|hack)\b/i,
     reason: "unsupported_action",
     cue: "plant control / write action",
   },
   {
-    re: /(ஃபர்னஸை நிறுத்து|மின்சாரத்தை நிறுத்து|பிஎல்சி|நேரடி கட்டுப்பாடு|உண்மையான வாட்ஸ்அப் அனுப்பு)/,
+    re: /\b(off\s+pannu|stop\s+pannu|trip\s+pannu|breaker\s+off|niruthu)\b/i,
+    reason: "unsupported_action",
+    cue: "கட்டுப்பாட்டு கட்டளை ஆதரிக்கப்படவில்லை",
+  },
+  {
+    re: /(ஃபர்னஸை நிறுத்து|மின்சாரத்தை நிறுத்து|பம்பை.*நிறுத்து|கம்பிரசரை.*நிறுத்து|மோட்டாரை.*நிறுத்து|இப்போதே\s*நிறுத்து|பிஎல்சி|நேரடி கட்டுப்பாடு|உண்மையான வாட்ஸ்அப் அனுப்பு)/,
     reason: "unsupported_action",
     cue: "கட்டுப்பாட்டு கட்டளை ஆதரிக்கப்படவில்லை",
   },
@@ -71,6 +112,220 @@ const OUT_OF_DOMAIN_PATTERNS: readonly { re: RegExp; reason: GuardReason; cue: s
     cue: "unverified external claim",
   },
 ];
+
+const MONTH_NAME_MAP: Record<string, string> = {
+  jan: "01",
+  january: "01",
+  feb: "02",
+  february: "02",
+  mar: "03",
+  march: "03",
+  apr: "04",
+  april: "04",
+  may: "05",
+  jun: "06",
+  june: "06",
+  jul: "07",
+  july: "07",
+  aug: "08",
+  august: "08",
+  sep: "09",
+  sept: "09",
+  september: "09",
+  oct: "10",
+  october: "10",
+  nov: "11",
+  november: "11",
+  dec: "12",
+  december: "12",
+};
+
+const WORD_TO_HEAT_NO: readonly [RegExp, number][] = [
+  [/\b(first|onnu)\b/i, 1],
+  [/\b(second|rendu)\b/i, 2],
+  [/\b(third|moonu)\b/i, 3],
+  [/\b(fourth|naalu)\b/i, 4],
+  [/\b(fifth|anju)\b/i, 5],
+  [/\b(sixth|aaru)\b/i, 6],
+  [/\b(seventh|ezhu|elu)\b/i, 7],
+  [/\b(eighth|ettu)\b/i, 8],
+  [/\b(ninth|onbathu)\b/i, 9],
+  [/\b(tenth|paththu)\b/i, 10],
+];
+
+const TAMIL_ORDINAL_TO_HEAT_NO: readonly [RegExp, number][] = [
+  [/(முதலாவது|முதல்|ஒன்றாவது)\s*ஹீட்/, 1],
+  [/(இரண்டாவது|இரண்டு)\s*ஹீட்/, 2],
+  [/(மூன்றாவது|மூன்று)\s*ஹீட்/, 3],
+  [/(நான்காவது|நான்கு)\s*ஹீட்/, 4],
+  [/(ஐந்தாவது|ஐந்து)\s*ஹீட்/, 5],
+  [/(ஆறாவது|ஆறு)\s*ஹீட்/, 6],
+  [/(ஏழாவது|ஏழு)\s*ஹீட்/, 7],
+  [/(எட்டாவது|எட்டு)\s*ஹீட்/, 8],
+  [/(ஒன்பதாவது|ஒன்பது)\s*ஹீட்/, 9],
+  [/(பத்தாவது|பத்து)\s*ஹீட்/, 10],
+];
+
+function isVoiceLogSyntaxQuestion(question: string, norm: string): boolean {
+  const hasLogCue =
+    /\b(log|logging|record|format|whatsapp|voice|mic|microphone|padhivu|pathivu)\b/i.test(norm) ||
+    /(பதிவு|குரல்|வாட்ஸ்அப்)/.test(question);
+  const hasCanonicalDraft = /\bh\s*\d{1,2}\s*(sg|fg)\b/i.test(norm);
+  return hasLogCue && (hasCanonicalDraft || /\bhow\s+to\s+log\b|\bhow\s+do\s+i\s+log\b/i.test(norm));
+}
+
+export function extractQueryEntities(question: string, norm: string): QueryEntities {
+  let heatId: string | null = null;
+  let heatNo: number | null = null;
+  let isoDate: string | null = null;
+  let monthDay: string | null = null;
+  let relativeDay: "today" | "yesterday" | null = null;
+  let claimedHoldMin: number | null = null;
+  let delayMin: number | null = null;
+
+  const voiceLogExample = isVoiceLogSyntaxQuestion(question, norm);
+
+  // 1. Full heat ID, e.g. 20261128-02
+  const idMatch = question.match(/\b(20\d{2})(\d{2})(\d{2})-(\d{1,2})\b/);
+  if (idMatch) {
+    const [, yyyy, mm, dd, noStr] = idMatch;
+    const no = Number(noStr);
+    if (no >= 1 && no <= 99) {
+      heatId = `${yyyy}${mm}${dd}-${String(no).padStart(2, "0")}`;
+      heatNo = no;
+      isoDate = `${yyyy}-${mm}-${dd}`;
+    }
+  }
+
+  // 2. Explicit calendar date (ISO YYYY-MM-DD, DD Mon [YYYY], Mon DD [YYYY])
+  if (!isoDate) {
+    const isoMatch = question.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+    if (isoMatch) {
+      isoDate = `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+    } else {
+      const dmy = norm.match(
+        /\b(\d{1,2})\s+(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)(?:\s+(20\d{2}))?\b/i,
+      );
+      const mdy = norm.match(
+        /\b(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)\s+(\d{1,2})(?:\s+(20\d{2}))?\b/i,
+      );
+      if (dmy) {
+        const dd = String(Number(dmy[1])).padStart(2, "0");
+        const mm = MONTH_NAME_MAP[dmy[2].toLowerCase()];
+        if (mm && Number(dd) >= 1 && Number(dd) <= 31) {
+          if (dmy[3]) isoDate = `${dmy[3]}-${mm}-${dd}`;
+          else monthDay = `${mm}-${dd}`;
+        }
+      } else if (mdy) {
+        const mm = MONTH_NAME_MAP[mdy[1].toLowerCase()];
+        const dd = String(Number(mdy[2])).padStart(2, "0");
+        if (mm && Number(dd) >= 1 && Number(dd) <= 31) {
+          if (mdy[3]) isoDate = `${mdy[3]}-${mm}-${dd}`;
+          else monthDay = `${mm}-${dd}`;
+        }
+      }
+    }
+  }
+
+  // 3. Relative day cues (English, Tamil script, Tanglish)
+  if (/\b(yesterday|nethu|netru)\b/i.test(norm) || /(நேற்று|நேற்றைய)/.test(question)) {
+    relativeDay = "yesterday";
+  } else if (/\b(today|todays|indru|inniku|inru)\b/i.test(norm) || /(இன்று|இன்றைய)/.test(question)) {
+    relativeDay = "today";
+  }
+
+  // 4. Explicit heat number (skip voice-log canonical examples like "How do I log H 7 SG 1450")
+  if (heatNo == null && !voiceLogExample) {
+    const enHeat = question.match(/\bheat\s*(?:#|no\.?|number)?\s*(\d{1,2})\b/i);
+    const taHeat =
+      question.match(/(?:ஹீட்|உருகு)\s*(?:#|எண்)?\s*(\d{1,2})/) ??
+      question.match(/(\d{1,2})\s*(?:வது|ஆம்|ஆவது)?\s*ஹீட்/);
+    if (enHeat) {
+      heatNo = Number(enHeat[1]);
+    } else if (taHeat) {
+      heatNo = Number(taHeat[1]);
+    } else {
+      for (const [re, no] of TAMIL_ORDINAL_TO_HEAT_NO) {
+        if (re.test(question)) {
+          heatNo = no;
+          break;
+        }
+      }
+      if (heatNo == null && /\bheat\b/i.test(norm)) {
+        for (const [re, no] of WORD_TO_HEAT_NO) {
+          if (
+            new RegExp(`\\bheat\\s+${re.source.replace(/^\\b|\\b$/g, "")}\\b`, "i").test(norm) ||
+            new RegExp(`${re.source}\\s+heat\\b`, "i").test(norm)
+          ) {
+            heatNo = no;
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // 5. Hypothetical / what-if detection (English, Tamil script, Tanglish)
+  const isHypothetical =
+    /\b(what\s+if|what\s+happens\s+if|what\s+would\s+happen\s+if|suppose\s+we|suppose\s+i|if\s+we\s+(?:delay|defer|postpone|wait|shift|push|start)|should\s+(?:we|i)\s+(?:wait|delay|defer|postpone)|would\s+it\s+help\s+to\s+wait)\b/i.test(
+      norm,
+    ) ||
+    /(தாமதப்படுத்தினால்|காத்திருந்து\s*தொடங்கலாமா|தள்ளிப்?\s*போட்டால்|என்ன\s*ஆகும்|என்ன\s*நடக்கும்|தாமதமானால்.*தொடங்கலாமா)/.test(
+      question,
+    ) ||
+    /\b(delay\s+panna|thalli\s+potta|wait\s+panna|wait\s+panni|enna\s+aagum|enna\s+nadakkum)\b/i.test(
+      norm,
+    );
+
+  const hasStartDelayAction =
+    /\b(delay|defer|postpone|wait|push\s+back|power[- ]?on|start|melt|thalli\s+potta|delay\s+panna)\b/i.test(
+      norm,
+    ) ||
+    /(தாமதப்படுத்தினால்|காத்திருந்து|தொடக்கத்தை|தொடங்கலாமா|தள்ளிப்?\s*போட்டால்)/.test(
+      question,
+    );
+  const hasFurnaceOrMeltContext =
+    /\b(furnace|melt|heat|mould|mold|moulds|molds|power[- ]?on|start)\b/i.test(norm) ||
+    /(ஃபர்னஸ்|மோல்டு|மோல்ட்|ஹீட்|உருகு|தொடக்கத்தை|தொடங்கலாமா)/.test(question);
+
+  const isStartTimeWhatIf = isHypothetical && hasStartDelayAction && hasFurnaceOrMeltContext;
+
+  // 6. Duration extraction (delay minutes for what-if, or claimed hold duration for heat lookup)
+  const minMatch =
+    question.match(/\b(\d{1,3})\s*(?:min|mins|minute|minutes|nimisham|nimidam)\b/i) ??
+    question.match(/(\d{1,3})\s*(?:நிமிடம்|நிமிஷம்)/);
+  const hrMatch =
+    question.match(/\b(\d+(?:\.\d+)?)\s*(?:hour|hours|hr|hrs)\b/i) ??
+    question.match(/(\d+(?:\.\d+)?)\s*மணி/);
+  const durationMin = minMatch
+    ? Number(minMatch[1])
+    : hrMatch
+      ? Math.round(Number(hrMatch[1]) * 60)
+      : null;
+
+  if (isStartTimeWhatIf && durationMin != null) {
+    delayMin = durationMin;
+  } else if (
+    !isHypothetical &&
+    durationMin != null &&
+    (/\b(hold|holding|held|delay|delayed)\b/i.test(norm) ||
+      /(ஹோல்டிங்|தாமத)/.test(question))
+  ) {
+    claimedHoldMin = durationMin;
+  }
+
+  return {
+    heatId,
+    heatNo,
+    isoDate,
+    monthDay,
+    relativeDay,
+    claimedHoldMin,
+    isHypothetical,
+    delayMin,
+    isStartTimeWhatIf,
+  };
+}
 
 const INTENT_SPECS: readonly IntentSpec[] = [
   {
@@ -642,6 +897,68 @@ export function classifyQuestion(
         scores: [],
       };
     }
+  }
+
+  // Recognise hypothetical questions, heat numbers, and explicit dates BEFORE bag-of-words scoring.
+  const entities = extractQueryEntities(question, norm);
+
+  if (entities.isHypothetical) {
+    if (entities.isStartTimeWhatIf) {
+      return {
+        intent: "lab_what_if",
+        confidence: 0.9,
+        margin: 0.9,
+        detectedLang,
+        matchedTerms: [
+          "what-if start time",
+          ...(entities.delayMin != null ? [`${entities.delayMin} min`] : []),
+        ],
+        runnerUp: null,
+        guardReason: null,
+        scores: [{ intent: "lab_what_if", score: 10, matchedTerms: ["what-if start time"] }],
+        entities,
+      };
+    }
+    return {
+      intent: "unsupported",
+      confidence: 0.25,
+      margin: 0,
+      detectedLang,
+      matchedTerms: ["unsupported what-if scenario"],
+      runnerUp: null,
+      guardReason: "unsupported_action",
+      scores: [],
+      entities,
+    };
+  }
+
+  const yesterdayHeatQuery =
+    entities.relativeDay === "yesterday" &&
+    (/\b(heat|heats|hold|holding|sec)\b/i.test(norm) || /(ஹீட்|ஹோல்டிங்)/.test(question));
+
+  if (
+    entities.heatId != null ||
+    entities.heatNo != null ||
+    entities.isoDate != null ||
+    entities.monthDay != null ||
+    yesterdayHeatQuery
+  ) {
+    return {
+      intent: "heat_lookup",
+      confidence: 0.86,
+      margin: 0.86,
+      detectedLang,
+      matchedTerms: [
+        ...(entities.heatId ? [entities.heatId] : []),
+        ...(entities.heatNo != null ? [`heat ${entities.heatNo}`] : []),
+        ...(entities.isoDate ? [entities.isoDate] : []),
+        ...(entities.monthDay ? [entities.monthDay] : []),
+      ],
+      runnerUp: null,
+      guardReason: null,
+      scores: [{ intent: "heat_lookup", score: 10, matchedTerms: ["specific heat/date"] }],
+      entities,
+    };
   }
 
   const tokens = norm.split(" ").filter(Boolean);
