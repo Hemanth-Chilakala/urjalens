@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from .config import DEFAULT, PlantConfig
+from .heats import heat_flags
 from .model import CarbonPassport
 
 # Assumption: 3% metallic-charge melt loss; replace with a measured mass balance.
@@ -28,6 +29,10 @@ EMISSION_COLUMNS = (
     "kwh_aux_alloc", "scope2_t", "scope1_t", "precursor_t", "other_upstream_t",
     "cbam_embedded_t", "total_t", "t_co2_per_t_good", "month",
 )
+# Heat flags that mean the meter and the pour log describe different heats. Such a
+# heat pairs a whole weight with part of its energy (or the reverse), so it gets no
+# product emissions until someone reconciles it.
+UNRECONCILED_FLAGS = ("possible_split", "possible_merged")
 # Chapter-72 headings excluded from the prototype heading screen: 7204 is ferrous
 # waste and scrap, which CBAM Annex I does not cover.
 EXCLUDED_72_HEADINGS = ("7204",)
@@ -89,6 +94,21 @@ def _matched(heats: pd.DataFrame) -> pd.DataFrame:
     return h
 
 
+def unreconciled_flag(heat, cfg: PlantConfig = DEFAULT) -> str | None:
+    """The ``heat_flags`` reason this heat cannot carry product emissions, or None.
+
+    The one rule for "the meter and the pour log disagree on this heat"; the M&V
+    prompts use it too.
+    """
+    return next((f for f in heat_flags(heat, cfg) if f in UNRECONCILED_FLAGS), None)
+
+
+def product_heats(heats: pd.DataFrame, cfg: PlantConfig = DEFAULT) -> pd.DataFrame:
+    """Matched heats that may carry product emissions (unreconciled ones left out)."""
+    h = _matched(heats)
+    return h.loc[[unreconciled_flag(r, cfg) is None for r in h.itertuples(index=False)]]
+
+
 def mix_factors(cfg: PlantConfig, grade) -> tuple[float, float]:
     """(CBAM precursor, other upstream) t CO2 per t metallic charge for a grade's assumed mix.
 
@@ -114,6 +134,17 @@ def pig_iron_lever(cfg: PlantConfig, grade=None, points: float = 0.10) -> dict:
 
 def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
                    cfg: PlantConfig = DEFAULT) -> pd.DataFrame:
+    """Product emissions per matched, reconciled heat (see ``heat_allocation``).
+
+    Heats flagged by ``unreconciled_flag`` get no row. They still take their share
+    of auxiliary energy and LPG first, so the other heats' figures do not move.
+    """
+    every = heat_allocation(heats, readings, cfg)
+    return every.loc[every.unreconciled.isna(), list(EMISSION_COLUMNS)].reset_index(drop=True)
+
+
+def heat_allocation(heats: pd.DataFrame, readings: pd.DataFrame,
+                    cfg: PlantConfig = DEFAULT) -> pd.DataFrame:
     """Allocate the supplied period's auxiliary energy and LPG by matched tonnes.
 
     Furnace energy is each matched heat's ``kwh``. Auxiliary energy is the
@@ -122,6 +153,8 @@ def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
     returns carry zero precursor burden to avoid double counting. All intensities
     use good castings = tapped tonnes * casting_yield. Missing minutes are never
     silently filled. Unmatched furnace energy cannot be assigned to a product.
+    ``unreconciled`` holds the flag of a heat whose meter energy and logged weight
+    disagree: its row is for the energy balance only, never a product figure.
     """
     _validate_readings(readings)
     if not 0 < cfg.plant.casting_yield <= 1:
@@ -133,7 +166,9 @@ def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
             raise ValueError("charge_mix shares and emission factors must be nonnegative")
     h = _matched(heats)
     if h.empty:
-        return pd.DataFrame(columns=EMISSION_COLUMNS)
+        return pd.DataFrame(columns=[*EMISSION_COLUMNS, "unreconciled"])
+    h["unreconciled"] = pd.Series([unreconciled_flag(r, cfg) for r in h.itertuples(index=False)],
+                                  index=h.index, dtype=object)
     tz = readings.index.tz
     starts = pd.DatetimeIndex(h.start)
     h["month"] = (starts.tz_convert(tz) if tz is not None and starts.tz is not None else starts).strftime("%Y-%m")
@@ -159,7 +194,48 @@ def heat_emissions(heats: pd.DataFrame, readings: pd.DataFrame,
     h["cbam_embedded_t"] = h.scope1_t + h.precursor_t
     h["total_t"] = h.cbam_embedded_t + h.other_upstream_t + h.scope2_t
     h["t_co2_per_t_good"] = h.total_t / h.good_t
-    return h.loc[:, EMISSION_COLUMNS].reset_index(drop=True)
+    return h.loc[:, [*EMISSION_COLUMNS, "unreconciled"]].reset_index(drop=True)
+
+
+def _and(items) -> str:
+    items = list(items)
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def excluded_heats(heats: pd.DataFrame, cfg: PlantConfig = DEFAULT) -> list[dict]:
+    """Matched heats left out of every product figure, with the reason in plain words.
+
+    A split cycle leaves a second signature beside it with no pour-log weight. That
+    one never had a product figure (its energy is unmatched); it is named here
+    because the two must be checked together.
+    """
+    h = _matched(heats)
+    if h.empty:
+        return []
+    h = h.assign(flag=[unreconciled_flag(r, cfg) for r in h.itertuples(index=False)])
+    h = h.loc[h.flag.notna()].sort_values("start")
+    if h.empty:
+        return []
+    ordered = heats.sort_values("start").reset_index(drop=True)
+    local = [_local(t, cfg.plant.timezone) for t in ordered.start]
+    weighed = set(_matched(heats).heat_id)
+    out = []
+    for r in h.itertuples(index=False):
+        at = _local(r.start, cfg.plant.timezone)
+        i = ordered.index[ordered.heat_id == r.heat_id][0]
+        beside = [j for j in (i - 1, i + 1) if r.flag == "possible_split" and 0 <= j < len(ordered)
+                  and local[j].date() == at.date() and ordered.heat_id[j] not in weighed]
+        times = [f"{t:%H:%M}" for t in sorted([at, *(local[j] for j in beside)])]
+        out.append({
+            "heat_id": str(r.heat_id), "start": at.isoformat(), "start_time": f"{at:%H:%M}",
+            "grade": str(r.grade), "flag": r.flag, "kwh": float(r.kwh), "tonnes": float(r.tonnes),
+            "kwh_per_t": float(r.kwh / r.tonnes),
+            "unweighed_neighbours": [{"heat_id": str(ordered.heat_id[j]), "start_time": f"{local[j]:%H:%M}",
+                                      "kwh": float(ordered.kwh[j])} for j in beside],
+            "reason": (f"Heat {r.heat_id} is left out: the meter and the pour log disagree. "
+                       f"Check {_and(times)} in the pour log."),
+        })
+    return out
 
 
 def _bound(value, index: pd.DatetimeIndex) -> pd.Timestamp:
@@ -175,11 +251,17 @@ def coverage(heats: pd.DataFrame, readings: pd.DataFrame, emissions: pd.DataFram
              cfg: PlantConfig = DEFAULT) -> dict:
     """How much furnace energy the matched heats explain, and what stays unallocated.
 
+    ``emissions`` is the ``heat_allocation`` frame. Heats it marks unreconciled do
+    not count as matched: matched + unmatched furnace kWh = the total, and the
+    unreconciled kWh is the part of unmatched that has a logged weight we do not trust.
+
     Auxiliary energy (and LPG days) of a month with zero matched heats cannot be
     allocated to any product; it is kept here as "unallocated", never dropped.
     """
     furnace_kwh = float(readings.furnace.sum() / 60) if len(readings) else 0.0
-    matched_kwh = float(emissions.kwh_furnace.sum()) if len(emissions) else 0.0
+    left_out = emissions.loc[emissions.unreconciled.notna()]
+    matched = emissions.loc[emissions.unreconciled.isna()]
+    matched_kwh = float(matched.kwh_furnace.sum()) if len(matched) else 0.0
     aux = (readings.incomer_kw - readings.furnace).clip(lower=0) if len(readings) else pd.Series(dtype=float)
     aux_by_month = (aux.groupby(readings.index.strftime("%Y-%m")).sum() / 60) if len(readings) else pd.Series(dtype=float)
     months = set(emissions.month) if len(emissions) else set()
@@ -192,9 +274,15 @@ def coverage(heats: pd.DataFrame, readings: pd.DataFrame, emissions: pd.DataFram
         starts = starts.tz_convert(tz) if tz is not None and starts.tz is not None else starts
         days = pd.Series(starts.normalize()).groupby(starts.strftime("%Y-%m")).nunique()
         lpg_days_unallocated = int(sum(v for m, v in days.items() if m not in months))
-    return {"heats_matched": int(len(emissions)), "heats_detected": int(len(heats)),
+    return {"heats_matched": int(len(matched)), "heats_detected": int(len(heats)),
             "furnace_kwh": furnace_kwh, "furnace_kwh_matched": matched_kwh,
             "furnace_kwh_unmatched": max(0.0, furnace_kwh - matched_kwh),
+            "heats_unreconciled": int(len(left_out)),
+            "furnace_kwh_unreconciled": float(left_out.kwh_furnace.sum()),
+            "tonnes_unreconciled": float(left_out.tonnes.sum()),
+            "aux_kwh_unreconciled": float(left_out.kwh_aux_alloc.sum()),
+            "lpg_t_co2_unreconciled": float(left_out.scope1_t.sum()),
+            "excluded_heats": excluded_heats(heats, cfg),
             "share_furnace_kwh_matched": matched_kwh / furnace_kwh if furnace_kwh > 0 else None,
             "aux_kwh_total": float(aux_by_month.sum()) if len(aux_by_month) else 0.0,
             "aux_kwh_unallocated": aux_unallocated, "unallocated_months": unallocated_months,
@@ -285,8 +373,8 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
     h = heats.loc[(heats.start >= lo) & (heats.start < hi)].copy()
     if ((h.end > hi).any() or ((heats.start < lo) & (heats.end > lo)).any()):
         raise ValueError("passport boundaries must not split a heat")
-    every = heat_emissions(h, r, cfg)
-    emissions = every.loc[every.grade == info["grade"]] if len(every) else every
+    every = heat_allocation(h, r, cfg)
+    emissions = every.loc[(every.grade == info["grade"]) & every.unreconciled.isna()] if len(every) else every
     good_t = float(emissions.good_t.sum()) if len(emissions) else 0.0
     if good_t <= 0:
         raise ValueError("passport requires at least one matched heat with good tonnes")
@@ -305,6 +393,7 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
         "missing_minutes": expected - observed, "gaps_filled": 0,
         "heats_matched": len(emissions), "heats_detected": len(h),
         "heats_matched_all_grades": cover["heats_matched"],
+        "heats_unreconciled": sum(x["grade"] == info["grade"] for x in cover["excluded_heats"]),
         "meter_accuracy_class": METER_ACCURACY_CLASS,
     }
     notes = [
@@ -323,7 +412,9 @@ def passport(heats: pd.DataFrame, readings: pd.DataFrame, cfg: PlantConfig,
         f"({lever['formula']}). Melt loss {MELT_LOSS_SHARE:.0%} and casting yield {cfg.plant.casting_yield:.0%} are assumptions; returns carry zero.",
         f"Heats are filtered to grade {info['grade']}. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. "
         f"Matched heats explain {cover['share_furnace_kwh_matched'] or 0:.1%} of furnace kWh; {cover['furnace_kwh_unmatched']:,.0f} kWh is unmatched and excluded. "
-        f"Unallocated auxiliary energy (months with no matched heat): {cover['aux_kwh_unallocated']:,.0f} kWh.",
+        + "".join(f"{x['reason']} Its {x['kwh']:,.0f} kWh and {x['tonnes']:.2f} t ({x['grade']}) enter no product figure. "
+                  for x in cover["excluded_heats"])
+        + f"Unallocated auxiliary energy (months with no matched heat): {cover['aux_kwh_unallocated']:,.0f} kWh.",
         "Direct emissions inventory: LPG ladle preheat is the only configured source; induction melting is electric; "
         "carbon additions and other fuels are not modelled (see direct_inventory).",
         f"Grid EF {cfg.carbon.grid_ef_t_per_mwh:.3f} t/MWh: {cfg.carbon.grid_ef_source}. Missing minutes are not filled. "
@@ -505,8 +596,28 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
     from reportlab.lib.enums import TA_RIGHT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import (BaseDocTemplate, Frame, KeepInFrame, PageTemplate,
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.platypus import (BaseDocTemplate, Flowable, Frame, PageTemplate,
                                     Paragraph, Spacer, Table, TableStyle)
+    from reportlab.platypus.flowables import _listWrapOn
+
+    class _Scaled(Flowable):
+        """A finished column of flowables, drawn at ``scale``."""
+
+        def __init__(self, story, w, h, scale):
+            super().__init__()
+            self.story, self.w, self.h, self.scale = story, w, h, scale
+
+        def wrap(self, *_):
+            return self.w * self.scale, self.h * self.scale
+
+        def draw(self):
+            self.canv.scale(self.scale, self.scale)
+            inner = Frame(0, 0, self.w, self.h + 1, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+            rest = list(self.story)
+            inner.addFromList(rest, self.canv)
+            if rest:
+                raise ValueError("worksheet does not fit on one page")
 
     page_w, page_h = A4
     margin, band_h, ribbon_h, footer_y = 42, 76, 17, 34
@@ -579,169 +690,171 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
         canvas.drawRightString(page_w - margin, footer_y - 12, f"Passport {pid} · Page {doc.page} of 1")
         canvas.restoreState()
 
-    story = []
-    # 1. Identity: long values on the left, short identifiers on the right.
-    end = _local(p.period_end, tz)
-    covered = "covered" if p.cbam_covered else "not covered"
-    muted = "<font size=7.5 color='#898781'>{}</font>".format
-    period = (f"{_pdf_text(_period_text(p.period_start, p.period_end, tz))} "
-              f"{muted('(end exclusive)')}")
-    product = _pdf_text(p.product) + (f" {muted('· grade ' + _pdf_text(p.grade) + ' heats only')}" if p.grade else "")
-    left = [("Product", product),
-            ("CN code", f"{_pdf_text(p.cn_code)} {muted('·')} CBAM heading check: {covered}"),
-            ("Installation", _pdf_text(p.installation)),
-            ("Reporting period", period)]
-    right = [("Passport ID", f"<b>{pid}</b>"),
-             ("Issued", f"{_day(end)} {muted('(period close)')}"),
-             ("Good castings", f"{p.good_t:,.1f} t"),
-             ("Declared unit", "1 t good castings")]
-    rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body),
-             Paragraph(k2, s_key), Paragraph(v2, s_body)]
-            for (k1, v1), (k2, v2) in zip(left, right)]
-    ident = Table(rows, colWidths=[72, 256, 72, width - 400], hAlign="LEFT")
-    ident.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (2, 0), (2, -1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (0, -1), 5), ("TOPPADDING", (2, 0), (2, -1), 5),
-    ]))
-    story.append(ident)
+    def content(width):
+        story = []
+        # 1. Identity: long values on the left, short identifiers on the right.
+        end = _local(p.period_end, tz)
+        covered = "covered" if p.cbam_covered else "not covered"
+        muted = "<font size=7.5 color='#898781'>{}</font>".format
+        period = (f"{_pdf_text(_period_text(p.period_start, p.period_end, tz))} "
+                  f"{muted('(end exclusive)')}")
+        product = _pdf_text(p.product) + (f" {muted('· grade ' + _pdf_text(p.grade) + ' heats only')}" if p.grade else "")
+        left = [("Product", product),
+                ("CN code", f"{_pdf_text(p.cn_code)} {muted('·')} CBAM heading check: {covered}"),
+                ("Installation", _pdf_text(p.installation)),
+                ("Reporting period", period)]
+        right = [("Passport ID", f"<b>{pid}</b>"),
+                 ("Issued", f"{_day(end)} {muted('(period close)')}"),
+                 ("Good castings", f"{p.good_t:,.1f} t"),
+                 ("Declared unit", "1 t good castings")]
+        rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body),
+                 Paragraph(k2, s_key), Paragraph(v2, s_body)]
+                for (k1, v1), (k2, v2) in zip(left, right)]
+        ident = Table(rows, colWidths=[72, 256, 72, width - 400], hAlign="LEFT")
+        ident.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
+            ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (2, 0), (2, -1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (0, -1), 5), ("TOPPADDING", (2, 0), (2, -1), 5),
+        ]))
+        story.append(ident)
 
-    # 2. Headline tiles.
-    unit = "t CO2 / t good casting"
-    tiles = (("CBAM embedded emissions", p.cbam_embedded_t_co2_per_t,
-              "Counted under CBAM for iron &amp; steel", "accent"),
-             ("Electricity, indirect", p.indirect_t_co2_per_t,
-              "Reported for the buyer's Scope 3; not in the CBAM obligation", "grey"),
-             ("Total", p.total_t_co2_per_t, "Direct + precursor + other upstream + indirect", "green"))
-    gap = 10
-    tile_w = (width - 2 * gap) / 3
-    cells = []
-    for key, value, caption, _ in tiles:
-        cells.append([Paragraph(_pdf_text(key.upper()), s_tile_key), Spacer(1, 3),
-                      Paragraph(f"{value:,.3f}", s_tile_num), para(unit, s_tile_unit),
-                      Spacer(1, 3), Paragraph(caption, s_tile_cap)])
-        cells.append("")
-    tile_table = Table([cells[:-1]], colWidths=[tile_w, gap, tile_w, gap, tile_w])
-    tile_style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
-                  ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-                  ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-                  ("LEFTPADDING", (1, 0), (1, 0), 0), ("LEFTPADDING", (3, 0), (3, 0), 0),
-                  ("RIGHTPADDING", (1, 0), (1, 0), 0), ("RIGHTPADDING", (3, 0), (3, 0), 0)]
-    for i, (*_, colour) in enumerate(tiles):
-        col = 2 * i
-        tile_style += [("BOX", (col, 0), (col, 0), 0.6, c["line"]),
-                       ("LINEABOVE", (col, 0), (col, 0), 3, c[colour], 0)]  # butt cap
-    tile_style.append(("BACKGROUND", (0, 0), (0, 0), c["tint"]))
-    tile_table.setStyle(TableStyle(tile_style))
-    story += [heading("Emissions per tonne of good castings"), tile_table, Spacer(1, 9),
-              _split_bar(p, width, c)]
+        # 2. Headline tiles.
+        unit = "t CO2 / t good casting"
+        tiles = (("CBAM embedded emissions", p.cbam_embedded_t_co2_per_t,
+                  "Counted under CBAM for iron &amp; steel", "accent"),
+                 ("Electricity, indirect", p.indirect_t_co2_per_t,
+                  "Reported for the buyer's Scope 3; not in the CBAM obligation", "grey"),
+                 ("Total", p.total_t_co2_per_t, "Direct + precursor + other upstream + indirect", "green"))
+        gap = 10
+        tile_w = (width - 2 * gap) / 3
+        cells = []
+        for key, value, caption, _ in tiles:
+            cells.append([Paragraph(_pdf_text(key.upper()), s_tile_key), Spacer(1, 3),
+                          Paragraph(f"{value:,.3f}", s_tile_num), para(unit, s_tile_unit),
+                          Spacer(1, 3), Paragraph(caption, s_tile_cap)])
+            cells.append("")
+        tile_table = Table([cells[:-1]], colWidths=[tile_w, gap, tile_w, gap, tile_w])
+        tile_style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
+                      ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                      ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                      ("LEFTPADDING", (1, 0), (1, 0), 0), ("LEFTPADDING", (3, 0), (3, 0), 0),
+                      ("RIGHTPADDING", (1, 0), (1, 0), 0), ("RIGHTPADDING", (3, 0), (3, 0), 0)]
+        for i, (*_, colour) in enumerate(tiles):
+            col = 2 * i
+            tile_style += [("BOX", (col, 0), (col, 0), 0.6, c["line"]),
+                           ("LINEABOVE", (col, 0), (col, 0), 3, c[colour], 0)]  # butt cap
+        tile_style.append(("BACKGROUND", (0, 0), (0, 0), c["tint"]))
+        tile_table.setStyle(TableStyle(tile_style))
+        story += [heading("Emissions per tonne of good castings"), tile_table, Spacer(1, 9),
+                  _split_bar(p, width, c)]
 
-    # 3. Breakdown, with an optional baseline comparison.
-    lines = (("<b>Direct</b> <font color='#898781'>· site Scope 1, LPG ladle preheat</font>",
-              "direct_t_co2_per_t", False),
-             ("<b>Precursors</b> <font color='#898781'>· CBAM precursor goods only (pig iron, assumed share)</font>",
-              "precursor_t_co2_per_t", False),
-             ("<b>CBAM embedded</b> <font color='#52514e'>· direct + precursor (subtotal)</font>",
-              "cbam_embedded_t_co2_per_t", True),
-             ("<b>Other upstream</b> <font color='#898781'>· FeSi / FeSiMg, not CBAM goods; total only</font>",
-              "other_upstream_t_co2_per_t", False),
-             ("<b>Indirect electricity</b> <font color='#898781'>· grid, Scope 2; buyer's Scope 3</font>",
-              "indirect_t_co2_per_t", False),
-             ("<b>Total</b> <font color='#898781'>· direct + precursor + other upstream + indirect</font>",
-              "total_t_co2_per_t", True))
-    header = [para("t CO2 per t good casting", s_th), Paragraph("This period", s_th_r)]
-    widths = [width - 110, 110]
-    if baseline is not None:
-        header += [Paragraph("Baseline<br/>before UrjaLens", s_th_r), Paragraph("Change", s_th_r)]
-        widths = [width - 290, 100, 110, 80]
-    rows = [header]
-    for label, attr, bold in lines:
-        now = getattr(p, attr)
-        num = s_num_b if bold else s_num
-        row = [Paragraph(label, s_td), Paragraph(f"{now:,.3f}", num)]
+        # 3. Breakdown, with an optional baseline comparison.
+        lines = (("<b>Direct</b> <font color='#898781'>· site Scope 1, LPG ladle preheat</font>",
+                  "direct_t_co2_per_t", False),
+                 ("<b>Precursors</b> <font color='#898781'>· CBAM precursor goods only (pig iron, assumed share)</font>",
+                  "precursor_t_co2_per_t", False),
+                 ("<b>CBAM embedded</b> <font color='#52514e'>· direct + precursor (subtotal)</font>",
+                  "cbam_embedded_t_co2_per_t", True),
+                 ("<b>Other upstream</b> <font color='#898781'>· FeSi / FeSiMg, not CBAM goods; total only</font>",
+                  "other_upstream_t_co2_per_t", False),
+                 ("<b>Indirect electricity</b> <font color='#898781'>· grid, Scope 2; buyer's Scope 3</font>",
+                  "indirect_t_co2_per_t", False),
+                 ("<b>Total</b> <font color='#898781'>· direct + precursor + other upstream + indirect</font>",
+                  "total_t_co2_per_t", True))
+        header = [para("t CO2 per t good casting", s_th), Paragraph("This period", s_th_r)]
+        widths = [width - 110, 110]
         if baseline is not None:
-            before = getattr(baseline, attr)
-            row += [Paragraph(f"{before:,.3f}", num), Paragraph(_change(now, before), num)]
-        rows.append(row)
-    breakdown = Table(rows, colWidths=widths)
-    breakdown.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("VALIGN", (0, 0), (-1, 0), "BOTTOM"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
-        ("LINEBELOW", (0, 0), (-1, 0), 0.8, c["ink2"]),
-        ("LINEBELOW", (0, 1), (-1, -2), 0.5, c["line"]),
-        ("BACKGROUND", (0, 3), (-1, 3), c["tint"]),
-        ("LINEABOVE", (0, 6), (-1, 6), 0.8, c["ink2"]),
-        ("LINEBELOW", (0, 6), (-1, 6), 0.8, c["ink2"]),
-    ]))
-    story += [heading("Breakdown"), breakdown]
-    if baseline is not None:
-        story += [Spacer(1, 3), para(
-            f"Baseline period {_period_text(baseline.period_start, baseline.period_end, tz)}, "
-            "before UrjaLens; same method and factors. Change = (this period - baseline) / baseline.",
-            s_small)]
+            header += [Paragraph("Baseline<br/>before UrjaLens", s_th_r), Paragraph("Change", s_th_r)]
+            widths = [width - 290, 100, 110, 80]
+        rows = [header]
+        for label, attr, bold in lines:
+            now = getattr(p, attr)
+            num = s_num_b if bold else s_num
+            row = [Paragraph(label, s_td), Paragraph(f"{now:,.3f}", num)]
+            if baseline is not None:
+                before = getattr(baseline, attr)
+                row += [Paragraph(f"{before:,.3f}", num), Paragraph(_change(now, before), num)]
+            rows.append(row)
+        breakdown = Table(rows, colWidths=widths)
+        breakdown.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("VALIGN", (0, 0), (-1, 0), "BOTTOM"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 3.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.2),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.8, c["ink2"]),
+            ("LINEBELOW", (0, 1), (-1, -2), 0.5, c["line"]),
+            ("BACKGROUND", (0, 3), (-1, 3), c["tint"]),
+            ("LINEABOVE", (0, 6), (-1, 6), 0.8, c["ink2"]),
+            ("LINEBELOW", (0, 6), (-1, 6), 0.8, c["ink2"]),
+        ]))
+        story += [heading("Breakdown"), breakdown]
+        if baseline is not None:
+            story += [Spacer(1, 3), para(
+                f"Baseline period {_period_text(baseline.period_start, baseline.period_end, tz)}, "
+                "before UrjaLens; same method and factors. Change = (this period - baseline) / baseline.",
+                s_small)]
 
-    # 4. Activity data and data quality.
-    q = p.data_quality or {}
-    share = q.get("share_minutes_with_data")
-    complete = (f"{share:.1%} ({q.get('missing_minutes', 0):,} missing minutes)"
-                if share is not None else "not reported")
-    cov = p.coverage or {}
-    share_matched = cov.get("share_furnace_kwh_matched")
-    matched_text = (f"{share_matched:.1%} of furnace kWh {muted('(' + format(cov.get('furnace_kwh_unmatched', 0), ',.0f') + ' kWh unmatched, excluded)')}"
-                    if share_matched is not None else "not reported")
-    pairs = [(("Electricity", f"{p.electricity_kwh_per_t:,.0f} kWh / t good casting"),
-              ("Data completeness", complete)),
-             (("Heats in this worksheet",
-               f"{q.get('heats_matched', 0):,} {_pdf_text(p.grade)} of {q.get('heats_detected', 0):,} detected"),
-              ("Gaps filled", f"{q.get('gaps_filled', 0):,} {muted('(missing minutes are not filled)')}"))]
-    source = p.grid_ef_source or "configurable assumption"
-    spans = [("Matched heats explain", matched_text),
-             ("Grid emission factor", f"{p.grid_ef_t_per_mwh:.3f} t {_pdf_text('CO2')}/MWh "
-                                      f"{muted('· ' + _pdf_text(source))}"),
-             ("Meter accuracy class", _pdf_text(q.get("meter_accuracy_class", "not reported")))]
-    rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body), Paragraph(k2, s_key), Paragraph(v2, s_body)]
-            for (k1, v1), (k2, v2) in pairs]
-    rows += [[Paragraph(k, s_key), Paragraph(v, s_body), "", ""] for k, v in spans]
-    activity = Table(rows, colWidths=[104, 152, 92, width - 348], hAlign="LEFT")
-    activity.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("SPAN", (1, 2), (3, 2)), ("SPAN", (1, 3), (3, 3)), ("SPAN", (1, 4), (3, 4)),
-        ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
-        ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("LEFTPADDING", (2, 0), (2, 1), 10),
-        ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (0, -1), 5), ("TOPPADDING", (2, 0), (2, 1), 5),
-    ]))
-    story += [heading("Activity data and data quality"), activity, Spacer(1, 10)]
+        # 4. Activity data and data quality.
+        q = p.data_quality or {}
+        share = q.get("share_minutes_with_data")
+        complete = (f"{share:.1%} ({q.get('missing_minutes', 0):,} missing minutes)"
+                    if share is not None else "not reported")
+        cov = p.coverage or {}
+        share_matched = cov.get("share_furnace_kwh_matched")
+        matched_text = (f"{share_matched:.1%} of furnace kWh {muted('(' + format(cov.get('furnace_kwh_unmatched', 0), ',.0f') + ' kWh unmatched, excluded)')}"
+                        if share_matched is not None else "not reported")
+        pairs = [(("Electricity", f"{p.electricity_kwh_per_t:,.0f} kWh / t good casting"),
+                  ("Data completeness", complete)),
+                 (("Heats in this worksheet",
+                   f"{q.get('heats_matched', 0):,} {_pdf_text(p.grade)} of {q.get('heats_detected', 0):,} detected"),
+                  ("Gaps filled", f"{q.get('gaps_filled', 0):,} {muted('(missing minutes are not filled)')}"))]
+        source = p.grid_ef_source or "configurable assumption"
+        spans = [("Matched heats explain", matched_text),
+                 ("Grid emission factor", f"{p.grid_ef_t_per_mwh:.3f} t {_pdf_text('CO2')}/MWh "
+                                          f"{muted('· ' + _pdf_text(source))}"),
+                 ("Meter accuracy class", _pdf_text(q.get("meter_accuracy_class", "not reported")))]
+        rows = [[Paragraph(k1, s_key), Paragraph(v1, s_body), Paragraph(k2, s_key), Paragraph(v2, s_body)]
+                for (k1, v1), (k2, v2) in pairs]
+        rows += [[Paragraph(k, s_key), Paragraph(v, s_body), "", ""] for k, v in spans]
+        activity = Table(rows, colWidths=[104, 152, 92, width - 348], hAlign="LEFT")
+        activity.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("SPAN", (1, 2), (3, 2)), ("SPAN", (1, 3), (3, 3)), ("SPAN", (1, 4), (3, 4)),
+            ("LINEABOVE", (0, 0), (-1, 0), 0.5, c["line"]),
+            ("LINEBELOW", (0, 0), (-1, -1), 0.5, c["line"]),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("LEFTPADDING", (2, 0), (2, 1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (0, -1), 5), ("TOPPADDING", (2, 0), (2, 1), 5),
+        ]))
+        story += [heading("Activity data and data quality"), activity, Spacer(1, 10)]
 
-    # 5. Why actual values matter.
-    why = Table([[[Paragraph("Why actual values matter", s_box_title), Paragraph(
-        "Without actual installation data, the EU importer declares default values, which are set "
-        "conservatively. Actual values need determination under the CBAM methodology (including "
-        "precursor data from suppliers) and third-party verification. This worksheet is an "
-        "illustrative starting point for that work, not a substitute for it." + _default_box_text(p), s_box)]]],
-        colWidths=[width])
-    why.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), c["surface"]),
-        ("BOX", (0, 0), (-1, -1), 0.6, c["line"]),
-        ("LINEBEFORE", (0, 0), (0, -1), 3, c["green"]),
-        ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
-        ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
-    ]))
-    story.append(why)
+        # 5. Why actual values matter.
+        why = Table([[[Paragraph("Why actual values matter", s_box_title), Paragraph(
+            "Without actual installation data, the EU importer declares default values, which are set "
+            "conservatively. Actual values need determination under the CBAM methodology (including "
+            "precursor data from suppliers) and third-party verification. This worksheet is an "
+            "illustrative starting point for that work, not a substitute for it." + _default_box_text(p), s_box)]]],
+            colWidths=[width])
+        why.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), c["surface"]),
+            ("BOX", (0, 0), (-1, -1), 0.6, c["line"]),
+            ("LINEBEFORE", (0, 0), (0, -1), 3, c["green"]),
+            ("LEFTPADDING", (0, 0), (-1, -1), 12), ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+            ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ]))
+        story.append(why)
 
-    # 6. Method and boundaries.
-    story += [heading("Method and boundaries"),
-              Paragraph(f"<b>Method.</b> {_pdf_text(p.method)}", s_note)]
-    story += [Paragraph(_pdf_text(note), s_note, bulletText=f"{i}.")
-              for i, note in enumerate(p.notes, 1)]
+        # 6. Method and boundaries.
+        story += [heading("Method and boundaries"),
+                  Paragraph(f"<b>Method.</b> {_pdf_text(p.method)}", s_note)]
+        story += [Paragraph(_pdf_text(note), s_note, bulletText=f"{i}.")
+                  for i, note in enumerate(p.notes, 1)]
+        return story
 
     top = band_h + ribbon_h + 12
     frame_h = page_h - top - (footer_y + 10)
@@ -752,6 +865,14 @@ def passport_pdf(p: CarbonPassport, cfg: PlantConfig = DEFAULT,
                           author="UrjaLens", subject=f"{WORKSHEET_TITLE} {pid}",
                           creator="UrjaLens", invariant=1)
     doc.addPageTemplates([PageTemplate(id="passport", frames=[frame], onPage=page)])
-    # Shrink-to-fit guarantees a single page even with longer notes.
-    doc.build([KeepInFrame(width, frame_h, story, mode="shrink")])
+    # Longer notes shrink the page until it fits one sheet. The content is laid out wider
+    # by the same factor, so every table still reaches both margins.
+    probe = Canvas(BytesIO(), pagesize=A4)
+    for step in range(100, 50, -1):
+        scale = step / 100
+        story = content(width / scale)
+        height = _listWrapOn(story, width / scale, probe)[1]
+        if height * scale <= frame_h:
+            break
+    doc.build([_Scaled(story, width / scale, height, scale)])
     return stream.getvalue()

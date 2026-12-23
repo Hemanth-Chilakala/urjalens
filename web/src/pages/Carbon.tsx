@@ -91,6 +91,20 @@ function Coverage({ d }: { d: CarbonPassport }) {
     </p>
   );
 }
+/** Heats whose meter reading and pour log disagree get no carbon figure. */
+function LeftOut({ d }: { d: CarbonPassport }) {
+  const out = d.coverage.excluded_heats ?? [];
+  if (!out.length) return null;
+  return (
+    <p className="coverage-line">
+      <strong>
+        {num(out.length)} {out.length === 1 ? "heat" : "heats"} left out:
+      </strong>{" "}
+      the meter and the pour log disagree. Check{" "}
+      {out.map((h) => `${h.heat_id} (${h.grade})`).join(", ")} in the pour log.
+    </p>
+  );
+}
 /** EU default vs this worksheet's (unverified) embedded value (R2-D13). */
 function DefaultBox({ d }: { d: CarbonPassport }) {
   const x = d.default_comparison;
@@ -381,6 +395,7 @@ export default function Carbon() {
                   </div>
                 </div>
                 <Coverage d={d} />
+                <LeftOut d={d} />
                 <div className="info-note">{uiText(d.cbam.note)}</div>
                 {d.notes.length > 0 && (
                   <details className="notes-details">

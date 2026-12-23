@@ -666,15 +666,14 @@ def _missing_heats_for_day(heats_frame, day, tz):
 
 
 def _suspect_heats_for_day(heats_frame, day, cfg, tz):
-    """Heats on ``day`` flagged possible_split or possible_merged (implausible SEC)."""
+    """Heats on ``day`` whose meter energy and logged weight disagree (carbon.unreconciled_flag)."""
     if heats_frame.empty:
         return []
     starts = pd.DatetimeIndex(heats_frame.start).tz_convert(tz)
     rows = heats_frame.loc[(starts.date == day) & heats_frame.sec_kwh_per_t.notna()].sort_values("start")
     out = []
     for r in rows.itertuples(index=False):
-        flags = heat_flags(r, cfg)
-        kind = next((f for f in flags if f in ("possible_split", "possible_merged")), None)
+        kind = carbon.unreconciled_flag(r, cfg)
         if not kind:
             continue
         start_ts = pd.Timestamp(r.start).tz_convert(tz)
@@ -1095,7 +1094,7 @@ def passport_object(s, now, period="last_30d", product="default"):
     if len(crossing):
         hi = crossing.start.min()
     selected = h.loc[(h.start >= lo) & (h.end <= hi)]
-    if not (selected.tonnes.notna() & (selected.grade == grade)).any():
+    if not (carbon.product_heats(selected, s.cfg).grade == grade).any():
         return None, selected, lo, hi
     return carbon.passport(selected, readings(s, hi, lo), s.cfg, lo, hi, product_key=key, data_revision=s.revision), selected, lo, hi
 
@@ -1118,7 +1117,8 @@ def passport(s, now, period="last_30d", product="default"):
         result = {f.name: None for f in fields(carbon.CarbonPassport)}
         result.update(product=f"{info['product']}, CN {info['cn_code']}", cn_code=info["cn_code"], cbam_covered=carbon.is_cbam_covered(info["cn_code"], s.cfg),
                       installation=s.cfg.plant.name, period_start=lo.isoformat(), period_end=hi.isoformat(), good_t=0, data_quality={},
-                      notes=["No complete matched heats of this grade in this period."], provenance="simulated", product_key=key, grade=info["grade"],
+                      notes=["No complete matched heats of this grade in this period.",
+                             *(x["reason"] for x in carbon.excluded_heats(h, s.cfg) if x["grade"] == info["grade"])], provenance="simulated", product_key=key, grade=info["grade"],
                       title=carbon.WORKSHEET_TITLE, coverage={}, grid_ef_source=s.cfg.carbon.grid_ef_source,
                       grid_ef_t_per_mwh=s.cfg.carbon.grid_ef_t_per_mwh)
         emissions = pd.DataFrame()

@@ -552,7 +552,10 @@ def build(api) -> str:
         "Direct-emission inventory (SG worksheet): " + "; ".join(f"{x['source']}: {'included' if x['included'] else 'not included'} ({x['basis']})" for x in sg.get("direct_inventory") or []) + ".",
         "",
         f"Unallocated auxiliary energy: {num(g(sg, 'coverage', 'aux_kwh_unallocated'))} kWh; unmatched furnace energy {num(g(sg, 'coverage', 'furnace_kwh_unmatched'))} kWh "
-        f"({pct(g(sg, 'coverage', 'share_furnace_kwh_matched'), 1)} matched). Grid factor: {sg.get('grid_ef_source', '—')}. "
+        f"({pct(g(sg, 'coverage', 'share_furnace_kwh_matched'), 1)} matched). "
+        + "".join(f"{x['reason']} Its {num(x['kwh'])} kWh and {num(x['tonnes'], 2)} t ({x['grade']}) enter no product figure. "
+                  for x in g(sg, "coverage", "excluded_heats", default=[])) +
+        f"Grid factor: {sg.get('grid_ef_source', '—')}. "
         "Baseline-phase comparison: " + ", ".join(f"{p['grade']} {num(p.get('total_t_co2_per_t'), 3)}" for p in d["passports_baseline"].values()) + " t CO₂/t good. "
         "This is a worksheet, not a CBAM declaration: actual values need determination and verification under the CBAM rules.",
         "",

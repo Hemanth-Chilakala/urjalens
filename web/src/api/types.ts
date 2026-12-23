@@ -1058,8 +1058,27 @@ export interface CarbonPassport {
   coverage: {
     heats_matched: number;
     heats_detected: number;
+    /** All furnace kWh with no product figure, the unreconciled heats included. */
     furnace_kwh_unmatched: N;
     share_furnace_kwh_matched: N;
+    heats_unreconciled?: number;
+    furnace_kwh_unreconciled?: N;
+    tonnes_unreconciled?: N;
+    aux_kwh_unreconciled?: N;
+    lpg_t_co2_unreconciled?: N;
+    /** Heats of any grade left out because the meter and the pour log disagree. */
+    excluded_heats?: {
+      heat_id: string;
+      start: string;
+      start_time: string;
+      grade: string;
+      flag: string;
+      kwh: N;
+      tonnes: N;
+      kwh_per_t: N;
+      unweighed_neighbours: { heat_id: string; start_time: string; kwh: N }[];
+      reason: string;
+    }[];
     aux_kwh_unallocated?: N;
     unallocated_months?: string[];
     lpg_t_co2_unallocated?: N;

@@ -220,7 +220,7 @@ The output is an "Illustrative supplier emissions worksheet" (the Carbon Passpor
 
 - **Scope 2:** kWh × grid EF: 0.675 t/MWh, "CEA CO₂ Baseline Database v22.0, FY2025-26 (verify)". Config keeps a per-FY table (FY2024-25: 0.710, CEA v21). The Round-1 reproduction alone uses 0.72.
 - **Scope 1:** LPG ladle preheat (+ diesel genset if present).
-- **Allocation to heats:** furnace kWh is direct per matched heat. Auxiliary kWh and LPG days are allocated by tonnes **within each month**. Good-casting emissions use the yield. `coverage` reports matched vs detected heats, the furnace kWh that matched heats explain, and the unmatched furnace kWh (excluded).
+- **Allocation to heats:** furnace kWh is direct per matched heat. Auxiliary kWh and LPG days are allocated by tonnes **within each month**. Good-casting emissions use the yield. `coverage` reports matched vs detected heats, the furnace kWh that matched heats explain, and the unmatched furnace kWh (excluded). A heat flagged as a possible split or merge takes its share of auxiliary energy and LPG, then is left out of every product figure and listed in `coverage.excluded_heats`, because the meter and the pour log disagree on it.
 - **Products per grade:** SG500-7 → "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19"; FG260 → "Grey-iron pipe fitting, CN 7307 11". A worksheet filters heats to its grade (`product_key`, default `sg_fitting`).
 
 On CBAM correctness:

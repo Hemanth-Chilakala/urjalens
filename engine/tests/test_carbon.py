@@ -10,26 +10,26 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from urjalens.carbon import (MELT_LOSS_SHARE, heat_emissions, is_cbam_covered,
+from urjalens.carbon import (MELT_LOSS_SHARE, coverage, heat_allocation, heat_emissions, is_cbam_covered,
                              passport, passport_pdf, period_summary, products)
 from urjalens.config import ALL_COLUMNS, DEFAULT
 from urjalens.model import HEAT_COLUMNS
 
 
 def synthetic_period():
-    """Two matched heats (1 and 2 liquid t), 300 kWh furnace + 120 kWh auxiliary."""
+    """Two matched heats (1 and 2 liquid t), 1,800 kWh furnace + 120 kWh auxiliary."""
     index = pd.date_range("2025-01-06", periods=1440, freq="min", tz="Asia/Kolkata", name="ts")
     readings = pd.DataFrame(0.0, index=index, columns=ALL_COLUMNS)
-    readings.loc[index[360:420], "furnace"] = 100
-    readings.loc[index[480:540], "furnace"] = 200
+    readings.loc[index[360:420], "furnace"] = 600
+    readings.loc[index[480:540], "furnace"] = 1200
     readings["incomer_kw"] = readings.furnace + 5
     heats = pd.DataFrame([
         {"heat_id": "20250106-01", "start": index[360], "melt_end": index[410], "end": index[420],
-         "kwh": 100., "kwh_melt": 90., "kwh_hold": 10., "hold_min": 10., "peak_kw": 100.,
-         "heat_no": 1, "grade": "FG260", "tonnes": 1., "sec_kwh_per_t": 100.},
+         "kwh": 600., "kwh_melt": 540., "kwh_hold": 60., "hold_min": 10., "peak_kw": 600.,
+         "heat_no": 1, "grade": "FG260", "tonnes": 1., "sec_kwh_per_t": 600.},
         {"heat_id": "20250106-02", "start": index[480], "melt_end": index[530], "end": index[540],
-         "kwh": 200., "kwh_melt": 180., "kwh_hold": 20., "hold_min": 10., "peak_kw": 200.,
-         "heat_no": 2, "grade": "SG500-7", "tonnes": 2., "sec_kwh_per_t": 100.},
+         "kwh": 1200., "kwh_melt": 1080., "kwh_hold": 120., "hold_min": 10., "peak_kw": 1200.,
+         "heat_no": 2, "grade": "SG500-7", "tonnes": 2., "sec_kwh_per_t": 600.},
     ], columns=HEAT_COLUMNS)
     return heats, readings
 
@@ -37,10 +37,10 @@ def synthetic_period():
 def test_mass_energy_allocation_and_cbam():
     heats, readings = synthetic_period()
     e = heat_emissions(heats, readings)
-    assert e.kwh_furnace.sum() == 300
+    assert e.kwh_furnace.sum() == 1800
     assert e.kwh_aux_alloc.tolist() == pytest.approx([40, 80])
     assert e.good_t.sum() == pytest.approx(3 * DEFAULT.plant.casting_yield)
-    assert e.scope2_t.sum() == pytest.approx(420 * .675 / 1000)
+    assert e.scope2_t.sum() == pytest.approx(1920 * .675 / 1000)
     assert e.scope1_t.sum() == pytest.approx(.15)
     # CBAM precursors are CBAM goods only (pig iron); FeSi/FeSiMg are other upstream.
     # R2-D13: each grade has its own assumed mix (FG260 pig iron 8%, SG500-7 25%).
@@ -74,8 +74,8 @@ def test_passport_period_quality_and_incomplete_matching():
     readings = readings.drop(readings.index[0])
     p = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07")
     assert p.product_key == "sg_fitting" and p.grade == "SG500-7"
-    assert p.coverage["furnace_kwh_unmatched"] == pytest.approx(100)
-    assert p.coverage["share_furnace_kwh_matched"] == pytest.approx(200 / 300)
+    assert p.coverage["furnace_kwh_unmatched"] == pytest.approx(600)
+    assert p.coverage["share_furnace_kwh_matched"] == pytest.approx(1200 / 1800)
     assert p.data_quality["share_minutes_with_data"] == pytest.approx(1439 / 1440)
     assert p.data_quality["gaps_filled"] == 0
     assert p.data_quality["heats_matched"] == 1
@@ -99,10 +99,10 @@ def test_period_boundaries_and_empty_heat_output():
 def test_plant_summary_counts_all_incomer_energy():
     heats, readings = synthetic_period()
     summary = period_summary(readings, heats=heats)
-    assert summary["kwh"] == pytest.approx(420)
+    assert summary["kwh"] == pytest.approx(1920)
     assert summary["scope1_t"] == pytest.approx(.15)
-    assert summary["scope2_t"] == pytest.approx(420 * .675 / 1000)
-    daily = pd.DataFrame({"kwh": [420], "production_day": [True], "good_t": [1.95]})
+    assert summary["scope2_t"] == pytest.approx(1920 * .675 / 1000)
+    daily = pd.DataFrame({"kwh": [1920], "production_day": [True], "good_t": [1.95]})
     for key, value in period_summary(daily).items():
         assert summary[key] == (value if isinstance(value, str) else pytest.approx(value))
 
@@ -172,13 +172,13 @@ def test_auxiliary_energy_is_allocated_within_each_month():
     index = pd.date_range("2025-01-31", periods=2 * 1440, freq="min", tz="Asia/Kolkata", name="ts")
     readings = pd.DataFrame(0.0, index=index, columns=ALL_COLUMNS)
     readings["incomer_kw"] = 6.0                       # 6 kW aux all day = 144 kWh/day
-    readings.loc[index[600:660], ["furnace", "incomer_kw"]] = [60, 66]
-    readings.loc[index[2040:2100], ["furnace", "incomer_kw"]] = [60, 66]
+    readings.loc[index[600:660], ["furnace", "incomer_kw"]] = [600, 606]
+    readings.loc[index[2040:2100], ["furnace", "incomer_kw"]] = [1800, 1806]
     heats = pd.DataFrame([
-        {"heat_id": "a", "start": index[600], "melt_end": index[650], "end": index[660], "kwh": 60., "kwh_melt": 60.,
-         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 1., "sec_kwh_per_t": 60.},
-        {"heat_id": "b", "start": index[2040], "melt_end": index[2090], "end": index[2100], "kwh": 60., "kwh_melt": 60.,
-         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 3., "sec_kwh_per_t": 20.},
+        {"heat_id": "a", "start": index[600], "melt_end": index[650], "end": index[660], "kwh": 600., "kwh_melt": 600.,
+         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 1., "sec_kwh_per_t": 600.},
+        {"heat_id": "b", "start": index[2040], "melt_end": index[2090], "end": index[2100], "kwh": 1800., "kwh_melt": 1800.,
+         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 3., "sec_kwh_per_t": 600.},
     ], columns=HEAT_COLUMNS)
     e = heat_emissions(heats, readings)
     # Jan aux goes only to the Jan heat and Feb aux only to the Feb heat, despite unequal tonnes.
@@ -224,13 +224,71 @@ def test_auxiliary_energy_of_a_month_without_matched_heats_is_unallocated():
     index = pd.date_range("2025-01-31", periods=2 * 1440, freq="min", tz="Asia/Kolkata", name="ts")
     readings = pd.DataFrame(0.0, index=index, columns=ALL_COLUMNS)
     readings["incomer_kw"] = 6.0
-    readings.loc[index[600:660], ["furnace", "incomer_kw"]] = [60, 66]
+    readings.loc[index[600:660], ["furnace", "incomer_kw"]] = [600, 606]
     heats = pd.DataFrame([
-        {"heat_id": "a", "start": index[600], "melt_end": index[650], "end": index[660], "kwh": 60., "kwh_melt": 60.,
-         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 1., "sec_kwh_per_t": 60.},
+        {"heat_id": "a", "start": index[600], "melt_end": index[650], "end": index[660], "kwh": 600., "kwh_melt": 600.,
+         "kwh_hold": 0., "hold_min": 0., "peak_kw": 60., "heat_no": 1, "grade": "SG500-7", "tonnes": 1., "sec_kwh_per_t": 600.},
     ], columns=HEAT_COLUMNS)
     p = passport(heats, readings, DEFAULT, "2025-01-31", "2025-02-02")
     assert p.coverage["unallocated_months"] == ["2025-02"]
     assert p.coverage["aux_kwh_unallocated"] == pytest.approx(144)
     assert p.coverage["aux_kwh_total"] == pytest.approx(288)
     assert "Unallocated auxiliary energy" in " ".join(p.notes)
+
+
+def split_period():
+    """The synthetic day plus a grey heat cut in two: 480 kWh with no weight, then
+    120 kWh carrying the whole 1 t pour-log weight."""
+    heats, readings = synthetic_period()
+    index = readings.index
+    readings.loc[index[600:648], ["furnace", "incomer_kw"]] = [600, 605]
+    readings.loc[index[648:660], ["furnace", "incomer_kw"]] = [600, 605]
+    base = heats.iloc[0].to_dict()
+    halves = [{**base, "heat_id": "20250106-03", "start": index[600], "melt_end": index[640], "end": index[648],
+               "kwh": 480., "heat_no": np.nan, "grade": None, "tonnes": np.nan, "sec_kwh_per_t": np.nan},
+              {**base, "heat_id": "20250106-04", "start": index[648], "melt_end": index[655], "end": index[660],
+               "kwh": 120., "heat_no": 3, "tonnes": 1., "sec_kwh_per_t": 120.}]
+    return pd.DataFrame([*heats.to_dict("records"), *halves], columns=HEAT_COLUMNS), readings
+
+
+def test_split_heat_gets_no_product_emissions_and_moves_no_other_heat():
+    heats, readings = split_period()
+    every = heat_allocation(heats, readings).set_index("heat_id")
+    assert every.unreconciled["20250106-04"] == "possible_split"
+    e = heat_emissions(heats, readings).set_index("heat_id")
+    assert list(e.index) == ["20250106-01", "20250106-02"]
+    # Allocation runs over all weighed heats first, so the kept rows are exactly as before.
+    pd.testing.assert_frame_equal(e, every.loc[e.index, e.columns])
+    assert every.kwh_aux_alloc.sum() == pytest.approx(120)
+    c = coverage(heats, readings, every.reset_index())
+    assert (c["heats_detected"], c["heats_matched"], c["heats_unreconciled"]) == (4, 2, 1)
+    assert c["furnace_kwh_matched"] + c["furnace_kwh_unmatched"] == pytest.approx(c["furnace_kwh"]) == pytest.approx(2400)
+    assert c["furnace_kwh_unreconciled"] == pytest.approx(120) and c["tonnes_unreconciled"] == 1
+    # What is left of the unmatched energy is the half with no weight.
+    assert c["furnace_kwh_unmatched"] - c["furnace_kwh_unreconciled"] == pytest.approx(480)
+    assert e.kwh_aux_alloc.sum() + c["aux_kwh_unreconciled"] + c["aux_kwh_unallocated"] == pytest.approx(c["aux_kwh_total"])
+    assert e.scope1_t.sum() + c["lpg_t_co2_unreconciled"] == pytest.approx(.15)
+    x, = c["excluded_heats"]
+    assert x["heat_id"] == "20250106-04" and x["kwh"] == 120 and x["tonnes"] == 1
+    assert [n["heat_id"] for n in x["unweighed_neighbours"]] == ["20250106-03"]
+    assert x["reason"] == ("Heat 20250106-04 is left out: the meter and the pour log disagree. "
+                           "Check 10:00 and 10:48 in the pour log.")
+    grey = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07", product_key="grey_fitting")
+    assert grey.good_t == pytest.approx(DEFAULT.plant.casting_yield)
+    assert grey.total_t_co2_per_t == pytest.approx(e.t_co2_per_t_good["20250106-01"])
+    assert grey.data_quality["heats_unreconciled"] == 1 and x["reason"] in " ".join(grey.notes)
+    pdf = passport_pdf(grey)
+    assert b"is left out" in _pdf_text(pdf) and len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+
+
+def test_merged_heat_is_left_out_and_clean_period_excludes_nothing():
+    heats, readings = synthetic_period()
+    clean = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07")
+    assert clean.coverage["heats_unreconciled"] == 0 and clean.coverage["excluded_heats"] == []
+    assert clean.coverage["furnace_kwh_unreconciled"] == 0 and "left out" not in " ".join(clean.notes)
+    heats.loc[0, ["kwh", "sec_kwh_per_t"]] = [1200., 1200.]
+    assert heat_allocation(heats, readings).unreconciled.tolist() == ["possible_merged", None]
+    assert heat_emissions(heats, readings).heat_id.tolist() == ["20250106-02"]
+    # A grade whose only heat is unreconciled has no worksheet.
+    with pytest.raises(ValueError, match="matched heat"):
+        passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07", product_key="grey_fitting")
