@@ -59,7 +59,7 @@ function slip(q) {
   return words.join(" ");
 }
 
-export const SETTINGS = { steps: 500, l1: 7.5e-6, l2: 1e-6, slipWeight: 0.35, declineWeight: 1.8, step: 1.3, minCount: 5 };
+export const SETTINGS = { steps: 150, pace: 4, l1: 4e-6, l2: 1e-6, slipWeight: 0.35, declineWeight: 1.8, step: 1.3, minCount: 2 };
 // For experiments only: ADVISOR_SET='{"l1":1e-5}'
 if (process.env.ADVISOR_SET) {
   const { size, ...rest } = JSON.parse(process.env.ADVISOR_SET);
@@ -130,7 +130,14 @@ export function train(rows, s = SETTINGS) {
   const G = new Float64Array(n + K);
   const z = new Float64Array(K);
   let mom = 1;
-  const lr = 2.5;
+  // Each feature gets its own step: a rare word learns as fast as a common one.
+  const lr = new Float64Array(ids.length + 1);
+  for (const t of samples) {
+    const spread = (1 + t.v.reduce((a, v) => a + v, 0)) * t.w / total / 2;
+    for (let j = 0; j < t.i.length; j++) lr[t.i[j] / K] += t.v[j] * spread;
+    lr[ids.length] += spread;
+  }
+  for (let r = 0; r < lr.length; r++) lr[r] = s.pace / (lr[r] + s.l2);
   for (let step = 0; step < s.steps; step++) {
     G.fill(0);
     for (const t of samples) {
@@ -150,8 +157,9 @@ export function train(rows, s = SETTINGS) {
     mom = next;
     const N = new Float64Array(n + K);
     for (let a = 0; a < n + K; a++) {
-      let v = Y[a] - lr * (G[a] + (a < n ? s.l2 * Y[a] : 0));
-      if (a < n) v = Math.sign(v) * Math.max(0, Math.abs(v) - lr * s.l1);
+      const rate = lr[(a / K) | 0];
+      let v = Y[a] - rate * (G[a] + (a < n ? s.l2 * Y[a] : 0));
+      if (a < n) v = Math.sign(v) * Math.max(0, Math.abs(v) - rate * s.l1);
       N[a] = v;
       Y[a] = v + beta * (v - W[a]);
     }
@@ -188,7 +196,7 @@ function readFold(f, rows = phrases()) {
   return rows.flatMap((r, i) => {
     if (fold[i] !== f) return [];
     return [{ ...r, at: STEPS_OF_CERTAINTY.map((answer) => {
-      LIMITS.answer = answer;
+      Object.assign(LIMITS, answer);
       const c = classifyQuestion(r.q, "en", null, { model });
       const got = topicOf(c);
       // The report is what counts: "tariff" and "peak hours" open the same one.
@@ -197,7 +205,10 @@ function readFold(f, rows = phrases()) {
     }) }];
   });
 }
-const STEPS_OF_CERTAINTY = [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8];
+const SHIPPED = { ...LIMITS };
+/** The shipped limits first, then other values of `answer`. */
+const STEPS_OF_CERTAINTY = [SHIPPED, ...[0.6, 0.65, 0.7, 0.75, 0.8].map((answer) => ({ answer }))];
+const named = (s) => (s === SHIPPED ? "shipped" : `${s.answer}`);
 /** Folds run side by side, one process each. */
 async function crossValidate() {
   const parts = await Promise.all(Array.from({ length: FOLDS }, (_, f) => new Promise((ok, no) =>
@@ -269,18 +280,18 @@ async function main() {
     const done = await crossValidate();
     // One wrong answer costs as much as four right ones are worth.
     const worth = STEPS_OF_CERTAINTY.map((_, i) => done.reduce((sum, r) => sum + { right: 1, declined: 0, wrong: -4 }[r.at[i][0]], 0));
-    console.log("worth", STEPS_OF_CERTAINTY.map((s, i) => `${s}:${worth[i]}`).join(" "));
+    console.log("worth", STEPS_OF_CERTAINTY.map((s, i) => `${named(s)}:${worth[i]}`).join(" "));
     STEPS_OF_CERTAINTY.forEach((answer, i) => {
       const t = {};
       const misses = [];
       for (const r of done) {
         const [what, got, p] = r.at[i];
         add(t, "all", what); add(t, r.label === "decline" ? "must decline" : "answerable", what);
-        if (answer !== LIMITS.answer) continue;
+        if (i) continue;
         add(t, r.lang, what);
         if (what !== "right") misses.push(`${what} ${r.label} <- ${r.q} -> ${got} ${p}`);
       }
-      show(`cv@${answer}`, t);
+      show(`cv@${named(answer)}`, t);
       if (args.includes("--v")) console.log(misses.sort().join("\n"));
     });
   } else {

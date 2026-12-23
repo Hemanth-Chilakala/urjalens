@@ -27,7 +27,7 @@ const SECRET_RE =
   /\b((phone|mobile|contact|email|whatsapp|bank|account) (id|number|no|address|details)|pass ?words?|pass ?codes?|passwd|pwd|otps?|pin (code|number)|credentials?|secrets?|api ?keys?|user ?names?|admin (access|login|account)|captcha|cvv|aadhaa?r)\b|கடவுச்சொல்|பாஸ்வேர்ட்|ரகசிய (எண்|குறி)/;
 
 const OTHER_PARTY_RE =
-  /\b(neighbou?r\w*|competitors?|rivals?|next ?door|near ?by|pakk?ath?u\w*|padosi\w*|pados|friend'?s?|(an ?other|other|others|doosr[aie]|dusr[aie]|vera|veru|aduththa|adutha) (\w+ )?(factory|factories|plants?|foundry|foundries|compan(y|ies)|mills?|people|person|owners?)('?s)?)\b|பக்கத்து|போட்டி(யாளர்| ?ஆலை| ?நிறுவன)|(அடுத்த|மற்ற|வேறு) (ஆலை|கம்பெனி|தொழிற்சாலை|நிறுவன)/;
+  /\b(neighbou?r\w*|competitors?|rivals?|next ?door|near ?by|pakk?ath?u\w*|padosi\w*|pados|friend'?s?|(an ?other|other|others|next|doosr[aie]|dusr[aie]|vera|veru|aduththa|adutha) (\w+ )?(factory|factories|plants?|foundry|foundries|compan(y|ies)|mills?|people|person|owners?)('?s)?)\b|பக்கத்து|போட்டி(யாளர்| ?ஆலை| ?நிறுவன)|(அடுத்த|மற்ற|வேறு) (ஆலை|கம்பெனி|தொழிற்சாலை|நிறுவன)/;
 /** Facts about a heat, a person or a day that the plant data does not hold. */
 const NOT_HELD_RE =
   /\b(chemistry|composition|temperatures?|temp|silicon|grade|operator|operated|supervisor|kisne|yaaru?|who|reject\w*|quality)\b|வெப்பநிலை|யார்/;
@@ -52,7 +52,7 @@ const ORDER_START_RE =
 /** Errands: it reads and explains, it does not do things for anyone. */
 const ERRAND_RE = new RegExp(
   "^(please |pls |plz |kindly |can you |could you |just )*(pay|remind|assign|book|order (a|an|some|new|more|the|my|lunch|food)|call|phone|email|e-?mail|mail|text|print|download|sign|file (my|the|a)|submit|approve|reject|mark|cancel|schedule a|arrange|hire|fire|play|sing|translate|write (me |a |an |my |code|some)|draw|send|transfer|update my|register)\\b(?! (rate|much|for itself|back))|" +
-    "\\b(for|to) me$|" +
+    "^(?!.*\\b(give|show|tell|recap|explain|summar\\w+|list|break|sum|split|what|how|which|can)\\b).*\\b(for|to) me$|" +
     "\\b(bhar|bhej|kar|bata kar|rok|likh|khol|bhar kar) (do|dijiye|dena)$|\\b(bhejo|kholo|roko)$|" +
     "\\b(kudu|kudunga|anupu|anuppu|anupunga|kattidu|vaangidu|pannidu|podu)$|(அனுப்பு|கட்டிவிடு|கட்டிடு|வாங்கிடு|போன் பண்ணு)$",
 );
@@ -61,6 +61,11 @@ const OTHER_TIME_RE =
   /\b(19\d\d|20[013-9]\d|202[0-5])\b(?! ?(kva|kwh|kw|kg|units?|t|rs|rupees))|\byears? ago\b|\b(last|previous|pona|pichle|pichhle) (year|quarter|season|varusham|saal)\b|\bnext (month|quarter)s?\b|\b(agle mahine|adutha maa?sam?)|\b(in|for|since|of|during|from) (january|february|march|april|may|june|july|august|october|december)\b(?! \d)|அடுத்த மாச|அடுத்த மாத|கடந்த ஆண்டு|போன வருஷ/;
 /** Reports about what the plant did or paid. "Next year" is fine for a yearly estimate. */
 const DATED = new Set<Label>(["bill_why", "bill_amount", "savings", "improving", "today", "worst_heat", "best_heat", "hold", "demand", "pf", "tariff", "peak_hours", "cheap_hours", "sec", "machine", "machine_rank", "plan", "yearly"]);
+/** Without one of these a numbered heat is being asked about, not recorded. */
+const LOGGING_RE = /\b(enter\w*|add\w*|typ(e|ing)|writ\w+|not(e|ing)|submit\w*|fill\w*|sav(e|ing)|kg|likh\w*|daal\w*|podu\w*|podanum)\b|எழுத|சேர்|பதி/;
+/** Reports of what the meters showed. */
+const MEASURED = new Set<TopicId>(["demand", "worst_heat", "best_heat", "hold", "savings", "improving", "machine", "machine_rank", "sec", "pf"]);
+const ELSEWHERE = ["xfood", "xtravel", "xvehicle", "xhome", "xschool", "xworld", "xmarket", "xcode", "xfamily"];
 /** Single words that say enough. "Air" or "light" alone do not. */
 const ONE_WORD_OK = new Set("payback bill savings solar carbon cbam tariff peak schedule compressor pf demand leak furnace cost urjalens product".split(" "));
 const ASKING_RE = /\b(will|does|do|can|could|is|would|kya|should|what|when|why|how|who|pannuma|\w+lamaa?|\w+umaa?)\b|மா(\s|$)/;
@@ -74,6 +79,8 @@ export const LIMITS = {
   answer: 0.75,
   /** Enough when the question names the machine and the leading topic is that machine. */
   named: 0.6,
+  /** Needed when a word from another walk of life (shoes, exams, trains) stands beside the plant word. */
+  odd: 0.9,
   /** Below this the page also says how the question was read. */
   sure: 0.9,
   /** A runner-up at least this likely is offered as another reading. */
@@ -122,6 +129,7 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
     case "pf":
       return has("penalty", "tariff", "limit", "charge") || is("what_if") ? ["tariff_plant", "pf_rule"] : [intent];
     case "tariff":
+      if (e.hours?.length) return [intent, "rate_at"];
       return has("peak") && /\b(share|percent|percentage|how much (of|power|energy|electricity))\b|%|சதவீத/.test(norm) && !has("cost", "costly")
         ? [intent, "peak_share"] : [intent];
     case "today":
@@ -166,12 +174,19 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
 const DOUBT_RE =
   /\b(trust\w*|proofs?|prove[nds]?|sure|certain|accura\w+|reliab\w+|believe|false|wrong|thappu?|tests?|tested|detect\w*|finder|catch|caught|miss(es|ed)?|confiden\w+|evidence|guess|how (do|does|did|good|well|often|many)|method|limits?|works?|worked|kaise|saboot|bharosa|sahi|galat|epdi|namba\w*|nijama\w*|accurate|theriyum)\b|நம்ப|ஆதார|உறுதி|சோதனை|துல்லிய|தவறா|எப்படி|सबूत|कैसे|भरोसा/;
 
+/** Whether the leak claim holds, not how the compressor runs. */
+const CLAIM_RE = /\b(trust|believe|prove[sn]?|proof|really|true|false|accura\w+|reliab\w+|test(s|ed)?|from (a|the|just a|only a) (power )?(meter|readings?))\b|\b(tell|know|find|detect)\b.*\b(meters?|readings?)\b/;
+const PRICE_RE = /\b(normal|premium|extra|discount|rebate|pric\w+|rates?|units?|band|slab)\b/;
+
 /** The day, hour, heat or machine named in the question decides between neighbouring topics. */
-function sharpen(topic: TopicId, { norm, set, type, e }: Asked): TopicId {
+function sharpen(topic: TopicId, { norm, set, type, e }: Asked, p: number): TopicId {
   const has = (...ids: string[]) => ids.some((id) => set.has(id));
+  // The price of a unit at an hour, with no word about melting.
+  if (related(topic, "tariff") && e.hours?.length && !has("melt", "heat", "furnace", "mould") && (has("tariff", "rate", "peak", "charge", "cost", "costly", "cheap", "energy") || PRICE_RE.test(norm))) return "tariff";
   if (related(topic, "tariff") && (e.hours?.length || (e.isNow && !has("rate")))) return "melt_time";
   if (topic === "melt_time" && !e.hours?.length && !e.isNow && !has("night", "peak")) return "melt_when";
-  if (topic === "leak_check" && has("compressor", "leak", "air") && !DOUBT_RE.test(norm)) return "machine";
+  if (topic === "machine" && has("leak") && CLAIM_RE.test(norm)) return "leak_check";
+  if (topic === "leak_check" && p < 0.6 && has("compressor", "leak", "air") && !DOUBT_RE.test(norm)) return "machine";
   if (topic === "machine" && !e.machineChannel && !has("leak", "air")) return "machine_rank";
   if (topic === "leak_check" && !has("leak", "compressor", "air")) return "real";
   if (topic === "demand" && has("tariff")) return "tariff";
@@ -342,18 +357,24 @@ export function classifyQuestion(
     // Entities that name one report by themselves, unless the model clearly sees something else.
     if (concepts.has("weightlog") && no < 0.6 && !/\b(lose|loss|gain|body|my) (\w+ )?weight\b/.test(norm)) best = { label: "log", p: (p = 1) };
     else if (entities.isStartTimeWhatIf && no < 0.9 && best.label !== "lining") best = { label: "late_moulds", p: (p = 1) };
-    else if ((entities.heatId || entities.heatNo != null) && (p < 0.4 || !["log", "sec", "plan", "late_moulds"].includes(best.label)) && !concepts.has("tomorrow")) {
+    else if ((entities.heatId || entities.heatNo != null) && (p < 0.4 || !["log", "sec", "plan", "late_moulds"].includes(best.label) || (best.label === "log" && !concepts.has("log") && !concepts.has("weight") && !LOGGING_RE.test(norm))) && !concepts.has("tomorrow")) {
       if (NOT_HELD_RE.test(norm)) return decline("not_kept");
       return finish(["heat_lookup", type === "why" ? "why_hold" : null], { sure: true, near: [] });
-    } else if ((entities.isoDate || entities.monthDay) && concepts.has("heat") && p < LIMITS.answer && !NOT_HELD_RE.test(norm)) return finish(["heat_lookup"], { sure: true, near: [] });
+    } else if ((entities.isoDate || entities.monthDay || (entities.relativeDay === "yesterday" && no < 0.5 && !["worst_heat", "best_heat", "hold"].includes(best.label))) && concepts.has("heat") && p < LIMITS.answer && !NOT_HELD_RE.test(norm)) return finish(["heat_lookup"], { sure: true, near: [] });
     else if (words.tokens.length === 1 && words.concepts.size === 1 && !ONE_WORD_OK.has([...concepts][0])) return decline("no_context", { near });
+    else if (p < LIMITS.odd && concepts.size < 2 && ELSEWHERE.some((x) => words.senses.has(`~${x}`))) return decline("low_confidence", { near });
     else if (no > p || p < (best.label === "machine" && entities.machineChannel ? LIMITS.named : LIMITS.answer)) {
       const why: GuardReason = entities.isHypothetical && concepts.size ? "unsupported_action" : no > 0.5 && concepts.size === 0 && words.unknown.length < 2 ? "out_of_domain" : "low_confidence";
       return decline(why, { near: topics.filter((r) => r.p >= 0.04).slice(0, 3).map((r) => r.label) });
     }
   }
 
-  const topic = chosen ?? sharpen(best.label, asked);
+  // Doubt about the leak itself, when the model was split between the machine and the check.
+  if (!chosen && best.label === "machine" && concepts.has("leak") && DOUBT_RE.test(norm) && topics.some((r) => r.label === "leak_check" && r.p >= 0.04))
+    best = { label: "leak_check", p: 1 };
+  const topic = chosen ?? sharpen(best.label, asked, best.p);
+  // Nobody has tomorrow's meter readings yet.
+  if (!chosen && concepts.has("tomorrow") && MEASURED.has(topic)) return decline("not_kept", { near: ["plan"] });
   if (OTHER_TIME_RE.test(norm) && DATED.has(topic)) return decline("not_kept", { near: [] });
   if (topic === "machine" && !entities.machineChannel) entities = { ...entities, machineChannel: "compressor" };
   if (topic === "pf") {

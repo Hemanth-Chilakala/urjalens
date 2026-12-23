@@ -133,7 +133,7 @@ export function directAnswer(
 
   /* ---------- Hours and tariff ---------- */
 
-  if (intent === "melt_time" || (intent === "tariff_plant" && (ask === "peak_hours" || ask === "cheap_hours" || ask === "melt_when" || ask === "pf_rule"))) {
+  if (intent === "melt_time" || (intent === "tariff_plant" && (ask === "peak_hours" || ask === "cheap_hours" || ask === "melt_when" || ask === "rate_at" || ask === "pf_rule"))) {
     if (!plant) return { missing: ["plant"] };
     const { t, price, at, more, less } = tariffFacts(plant);
     const peak = bandHours(t, "peak");
@@ -186,7 +186,7 @@ export function directAnswer(
       };
     }
 
-    if (intent === "tariff_plant") {
+    if (intent === "tariff_plant" && ask !== "rate_at") {
       const cheapLine = say(
         `Power is cheapest from ${spans(night, lang)}: ${price("night")} a unit, ${less} below the normal ${price("normal")}.`,
         `மின்சாரம் மலிவான இரவு நேரம் ${spans(night, lang)}: யூனிட்டுக்கு ${price("night")}, சாதாரண ${price("normal")}-ஐ விட ${less} குறைவு.`,
@@ -217,7 +217,7 @@ export function directAnswer(
       };
     }
 
-    // "Can I melt at <time>?"
+    // "Can I melt at <time>?" and "what is the rate at <time>?"
     const line = (h: number): string => {
       const band = at(h);
       if (band === "peak")

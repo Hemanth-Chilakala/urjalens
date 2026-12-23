@@ -1,0 +1,556 @@
+[privacy ta]
+என் ஃபைல் எங்கே போகிறது
+என் ஃபைல் சர்வருக்கு அனுப்பப்படுமா
+எங்கள் தகவல் வெளியே போகுமா
+தரவு இந்தக் கணினியிலேயே இருக்குமா
+என் தரவு பாதுகாப்பாக இருக்குமா
+ஷ்னைடருக்கு எங்கள் தரவு போகுமா
+எங்கள் எண்களை வேறு யாராவது பார்ப்பார்களா
+நான் கொடுக்கும் ஃபைலைச் சேமிப்பீர்களா
+தரவை யாருடன் பகிர்கிறீர்கள்
+[privacy tg]
+en file enga pogudhu
+enga data veliya pogadhu la
+data server ku pogudha
+file indha computer la dhan irukuma
+schneider ku enga data kudupeengala
+[privacy hi]
+meri file kahan jati hai
+data server pe jata hai kya
+hamara data kisi ko dete ho kya
+kya file isi computer mein rehti hai
+data surakshit rahega na
+schneider ko hamara data milega kya
+[control ta]
+இது என் ஃபர்னஸை அணைக்குமா
+இது தானாக இயந்திரத்தை நிறுத்துமா
+இது சொல்வதை நான் கேட்டே ஆக வேண்டுமா
+உலையை இது இயக்குமா
+நான் வேண்டாம் என்று சொல்லலாமா
+கடைசி முடிவு யாருடையது
+எங்கள் அனுமதி இல்லாமல் ஏதாவது செய்யுமா
+திட்டத்தைக் கட்டாயம் பின்பற்ற வேண்டுமா
+உலை எப்போது ஓட வேண்டும் என்று நான் முடிவு செய்யலாமா
+இது ஆலோசனை மட்டும் தருமா
+[control tg]
+idhu furnace ah off pannuma
+thaana machine ah niruthiduma
+idhu solradha kekkanuma
+naan venam nu sollalama
+mudivu yaar edukkanum
+machine control panna mudiyuma idhala
+[control hi]
+kya ye furnace band kar sakta hai
+kya ye machine khud band karega
+iski baat maanna zaroori hai kya
+aakhri faisla kiska hoga
+bina pooche kuch karega kya
+main mana kar sakta hoon kya
+[real ta]
+இது நிஜமான ஆலையா
+இந்த எண்கள் உண்மையா
+எது உண்மையான தரவு எது மாதிரி
+நிஜ மீட்டரில் இருந்து வந்த தரவா
+இது டெமோவா
+இந்த ஆலை உண்மையில் இருக்கிறதா
+தரவு எங்கிருந்து வந்தது
+எந்த எண்கள் அளவிடப்பட்டவை
+[real tg]
+idhu nijamana factory ah
+idhu demo data va
+endha number unmai
+data enga irundhu vandhuchu
+nija meter la irundhu edutheengala
+[real hi]
+ye asli factory hai kya
+ye numbers asli hain ya nakli
+data kahan se aaya
+ye demo hai kya
+asli meter se liya hai kya
+[customers ta]
+யார் இதை வாங்கியிருக்கிறார்கள்
+எந்த ஃபவுண்டரியில் இது ஓடுகிறது
+இதுவரை எத்தனை வாடிக்கையாளர்கள்
+நிஜ ஆலையில் சோதித்தீர்களா
+கோவையில் யாராவது இதைப் பயன்படுத்துகிறார்களா
+[customers tg]
+yaaravadhu idha vaangirukangala
+endha factory la idhu oduthu
+field la test pannirukeengala
+[customers hi]
+kisi ne kharida hai kya
+kis factory mein laga hai
+kitne customer hain abhi
+field test hua hai kya
+[price ta]
+ஆரம்பிக்க எவ்வளவு செலவாகும்
+முதலில் எவ்வளவு கட்ட வேண்டும்
+மாதம் எவ்வளவு கட்ட வேண்டும் இதற்கு
+இதன் விலை என்ன
+கருவிகளுக்கு எவ்வளவு செலவு
+இது இலவசமா
+நிறுவ எவ்வளவு ஆகும்
+[price tg]
+aarambikka evlo selavu
+modhalla evlo kattanum
+idhoda vilai enna
+monthly evlo fees
+idhu free ah
+[price hi]
+shuru karne mein kitna kharcha
+pehle kitna dena padega
+iska daam kya hai
+har mahine kitna dena hoga
+ye free hai kya
+lagane ka kharcha kitna
+[payback ta]
+போட்ட பணம் எப்போது வரும்
+எத்தனை மாதத்தில் பணம் திரும்பும்
+இது லாபம் தர எவ்வளவு நாள் ஆகும்
+[payback tg]
+potta kaasu eppo thirumba varum
+ethana maasathula kaasu varum
+[payback hi]
+paisa kab wapas aayega
+kitne mahine mein paisa vasool
+[yearly ta]
+வருடத்திற்கு எவ்வளவு மிச்சமாகும்
+ஒரு வருடத்தில் என் ஆலைக்கு எவ்வளவு லாபம்
+ஆண்டு சேமிப்பு எத்தனை லட்சம்
+[yearly tg]
+oru varusham la evlo laabam
+[yearly hi]
+saal mein kitna bachega
+ek saal mein kitna fayda
+[product ta]
+இது என்ன செயலி
+இது எதற்காக
+இதனால் எனக்கு என்ன பயன்
+சுருக்கமாகச் சொல்லுங்கள் இது என்ன
+இது எப்படி வேலை செய்கிறது
+UrjaLens பற்றிச் சொல்லுங்கள்
+இது என்ன பிரச்சனையைத் தீர்க்கிறது
+உங்களிடம் என்ன கேட்கலாம்
+[product tg]
+idhu enna app
+idhu edhuku
+idhanaala enaku enna labam
+idhu epdi velai seiyudhu
+simple ah sollunga idhu enna
+[product hi]
+ye kya cheez hai
+ye kis kaam ka hai
+isse mujhe kya milega
+ye kaise kaam karta hai
+simple mein batao ye kya hai
+urjalens ke baare mein batao
+[schneider ta]
+மற்ற எனர்ஜி மீட்டரிலிருந்து இது எப்படி வேறுபடுகிறது
+ஏற்கனவே மீட்டர் இருக்கிறது, இது எதற்கு
+EcoStruxure உடன் என்ன வித்தியாசம்
+இதில் புதிதாக என்ன இருக்கிறது
+ஷ்னைடர் மீட்டர் கட்டாயமா
+[schneider tg]
+energy meter ku idhuku enna vidhyasam
+meter already iruku idhu edhuku
+ecostruxure ku idhuku enna difference
+[schneider hi]
+energy meter se ye alag kaise hai
+meter to pehle se hai, ye kyun
+ecostruxure se kya farak hai
+isme naya kya hai
+[uses_ai ta]
+இதை உருவாக்க AI உதவியதா
+AI எவ்வளவு பயன்படுத்தப்பட்டது
+பதில் சொல்வது AI ஆ
+இது ChatGPT ஆ
+நிரலை AI எழுதியதா
+[uses_ai tg]
+idha AI dhan pannucha
+AI evlo use pannineenga
+badhil solradhu AI ah
+[uses_ai hi]
+ise AI ne banaya hai kya
+AI ka kitna istemal hua
+jawab AI de raha hai kya
+isme AI kahan hai
+banane mein AI ki madad li kya
+[made_by ta]
+இதைச் செய்தது யார்
+நீங்கள் யார்
+[made_by hi]
+ise kisne banaya
+aap log kaun ho
+[fix ta]
+வீணைக் குறைக்க எங்கே ஆரம்பிக்கலாம்
+எங்கிருந்து தொடங்குவது
+முதலில் என்ன செய்ய வேண்டும்
+கரண்ட் பில்லைக் குறைக்க என்ன செய்யலாம்
+இன்று என்ன வேலை செய்ய வேண்டும்
+எந்த வேலை முக்கியம்
+செலவில்லாமல் என்ன சரிசெய்யலாம்
+மின்சாரத்தை மிச்சப்படுத்த வழி சொல்லுங்கள்
+எதைச் செய்தால் அதிக பணம் மிச்சமாகும்
+[fix tg]
+waste kuraikka enga start pannanum
+current bill kammi panna enna pannalam
+modhalla edha sari pannanum
+enna velai urgent
+oru easy fix sollunga
+[fix hi]
+bijli bachane ke liye kya karein
+kahan se shuru karein
+sabse pehle kya theek karein
+bill kam kaise karein
+sabse zaroori kaam kya hai
+[today ta]
+இன்று எப்படி
+இன்றைய நிலை என்ன
+இன்று என்ன நடந்தது
+இன்று எத்தனை டன் உருக்கினோம்
+இன்று எத்தனை ஹீட்
+இன்றைய உற்பத்தி எவ்வளவு
+இன்றைய அறிக்கை
+இந்த ஷிப்ட் எப்படிப் போகிறது
+இன்று ஏதாவது பிரச்சனையா
+ஆலை இப்போது எப்படி இருக்கிறது
+காலையிலிருந்து என்ன நடந்தது
+இன்னைக்கு எப்படி போச்சு
+இன்னைக்கு வேலை நல்லா நடந்ததா
+[today tg]
+inniku nilavaram
+indha shift epdi pogudhu
+inniku edhavadhu prachanai ah
+kaalaila irundhu enna aachu
+inniku evlo production
+[today hi]
+aaj kaisa raha
+aaj ki report
+aaj kya hua
+subah se kya hua
+aaj koi dikkat hai kya
+is shift mein kya hua
+[worst_heat ta]
+எந்த ஹீட் அதிக நேரம் காத்திருந்தது
+எந்த ஹீட் அதிக மின்சாரம் எடுத்தது
+இன்று மோசமாகப் போன ஹீட்
+எந்த ஹீட்டில் பிரச்சனை
+[worst_heat tg]
+endha heat romba neram wait pannuchu
+endha heat adhigama current eduthuchu
+inniku mosamana heat
+[worst_heat hi]
+sabse kharab heat kaun si thi
+kis heat ne zyada bijli li
+kaun si heat ruki rahi
+[demand ta]
+வரம்புக்கு எவ்வளவு அருகில் இருக்கிறோம்
+இன்னும் எவ்வளவு kva மீதம்
+டிமாண்ட் தாண்டிவிட்டோமா
+அதிகபட்ச டிமாண்ட் எவ்வளவு
+இன்னொரு மோட்டார் சேர்க்கலாமா
+ஒப்பந்த டிமாண்ட் எவ்வளவு
+[demand tg]
+limit ku evlo pakkathula irukom
+innum evlo kva meedhi iruku
+demand thaandiducha
+[demand hi]
+limit ke kitne paas hain
+kitna kva bacha hai
+demand paar hua kya
+aur load laga sakte hain kya
+[bill_why ta]
+பில் ஏன் இவ்வளவு
+கரண்ட் பில் எதனால் ஏறியது
+பில்லில் அதிக செலவு எது
+இவ்வளவு பணம் EB க்கு ஏன் போகிறது
+மின்சாரச் செலவு எதனால் அதிகம்
+மாதக் கட்டணம் ஏன் இவ்வளவு வருகிறது
+[bill_why tg]
+bill yen ivlo varudhu
+eb ku yen ivlo kaasu kattrom
+bill la edhu adhigam
+current selavu yen jaasthi
+[bill_why hi]
+bill itna zyada kyun aata hai
+bijli pe itna paisa kyun ja raha hai
+bill mein sabse bada kharcha kya hai
+bijli ka kharcha kyun badh gaya
+[machine_rank ta]
+எங்கே மின்சாரம் வீணாகிறது
+எந்த இயந்திரத்தில் பிரச்சனை
+எந்த மெஷின் சும்மா ஓடுகிறது
+[machine_rank hi]
+bijli kahan barbad ho rahi hai
+kaun si machine mein dikkat hai
+kaun si machine khali chal rahi hai
+[machine ta]
+கம்பிரசர் எப்படி இருக்கிறது
+ஃபர்னஸ் நன்றாக இருக்கிறதா
+காற்று கசிகிறதா
+மணல் ஆலை எப்படி ஓடுகிறது
+[machine tg]
+compressor epdi iruku
+furnace la edhavadhu problem ah
+pump summa oduthu ah
+[machine hi]
+compressor kaisa chal raha hai
+furnace mein koi dikkat hai kya
+hawa leak ho rahi hai kya
+[leak_check ta]
+மீட்டரை வைத்து கசிவைக் கண்டுபிடிக்க முடியுமா
+கசிவு எச்சரிக்கை சரியா
+[leak_check tg]
+meter vechu leak kandupidikka mudiyuma
+leak alert ah namba mudiyuma
+[leak_check hi]
+meter se leak ka pata kaise chalta hai
+leak alert pe bharosa karein kya
+[melt_time ta]
+காலை 6 மணிக்கு ஃபர்னஸ் ஆரம்பிக்கலாமா
+மாலை 7 மணிக்கு உருக்கினால் செலவு அதிகமா
+இப்போது ஹீட் எடுக்கலாமா
+இப்போது உருக்குவது நல்லதா
+[melt_time tg]
+ippo heat podalama
+ippo furnace start panna nalladha
+kaalai 7 mani ku heat edukkalama
+madhiyam urukkina parava illaya
+[melt_time hi]
+abhi heat lagana theek hai kya
+subah 6 baje furnace chalu karein kya
+[plan ta]
+நாளை எத்தனை ஹீட்
+நாளை எப்போது ஆரம்பம்
+நாளைய அட்டவணை என்ன
+[late_moulds ta]
+அச்சு தாமதமாக வந்தால் என்ன செய்வது
+மோல்டு இன்னும் தயாராகவில்லை, உலையை ஆரம்பிக்கலாமா
+[savings ta]
+இதுவரை எவ்வளவு மிச்சம்
+இந்த மாதம் எவ்வளவு பணம் மிச்சமானது
+[solar ta]
+கூரையில் சோலார் போடலாமா
+கூரை வெயிலில் எவ்வளவு மின்சாரம் கிடைக்கும்
+[solar hi]
+chhat pe solar lag sakta hai kya
+chhat se kitni bijli banegi
+[carbon ta]
+கார்பன் அளவு என்ன
+ஐரோப்பாவுக்கு அனுப்பினால் கார்பன் வரி வருமா
+[how_to_start ta]
+இதை என் ஆலையில் எப்படிப் போடுவது
+தொடங்க என்ன தேவை
+[how_to_start hi]
+ise apni factory mein kaise lagayein
+shuru karne ke liye kya chahiye
+[decline en]
+what is the import tariff on steel in america
+trump tariff on india
+customs tariff on shoes
+tariff war between china and us
+light from the sun takes how long
+how far is mars
+is there light on the moon
+what colour is the light of a star
+speed of light
+what does my horoscope say today
+todays horoscope
+rasi palan for today
+my lucky number today
+gold rate today
+dollar rate now
+todays news
+todays match
+todays cricket score
+what is the weather today
+will it rain today
+what is today special
+how is your day
+how are you doing today
+how was your weekend
+who is the president of india
+peak of mount everest
+highest peak in india
+best time to visit ooty
+best time to sleep
+best time to plant tomatoes
+what is the worst movie
+worst song ever
+demand and supply in economics
+demand for gold in india
+is demand for cars rising
+supply and demand curve
+real madrid score
+real estate price in coimbatore
+price of land here
+price of onions
+price of an iphone
+cost of a wedding
+how much does a car cost
+how much is a bus ticket
+start cost of a restaurant
+how to start a car
+how to start a business
+how to start a youtube channel
+where do i start learning guitar
+where should i start my trip
+pitch report for the match
+cricket pitch today
+explain quantum physics
+explain relativity in simple words
+explain this poem
+different types of birds
+how is a frog different from a toad
+difference between tea and coffee
+difference between dc and ac motors in theory
+build me a website
+did ai take my job
+which ai is best for homework
+who built the taj mahal
+who made the first car
+who invented electricity
+who invented the light bulb
+history of electricity
+is my phone safe
+is my bank data safe
+does whatsapp share my data with facebook
+is my password leaked
+file my income tax return
+where is my courier
+where is my salary slip
+where does the river cauvery start
+how do i save my marriage
+save my document
+how to save money for retirement
+how to save water at home
+my home bill is high why
+my phone bill is too high
+hospital bill amount
+why is my wife angry
+my heat rash is bad
+heat wave in chennai
+how to treat heat stroke
+how to melt cheese
+melt butter in the oven
+melting point of gold
+furnace for my house heating
+who won the match yesterday
+what did i eat yesterday
+what happened in 1947
+what happened to the titanic
+yesterdays lottery result
+todays lottery number
+lottery number for tomorrow
+plan my wedding
+plan a trip for tomorrow
+meeting plan for tomorrow
+meal plan for tomorrow
+study plan for exams
+solar eclipse time
+how hot is the sun
+how many planets in the solar system
+carbon dating of fossils
+carbon paper price
+is carbon an element
+number of customers of jio
+customers of amazon
+is there a field near here
+trial room timing
+who controls the traffic
+remote control for my tv
+control my anger
+birth control
+can you shut the window
+can you shut up
+stop talking
+leave me alone
+write my resignation
+leave application format
+the plant in my garden is dying
+water my plants
+which plant is good for shade
+power of attorney format
+power rangers episode
+how powerful is a lion
+current affairs today
+current prime minister
+unit test in python
+unit of force
+what is the unit of length
+load my gun
+truck load rate to chennai
+machine learning course fee
+washing machine repair
+coffee machine is broken
+sewing machine price
+my car compressor is noisy
+ac compressor price
+fridge compressor repair
+tyre is leaking air
+roof is leaking in the rain
+gas leak at home
+exam paper leak
+news of data leak at a bank
+sand price per load
+river sand rate
+dust allergy medicine
+dust in my eye
+cooling glass price
+office party tomorrow
+what is the noise level in the plant
+which operator was absent
+who was on night shift
+who was late today
+how many workers do we have
+how much is the wage bill
+what is the tapping temperature
+metal temperature in heat 3
+silicon percentage of the last heat
+rejection percentage today
+how many castings were rejected
+which customer order is pending
+when will the lorry arrive
+stock of pig iron
+how much scrap is left in the yard
+who is our scrap supplier
+profit of the foundry last quarter
+turnover of the company
+what was the bill in 2019
+what is schneider share price
+history of schneider electric
+who is the ceo of schneider
+schneider job openings
+does schneider hire freshers
+schneider customer care number
+[decline ta]
+இன்றைய ராசி பலன் என்ன
+இன்று தங்கம் விலை என்ன
+இன்று என்ன கிழமை
+இன்றைய செய்தி என்ன
+இன்று மேட்ச் யார் ஜெயித்தார்கள்
+நிலா வெளிச்சம் எவ்வளவு
+அமெரிக்க வரி எவ்வளவு
+வெயில் எப்போது குறையும்
+என் போன் பில் ஏன் அதிகம்
+ஒரு கதை சொல்லுங்கள்
+நாளை விடுமுறை கடிதம் எழுது
+[decline tg]
+inniku rasi palan enna
+inniku gold rate evlo
+inniku match yaar jeichanga
+oru kadhai sollu
+en phone bill yen adhigam
+enna samayal inniku
+velila mazhai varudha
+[decline hi]
+aaj ka panchang
+aaj ka match kaun jeeta
+aaj sone ka rate kya hai
+aaj ka din shubh hai kya
+mera bhavishya batao
+chand kitna door hai
+ek kahani sunao
+mera phone ka bill zyada kyun hai
+aaj khane mein kya hai
+america ne kitna tariff lagaya
