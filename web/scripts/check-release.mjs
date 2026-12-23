@@ -23,7 +23,9 @@ try{
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'../work/watch-mobile.png'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
- await page.getByRole('link',{name:'Replay the mould delay'}).click();
+ await page.getByRole('link',{name:/The same morning, 120 times/}).click();
+ await page.waitForFunction(()=>{const t=document.querySelector('video').currentTime;return t>=88&&t<100});
+ await page.getByRole('link',{name:'Run the shift yourself'}).click();
  await page.getByRole('button',{name:'Replay a mould delay',exact:true}).click();
  await page.getByRole('button',{name:'Yes, will delay',exact:true}).click();
  await page.getByRole('button',{name:'Whole day',exact:true}).click();

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UrjaLens · Foundry demo</title>
-<meta name="description" content="Watch a supervisor prevent a furnace hold in a simulated Coimbatore foundry, then replay the same decision in Factory Lab.">
+<title>UrjaLens · The film</title>
+<meta name="description" content="A foundry supervisor is warned before the furnace starts that the moulds will be late. Watch the same simulated shift run twice, then try it yourself.">
 <link rel="icon" href="/lens.svg">
 <style>
 *{box-sizing:border-box}
@@ -22,6 +22,10 @@ p{margin:6px 0 16px;color:#3f5a50}
 video{display:block;width:100%;max-height:67vh;background:#092e29;aspect-ratio:16/9;border-radius:10px}
 footer{margin:14px 0;flex-wrap:wrap;gap:8px 22px}
 footer a:first-child{padding:10px 16px;background:#ffb340;color:#12251c;border-radius:6px;text-decoration:none;font-weight:650}
+.chapters{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0 4px;padding:0}
+.chapters a{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;background:#fff;border:1px solid #cfded5;border-radius:6px;text-decoration:none}
+.chapters a:hover{border-color:#0b5e3b}
+.chapters time{font-weight:700;font-variant-numeric:tabular-nums}
 small{display:block;padding:14px 0 32px;border-top:1px solid #cfded5;color:#456055}
 a:focus-visible,video:focus-visible{outline:3px solid #b45309;outline-offset:3px;border-radius:4px}
 header a:focus-visible{outline-color:#ffb340}
@@ -30,11 +34,17 @@ header a:focus-visible{outline-color:#ffb340}
 <body>
 <header><nav><a class="brand" href="/"><img src="/lens.svg" width="28" height="28" alt="">UrjaLens</a><a href="/lab">Factory lab →</a></nav></header>
 <main>
-<h1>Can a later furnace start save energy?</h1>
-<p>Under five minutes, with English captions. The foundry is simulated.</p>
-<video controls playsinline preload="metadata" poster="/poster.jpg" aria-label="UrjaLens prototype demonstration with English captions" src="/UrjaLens_Demo.mp4">
+<h1>The moulds are late. Start the next melt?</h1>
+<p>Under four minutes, with English captions. The foundry is simulated.</p>
+<video controls playsinline preload="metadata" poster="/poster.jpg" aria-label="UrjaLens film with English captions" src="/UrjaLens_Demo.mp4">
 <a href="/UrjaLens_Demo.mp4">Watch the MP4</a>
 </video>
+<ol class="chapters" aria-label="Chapters">
+<li><a href="/UrjaLens_Demo.mp4#t=0" data-t="0"><time>0:00</time> The iron waits</a></li>
+<li><a href="/UrjaLens_Demo.mp4#t=28" data-t="28"><time>0:28</time> You are the supervisor</a></li>
+<li><a href="/UrjaLens_Demo.mp4#t=88" data-t="88"><time>1:28</time> The same morning, 120 times</a></li>
+<li><a href="/UrjaLens_Demo.mp4#t=177" data-t="177"><time>2:57</time> What it is worth</a></li>
+</ol>
 <footer>
 <a href="/lab">Run the shift yourself</a>
 <a href="/">See the plant today</a>
@@ -44,5 +54,6 @@ header a:focus-visible{outline-color:#ffb340}
 </footer>
 <small>All savings shown are estimates. No foundry has installed UrjaLens.</small>
 </main>
+<script src="/demo.js"></script>
 </body>
 </html>
