@@ -317,12 +317,12 @@ export function creditGate(none: Totals, act: Totals) {
     },
     {
       id: "delivery",
-      label: "No later delivery",
+      label: act.overtimeMin > 0 || none.overtimeMin > 0 ? "No extra overtime past 22:00" : "Finished by 22:00",
       ok: act.overtimeMin <= none.overtimeMin,
       detail:
         act.overtimeMin > 0 || none.overtimeMin > 0
           ? `Overtime past 22:00: ${Math.round(act.overtimeMin)} vs ${Math.round(none.overtimeMin)} min.`
-          : "Both branches pour inside the shift.",
+          : `Both branches pour inside the shift (${hhmm(act.lastPour)} vs ${hhmm(none.lastPour)}).`,
     },
     {
       id: "qa",

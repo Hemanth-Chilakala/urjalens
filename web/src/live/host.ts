@@ -7,7 +7,7 @@
  * Once somebody is in, one request is held open and a reply arrives at once.
  */
 import { TabClaim } from "../api/tab.ts";
-import { LiveError, backoffMs, call, type HostView, type LiveAdvisory, type LiveOutcome, type LivePhase, type Mode } from "./protocol.ts";
+import { LiveError, backoffMs, call, type HostView, type LiveAdvisory, type LiveOutcome, type LivePhase, type Mode, type Words } from "./protocol.ts";
 
 export type LinkStatus =
   | "opening"
@@ -87,11 +87,15 @@ export class HostLink {
   }
 
   /** Newer view of the current room; older answers arriving late are dropped. */
-  private accept(view: HostView) {
+  private accept(view: HostView): HostView | undefined {
     const old = this.state.view;
-    if (view.closed) return this.gone();
-    if (old && old.code === view.code && view.v < old.v) return;
+    if (view.closed) {
+      this.gone();
+      return undefined;
+    }
+    if (old && old.code === view.code && view.v < old.v) return old;
     this.emit("open", view);
+    return view;
   }
 
   private gone() {
@@ -168,19 +172,23 @@ export class HostLink {
   }
 
   /** Send in order; retry while the connection is down, give up when the room is gone. */
-  private send(path: string, body: unknown) {
+  private send(path: string, body: unknown): Promise<HostView | undefined> {
     const job = this.queue.then(async () => {
       for (let tries = 1; this.room && !this.stopped.signal.aborted; tries++) {
         try {
           return this.accept(await this.request<HostView>(path, { method: "POST", body }));
         } catch (e) {
           const status = e instanceof LiveError ? e.status : 0;
-          if (status === 404 || status === 403) return this.gone();
+          if (status === 404 || status === 403) {
+            this.gone();
+            return undefined;
+          }
           // 409: the round moved on, so the message no longer matters.
-          if ((status >= 400 && status < 500 && status !== 429) || tries >= 5) return;
+          if ((status >= 400 && status < 500 && status !== 429) || tries >= 5) return undefined;
           await this.pause(backoffMs(tries));
         }
       }
+      return undefined;
     });
     this.queue = job;
     return job;
@@ -189,11 +197,26 @@ export class HostLink {
   publish(body: PublishBody) {
     return this.send("publish", body);
   }
-  settle(advisoryId: string, option: string | null) {
-    return this.send("settle", { advisory_id: advisoryId, option });
+  settle(
+    advisoryId: string,
+    option: string | null,
+    meta?: { summary?: Words; decision_kind?: "accept" | "modify" | "reject" | "overtime"; minutes?: number; start_clock?: string },
+  ) {
+    return this.send("settle", { advisory_id: advisoryId, option, ...meta });
   }
-  readText(advisoryId: string, label: string, understood: boolean) {
-    return this.send("read", { advisory_id: advisoryId, label, understood });
+  readText(
+    advisoryId: string,
+    label: string,
+    understood: boolean,
+    meta?: {
+      summary?: Words;
+      decision_kind?: "accept" | "modify" | "reject" | "overtime";
+      minutes?: number;
+      start_clock?: string;
+      note?: Words;
+    },
+  ) {
+    return this.send("read", { advisory_id: advisoryId, label, understood, ...meta });
   }
 
   /** Forget the room so the next link opens a new code. Phones see it close. */

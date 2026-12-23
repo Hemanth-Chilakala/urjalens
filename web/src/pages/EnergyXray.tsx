@@ -586,6 +586,7 @@ export default function EnergyXray() {
                   type="file"
                   accept=".csv,.txt"
                   className="sr-only"
+                  tabIndex={-1}
                   aria-label="Upload load survey CSV file"
                   onChange={(e) => {
                     void handleFileSelected(e.target.files?.[0]);
@@ -710,6 +711,7 @@ export default function EnergyXray() {
                   type="file"
                   accept=".csv,.txt"
                   className="sr-only"
+                  tabIndex={-1}
                   aria-label="Upload optional daily heat log CSV"
                   onChange={(e) => {
                     void handleHeatFileSelected(e.target.files?.[0]);

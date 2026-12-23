@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, MessageCircle, Play, X } from "lucide-react";
 import { fixtureMode, useHealth, usePlant } from "../api/client";
@@ -53,6 +53,7 @@ export function Header({
   const { pathname } = useLocation();
   const plant = usePlant();
   const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => setMenu(false), [pathname]);
   const current = groupOf(pathname);
   const path = (
@@ -69,7 +70,14 @@ export function Header({
     </button>
   );
   return (
-    <header className={`topbar${pathname === "/" ? " home" : ""}`}>
+    <header
+      className={`topbar${pathname === "/" ? " home" : ""}`}
+      onKeyDown={(e) => {
+        if (!menu || e.key !== "Escape") return;
+        setMenu(false);
+        menuButton.current?.focus();
+      }}
+    >
       <div className="topbar-main">
         <Link to="/" className="brand" aria-label="UrjaLens home">
           <BrandMark />
@@ -105,6 +113,7 @@ export function Header({
             <span>WhatsApp</span>
           </button>
           <button
+            ref={menuButton}
             className="mobile-menu icon-button"
             aria-label="Toggle navigation"
             aria-expanded={menu}
@@ -120,11 +129,6 @@ export function Header({
           id="mobile-nav"
           className="mobile-nav"
           aria-label="All pages"
-          onKeyDown={(e) => {
-            if (e.key !== "Escape") return;
-            setMenu(false);
-            document.querySelector<HTMLElement>(".mobile-menu")?.focus();
-          }}
         >
           {groups.map((g) => (
             <div key={g.label}>

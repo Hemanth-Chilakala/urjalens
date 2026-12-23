@@ -53,7 +53,10 @@ export function PhonePanel({ live }: { live: LiveLab }) {
       <div className="live-info">
         <h3>Be the shift supervisor</h3>
         <p>Scan with your phone. The warning goes to your hand, and your reply decides the shift.</p>
-        <p className="live-code"><span>Room</span> <strong>{code}</strong></p>
+        <p className="live-code">
+          <span>Room</span> <strong>{code}</strong>
+          <button type="button" className="live-new-code" onClick={newCode}>New code</button>
+        </p>
         <p className="live-presence" role="status">
           <i className={view?.present ? "on" : ""} aria-hidden="true" />
           {status === "reconnecting"

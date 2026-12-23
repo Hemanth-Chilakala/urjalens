@@ -334,7 +334,17 @@ function SavingsBody({
     <>
       <PageTitle
         title="Savings"
-        description={`The plant used ${pct(d.verified.avoided_pct)} less electricity than it would have for the same tonnes: ${num(m.measured_kwh)} kWh over ${num(m.days)} usable days.`}
+        description={
+          `The plant used ${pct(d.verified.avoided_pct)} less electricity than it would have for the same tonnes: ` +
+          `${num(m.measured_kwh)} kWh over ${num(m.days)} usable days.` +
+          (m.sample_mix && m.production_only
+            ? ` Counts ${num(m.sample_mix.retained_production_days)} of ${num(m.sample_mix.total_production_days)} production days and ` +
+              `${num(m.sample_mix.retained_idle_days)} of ${num(m.sample_mix.total_idle_days)} idle days ` +
+              `(${pct(m.sample_mix.retained_idle_share)} idle vs ${pct(m.sample_mix.reporting_idle_share)} in the reporting period); ` +
+              `on production days alone it is ${pct(m.production_only.avoided_pct)} ` +
+              `(${num(m.production_only.avoided_kwh)} kWh, ${rs(m.production_only.avoided_rs, false)}).`
+            : "")
+        }
         provenance="simulated"
       />
       <Cumulative d={d} />
@@ -354,13 +364,21 @@ function SavingsBody({
           label="At this rate, 30 days"
           value={rs(m.run_rate_rs_30d, false)}
           provenance="modelled"
-          note={uiText(m.run_rate_formula)}
+          note={
+            <>
+              {uiText(m.run_rate_formula)} (unweighted sample
+              {m.sample_mix
+                ? `: ${num(m.sample_mix.retained_production_days)} prod, ${num(m.sample_mix.retained_idle_days)} idle`
+                : ""}
+              )
+            </>
+          }
         />
         <Metric
-          label="At this rate, a year"
+          label="Annualised, calendar-weighted"
           value={rs(m.annual_rs_yr)}
           provenance="modelled"
-          note={`${uiText(m.annualisation)} · ${num(m.annual_kwh_yr)} kWh/yr`}
+          note={`${uiText(m.annualisation)} · ${num(m.annual_kwh_yr)} kWh/yr${m.unweighted_annual_rs_yr != null ? ` (unweighted sample: ${rs(m.unweighted_annual_rs_yr)})` : ""}`}
         />
         <Metric
           label="Cautious case, a month"

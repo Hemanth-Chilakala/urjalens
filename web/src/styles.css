@@ -6,7 +6,7 @@
   display: none;
 }
 :root {
-  font-family: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  font-family: "Segoe UI", "Nirmala UI", system-ui, "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
   color: #16241d;
   background: #f6f6f3;
   font-size: 14px;

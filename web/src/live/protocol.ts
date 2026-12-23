@@ -26,6 +26,11 @@ export interface Decision {
   label: string | null;
   tie: boolean;
   yours?: boolean;
+  /** Normalised summary shared with all phones (never raw typed words). */
+  summary?: Words | null;
+  kind?: "accept" | "modify" | "reject" | "overtime" | null;
+  minutes?: number | null;
+  start_clock?: string | null;
 }
 
 export interface BranchTotals {
@@ -74,7 +79,12 @@ export interface PhoneView {
     | (Vote & {
         advisory: LiveAdvisory;
         present: number;
-        mine: { option: string | null; text: string; status: "counted" | "reading" | "unclear" } | null;
+        mine: {
+          option: string | null;
+          text: string;
+          status: "counted" | "reading" | "unclear";
+          note?: Words;
+        } | null;
       })
     | null;
   outcome: LiveOutcome | null;

@@ -195,7 +195,10 @@ function Cases({ p, mid }: { p: PaybackScenarios; mid: number | null }) {
       <p>
         The furnace part assumes{" "}
         {num(p.inputs.furnace_sec_baseline_kwh_per_t_liquid)} falls to{" "}
-        {num(p.inputs.furnace_sec_after_kwh_per_t_liquid)} kWh per liquid tonne.
+        {num(p.inputs.furnace_sec_after_kwh_per_t_liquid)} kWh per liquid tonne:
+        a gross shorter-hold scenario with no extra empty wait (no extra standby
+        or lining loss), where the annual slot shape keeps total energy but
+        approximates the price.
         {noFurnace &&
           (noFurnace.gross_saving_rs_yr ?? 0) > 0 &&
           ` Without that, the full case is ${rs(noFurnace.gross_saving_rs_yr)} a year and everything pays back in ${months(noFurnace.payback_months_all_in)}.`}{" "}
@@ -249,7 +252,7 @@ export default function Impact() {
                   <div className="measure-bars">
                     {measures.map((r) => (
                       <div key={r.measure}>
-                        <span>{r.measure}</span>
+                        <span>{r.label ?? r.measure}</span>
                         <div>
                           <i
                             style={{

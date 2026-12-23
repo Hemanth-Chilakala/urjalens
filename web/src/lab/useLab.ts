@@ -9,10 +9,25 @@ import {
   type Lang,
   type SupervisorResponse,
 } from "./model.ts";
-import { ackMessage, parseReply, unclearMessage } from "./supervisor.ts";
+import { ackMessage, validateReply, type ValidatedDecision } from "./supervisor.ts";
 
 export const SPEEDS = [5, 15, 30, 60] as const;
 export const DEFAULT_SEED = 2026;
+
+/** Per-shift disruption ID counter; reset with the shift so repeated runs match. */
+export function createIdCounter() {
+  let n = 0;
+  return {
+    next(kind: DisruptionKind) {
+      n += 1;
+      return `${kind}-${n}`;
+    },
+    reset() {
+      n = 0;
+    },
+    value: () => n,
+  };
+}
 
 export interface ChatLine {
   id: string;
@@ -45,7 +60,8 @@ export function useLab() {
   const [lang, setLang] = useState<Lang>("en");
   const [chatExtra, setChatExtra] = useState<ChatLine[]>([]);
   const resumeAfterReply = useRef(false);
-  const counter = useRef(0);
+  const counter = useRef<ReturnType<typeof createIdCounter> | null>(null);
+  if (!counter.current) counter.current = createIdCounter();
   const exact = useRef(0);
   /** Goes up whenever a new shift starts, so phones can tell runs apart. */
   const [run, setRun] = useState(0);
@@ -140,6 +156,7 @@ export function useLab() {
 
   const reset = useCallback(() => {
     stopGlide();
+    counter.current!.reset();
     setRun((r) => r + 1);
     setPlaying(false);
     resumeAfterReply.current = false;
@@ -184,10 +201,10 @@ export function useLab() {
   const inject = useCallback(
     (kind: DisruptionKind, params: Partial<Disruption>) => {
       if (!atLiveEdge || pending) return;
-      counter.current += 1;
+      const id = counter.current!.next(kind);
       setDisruptions((d) => [
         ...d,
-        { ...params, kind, at: cursor, id: `${kind}-${counter.current}` },
+        { ...params, kind, at: cursor, id },
       ]);
     },
     [atLiveEdge, pending, cursor],
@@ -213,28 +230,21 @@ export function useLab() {
     [reset],
   );
 
-  const respond = useCallback(
-    (adv: Advisory, text: string, replyLang: Lang = lang, via?: string) => {
-      const parsed = parseReply(text, adv.kind, !!adv.replan?.overtime);
+  const respondValidated = useCallback(
+    (adv: Advisory, validated: ValidatedDecision, text: string, replyLang: Lang = lang, via?: string) => {
       const at = adv.at + LATENCY.replyMin;
-      if (parsed.decision === "unclear") {
-        setChatExtra((c) => [
-          ...c,
-          { id: `u-${c.length}`, at: adv.at, from: "supervisor", text, advisoryId: adv.id, via },
-          { id: `q-${c.length}`, at: adv.at, from: "urjalens", text: unclearMessage(adv, replyLang), advisoryId: adv.id },
-        ]);
-        return false;
-      }
       setResponses((r) => [
         ...r.filter((x) => x.advisoryId !== adv.id),
         {
           advisoryId: adv.id,
           at,
-          decision: parsed.decision,
-          minutes: "minutes" in parsed ? parsed.minutes : undefined,
+          decision: validated.decision,
+          minutes: validated.minutes,
+          startAt: validated.startAt,
+          summary: validated.summary,
           text,
           lang: replyLang,
-          reason: "reason" in parsed ? parsed.reason : undefined,
+          reason: validated.reason,
           via,
         },
       ]);
@@ -243,9 +253,25 @@ export function useLab() {
         exact.current = cursor;
         setPlaying(true);
       }
-      return true;
     },
     [lang, cursor],
+  );
+
+  const respond = useCallback(
+    (adv: Advisory, text: string, replyLang: Lang = lang, via?: string) => {
+      const result = validateReply(adv, text, replyLang);
+      if (!result.ok) {
+        setChatExtra((c) => [
+          ...c,
+          { id: `u-${c.length}`, at: adv.at, from: "supervisor", text, advisoryId: adv.id, via },
+          { id: `q-${c.length}`, at: adv.at, from: "urjalens", text: result.message, advisoryId: adv.id },
+        ]);
+        return false;
+      }
+      respondValidated(adv, result.decision, text, replyLang, via);
+      return true;
+    },
+    [lang, respondValidated],
   );
 
   const skip = useCallback(
@@ -311,6 +337,7 @@ export function useLab() {
     glide,
     run,
     respond,
+    respondValidated,
     skip,
   };
 }

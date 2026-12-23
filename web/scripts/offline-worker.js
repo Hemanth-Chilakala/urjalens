@@ -3,7 +3,14 @@
 const cacheName = "urjalens-shell-__BUILD__";
 const assets = __ASSETS__;
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
+  event.waitUntil(
+    caches.open(cacheName).then(cache =>
+      cache.addAll(assets.map(url => new Request(url, { cache: "reload" }))),
+    ),
+  );
+});
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {

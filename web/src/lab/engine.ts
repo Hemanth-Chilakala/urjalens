@@ -352,9 +352,23 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
       },
       (r, at) => {
         if (heatRef.powerOn >= 0) return; // too late: already switched on
+        if (r.decision === "modify" && (r.minutes == null || !Number.isFinite(r.minutes) || r.minutes < 0 || r.minutes > pred.capMin)) {
+          actions.push({
+            id: `act-hold-${k}`,
+            advisoryId: `hold-${k}`,
+            kind: "prestart_hold",
+            decision: r.decision,
+            respondedAt: at,
+            effectFrom: at,
+            heatIndex: k,
+            channel: null,
+            summary: `No change: delay outside allowed range (0-${pred.capMin} min)`,
+          });
+          return;
+        }
         const dly =
           r.decision === "modify"
-            ? clamp(Math.round(r.minutes ?? 0), 0, pred.capMin)
+            ? Math.round(r.minutes!)
             : pred.recommendedDelay;
         delayFor.set(k, dly);
         actions.push({

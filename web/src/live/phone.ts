@@ -112,6 +112,8 @@ class Phone {
     };
     document.addEventListener("visibilitychange", refresh);
     addEventListener("online", refresh);
+    // Say so at once: the open request would only time out after 30 seconds.
+    addEventListener("offline", () => this.token && this.setSlow(true));
     addEventListener("pagehide", () => window.speechSynthesis?.cancel());
     // The same phone reopening the same room keeps its seat and its reply.
     const seat = (read(SEAT_KEY) ?? "").split(" ");
@@ -286,7 +288,8 @@ class Phone {
 
   private signal() {
     try {
-      navigator.vibrate?.([220, 90, 220, 90, 320]);
+      // After a reload nobody has tapped yet, and the browser logs an error.
+      if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.([220, 90, 220, 90, 320]);
     } catch {
       // Not allowed before the first tap.
     }
@@ -476,7 +479,7 @@ class Phone {
       this.title(a.title[l]),
       h("p", { class: "ph-body" }, a.text[l]),
       round.no_votes && h("p", { class: "ph-hint" }, this.t("noVotes")),
-      round.mine?.status === "unclear" && h("p", { class: "ph-error", role: "alert" }, this.t("unclear")),
+      round.mine?.status === "unclear" && h("p", { class: "ph-error", role: "alert" }, round.mine.note?.[l] ?? this.t("unclear")),
       this.problem(),
       h("div", { class: "ph-dock" },
         h("h2", {}, a.ask[l]),
@@ -507,13 +510,16 @@ class Phone {
       oninput: () => (this.draft = input.value),
     });
     input.value = this.draft;
-    return h("form", {
-      class: "ph-textform",
-      onsubmit: (e: Event) => {
-        e.preventDefault();
-        if (input.value.trim()) void this.reply({ text: input.value.trim() });
-      },
-    }, input, h("button", { disabled: !!this.busy }, this.busy === "text" ? this.t("sending") : this.t("send")));
+    return h("div", { class: "ph-textwrap" },
+      h("form", {
+        class: "ph-textform",
+        onsubmit: (e: Event) => {
+          e.preventDefault();
+          if (input.value.trim()) void this.reply({ text: input.value.trim() });
+        },
+      }, input, h("button", { disabled: !!this.busy }, this.busy === "text" ? this.t("sending") : this.t("send"))),
+      h("p", { class: "ph-privacy" }, this.t("privacy")),
+    );
   }
 
   private optionLabel(id: string | null) {
@@ -524,7 +530,7 @@ class Phone {
     const { round } = this.view!;
     const { mine, decision: d } = round!;
     const own = mine && (mine.option ? this.optionLabel(mine.option) : mine.text);
-    const chosen = d && (d.option ? this.optionLabel(d.option) : (d.text ?? ""));
+    const chosen = d && (d.summary?.[this.lang] ?? (d.option ? this.optionLabel(d.option) : ""));
     const other = d?.label && this.t("otherDecided").replace("#", d.label.replace(/\D/g, ""));
     const head = d
       ? d.yours ? this.t("youDecided") : d.by === "vote" ? this.t("roomDecided") : d.by === "lab" ? this.t("labDecided") : other || this.t("sentTitle")
@@ -532,8 +538,8 @@ class Phone {
     return [
       h("div", { class: "ph-icon ok", "aria-hidden": "true" }, "✓"),
       this.title(head),
-      own && (!chosen || d?.by === "vote" || !d?.yours) && h("div", { class: "ph-said" }, h("small", {}, this.t("yourReply")), own),
-      chosen && h("div", { class: "ph-said chosen" }, h("small", {}, d.yours ? this.t("yourReply") : this.t("decision")), chosen),
+      own && (!chosen || d?.by === "vote" || !d?.yours || (!mine?.option && chosen !== own)) && h("div", { class: "ph-said" }, h("small", {}, this.t("yourReply")), own),
+      chosen && h("div", { class: "ph-said chosen" }, h("small", {}, d.yours && mine?.option && !d.summary ? this.t("yourReply") : this.t("decision")), chosen),
       d?.tie && h("p", { class: "ph-hint" }, this.t("tie")),
       round!.mode === "vote" && this.tally(),
       !d && round!.mode === "vote" && this.countdown(),
@@ -557,7 +563,7 @@ class Phone {
     const o: LiveOutcome = this.view!.outcome!;
     const { round } = this.view!;
     const d = round?.decision;
-    const chosen = d && (d.option ? this.optionLabel(d.option) : d.text);
+    const chosen = d && (d.summary?.[this.lang] ?? (d.option ? this.optionLabel(d.option) : ""));
     const row = (name: Key, a: string, b: string) => h("tr", {}, h("th", { scope: "row" }, this.t(name)), h("td", {}, a), h("td", {}, b));
     const line = verdict(o)[this.lang];
     const timing = mostlyTiming(o)?.[this.lang];
