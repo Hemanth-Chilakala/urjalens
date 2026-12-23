@@ -28,7 +28,7 @@ These results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated fr
 |---|---|---|
 | Yearly bill saving, middle estimate | ₹29.8 lakh/yr (5.5% of the bill); 8 in 10 modelled cases fall between ₹27.8 lakh and ₹31.7 lakh. Payback 13.2 months on ₹32 lakh all-in | modelled |
 | The same if every fix is kept up | ₹33.7 lakh/yr (6.1% of the bill), 3,86,958 kWh, 261 t CO₂; payback 11.6 months all-in, 5.5 months on the Full kit + savings bundle (₹15 lakh). If only half of that arrives, 23.8 months all-in. TNERC HT Tariff I (T.O. 7 of 2026) | modelled |
-| Lead heat | Heat 20261128-02 held 36 min against a 7-min practice: 924 kWh, 625 kWh/t vs the FG260 target of 600; ₹455 of holding excess on that heat, about ₹2,367/month for the cause if it recurs | simulated |
+| Lead heat | Heat 20261128-02 held 36 min against a 7-min practice: 924 kWh, 625 kWh/t vs the FG260 target of 600; ₹455 of holding excess on that heat, about ₹2,367 a month at the rate such delays came up in the last four weeks | simulated |
 | Site energy per tonne of good castings | 1,469 → 1,385 kWh/t (−5.7%), 12 reporting production days vs 33 baseline production days, every heat weighed | simulated |
 | Savings estimated on the twin | 17,546 kWh over 16 usable days, 8.7% of the production-adjusted baseline. Four of those days had no production; on production days alone it is 5.9%. 90% regression-only range 17,007–18,086 kWh | simulated |
 | Value of that electricity | ₹1,44,361 over the 16 usable days; 30-day equivalent ₹2,70,676. 13 of 29 reporting days are left out: 12 have a detected heat that could not be matched to a weight and one has a meter gap | simulated |
