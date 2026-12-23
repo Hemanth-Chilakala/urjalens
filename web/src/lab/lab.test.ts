@@ -619,15 +619,17 @@ test("asking somebody else to approve is not an approval, and a clock or furnace
     "heat 3 after 9", "after 9", "after ९", "start after 9", "will wait after 9", "yes 9", "late 9", "delay to 9",
     "Furnace 2 late", "hold furnace 2", "furnace 2 delay", "delay furnace 2", "wait for furnace 2",
     "please wait", "wait pannunga", "hold on sir", "will you wait 15 min", "will we wait 15 minutes", "कृपया मंजूर", "yes 👎",
+    "Sir please OK heat #3", "please OK 10 minutes", "pls okay", "please sir ok 15 min", "please yes", "कृपया ठीक है",
+    "heat 3 late by 15 minutes", "furnace 15 min late", "furnace late by 20 min", "15 min late", "हीट 3 15 मिनट देर", "ஹீட் 3 15 நிமிடம் தாமதம்",
   ]) assert.equal(hold(t).decision, "unclear", t);
   for (const t of ["yes, delay", "Delay it", "yes, wait", "yes, please wait", "approve", "I accept", "haan ji", "please delay"])
     assert.equal(hold(t).decision, "accept", t);
-  for (const t of ["15", "15.", "delay by 15", "delay heat 3 by 15", "start after 15 minutes", "after 15 min", "wait for 15 minutes", "15 mins sir", "हाँ, १५ मिनट देर करो", "15 நிமிடம் தாமதிக்கவும்"])
+  for (const t of ["15", "15.", "delay by 15", "delay heat 3 by 15", "start after 15 minutes", "after 15 min", "wait for 15 minutes", "15 mins sir", "ok please, 15 min", "start 15 min late", "delay heat 3 by 15 min please", "हाँ, १५ मिनट देर करो", "15 நிமிடம் தாமதிக்கவும்"])
     assert.deepEqual(hold(t), { decision: "modify", minutes: 15 }, t);
 
   const replan = (t: string) => parseReply(t, "replan", true, 45, 3);
-  for (const t of ["Please confirm OT", "OT pls confirm", "Sir please approve OT", "confirm OT", "allow OT please", "please get OT approved", "Please confirm plan", "please adopt the plan"])
+  for (const t of ["Please confirm OT", "OT pls confirm", "Sir please approve OT", "confirm OT", "allow OT please", "please get OT approved", "Sir please OK overtime", "pls okay overtime", "please yes OT", "OK overtime sir", "sir ok OT", "Please confirm plan", "please adopt the plan"])
     assert.equal(replan(t).decision, "unclear", t);
-  for (const t of ["Approve overtime", "I approve overtime", "OT is approved", "Allow overtime", "yes, approve the overtime", "OT ok sir", "ஓவர்டைம் சரி", "ओवरटाइम मंज़ूर"])
+  for (const t of ["Approve overtime", "I approve overtime", "OT is approved", "Allow overtime", "yes, approve the overtime", "OT ok", "yes sir, OT approved", "ஓவர்டைம் சரி", "ओवरटाइम मंज़ूर"])
     assert.equal(replan(t).decision, "overtime", t);
 });
