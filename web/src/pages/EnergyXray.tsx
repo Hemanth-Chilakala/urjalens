@@ -90,6 +90,49 @@ const TABS: Array<{ id: XrayTab; label: string }> = [
 ];
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MIN_CONTRACT_DEMAND_KVA = 10;
+const MAX_CONTRACT_DEMAND_KVA = 50000;
+
+/** Pick the highest-severity data warning so it appears right beside "Loaded". */
+function pickMostSeriousWarning(warnings: readonly string[]): string | null {
+  if (warnings.length === 0) return null;
+  const rank = (w: string): number => {
+    if (/more than ten times the contract demand/i.test(w)) return 100;
+    if (/impossible kVAh < kWh/i.test(w)) return 95;
+    if (/rows skipped/i.test(w)) return 90;
+    if (/No valid kVAh or kvarh/i.test(w)) return 85;
+    if (/missing apparent power/i.test(w)) return 80;
+    if (/in the future/i.test(w)) return 75;
+    if (/missing block/i.test(w)) return 70;
+    if (/^Only \d+ day/i.test(w)) return 65;
+    if (/30-minute intervals/i.test(w)) return 60;
+    if (/not aligned/i.test(w)) return 50;
+    if (/md_kva/i.test(w)) return 40;
+    if (/duplicate timestamp/i.test(w)) return 30;
+    if (/out-of-order/i.test(w)) return 25;
+    if (/decimal points/i.test(w)) return 15;
+    return 10;
+  };
+  let best = warnings[0];
+  let bestRank = rank(best);
+  for (let i = 1; i < warnings.length; i++) {
+    const r = rank(warnings[i]);
+    if (r > bestRank) {
+      best = warnings[i];
+      bestRank = r;
+    }
+  }
+  return best;
+}
+
+function formatWarningSuffix(warnings: readonly string[]): string {
+  const top = pickMostSeriousWarning(warnings);
+  if (!top) return "";
+  if (warnings.length === 1) {
+    return ` — 1 data warning: ${top}`;
+  }
+  return ` — ${warnings.length} data warnings. Most serious: ${top}`;
+}
 
 function nullableNum(raw: string): number | null {
   const s = raw.trim();
@@ -109,6 +152,7 @@ export default function EnergyXray() {
   const [survey, setSurvey] = useState<ParsedSurvey | null>(null);
   const [uploadError, setUploadError] = useState<string>("");
   const [statusMessage, setStatusMessage] = useState<string>("");
+  const [statusHasWarnings, setStatusHasWarnings] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
 
   const [tariff, setTariff] = useState<TariffConfig>({
@@ -121,6 +165,10 @@ export default function EnergyXray() {
     weeklyOffDays: [...SIMULATED_CALENDAR.weeklyOffDays],
     holidays: [],
   });
+  const [cdInput, setCdInput] = useState<string>(
+    String(SIMULATED_CALENDAR.contractDemandKva),
+  );
+  const [cdError, setCdError] = useState<string>("");
   const [holidaysText, setHolidaysText] = useState("");
   const [bill, setBill] = useState<BillInput>({ ...EMPTY_BILL });
   const [heatLog, setHeatLog] = useState<HeatLogDay[] | null>(null);
@@ -184,6 +232,47 @@ export default function EnergyXray() {
     }));
   };
 
+  const commitContractDemand = (raw: string): number => {
+    const trimmed = raw.trim();
+    const n = Number(trimmed);
+    if (
+      !trimmed ||
+      !Number.isFinite(n) ||
+      n < MIN_CONTRACT_DEMAND_KVA ||
+      n > MAX_CONTRACT_DEMAND_KVA
+    ) {
+      setCdError(
+        `Enter a contract demand between ${fmtNum(MIN_CONTRACT_DEMAND_KVA)} and ${fmtNum(MAX_CONTRACT_DEMAND_KVA)} kVA. Keeping ${fmtNum(calendar.contractDemandKva)} kVA.`,
+      );
+      return calendar.contractDemandKva;
+    }
+    const valid = Math.round(n * 10) / 10;
+    setCalendar((c) => ({ ...c, contractDemandKva: valid }));
+    setCdInput(String(valid));
+    setCdError("");
+    return valid;
+  };
+
+  const clearSurveyOnUploadError = (fileName: string, reason: string) => {
+    const prevLabel = survey?.label ?? null;
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (heatInputRef.current) heatInputRef.current.value = "";
+    setSurvey(null);
+    setRawCsvText(null);
+    setHeatLog(null);
+    setCustomMeasures(null);
+    setBill({ ...EMPTY_BILL });
+    setAssumptionsConfirmed(false);
+    setStatusMessage("");
+    setStatusHasWarnings(false);
+    const cleanedReason = reason.endsWith(".") ? reason : `${reason}.`;
+    setUploadError(
+      prevLabel
+        ? `Could not load "${fileName}": ${cleanedReason} Previous results (${prevLabel}) were cleared.`
+        : `Could not load "${fileName}": ${cleanedReason}`,
+    );
+  };
+
   const parseAndLoadCsv = (
     text: string,
     fileName: string,
@@ -203,8 +292,10 @@ export default function EnergyXray() {
       setHeatLog(null);
       setCustomMeasures(null);
       setUploadError("");
+      const warnSuffix = formatWarningSuffix(parsed.validation.warnings);
+      setStatusHasWarnings(parsed.validation.warnings.length > 0);
       setStatusMessage(
-        `Loaded ${fmtNum(parsed.validation.validBlocks)} ${parsed.validation.intervalMin}-min blocks (${fmtNum(parsed.validation.coveragePct, 1)}% coverage) locally in your browser.`,
+        `Loaded ${fmtNum(parsed.validation.validBlocks)} ${parsed.validation.intervalMin}-min blocks (${fmtNum(parsed.validation.coveragePct, 1)}% coverage) locally in your browser${warnSuffix || "."}`,
       );
       if (text !== rawCsvText || fileName !== rawFileName) {
         setAssumptionsConfirmed(false);
@@ -214,21 +305,27 @@ export default function EnergyXray() {
       }
       setExpandedFinding(parsed.validation.hasReactiveData ? "peak_exposure" : "night_baseload");
     } catch (err) {
-      setUploadError(
+      clearSurveyOnUploadError(
+        fileName,
         err instanceof Error ? err.message : "Could not parse the uploaded CSV.",
       );
-      setStatusMessage("");
     }
   };
 
   const handleFileSelected = async (file: File | undefined) => {
     if (!file) return;
     if (!/\.(csv|txt)$/i.test(file.name)) {
-      setUploadError("Please select a .csv or .txt load-survey file.");
+      clearSurveyOnUploadError(
+        file.name,
+        "Please select a .csv or .txt load-survey file.",
+      );
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setUploadError("Choose a survey up to 10 MB. Split larger exports by year.");
+      clearSurveyOnUploadError(
+        file.name,
+        "Choose a survey up to 10 MB. Split larger exports by year.",
+      );
       return;
     }
     const text = await file.text();
@@ -249,10 +346,14 @@ export default function EnergyXray() {
       const parsed = parseHeatLogCsv(text);
       setHeatLog(parsed);
       setUploadError("");
+      setStatusHasWarnings(false);
       setStatusMessage(`Loaded ${parsed.length} daily heat-log row(s) locally.`);
     } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not parse heat log CSV.";
       setUploadError(
-        err instanceof Error ? err.message : "Could not parse heat log CSV.",
+        survey
+          ? `Could not load heat log "${file.name}": ${msg} The meter survey (${survey.label}) below is unchanged.`
+          : `Could not load heat log "${file.name}": ${msg}`,
       );
     }
   };
@@ -262,6 +363,8 @@ export default function EnergyXray() {
     setSurvey(bundle.survey);
     setHeatLog(bundle.heatLog);
     setCalendar(bundle.calendar);
+    setCdInput(String(bundle.calendar.contractDemandKva));
+    setCdError("");
     setAssumptionsConfirmed(true);
     setHolidaysText("");
     setMetadata(bundle.metadata);
@@ -270,8 +373,10 @@ export default function EnergyXray() {
     setBill({ ...EMPTY_BILL });
     setCustomMeasures(null);
     setUploadError("");
+    const warnSuffix = formatWarningSuffix(bundle.survey.validation.warnings);
+    setStatusHasWarnings(bundle.survey.validation.warnings.length > 0);
     setStatusMessage(
-      "Simulated Coimbatore foundry example loaded (Aug–Nov 2026, 15-min blocks). All numbers are simulated, not real customer data.",
+      `Loaded simulated Coimbatore foundry example (Aug–Nov 2026, 15-min blocks; all numbers are simulated)${warnSuffix || "."}`,
     );
     setExpandedFinding("night_baseload");
     setTab("findings");
@@ -284,6 +389,7 @@ export default function EnergyXray() {
       bundle.sampleCsv28d,
       "text/csv;charset=utf-8",
     );
+    setStatusHasWarnings(false);
     setStatusMessage("Downloaded 28-day simulated 15-min sample CSV.");
   };
 
@@ -294,6 +400,8 @@ export default function EnergyXray() {
     setRawFileName("uploaded.csv");
     setHolidaysText("");
     setCalendar({ ...SIMULATED_CALENDAR, holidays: [] });
+    setCdInput(String(SIMULATED_CALENDAR.contractDemandKva));
+    setCdError("");
     setAssumptionsConfirmed(false);
     setSurvey(null);
     setRawCsvText(null);
@@ -301,6 +409,7 @@ export default function EnergyXray() {
     setCustomMeasures(null);
     setBill({ ...EMPTY_BILL });
     setUploadError("");
+    setStatusHasWarnings(false);
     setStatusMessage("Cleared the survey, heat log, site details and bill. Tariff and planning settings remain.");
   };
 
@@ -514,17 +623,34 @@ export default function EnergyXray() {
                 <label className="xray-inline-select">
                   <span>Contract demand (kVA)</span>
                   <input
-                    type="number"
-                    min={10}
-                    step={50}
-                    value={calendar.contractDemandKva}
-                    onChange={(e) =>
-                      setCalendar((c) => ({
-                        ...c,
-                        contractDemandKva: Math.max(10, Number(e.target.value) || 0),
-                      }))
-                    }
+                    id="xray-contract-demand-input"
+                    type="text"
+                    inputMode="decimal"
+                    value={cdInput}
+                    aria-invalid={cdError ? "true" : undefined}
+                    aria-describedby={cdError ? "xray-cd-error" : undefined}
+                    onChange={(e) => {
+                      setCdInput(e.target.value);
+                      if (cdError) setCdError("");
+                    }}
+                    onBlur={() => commitContractDemand(cdInput)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        commitContractDemand(cdInput);
+                      }
+                    }}
                   />
+                  {cdError && (
+                    <span
+                      id="xray-cd-error"
+                      role="alert"
+                      className="small"
+                      style={{ color: "#9e2626", fontWeight: 500 }}
+                    >
+                      {cdError}
+                    </span>
+                  )}
                 </label>
               </div>
             </div>
@@ -609,8 +735,16 @@ export default function EnergyXray() {
             </div>
           )}
           {statusMessage && !uploadError && (
-            <div className="xray-banner good" role="status">
-              <ShieldCheck size={15} /> <span>{statusMessage}</span>
+            <div
+              className={`xray-banner ${statusHasWarnings ? "warning" : "good"}`}
+              role="status"
+            >
+              {statusHasWarnings ? (
+                <AlertTriangle size={15} />
+              ) : (
+                <ShieldCheck size={15} />
+              )}{" "}
+              <span>{statusMessage}</span>
             </div>
           )}
         </section>
@@ -645,7 +779,7 @@ export default function EnergyXray() {
                   <strong>Before you rely on it</strong>
                   <p className="small">
                     The example is a simulated foundry. No customer has used this
-                    yet. Rates are from Tamil Nadu tariff order 6 of 2025; check
+                    yet. Rates are from TNERC HT Tariff I (T.O. 7 of 2026); check
                     them against your own bill.
                   </p>
                 </div>
@@ -820,6 +954,9 @@ export default function EnergyXray() {
                     : analysis.overallBillingPf != null
                       ? `₹0 compensation (≥ ${tariff.pfPenaltyBelow.toFixed(2)})`
                       : "Needs kVAh or kvarh"}
+                  {analysis.overallBillingPf != null &&
+                    analysis.overallPfCoveragePct < 99.95 &&
+                    ` (${fmtNum(analysis.overallPfCoveragePct, 1)}% intervals covered)`}
                 </div>
               </section>
               <section className="card metric">
@@ -1012,7 +1149,7 @@ export default function EnergyXray() {
                       <div>
                         <h2>Tariff configuration & custom editor</h2>
                         <p>
-                          Switch between TNERC HT Tariff I (T.O. 6 of 2025), proposed peak hours scenario, or your own custom utility tariff.
+                          Switch between TNERC HT Tariff I (T.O. 7 of 2026), proposed peak hours scenario, or your own custom utility tariff.
                         </p>
                       </div>
                       <ProvenanceTag value="assumption" />
@@ -1110,7 +1247,11 @@ export default function EnergyXray() {
                                   </td>
                                   <td>{fmtNum(m.totalKwh)}</td>
                                   <td>
-                                    {m.maxKva != null ? `${fmtNum(m.maxKva, 1)} kVA` : `${fmtNum(m.maxKw, 1)} kW`}
+                                    {m.maxKva != null
+                                      ? `${fmtNum(m.maxKva, 1)} kVA`
+                                      : m.minDemandKva > 0
+                                        ? `≥ ${fmtNum(m.minDemandKva, 0)} kVA (kW floor)`
+                                        : `${fmtNum(m.maxKw, 1)} kW`}
                                   </td>
                                   <td>
                                     {m.billableKva != null ? fmtNum(m.billableKva, 1) : "—"}
