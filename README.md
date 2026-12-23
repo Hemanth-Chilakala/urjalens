@@ -2,7 +2,7 @@
 
 **An energy copilot for Indian SME induction foundries.** UrjaLens detects heats from furnace power, matches it to a one-message WhatsApp heat log, prices each loss on the Tamil Nadu tariff with a named owner, plans the next production day's heats, estimates savings against a production-adjusted baseline, and prints a per-grade emissions worksheet with the CBAM boundary.
 
-> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The later start uses 90.2 kWh less. [Run the experiment](https://urjalens-516836776248.asia-south1.run.app/lab) or [inspect the measured data](https://urjalens-516836776248.asia-south1.run.app/evidence).
+> **Try the [Factory Lab walkthrough](docs/WORKBENCH.md).** Open Factory Lab, select **Replay a mould delay**, accept **Yes, will delay** and choose **Whole day**. Both simulated shifts pour 12 heats. The advised start uses 27.9 kWh less, ₹913 on the day. [Run the experiment](https://urjalens-516836776248.asia-south1.run.app/lab) or [inspect the measured data](https://urjalens-516836776248.asia-south1.run.app/evidence).
 
 The foundry is fictional. Sri Murugan Castings has a 1.5 t crucible, a 1,200 kW supply and two shifts. No Indian plant has run UrjaLens, and there is no customer, signed pilot or lender. [Public industrial readings](docs/INDEPENDENT_EVIDENCE.md) test import, aggregation and regression fit. All intervention outcomes are simulated.
 
@@ -10,7 +10,7 @@ Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challe
 
 | | |
 |---|---|
-| ▶ Demo video (4:17) | [Watch with English captions](https://urjalens-516836776248.asia-south1.run.app/demo.html) |
+| ▶ Demo video (under 4 minutes) | [Watch with English captions](https://urjalens-516836776248.asia-south1.run.app/demo.html) |
 | Live demo (no login; clock frozen at 28 Nov 2026 20:05 IST) | https://urjalens-516836776248.asia-south1.run.app |
 | Supporting documents (judge guide, BOM, tariff sheet, X-Ray sample, pilot plan) | [`docs/submission/`](docs/submission/) |
 | Evidence pack (static fallback) | [`docs/evidence/`](docs/evidence/) |
