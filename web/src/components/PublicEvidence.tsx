@@ -17,6 +17,7 @@ type Asset = keyof typeof source.assets;
 export function PairedSimulationSection() {
   const [delay, setDelay] = useState(60);
   const group = pairs.summary.find((row) => row.durationMin === delay)!;
+  const long = pairs.summary.find((row) => row.durationMin === 90)!;
   return (
     <section className="benchmark sim-grid-card" aria-labelledby="paired-sim-title">
       <h2 id="paired-sim-title">When does waiting help?</h2>
@@ -67,7 +68,7 @@ export function PairedSimulationSection() {
             tonnes, avoid extra rejects and keep tap readings in range. The model estimates quality; a real pilot needs
             a weighbridge and QA records.
           </p>
-          <p>With a 90-minute delay, 15 of 30 runs failed these checks. No savings credit is given for those runs.</p>
+          <p>With a 90-minute delay, {long.n - long.pass} of {long.n} runs failed these checks. No savings credit is given for those runs.</p>
           <div className="sim-miss-callout" role="note">
             <strong>Independent detector stress test: 27 of 28 targets passed</strong>
             <p>
