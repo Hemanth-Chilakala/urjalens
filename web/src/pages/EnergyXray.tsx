@@ -98,6 +98,7 @@ function pickMostSeriousWarning(warnings: readonly string[]): string | null {
   if (warnings.length === 0) return null;
   const rank = (w: string): number => {
     if (/more than ten times the contract demand/i.test(w)) return 100;
+    if (/more than once with different readings/i.test(w)) return 97;
     if (/impossible kVAh < kWh/i.test(w)) return 95;
     if (/rows skipped/i.test(w)) return 90;
     if (/No valid kVAh or kvarh/i.test(w)) return 85;

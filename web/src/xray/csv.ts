@@ -238,6 +238,20 @@ interface RawParsedRow {
   pf: number | null;
 }
 
+const READINGS = ["kwh", "kw", "kvah", "kva", "kvarhLag", "kvarhLead", "pf"] as const;
+
+/** Copies of one meter row agree when every reading both of them give is the same. */
+function sameReading(a: RawParsedRow, b: RawParsedRow): boolean {
+  return READINGS.every(
+    (k) => a[k] == null || b[k] == null || Math.abs(a[k] - b[k]) < 1e-6,
+  );
+}
+
+/** The least demand this interval proves. Active kW stands in when kVA is unknown. */
+export function provableKva(b: LoadBlock): number {
+  return Math.max(b.kva ?? b.kw, b.conflictFloorKva ?? 0);
+}
+
 function findColumn(headers: string[], candidates: string[]): number {
   for (const c of candidates) {
     const idx = headers.indexOf(c);
@@ -452,19 +466,30 @@ export function parseLoadSurveyCsv(
   // Sort chronologically
   rawRows.sort((a, b) => a.wallMs - b.wallMs);
 
-  // Deduplicate timestamps (keep first valid row)
+  // One row per time. Copies that agree are merged. Copies that disagree keep the first
+  // reading for energy, but the interval stays unresolved and remembers every copy, so a
+  // second, higher reading can never be dropped from the peak.
   const uniqueRows: RawParsedRow[] = [];
+  const conflicts = new Map<RawParsedRow, RawParsedRow[]>();
   let duplicateCount = 0;
   for (const r of rawRows) {
     if (
       uniqueRows.length > 0 &&
       uniqueRows[uniqueRows.length - 1].wallMs === r.wallMs
     ) {
+      const kept = uniqueRows[uniqueRows.length - 1];
+      const copies = conflicts.get(kept);
+      const agrees = !copies && sameReading(kept, r);
       duplicateCount++;
+      if (agrees) for (const k of READINGS) kept[k] ??= r[k];
+      else if (copies) copies.push(r);
+      else conflicts.set(kept, [{ ...kept }, r]);
       issues.push({
         row: r.row,
         raw: formatWallMsToBlock(r.wallMs).ts,
-        reason: "Duplicate timestamp skipped (kept first occurrence)",
+        reason: agrees
+          ? "Duplicate timestamp skipped (same reading as the first)"
+          : "Same time as an earlier row but a different reading",
       });
       continue;
     }
@@ -512,15 +537,9 @@ export function parseLoadSurveyCsv(
   let hasKvahDirect = false;
   let hasKvarhNet = false;
 
-  const blocks: LoadBlock[] = uniqueRows.map((r) => {
-    const startMs = r.wallMs - shiftMs;
-    if (startMs % stepMs !== 0) {
-      unalignedBlockCount++;
-    }
-    const meta = formatWallMsToBlock(startMs);
+  const powerOf = (r: RawParsedRow) => {
     const kwh = r.kwh != null ? r.kwh : (r.kw ?? 0) * blockHours;
     const kw = r.kw != null && r.kwh == null ? r.kw : kwh / blockHours;
-
     let kvah: number | null = null;
     let rowSource: "kvah_direct" | "kvarh_net" | null = null;
     if (r.kvah != null) {
@@ -537,6 +556,29 @@ export function parseLoadSurveyCsv(
     } else if (r.pf != null && r.pf > 0.05 && r.pf <= 1.0) {
       kvah = kwh / r.pf;
       rowSource = "kvah_direct";
+    }
+    return { kwh, kw, kvah, rowSource };
+  };
+
+  const blocks: LoadBlock[] = uniqueRows.map((r) => {
+    const startMs = r.wallMs - shiftMs;
+    if (startMs % stepMs !== 0) {
+      unalignedBlockCount++;
+    }
+    const meta = formatWallMsToBlock(startMs);
+    const { kwh, kw, rowSource, ...power } = powerOf(r);
+    let kvah = power.kvah;
+
+    const copies = conflicts.get(r);
+    let conflictFloorKva: number | undefined;
+    if (copies) {
+      conflictFloorKva = Math.max(
+        ...copies.map((c) => {
+          const p = powerOf(c);
+          return Math.max(p.kw, p.kvah != null ? p.kvah / blockHours : 0);
+        }),
+      );
+      kvah = null;
     }
 
     // Impossible apparent energy (kVAh < kWh) is excluded rather than silently repaired.
@@ -559,7 +601,7 @@ export function parseLoadSurveyCsv(
 
     if (kwh === 0) zeroBlocksCount++;
     // Active kW is a physical lower bound on apparent kVA when kVA is missing/invalid.
-    const demandLowerBoundKva = kva ?? kw;
+    const demandLowerBoundKva = Math.max(kva ?? kw, conflictFloorKva ?? 0);
     if (contractDemandKva > 0 && demandLowerBoundKva > contractDemandKva) {
       exceedCdCount++;
     }
@@ -579,6 +621,7 @@ export function parseLoadSurveyCsv(
       kva,
       pf,
       ...(kvahInvalid ? { kvahInvalid: true } : {}),
+      ...(conflictFloorKva != null ? { conflictFloorKva } : {}),
     };
   });
 
@@ -662,9 +705,16 @@ export function parseLoadSurveyCsv(
       `${outOfOrderCount} out-of-order row(s) detected and sorted chronologically.`,
     );
   }
-  if (duplicateCount > 0) {
+  const conflictCount = conflicts.size;
+  if (conflictCount > 0) {
     warnings.push(
-      `${duplicateCount} duplicate timestamp(s) skipped (kept first valid reading).`,
+      `${count(conflictCount)} ${conflictCount === 1 ? "time appears" : "times appear"} more than once with different readings. The first is used for energy, the highest for the lowest possible peak, and demand advice for ${conflictCount === 1 ? "that month" : "those months"} is withheld. Remove the wrong rows and load the file again.`,
+    );
+  }
+  const repeated = duplicateCount - [...conflicts.values()].reduce((n, c) => n + c.length - 1, 0);
+  if (repeated > 0) {
+    warnings.push(
+      `${repeated} duplicate timestamp(s) skipped (kept first valid reading).`,
     );
   }
   if (unalignedBlockCount > 0) {
@@ -681,7 +731,7 @@ export function parseLoadSurveyCsv(
       `${kvahAnomalyCount} interval(s) had impossible kVAh < kWh and were excluded from apparent-power and PF math (not repaired); active kW is retained as a demand lower bound.`,
     );
   }
-  const blankReactiveBlocks = Math.max(0, missingReactiveBlocks - kvahAnomalyCount);
+  const blankReactiveBlocks = Math.max(0, missingReactiveBlocks - kvahAnomalyCount - conflictCount);
   if (hasReactiveData && blankReactiveBlocks > 0) {
     warnings.push(
       `${blankReactiveBlocks} interval(s) are missing apparent power (kVAh/kvarh); active kW is used as a lower bound for demand and contract-demand reduction is withheld for affected months.`,
@@ -726,6 +776,7 @@ export function parseLoadSurveyCsv(
       missingBlocks,
       coveragePct,
       duplicateCount,
+      conflictCount,
       outOfOrderCount,
       skippedCount,
       kvahAnomalyCount,

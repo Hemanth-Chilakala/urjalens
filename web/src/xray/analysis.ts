@@ -1,4 +1,4 @@
-import { MIN_DAYS_TO_ANNUALISE } from "./csv.ts";
+import { MIN_DAYS_TO_ANNUALISE, provableKva } from "./csv.ts";
 import {
   bandDisplayLabel,
   billableDemandKva,
@@ -696,7 +696,7 @@ function buildCdCandidates(
       (currentFloor - billableComplete) * tariff.demandRateRsPerKvaMonth * 12,
     );
 
-    const exceedAllBlocks = blocks.filter((b) => (b.kva ?? b.kw) > candCd);
+    const exceedAllBlocks = blocks.filter((b) => provableKva(b) > candCd);
     const exceedCompleteBlocks = exceedAllBlocks.filter((b) =>
       completeMonthSet.has(b.month),
     );
@@ -743,6 +743,8 @@ function buildCdCandidates(
   } else if (kvaCompleteMonths.length < MIN_COMPLETE_MONTHS_FOR_CD) {
     if (validation.unalignedBlockCount > 0) {
       blockedReason = `Contract-demand reduction is withheld because ${validation.unalignedBlockCount} timestamp(s) are not aligned to the ${tariff.mdIntervalMin}-minute billing interval, leaving ${kvaCompleteMonths.length} of ${MIN_COMPLETE_MONTHS_FOR_CD} required complete months, and at least one interval needs ${provableStr} kVA or more.`;
+    } else if (validation.conflictCount > 0) {
+      blockedReason = `Contract-demand reduction is withheld because ${validation.conflictCount} ${validation.conflictCount === 1 ? "time has" : "times have"} two different meter readings, leaving ${kvaCompleteMonths.length} of ${MIN_COMPLETE_MONTHS_FOR_CD} required complete months, and at least one interval needs ${provableStr} kVA or more.`;
     } else if (validation.missingReactiveBlocks > 0) {
       const anomalyText =
         validation.kvahAnomalyCount > 0
@@ -973,11 +975,11 @@ export function analyseEnergyXray(
     const cost = billed * rate;
     const normalCost = billed * tariff.energyRateRsPerUnit;
     const delta = cost - normalCost;
-    const provableKva = b.kva ?? b.kw;
+    const leastKva = provableKva(b);
     const isBlockAligned = b.tsMs % stepMs === 0;
 
-    if (provableKva > highestProvableKva) {
-      highestProvableKva = provableKva;
+    if (leastKva > highestProvableKva) {
+      highestProvableKva = leastKva;
     }
 
     const bandEntry = ensureBand(cls.band, cls.multiplier);
@@ -1004,7 +1006,7 @@ export function analyseEnergyXray(
 
     // Active kW is a physical lower bound on apparent kVA when kVA is missing/invalid.
     if (cd > 0) {
-      const ratio = provableKva / cd;
+      const ratio = leastKva / cd;
       if (ratio >= 0.9) blocksAbove90PctCd++;
       if (ratio >= 0.95) blocksAbove95PctCd++;
       if (ratio > 1.0) blocksAbove100PctCd++;
@@ -1073,14 +1075,14 @@ export function analyseEnergyXray(
       acc.maxKw = b.kw;
       acc.maxKwTs = b.ts;
     }
-    if (provableKva > acc.minDemandKva) {
-      acc.minDemandKva = provableKva;
+    if (leastKva > acc.minDemandKva) {
+      acc.minDemandKva = leastKva;
     }
     if (b.kva != null && (acc.maxMeasuredKva == null || b.kva > acc.maxMeasuredKva)) {
       acc.maxMeasuredKva = b.kva;
       acc.maxMeasuredKvaTs = b.ts;
     }
-    if (cd > 0 && provableKva > cd) acc.exceedCdBlocks++;
+    if (cd > 0 && leastKva > cd) acc.exceedCdBlocks++;
 
     if (b.pf != null && b.kvah != null && b.kwh > 0) {
       acc.pfWeightedSum += b.pf * b.kwh;
@@ -1214,16 +1216,16 @@ export function analyseEnergyXray(
 
   // Top 10 demand blocks (by kVA when available, else kW lower bound)
   const topDemandBlocks: DemandBlockRef[] = [...blocks]
-    .sort((a, b) => (b.kva ?? b.kw) - (a.kva ?? a.kw))
+    .sort((a, b) => provableKva(b) - provableKva(a))
     .slice(0, 10)
     .map((b) => ({
       ts: b.ts,
       day: b.day,
       kw: b.kw,
-      kva: b.kva,
+      kva: b.kva ?? b.conflictFloorKva ?? null,
       pf: b.pf,
       band: classifyBand(b.hour, tariff).band,
-      pctOfCd: cd > 0 ? ((b.kva ?? b.kw) / cd) * 100 : null,
+      pctOfCd: cd > 0 ? (provableKva(b) / cd) * 100 : null,
       ...(b.kva == null ? { isLowerBound: true } : {}),
     }));
 

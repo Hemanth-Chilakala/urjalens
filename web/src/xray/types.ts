@@ -79,6 +79,8 @@ export interface LoadBlock {
   pf: number | null;
   /** True when the raw row reported impossible kVAh < kWh and apparent power was excluded (not repaired). */
   kvahInvalid?: boolean;
+  /** Two rows gave this time different readings: highest kVA (or kW) among them. */
+  conflictFloorKva?: number;
 }
 
 export interface GapWindow {
@@ -107,6 +109,8 @@ export interface DataValidationReport {
   missingBlocks: number;
   coveragePct: number;
   duplicateCount: number;
+  /** Times that appear more than once with different readings. */
+  conflictCount: number;
   outOfOrderCount: number;
   skippedCount: number;
   kvahAnomalyCount: number;

@@ -464,6 +464,48 @@ describe("A02: Apparent power completeness, kW lower bound, impossible kVAh, PF 
     return lines.join("\n");
   }
 
+  /** Three full months at 100 kWh / 125 kVAh, with extra rows for 1 January 12:15. */
+  function withExtraRows(extra: string[]) {
+    const at = "2026-01-01T12:15:00+05:30";
+    const lines = buildA02MissingPeakKvaCsv().split("\n").map((l) => (l.endsWith(",450,") ? l.replace(",450,", ",100,125") : l));
+    const i = lines.findIndex((l) => l.startsWith(at));
+    lines.splice(i, 1, ...extra.map((e) => `${at},${e}`));
+    const survey = parseLoadSurveyCsv(lines.join("\n"), {
+      fileName: "duplicates.csv", provenance: "measured", timestampLabel: "start",
+      contractDemandKva: SIMULATED_CALENDAR.contractDemandKva,
+    });
+    return { survey, analysis: analyseEnergyXray(survey, TN_HT_2025_26, SIMULATED_CALENDAR, EMPTY_BILL, null, { assumptionsConfirmed: true }) };
+  }
+
+  it("never lets a conflicting duplicate row hide the highest demand, whichever row comes first", () => {
+    for (const extra of [["100,125", "450,460"], ["450,460", "100,125"], ["100,125", "450,460", "100,125"], ["100,", "450,"]]) {
+      const { survey, analysis } = withExtraRows(extra);
+      const why = JSON.stringify(extra);
+      const floor = extra[0].endsWith(",") ? 1800 : 1840;
+      assert.equal(survey.validation.conflictCount, 1, why);
+      assert.equal(analysis.recommendedCd, null, why);
+      assert.ok(analysis.cdCandidates.every((c) => !c.isRecommended), why);
+      const jan = analysis.monthly.find((m) => m.month === "2026-01")!;
+      assert.equal(jan.isKvaComplete, false, why);
+      assert.equal(jan.maxKva, null, why);
+      assert.equal(jan.minDemandKva, floor, why);
+      assert.equal(analysis.topDemandBlocks[0].kva, floor, why);
+      assert.match(analysis.cdRecommendationBlockedReason!, /two different meter readings/, why);
+      assert.ok(survey.validation.warnings.some((w) => /more than once with different readings/.test(w)), why);
+    }
+  });
+
+  it("still accepts a file whose repeated rows agree", () => {
+    for (const extra of [["100,125", "100,125"], ["100,", "100,125"], ["100,125", "100,"]]) {
+      const { survey, analysis } = withExtraRows(extra);
+      assert.equal(survey.validation.conflictCount, 0);
+      assert.equal(survey.validation.duplicateCount, 1);
+      assert.equal(survey.validation.missingReactiveBlocks, 0);
+      assert.ok(analysis.monthly.every((m) => m.isKvaComplete));
+      assert.ok(analysis.recommendedCd, "a clean 500 kVA load must still get advice");
+    }
+  });
+
   it("withholds CD reduction and uses kW as lower bound when peak intervals lack apparent power", () => {
     const survey = parseLoadSurveyCsv(buildA02MissingPeakKvaCsv(), {
       fileName: "a02_missing_kva.csv",

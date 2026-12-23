@@ -142,7 +142,9 @@
   "rs": 912.7618,
   "lateBoth": false,
   "group": "advised",
+  "at": 85,
   "delayMin": 45,
+  "credited": true,
   "lastPour": [
    924,
    924
@@ -993,6 +995,177 @@
   "insideP10P90": 0.989,
   "simulatedLoss": 0
  },
+ "wide": {
+  "seeds": [
+   2026,
+   7,
+   42
+  ],
+  "everyMin": 15,
+  "durations": [
+   30,
+   60,
+   90
+  ],
+  "n": 540,
+  "advised": 173,
+  "costLess": 161,
+  "costMore": 12,
+  "moreKwh": 8,
+  "laterFinish": 8,
+  "pastShiftEnd": 0,
+  "credited": 161,
+  "creditedCostMore": 0,
+  "medianRs": 146.59,
+  "worstRs": -64.7196,
+  "totalRs": 30889.0386,
+  "losses": [
+   {
+    "seed": 2026,
+    "durationMin": 60,
+    "at": 735,
+    "delayMin": 15,
+    "delta": -2.7096,
+    "rs": -25.4024,
+    "lastPour": [
+     924,
+     930
+    ]
+   },
+   {
+    "seed": 2026,
+    "durationMin": 60,
+    "at": 750,
+    "delayMin": 15,
+    "delta": -2.7096,
+    "rs": -25.4024,
+    "lastPour": [
+     924,
+     930
+    ]
+   },
+   {
+    "seed": 2026,
+    "durationMin": 60,
+    "at": 765,
+    "delayMin": 15,
+    "delta": -2.7096,
+    "rs": -25.4024,
+    "lastPour": [
+     924,
+     930
+    ]
+   },
+   {
+    "seed": 2026,
+    "durationMin": 60,
+    "at": 780,
+    "delayMin": 15,
+    "delta": -2.7096,
+    "rs": -25.4024,
+    "lastPour": [
+     924,
+     930
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 570,
+    "delayMin": 10,
+    "delta": 3.2113,
+    "rs": -64.7196,
+    "lastPour": [
+     925,
+     925
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 585,
+    "delayMin": 10,
+    "delta": 3.2113,
+    "rs": -64.7196,
+    "lastPour": [
+     925,
+     925
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 600,
+    "delayMin": 10,
+    "delta": 3.2113,
+    "rs": -64.7196,
+    "lastPour": [
+     925,
+     925
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 615,
+    "delayMin": 10,
+    "delta": 3.2113,
+    "rs": -64.7196,
+    "lastPour": [
+     925,
+     925
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 735,
+    "delayMin": 15,
+    "delta": -0.8296,
+    "rs": -7.7776,
+    "lastPour": [
+     925,
+     929
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 750,
+    "delayMin": 15,
+    "delta": -0.8296,
+    "rs": -7.7776,
+    "lastPour": [
+     925,
+     929
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 765,
+    "delayMin": 15,
+    "delta": -0.8296,
+    "rs": -7.7776,
+    "lastPour": [
+     925,
+     929
+    ]
+   },
+   {
+    "seed": 42,
+    "durationMin": 60,
+    "at": 780,
+    "delayMin": 15,
+    "delta": -0.8296,
+    "rs": -7.7776,
+    "lastPour": [
+     925,
+     929
+    ]
+   }
+  ]
+ },
  "cases": [
   {
    "seed": 101,
@@ -1377,7 +1550,9 @@
    "rs": 883.2094,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 50,
+   "credited": true,
    "lastPour": [
     924,
     924
@@ -1686,7 +1861,9 @@
    "rs": 742.5725,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     928,
     928
@@ -1720,7 +1897,9 @@
    "rs": 101.5675,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 15,
+   "credited": true,
    "lastPour": [
     945,
     945
@@ -1754,7 +1933,9 @@
    "rs": 230.2546,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     927,
     927
@@ -1788,7 +1969,9 @@
    "rs": 781.2576,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     931,
     931
@@ -1822,7 +2005,9 @@
    "rs": 347.6535,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 10,
+   "credited": true,
    "lastPour": [
     945,
     945
@@ -1856,7 +2041,9 @@
    "rs": 121.4917,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 20,
+   "credited": true,
    "lastPour": [
     940,
     940
@@ -1890,7 +2077,9 @@
    "rs": 876.2231,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     928,
     928
@@ -1924,7 +2113,9 @@
    "rs": 213.4499,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 45,
+   "credited": true,
    "lastPour": [
     925,
     925
@@ -1958,7 +2149,9 @@
    "rs": 202.5579,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 30,
+   "credited": true,
    "lastPour": [
     932,
     932
@@ -1992,7 +2185,9 @@
    "rs": 835.6826,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 30,
+   "credited": true,
    "lastPour": [
     924,
     924
@@ -2026,7 +2221,9 @@
    "rs": 146.2899,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 30,
+   "credited": true,
    "lastPour": [
     924,
     924
@@ -2060,7 +2257,9 @@
    "rs": 215.0579,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 30,
+   "credited": true,
    "lastPour": [
     933,
     933
@@ -2105,7 +2304,9 @@
    "rs": 759.5718,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 20,
+   "credited": true,
    "lastPour": [
     933,
     933
@@ -2139,7 +2340,9 @@
    "rs": 870.4538,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     927,
     927
@@ -2173,7 +2376,9 @@
    "rs": 904.8357,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     927,
     927
@@ -2220,7 +2425,9 @@
    "rs": 927.7013,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     926,
     926
@@ -2254,7 +2461,9 @@
    "rs": 202.5579,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 30,
+   "credited": true,
    "lastPour": [
     928,
     928
@@ -2288,7 +2497,9 @@
    "rs": 536.0988,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 15,
+   "credited": true,
    "lastPour": [
     938,
     938
@@ -2322,7 +2533,9 @@
    "rs": 234.5308,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     926,
     926
@@ -2356,7 +2569,9 @@
    "rs": 850.7318,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 30,
+   "credited": true,
    "lastPour": [
     927,
     927
@@ -2390,7 +2605,9 @@
    "rs": 167.6752,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     934,
     934
@@ -2424,7 +2641,9 @@
    "rs": 167.6752,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     934,
     934
@@ -2458,7 +2677,9 @@
    "rs": 999.4737,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     928,
     928
@@ -2492,7 +2713,9 @@
    "rs": 840.0212,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 35,
+   "credited": true,
    "lastPour": [
     926,
     926
@@ -2526,7 +2749,9 @@
    "rs": 167.6752,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     931,
     931
@@ -2560,7 +2785,9 @@
    "rs": 782.3355,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     933,
     933
@@ -2594,7 +2821,9 @@
    "rs": 605.147,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 15,
+   "credited": true,
    "lastPour": [
     942,
     942
@@ -2628,7 +2857,9 @@
    "rs": 758.6441,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 25,
+   "credited": true,
    "lastPour": [
     927,
     927
@@ -2740,7 +2971,9 @@
    "rs": 324.6848,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 10,
+   "credited": true,
    "lastPour": [
     946,
     946
@@ -2774,7 +3007,9 @@
    "rs": 133.9917,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 20,
+   "credited": true,
    "lastPour": [
     944,
     944
@@ -2834,7 +3069,9 @@
    "rs": 57.966,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 10,
+   "credited": true,
    "lastPour": [
     948,
     948
@@ -2881,7 +3118,9 @@
    "rs": 101.5675,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 15,
+   "credited": true,
    "lastPour": [
     941,
     941
@@ -2928,7 +3167,9 @@
    "rs": 57.966,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 10,
+   "credited": true,
    "lastPour": [
     946,
     946
@@ -3092,7 +3333,9 @@
    "rs": 312.1848,
    "lateBoth": false,
    "group": "advised",
+   "at": 85,
    "delayMin": 10,
+   "credited": true,
    "lastPour": [
     947,
     947
