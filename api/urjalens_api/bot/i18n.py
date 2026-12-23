@@ -86,19 +86,21 @@ _add("brief_body",
      "ಪ್ಲಾಂಟ್: {sec} kWh/t ಉತ್ತಮ ಕಾಸ್ಟಿಂಗ್ · ಹಿಂದಿನ ಮಟ್ಟ: {baseline} kWh/t\nವ್ಯರ್ಥ: {wasted}\nಡೆಮೊ ಡೇಟಾದಲ್ಲಿ ಅಂದಾಜಿಸಿದ ಉಳಿತಾಯ (M&V), ಬಳಸಬಹುದಾದ {days} ದಿನ: {verified}",
      "ప్లాంట్: {sec} kWh/t మంచి కాస్టింగ్ · బేస్‌లైన్: {baseline} kWh/t\nవృథా: {wasted}\nడెమో డేటాపై అంచనా వేసిన ఆదా (M&V), ఉపయోగపడే {days} రోజులు: {verified}")
 _add("brief_missing_weight_one",
-     "{count} heat on {date} has no weight. Record the real weight on {date} (bot logs today only; preview in demo).",
-     "{date} அன்று {count} ஹீட்டுக்கு எடை இல்லை. {date} பதிவில் உண்மையான எடையை சேருங்கள் (பாட் இன்றையதை மட்டும்; டெமோ முன்னோட்டம்).",
-     "{date} की {count} हीट का वज़न नहीं है। {date} के लॉग में असली वज़न दर्ज करें (बॉट सिर्फ़ आज; डेमो प्रीव्यू).",
-     "{date} ರಂದು {count} ಹೀಟ್ ತೂಕ ಇಲ್ಲ. {date} ಲಾಗ್‌ನಲ್ಲಿ ನಿಜವಾದ ತೂಕ ದಾಖಲಿಸಿ (ಬಾಟ್ ಇಂದಿನದು ಮಾತ್ರ; ಡೆಮೊ ಮುನ್ನೋಟ).",
-     "{date} న {count} హీట్‌కు బరువు లేదు. {date} లాగ్‌లో అసలు బరువు నమోదు చేయండి (బాట్ ఈరోజే; డెమో ప్రివ్యూ).")
+     "{count} heat on {date} has no weight. Please enter its real weight in the {date} log.",
+     "{date} அன்று {count} ஹீட்டுக்கு எடை இல்லை. {date} பதிவில் உண்மையான எடையை சேருங்கள்.",
+     "{date} की {count} हीट का वज़न नहीं है। {date} के लॉग में असली वज़न दर्ज करें।",
+     "{date} ರಂದು {count} ಹೀಟ್ ತೂಕ ಇಲ್ಲ. {date} ಲಾಗ್‌ನಲ್ಲಿ ನಿಜವಾದ ತೂಕ ದಾಖಲಿಸಿ.",
+     "{date} న {count} హీట్‌కు బరువు లేదు. {date} లాగ్‌లో అసలు బరువు నమోదు చేయండి.")
 _add("brief_missing_weights",
-     "{count} heats on {date} have no weight. Record the real weights on {date} (bot logs today only; preview in demo).",
-     "{date} அன்று {count} ஹீட்களுக்கு எடை இல்லை. {date} பதிவில் உண்மையான எடைகளை சேருங்கள் (பாட் இன்றையதை மட்டும்; டெமோ முன்னோட்டம்).",
-     "{date} की {count} हीट का वज़न नहीं है। {date} के लॉग में असली वज़न दर्ज करें (बॉट सिर्फ़ आज; डेमो प्रीव्यू).",
-     "{date} ರಂದು {count} ಹೀಟ್‌ಗಳಿಗೆ ತೂಕ ಇಲ್ಲ. {date} ಲಾಗ್‌ನಲ್ಲಿ ನಿಜವಾದ ತೂಕ ದಾಖಲಿಸಿ (ಬಾಟ್ ಇಂದಿನದು ಮಾತ್ರ; ಡೆಮೊ ಮುನ್ನೋಟ).",
-     "{date} న {count} హీట్‌లకు బరువు లేదు. {date} లాగ్‌లో అసలు బరువు నమోదు చేయండి (బాట్ ఈరోజే; డెమో ప్రివ్యూ).")
+     "{count} heats on {date} have no weight. Please enter their real weights in the {date} log.",
+     "{date} அன்று {count} ஹீட்களுக்கு எடை இல்லை. {date} பதிவில் உண்மையான எடைகளை சேருங்கள்.",
+     "{date} की {count} हीट का वज़न नहीं है। {date} के लॉग में असली वज़न दर्ज करें।",
+     "{date} ರಂದು {count} ಹೀಟ್‌ಗಳಿಗೆ ತೂಕ ಇಲ್ಲ. {date} ಲಾಗ್‌ನಲ್ಲಿ ನಿಜವಾದ ತೂಕ ದಾಖಲಿಸಿ.",
+     "{date} న {count} హీట్‌లకు బరువు లేదు. {date} లాగ్‌లో అసలు బరువు నమోదు చేయండి.")
 _add("alerts_now", "*Alerts now*", "*இப்போதைய எச்சரிக்கைகள்*", "*अभी के अलर्ट*", "*ಈಗಿನ ಎಚ್ಚರಿಕೆಗಳು*", "*ఇప్పటి అలర్ట్‌లు*")
 _add("action_body", "*{n}. {finding}*\nPotential: {saving}/month", "*{n}. {finding}*\nசேமிக்கலாம்: {saving}/மாதம்", "*{n}. {finding}*\nसंभावित बचत: {saving}/महीना", "*{n}. {finding}*\nಉಳಿಸಬಹುದು: {saving}/ತಿಂಗಳು", "*{n}. {finding}*\nఆదా అవకాశం: {saving}/నెల")
+# A question carries its own amount for that day; no monthly figure, no "potential".
+_add("question_body", "*{n}. To confirm*\n{finding}", "*{n}. உறுதி செய்ய*\n{finding}", "*{n}. पुष्टि करें*\n{finding}", "*{n}. ಖಚಿತಪಡಿಸಿ*\n{finding}", "*{n}. నిర్ధారించండి*\n{finding}")
 _add("risk_body", "*{n}. {finding}*\nDemand-charge risk if repeated: {saving}/month", "*{n}. {finding}*\nமீண்டும் நடந்தால் டிமாண்ட் கட்டண அபாயம்: {saving}/மாதம்", "*{n}. {finding}*\nदोबारा हुआ तो डिमांड चार्ज का जोखिम: {saving}/महीना", "*{n}. {finding}*\nಮತ್ತೆ ಆದರೆ ಡಿಮಾಂಡ್ ಶುಲ್ಕದ ಅಪಾಯ: {saving}/ತಿಂಗಳು", "*{n}. {finding}*\nమళ్లీ జరిగితే డిమాండ్ చార్జ్ ప్రమాదం: {saving}/నెల")
 _add("done", "Done", "முடிந்தது", "हो गया", "ಆಯಿತು", "అయింది")
 _add("assign", "Assign", "ஒப்படை", "सौंपें", "ವಹಿಸಿ", "అప్పగించండి")
@@ -242,7 +244,12 @@ _add("finding.furnace_holding",
      "होल्ड {max_hold_min} मिनट; लक्ष्य {target_hold_min}। अगली हीट से पहले कारण जाँचें (जैसे मोल्ड तैयार नहीं थे)।",
      "ಹೋಲ್ಡ್ {max_hold_min} ನಿಮಿಷ; ಗುರಿ {target_hold_min}. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಕಾರಣ ಪರಿಶೀಲಿಸಿ (ಉದಾ: ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿಲ್ಲ).",
      "హోల్డ్ {max_hold_min} నిమి; లక్ష్యం {target_hold_min}. తర్వాతి హీట్‌కు ముందే కారణం చూడండి (ఉదా: మోల్డ్‌లు సిద్ధంగా లేవు).")
-_add("finding.peak_melting", "Move {heats_to_move} heats to {move_to}. Follow the mould-ready plan.", "{heats_to_move} ஹீட்களை {move_to} நேரத்துக்கு மாற்றுங்கள். மோல்டுகள் தயாராகும் திட்டத்தைப் பின்பற்றுங்கள்.", "{heats_to_move} हीट {move_to} पर ले जाएँ। मोल्ड तैयार होने के प्लान के अनुसार चलें।", "{heats_to_move} ಹೀಟ್‌ಗಳನ್ನು {move_to}ಕ್ಕೆ ಸರಿಸಿ. ಮೋಲ್ಡ್ ಸಿದ್ಧತೆಯ ಪ್ಲಾನ್ ಪಾಲಿಸಿ.", "{heats_to_move} హీట్‌లను {move_to}కి మార్చండి. మోల్డ్‌లు సిద్ధమయ్యే ప్లాన్ పాటించండి.")
+_add("finding.peak_melting",
+     "Ran in peak hours: heat {heat_list}. Running at {move_to} would have cost {to_confirm_text} less, if the moulds were ready. Were they?",
+     "பீக் நேரத்தில் ஓடியது: ஹீட் {heat_list}. மோல்டுகள் தயாராக இருந்திருந்தால், {move_to} நேரத்தில் ஓட்டியிருந்தால் {to_confirm_text} குறைந்திருக்கும். தயாராக இருந்ததா?",
+     "पीक समय में चली: हीट {heat_list}. मोल्ड तैयार होते तो {move_to} पर चलाने से {to_confirm_text} कम लगते। क्या मोल्ड तैयार थे?",
+     "ಪೀಕ್ ಸಮಯದಲ್ಲಿ ನಡೆದದ್ದು: ಹೀಟ್ {heat_list}. ಮೋಲ್ಡ್ ಸಿದ್ಧವಿದ್ದರೆ {move_to}ಕ್ಕೆ ನಡೆಸಿದ್ದರೆ {to_confirm_text} ಕಡಿಮೆ ಆಗುತ್ತಿತ್ತು. ಮೋಲ್ಡ್ ಸಿದ್ಧವಿತ್ತೇ?",
+     "పీక్ సమయంలో నడిచింది: హీట్ {heat_list}. మోల్డ్‌లు సిద్ధంగా ఉంటే {move_to}కి నడిపితే {to_confirm_text} తక్కువ అయ్యేది. మోల్డ్‌లు సిద్ధంగా ఉన్నాయా?")
 # TN HT (D1/D4): information only while PF stays at or above 0.90.
 _add("finding.apfc_stage",
      "PF fell to {min_pf}. No PF charge on a TN HT bill until it is below 0.90, but it raises kVA and losses. Check the APFC stages.",

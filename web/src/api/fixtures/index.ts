@@ -41,7 +41,8 @@ function totals(list: T.Finding[]): T.ActionTotals {
   const sum = (rows: T.Finding[]) => rows.reduce((s, f) => s + f.rs_per_month, 0);
   const opp = open.filter((f) => f.kind !== "risk" && f.rs_per_month > 0);
   const risk = open.filter((f) => f.kind === "risk");
-  const info = open.filter((f) => f.kind !== "risk" && f.rs_per_month <= 0);
+  const question = open.filter((f) => f.kind === "question");
+  const info = open.filter((f) => f.kind !== "risk" && f.kind !== "question" && f.rs_per_month <= 0);
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
   return {
     ...C.actions24h.totals,
@@ -52,8 +53,10 @@ function totals(list: T.Finding[]): T.ActionTotals {
     opportunity_root_causes: opp.length,
     risk_root_causes: risk.length,
     information_items: info.length,
+    questions: question.length,
+    to_confirm_rs: question.reduce((s, f) => s + (f.to_confirm_rs ?? 0), 0),
     open_cards: open.length,
-    text: `${plural(opp.length, "opportunity root cause")}, ${plural(risk.length, "risk")}, ${plural(info.length, "Rs 0 information item")}`,
+    text: `${plural(opp.length, "opportunity root cause")}, ${plural(risk.length, "risk")}, ${plural(info.length, "Rs 0 information item")}${question.length ? `, ${plural(question.length, "question")} to confirm` : ""}`,
     count_by_severity: {
       critical: open.filter((f) => f.severity === "critical").length,
       warning: open.filter((f) => f.severity === "warning").length,

@@ -6,43 +6,48 @@
    "provenance": "simulated",
    "id": "sec",
    "label": "Energy per tonne good castings",
-   "value": 1396.0547226134663,
+   "value": 1384.6607496366773,
    "unit": "kWh/t",
-   "display": "1,396",
-   "delta_label": "9.5% better",
+   "display": "1,385",
+   "delta_label": "5.7% better",
    "delta_good": true,
-   "context": "Last 7 full production days (ratio of sums). Baseline-phase production days 1,542 kWh/t."
+   "context": "All 12 eligible reporting production days vs 33 baseline (1,469 kWh/t, ratio of sums). Last 7 full production days: 1,383 kWh/t (5.9% better).",
+   "secondary_value": 1382.6537962954897,
+   "secondary_label": "Last 7 full production days",
+   "secondary_improvement_pct": 0.05864831975192619,
+   "days": 12,
+   "baseline_days": 33
   },
   {
    "provenance": "simulated",
    "id": "savings_month",
-   "label": "Estimated savings on twin, 26 usable days",
-   "value": 2.8947600393961572,
+   "label": "Estimated savings on twin, 16 usable days",
+   "value": 1.443605320720688,
    "unit": "₹ lakh",
-   "display": "2.9",
-   "delta_label": "34,913 kWh; 90% range 29,987–39,839 kWh",
+   "display": "1.4",
+   "delta_label": "17,546 kWh; 90% range 17,007–18,086 kWh",
    "delta_good": null,
-   "context": "Estimated value of avoided electricity on 26 usable reporting days to 2026-11-27 (today excluded); 30-day equivalent ₹3.34 lakh. 8 days excluded by meter or heat-data checks (3 in reporting)."
+   "context": "Estimated value of avoided electricity on 16 usable reporting days to 2026-11-27 (today excluded); 30-day equivalent ₹2.71 lakh. 39 days excluded by meter or heat-data checks (13 in reporting)."
   },
   {
    "provenance": "simulated",
    "id": "peak_share",
    "label": "Peak-band energy share (kWh)",
-   "value": 45.99297472134249,
+   "value": 45.23956935703228,
    "unit": "%",
-   "display": "46.0",
-   "delta_label": "2.2 pp lower",
+   "display": "45.2",
+   "delta_label": "3.3 pp lower",
    "delta_good": true,
-   "context": "Last 7 full production days, kWh in TNERC HT Tariff I (T.O. 6 of 2025) peak bands; baseline production days 48.2%."
+   "context": "Last 7 full production days, kWh in TNERC HT Tariff I (T.O. 7 of 2026) peak bands; baseline production days 48.6%."
   },
   {
    "provenance": "simulated",
    "id": "carbon",
    "label": "Carbon intensity",
-   "value": 2.1721104793450663,
+   "value": 2.1723828071191424,
    "unit": "tCO₂/t",
    "display": "2.172",
-   "delta_label": "was 2.263",
+   "delta_label": "was 2.244",
    "delta_good": true,
    "context": "Last 30 full days, SG500-7 worksheet: CBAM embedded 1.017 + other upstream 0.190 + electricity 0.965."
   },
@@ -50,12 +55,12 @@
    "provenance": "simulated",
    "id": "pf",
    "label": "Power factor",
-   "value": 0.9637698601852641,
+   "value": 0.9636969454555429,
    "unit": "",
    "display": "0.964",
    "delta_label": "was 0.947",
    "delta_good": true,
-   "context": "Energy-weighted PF, last 7 days. TNERC HT Tariff I (T.O. 6 of 2025): no charge until PF < 0.90."
+   "context": "Energy-weighted PF (paired kW and kvar minutes), last 7 days. TNERC HT Tariff I (T.O. 7 of 2026): no charge until PF < 0.90."
   }
  ],
  "load": {
@@ -64,660 +69,660 @@
   "points": [
    {
     "ts": "2026-11-28T00:00:00+05:30",
-    "incomer_kw": 47.73049172842716,
+    "incomer_kw": 55.13822298319253,
     "furnace_kw": 0.0,
-    "other_kw": 47.73049172842716,
+    "other_kw": 55.13822298319253,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T00:15:00+05:30",
-    "incomer_kw": 59.86711763533053,
+    "incomer_kw": 59.996810143482094,
     "furnace_kw": 0.0,
-    "other_kw": 59.86711763533053,
+    "other_kw": 59.996810143482094,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T00:30:00+05:30",
-    "incomer_kw": 60.18675764318454,
+    "incomer_kw": 53.66699328824349,
     "furnace_kw": 0.0,
-    "other_kw": 60.18675764318454,
+    "other_kw": 53.66699328824349,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T00:45:00+05:30",
-    "incomer_kw": 50.2874987568541,
+    "incomer_kw": 47.56466544939782,
     "furnace_kw": 0.0,
-    "other_kw": 50.2874987568541,
+    "other_kw": 47.56466544939782,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T01:00:00+05:30",
-    "incomer_kw": 47.71453489734292,
+    "incomer_kw": 55.0907210761659,
     "furnace_kw": 0.0,
-    "other_kw": 47.71453489734292,
+    "other_kw": 55.0907210761659,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T01:15:00+05:30",
-    "incomer_kw": 60.06826619013647,
+    "incomer_kw": 59.9755406527077,
     "furnace_kw": 0.0,
-    "other_kw": 60.06826619013647,
+    "other_kw": 59.9755406527077,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T01:30:00+05:30",
-    "incomer_kw": 61.743112949816414,
+    "incomer_kw": 55.16559585563329,
     "furnace_kw": 0.0,
-    "other_kw": 61.743112949816414,
+    "other_kw": 55.16559585563329,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T01:45:00+05:30",
-    "incomer_kw": 49.9846260419699,
+    "incomer_kw": 47.60421775918723,
     "furnace_kw": 0.0,
-    "other_kw": 49.9846260419699,
+    "other_kw": 47.60421775918723,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T02:00:00+05:30",
-    "incomer_kw": 47.59414554646556,
+    "incomer_kw": 55.17062926795443,
     "furnace_kw": 0.0,
-    "other_kw": 47.59414554646556,
+    "other_kw": 55.17062926795443,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T02:15:00+05:30",
-    "incomer_kw": 61.62948096444312,
+    "incomer_kw": 60.009239653808386,
     "furnace_kw": 0.0,
-    "other_kw": 61.62948096444312,
+    "other_kw": 60.009239653808386,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T02:30:00+05:30",
-    "incomer_kw": 60.10089415345554,
+    "incomer_kw": 54.962231507661315,
     "furnace_kw": 0.0,
-    "other_kw": 60.10089415345554,
+    "other_kw": 54.962231507661315,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T02:45:00+05:30",
-    "incomer_kw": 50.153954774793576,
+    "incomer_kw": 47.718951724638835,
     "furnace_kw": 0.0,
-    "other_kw": 50.153954774793576,
+    "other_kw": 47.718951724638835,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T03:00:00+05:30",
-    "incomer_kw": 47.68152914754174,
+    "incomer_kw": 55.191083627050084,
     "furnace_kw": 0.0,
-    "other_kw": 47.68152914754174,
+    "other_kw": 55.191083627050084,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T03:15:00+05:30",
-    "incomer_kw": 59.845277228660194,
+    "incomer_kw": 60.07689153327601,
     "furnace_kw": 0.0,
-    "other_kw": 59.845277228660194,
+    "other_kw": 60.07689153327601,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T03:30:00+05:30",
-    "incomer_kw": 59.861453592280085,
+    "incomer_kw": 55.09460950815729,
     "furnace_kw": 0.0,
-    "other_kw": 59.861453592280085,
+    "other_kw": 55.09460950815729,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T03:45:00+05:30",
-    "incomer_kw": 50.15655208991276,
+    "incomer_kw": 47.795393553301786,
     "furnace_kw": 0.0,
-    "other_kw": 50.15655208991276,
+    "other_kw": 47.795393553301786,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T04:00:00+05:30",
-    "incomer_kw": 47.644851416623304,
+    "incomer_kw": 55.092261463917794,
     "furnace_kw": 0.0,
-    "other_kw": 47.644851416623304,
+    "other_kw": 55.092261463917794,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T04:15:00+05:30",
-    "incomer_kw": 59.99907966206812,
+    "incomer_kw": 60.08817125916987,
     "furnace_kw": 0.0,
-    "other_kw": 59.99907966206812,
+    "other_kw": 60.08817125916987,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T04:30:00+05:30",
-    "incomer_kw": 59.95789460821358,
+    "incomer_kw": 55.20305115929628,
     "furnace_kw": 0.0,
-    "other_kw": 59.95789460821358,
+    "other_kw": 55.20305115929628,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T04:45:00+05:30",
-    "incomer_kw": 50.06038859941607,
+    "incomer_kw": 47.60732853377349,
     "furnace_kw": 0.0,
-    "other_kw": 50.06038859941607,
+    "other_kw": 47.60732853377349,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T05:00:00+05:30",
-    "incomer_kw": 23.15976042287577,
+    "incomer_kw": 30.598899472887016,
     "furnace_kw": 0.0,
-    "other_kw": 23.15976042287577,
+    "other_kw": 30.598899472887016,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T05:15:00+05:30",
-    "incomer_kw": 35.608263005132514,
+    "incomer_kw": 35.58409651877026,
     "furnace_kw": 0.0,
-    "other_kw": 35.608263005132514,
+    "other_kw": 35.58409651877026,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T05:30:00+05:30",
-    "incomer_kw": 35.558211541275206,
+    "incomer_kw": 30.680215264592146,
     "furnace_kw": 0.0,
-    "other_kw": 35.558211541275206,
+    "other_kw": 30.680215264592146,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T05:45:00+05:30",
-    "incomer_kw": 25.63045127507257,
+    "incomer_kw": 23.143535433523144,
     "furnace_kw": 0.0,
-    "other_kw": 25.63045127507257,
+    "other_kw": 23.143535433523144,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T06:00:00+05:30",
-    "incomer_kw": 721.3470763086734,
-    "furnace_kw": 459.5709572342578,
-    "other_kw": 261.77611907441565,
+    "incomer_kw": 1229.536262780803,
+    "furnace_kw": 948.5028109387583,
+    "other_kw": 281.03345184204477,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T06:15:00+05:30",
-    "incomer_kw": 1415.8638513758467,
-    "furnace_kw": 1134.1441625448654,
-    "other_kw": 281.71968883098134,
+    "incomer_kw": 1164.2262745340718,
+    "furnace_kw": 888.3533709268388,
+    "other_kw": 275.87290360723296,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T06:30:00+05:30",
-    "incomer_kw": 1797.4338651907403,
-    "furnace_kw": 969.4735199186823,
-    "other_kw": 827.960345272058,
+    "incomer_kw": 1799.5254399901712,
+    "furnace_kw": 1037.6914722193426,
+    "other_kw": 761.8339677708286,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T06:45:00+05:30",
-    "incomer_kw": 1330.5743905835923,
-    "furnace_kw": 1051.3192298686013,
-    "other_kw": 279.255160714991,
+    "incomer_kw": 1178.0383172578343,
+    "furnace_kw": 900.4881963336477,
+    "other_kw": 277.55012092418656,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T07:00:00+05:30",
-    "incomer_kw": 450.2112889319298,
-    "furnace_kw": 186.69904494741604,
-    "other_kw": 263.51224398451376,
+    "incomer_kw": 372.5220783020033,
+    "furnace_kw": 111.03583253031663,
+    "other_kw": 261.4862457716867,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T07:15:00+05:30",
-    "incomer_kw": 1125.3820787918744,
-    "furnace_kw": 844.6705268725129,
-    "other_kw": 280.71155191936145,
+    "incomer_kw": 1362.2293072332047,
+    "furnace_kw": 1084.9965968051745,
+    "other_kw": 277.23271042803026,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T07:30:00+05:30",
-    "incomer_kw": 1241.2318687762638,
-    "furnace_kw": 965.5087108853495,
-    "other_kw": 275.7231578909143,
+    "incomer_kw": 1291.8563944318485,
+    "furnace_kw": 1013.7089380561458,
+    "other_kw": 278.14745637570263,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T07:45:00+05:30",
-    "incomer_kw": 1169.676730686589,
-    "furnace_kw": 888.7929317196014,
-    "other_kw": 280.8837989669877,
+    "incomer_kw": 1112.1451476662655,
+    "furnace_kw": 835.2165232049974,
+    "other_kw": 276.9286244612681,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T08:00:00+05:30",
-    "incomer_kw": 1056.206026819133,
-    "furnace_kw": 721.9785504423758,
-    "other_kw": 334.2274763767573,
+    "incomer_kw": 827.0335474931402,
+    "furnace_kw": 495.346247161252,
+    "other_kw": 331.6873003318882,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T08:15:00+05:30",
-    "incomer_kw": 486.5818064397972,
-    "furnace_kw": 159.41694813161257,
-    "other_kw": 327.16485830818465,
+    "incomer_kw": 412.3616357018178,
+    "furnace_kw": 90.63182607477235,
+    "other_kw": 321.7298096270455,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T08:30:00+05:30",
-    "incomer_kw": 498.6039891791633,
-    "furnace_kw": 177.11746685009837,
-    "other_kw": 321.48652232906494,
+    "incomer_kw": 419.9474076564329,
+    "furnace_kw": 97.32465998406308,
+    "other_kw": 322.6227476723698,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T08:45:00+05:30",
-    "incomer_kw": 594.486744970611,
-    "furnace_kw": 270.5696632736122,
-    "other_kw": 323.91708169699876,
+    "incomer_kw": 981.1431440350472,
+    "furnace_kw": 652.7183943432644,
+    "other_kw": 328.4247496917827,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T09:00:00+05:30",
-    "incomer_kw": 1308.696903822432,
-    "furnace_kw": 960.3438417348466,
-    "other_kw": 348.3530620875854,
+    "incomer_kw": 1482.6422520102353,
+    "furnace_kw": 1131.6181267639506,
+    "other_kw": 351.0241252462847,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T09:15:00+05:30",
-    "incomer_kw": 1541.5420928196604,
-    "furnace_kw": 1185.8379995774928,
-    "other_kw": 355.7040932421676,
+    "incomer_kw": 1404.3227254679575,
+    "furnace_kw": 1051.5391483514145,
+    "other_kw": 352.78357711654303,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T09:30:00+05:30",
-    "incomer_kw": 1368.3026071585914,
-    "furnace_kw": 1012.3107356132878,
-    "other_kw": 355.99187154530364,
+    "incomer_kw": 877.5895384249689,
+    "furnace_kw": 536.5611492159574,
+    "other_kw": 341.0283892090115,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T09:45:00+05:30",
-    "incomer_kw": 525.6769334723072,
-    "furnace_kw": 191.02808259560314,
-    "other_kw": 334.64885087670405,
+    "incomer_kw": 953.3453276010009,
+    "furnace_kw": 611.0103194559143,
+    "other_kw": 342.3350081450866,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T10:00:00+05:30",
-    "incomer_kw": 1360.183784777741,
-    "furnace_kw": 1006.5856854382843,
-    "other_kw": 353.5980993394568,
+    "incomer_kw": 1316.431325713897,
+    "furnace_kw": 964.0796338491637,
+    "other_kw": 352.3516918647333,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T10:15:00+05:30",
-    "incomer_kw": 1362.4663233657182,
-    "furnace_kw": 1012.0662746495644,
-    "other_kw": 350.4000487161537,
+    "incomer_kw": 1326.7316823132119,
+    "furnace_kw": 982.4458951244994,
+    "other_kw": 344.28578718871245,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T10:30:00+05:30",
-    "incomer_kw": 1390.013306614119,
-    "furnace_kw": 1043.6282665321744,
-    "other_kw": 346.3850400819447,
+    "incomer_kw": 1139.6055885128742,
+    "furnace_kw": 795.9793313655504,
+    "other_kw": 343.6262571473238,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T10:45:00+05:30",
-    "incomer_kw": 674.5845130420829,
-    "furnace_kw": 338.77771413567194,
-    "other_kw": 335.80679890641096,
+    "incomer_kw": 733.8112478542519,
+    "furnace_kw": 395.08664056282174,
+    "other_kw": 338.7246072914301,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T11:00:00+05:30",
-    "incomer_kw": 866.6354382116557,
-    "furnace_kw": 526.7889690173541,
-    "other_kw": 339.84646919430156,
+    "incomer_kw": 1002.9939709017292,
+    "furnace_kw": 660.1646157028571,
+    "other_kw": 342.8293551988721,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T11:15:00+05:30",
-    "incomer_kw": 1478.3883684896643,
-    "furnace_kw": 1125.516675528505,
-    "other_kw": 352.8716929611594,
+    "incomer_kw": 1456.1979688375966,
+    "furnace_kw": 1108.897300851826,
+    "other_kw": 347.3006679857706,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T11:30:00+05:30",
-    "incomer_kw": 1455.7639411471848,
-    "furnace_kw": 1103.8064426009764,
-    "other_kw": 351.9574985462084,
+    "incomer_kw": 1381.945752217153,
+    "furnace_kw": 1031.1507275704782,
+    "other_kw": 350.79502464667485,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T11:45:00+05:30",
-    "incomer_kw": 908.9062168136359,
-    "furnace_kw": 567.1924432549459,
-    "other_kw": 341.7137735586899,
+    "incomer_kw": 825.7110624440616,
+    "furnace_kw": 488.9690752265153,
+    "other_kw": 336.74198721754624,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T12:00:00+05:30",
-    "incomer_kw": 389.4104224350741,
-    "furnace_kw": 59.265670867509336,
-    "other_kw": 330.14475156756475,
+    "incomer_kw": 1382.3861963157437,
+    "furnace_kw": 1028.334708043622,
+    "other_kw": 354.0514882721218,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T12:15:00+05:30",
-    "incomer_kw": 812.1968241214495,
-    "furnace_kw": 467.8517225928511,
-    "other_kw": 344.3451015285984,
+    "incomer_kw": 1364.9648325651976,
+    "furnace_kw": 1013.0880849663474,
+    "other_kw": 351.8767475988502,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T12:30:00+05:30",
-    "incomer_kw": 1253.4867117445713,
-    "furnace_kw": 1058.0903335955493,
-    "other_kw": 195.39637814902198,
+    "incomer_kw": 1188.3236469115557,
+    "furnace_kw": 991.9809904195685,
+    "other_kw": 196.3426564919872,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T12:45:00+05:30",
-    "incomer_kw": 1365.4679307315737,
-    "furnace_kw": 1175.6943152523647,
-    "other_kw": 189.77361547920896,
+    "incomer_kw": 545.8638158658282,
+    "furnace_kw": 375.63630527254185,
+    "other_kw": 170.22751059328635,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T13:00:00+05:30",
-    "incomer_kw": 1139.4291233084625,
-    "furnace_kw": 793.9390607736752,
-    "other_kw": 345.4900625347873,
+    "incomer_kw": 984.7810955418989,
+    "furnace_kw": 640.039971600062,
+    "other_kw": 344.7411239418369,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T13:15:00+05:30",
-    "incomer_kw": 342.4945776175252,
-    "furnace_kw": 8.953365155242702,
-    "other_kw": 333.5412124622825,
+    "incomer_kw": 1465.1624511351713,
+    "furnace_kw": 1116.08049281697,
+    "other_kw": 349.08195831820126,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T13:30:00+05:30",
-    "incomer_kw": 896.7099109274421,
-    "furnace_kw": 554.9831820285292,
-    "other_kw": 341.72672889891294,
+    "incomer_kw": 1459.6395002310444,
+    "furnace_kw": 1106.419423277949,
+    "other_kw": 353.2200769530955,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T13:45:00+05:30",
-    "incomer_kw": 1493.9449798929165,
-    "furnace_kw": 1143.2918364084542,
-    "other_kw": 350.65314348446236,
+    "incomer_kw": 1010.9433942619962,
+    "furnace_kw": 665.4889756858774,
+    "other_kw": 345.45441857611877,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T14:00:00+05:30",
-    "incomer_kw": 1500.0971672092307,
-    "furnace_kw": 1150.1293938394122,
-    "other_kw": 349.9677733698186,
+    "incomer_kw": 588.1910905772955,
+    "furnace_kw": 251.23555842337112,
+    "other_kw": 336.9555321539244,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T14:15:00+05:30",
-    "incomer_kw": 833.4448956716333,
-    "furnace_kw": 492.51072106086946,
-    "other_kw": 340.9341746107638,
+    "incomer_kw": 1456.4578487782742,
+    "furnace_kw": 1101.1879109960025,
+    "other_kw": 355.26993778227165,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T14:30:00+05:30",
-    "incomer_kw": 331.369377658824,
-    "furnace_kw": 0.0,
-    "other_kw": 331.369377658824,
+    "incomer_kw": 1115.6984515206245,
+    "furnace_kw": 767.0645235325613,
+    "other_kw": 348.6339279880632,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T14:45:00+05:30",
-    "incomer_kw": 713.0574767662325,
-    "furnace_kw": 375.52869915173346,
-    "other_kw": 337.52877761449906,
+    "incomer_kw": 1509.6822478935335,
+    "furnace_kw": 1155.9989870989007,
+    "other_kw": 353.6832607946328,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T15:00:00+05:30",
-    "incomer_kw": 1376.0173500510161,
-    "furnace_kw": 1024.3934435213341,
-    "other_kw": 351.623906529682,
+    "incomer_kw": 802.3737061244797,
+    "furnace_kw": 459.25446730620223,
+    "other_kw": 343.11923881827744,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T15:15:00+05:30",
-    "incomer_kw": 1254.791538932494,
-    "furnace_kw": 903.207724420409,
-    "other_kw": 351.5838145120849,
+    "incomer_kw": 801.3191630340646,
+    "furnace_kw": 462.67324957701385,
+    "other_kw": 338.6459134570507,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T15:30:00+05:30",
-    "incomer_kw": 1102.620976073919,
-    "furnace_kw": 758.0217422564741,
-    "other_kw": 344.599233817445,
+    "incomer_kw": 1250.506378198472,
+    "furnace_kw": 907.2978554968068,
+    "other_kw": 343.2085227016652,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T15:45:00+05:30",
-    "incomer_kw": 620.20559790986,
-    "furnace_kw": 283.6494527614473,
-    "other_kw": 336.55614514841267,
+    "incomer_kw": 1272.7545131818035,
+    "furnace_kw": 929.3456815632919,
+    "other_kw": 343.4088316185116,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T16:00:00+05:30",
-    "incomer_kw": 818.0882722767743,
-    "furnace_kw": 477.63792654403574,
-    "other_kw": 340.4503457327386,
+    "incomer_kw": 1292.5429083939066,
+    "furnace_kw": 942.8526807330071,
+    "other_kw": 349.6902276608995,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T16:15:00+05:30",
-    "incomer_kw": 1121.2611619368206,
-    "furnace_kw": 773.8969779749573,
-    "other_kw": 347.3641839618633,
+    "incomer_kw": 353.0337115338115,
+    "furnace_kw": 23.009899770333924,
+    "other_kw": 330.0238117634776,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T16:30:00+05:30",
-    "incomer_kw": 1371.3187381558696,
-    "furnace_kw": 1021.9048324665476,
-    "other_kw": 349.41390568932195,
+    "incomer_kw": 1149.753746150441,
+    "furnace_kw": 800.8925161728391,
+    "other_kw": 348.86122997760185,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T16:45:00+05:30",
-    "incomer_kw": 1317.2277444880667,
-    "furnace_kw": 966.276491460899,
-    "other_kw": 350.9512530271677,
+    "incomer_kw": 1525.3233473034302,
+    "furnace_kw": 1174.0662804006886,
+    "other_kw": 351.2570669027416,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T17:00:00+05:30",
-    "incomer_kw": 562.084557697944,
-    "furnace_kw": 231.6654664614686,
-    "other_kw": 330.41909123647537,
+    "incomer_kw": 1342.9099573078138,
+    "furnace_kw": 987.1948410247089,
+    "other_kw": 355.71511628310486,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T17:15:00+05:30",
-    "incomer_kw": 782.3139545732582,
-    "furnace_kw": 444.4062446809709,
-    "other_kw": 337.90770989228736,
+    "incomer_kw": 685.9603843236183,
+    "furnace_kw": 348.6065103418047,
+    "other_kw": 337.3538739818136,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T17:30:00+05:30",
-    "incomer_kw": 1253.2315887060245,
-    "furnace_kw": 901.9677934849192,
-    "other_kw": 351.2637952211053,
+    "incomer_kw": 646.7659842178158,
+    "furnace_kw": 310.56777736029454,
+    "other_kw": 336.19820685752126,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T17:45:00+05:30",
-    "incomer_kw": 1102.7160366761216,
-    "furnace_kw": 751.1172371148184,
-    "other_kw": 351.59879956130317,
+    "incomer_kw": 1350.7625017748637,
+    "furnace_kw": 1006.0182943974409,
+    "other_kw": 344.74420737742287,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T18:00:00+05:30",
-    "incomer_kw": 1298.289620757634,
-    "furnace_kw": 961.3504203791822,
-    "other_kw": 336.9392003784519,
+    "incomer_kw": 1247.243889794972,
+    "furnace_kw": 906.69190904707,
+    "other_kw": 340.5519807479019,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T18:15:00+05:30",
-    "incomer_kw": 605.4204870917537,
-    "furnace_kw": 279.3932793299166,
-    "other_kw": 326.0272077618371,
+    "incomer_kw": 1279.6294158996025,
+    "furnace_kw": 942.7744439384953,
+    "other_kw": 336.85497196110714,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T18:30:00+05:30",
-    "incomer_kw": 801.8388143850253,
-    "furnace_kw": 472.31101552497125,
-    "other_kw": 329.5277988600541,
+    "incomer_kw": 601.9835003989505,
+    "furnace_kw": 277.6447879286392,
+    "other_kw": 324.3387124703113,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T18:45:00+05:30",
-    "incomer_kw": 1362.8749852678563,
-    "furnace_kw": 1021.9382266602455,
-    "other_kw": 340.93675860761084,
+    "incomer_kw": 785.89878059828,
+    "furnace_kw": 454.9040202841363,
+    "other_kw": 330.9947603141437,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T19:00:00+05:30",
-    "incomer_kw": 1241.8134662854798,
-    "furnace_kw": 904.5271975166728,
-    "other_kw": 337.28626876880696,
+    "incomer_kw": 1471.8129803502281,
+    "furnace_kw": 1127.9329711486328,
+    "other_kw": 343.8800092015954,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T19:15:00+05:30",
-    "incomer_kw": 1192.9706248129573,
-    "furnace_kw": 853.2498147434974,
-    "other_kw": 339.72081006945996,
+    "incomer_kw": 1485.0623280250134,
+    "furnace_kw": 1142.7922979579976,
+    "other_kw": 342.2700300670158,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T19:30:00+05:30",
-    "incomer_kw": 644.5035273029303,
-    "furnace_kw": 320.7627648096959,
-    "other_kw": 323.74076249323434,
+    "incomer_kw": 1012.0083065437282,
+    "furnace_kw": 680.5017492022605,
+    "other_kw": 331.50655734146767,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T19:45:00+05:30",
-    "incomer_kw": 868.3095089523994,
-    "furnace_kw": 540.2409273338056,
-    "other_kw": 328.0685816185937,
+    "incomer_kw": 354.3447350373228,
+    "furnace_kw": 33.395810305744114,
+    "other_kw": 320.94892473157864,
     "provenance": "simulated"
    },
    {
     "ts": "2026-11-28T20:00:00+05:30",
-    "incomer_kw": 1280.3740153869526,
-    "furnace_kw": 991.2503462236813,
-    "other_kw": 289.1236691632713,
+    "incomer_kw": 1174.7145773660682,
+    "furnace_kw": 897.4011998526323,
+    "other_kw": 277.31337751343585,
     "provenance": "simulated"
    }
   ],
   "plan": [
    {
     "ts": "2026-11-28T20:15:00+05:30",
-    "plan_kw": 1391.3172553696381,
+    "plan_kw": 1395.042966032251,
     "furnace_plan_kw": 1160.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T20:30:00+05:30",
-    "plan_kw": 659.1840199457445,
-    "furnace_plan_kw": 426.6666666666668,
+    "plan_kw": 658.6723342163461,
+    "furnace_plan_kw": 427.66666666666714,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T20:45:00+05:30",
-    "plan_kw": 397.24644224267877,
-    "furnace_plan_kw": 170.0,
+    "plan_kw": 325.30697338889036,
+    "furnace_plan_kw": 100.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T21:00:00+05:30",
-    "plan_kw": 220.65007168740004,
+    "plan_kw": 219.13881322703054,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T21:15:00+05:30",
-    "plan_kw": 217.18994608509723,
+    "plan_kw": 217.96123737091207,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T21:30:00+05:30",
-    "plan_kw": 217.9809388133393,
+    "plan_kw": 217.18060638684506,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T21:45:00+05:30",
-    "plan_kw": 218.9682078358649,
+    "plan_kw": 217.82133266663718,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T22:00:00+05:30",
-    "plan_kw": 22.580453935498028,
+    "plan_kw": 22.588666366517582,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T22:15:00+05:30",
-    "plan_kw": 22.61086513462807,
+    "plan_kw": 22.593529077506236,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T22:30:00+05:30",
-    "plan_kw": 22.58104359223485,
+    "plan_kw": 22.365259065998067,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T22:45:00+05:30",
-    "plan_kw": 20.41508537383154,
+    "plan_kw": 19.08990416101794,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T23:00:00+05:30",
-    "plan_kw": 13.424597726009386,
+    "plan_kw": 11.592824269736868,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T23:15:00+05:30",
-    "plan_kw": 8.622893291994945,
+    "plan_kw": 8.425750821815779,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T23:30:00+05:30",
-    "plan_kw": 8.600894207998625,
+    "plan_kw": 8.598208405944025,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    },
    {
     "ts": "2026-11-28T23:45:00+05:30",
-    "plan_kw": 8.584882739338248,
+    "plan_kw": 8.633632383321283,
     "furnace_plan_kw": 0.0,
     "provenance": "modelled"
    }
@@ -791,18 +796,18 @@
   },
   {
    "ts": "2026-11-28T06:30:00+05:30",
-   "label": "15-min demand reached 1824 kVA",
+   "label": "15-min demand reached 1827 kVA",
    "kind": "risk"
   },
   {
-   "ts": "2026-11-28T08:19:00+05:30",
+   "ts": "2026-11-28T08:14:00+05:30",
    "label": "Furnace holding reached 36 min",
    "kind": "waste"
   }
  ],
  "heats_today": {
   "provenance": "simulated",
-  "done": 11,
+  "done": 12,
   "planned": 12,
   "in_peak": 6
  },
@@ -812,37 +817,37 @@
    "id": "max_demand:coincident_starts:2026-11-28",
    "detective": "max_demand",
    "severity": "critical",
-   "title": "15-min demand reached 1824 kVA",
-   "body": "₹69,611/month demand-charge risk if repeated · Stagger sand-plant and furnace starts.",
+   "title": "15-min demand reached 1827 kVA",
+   "body": "₹70,917/month demand-charge risk if repeated · Stagger sand-plant and furnace starts.",
    "key": "finding.coincident_starts",
    "params": {
-    "kw": 112.79368142319456,
+    "kw": 114.90826562978395,
     "hours": 0.25,
-    "kwh": 28.19842035579864,
-    "rs_per_day": 69611.02185880486,
-    "rs_per_occurrence": 69611.02185880486,
-    "rs_per_month": 69611.02185880486,
+    "kwh": 28.72706640744599,
+    "rs_per_day": 70916.99964697182,
+    "rs_per_occurrence": 70916.99964697182,
+    "rs_per_month": 70916.99964697182,
     "start": "2026-11-28T06:30:00+05:30",
     "end": "2026-11-28T06:45:00+05:30",
     "action": "Stagger sand-plant and furnace starts.",
     "basis": "Risk, not a saving: this block already set this month's recorded MD. Priced as (spike kVA - max(highest other day's MD this billing month, the same day's next-highest complete 15-min block, billing floor)) x the monthly demand rate; in the first week the other-day MD is at least the reference daily MD's 95th percentile.",
-    "max_kva": 1824.4918122677711,
-    "other_day_md_kva": 1663.226375466728,
-    "same_day_other_block_kva": 1565.4294967215649,
+    "max_kva": 1826.6398020509405,
+    "other_day_md_kva": 1640.684155734908,
+    "same_day_other_block_kva": 1548.2540554030513,
     "billable_floor_kva": 1710.0,
     "floor_share": 0.9,
     "comparator_kva": 1710.0,
-    "avoidable_kva": 114.49181226777114,
-    "risk_kva": 114.49181226777114,
+    "avoidable_kva": 116.63980205094049,
+    "risk_kva": 116.63980205094049,
     "label": "demand-charge risk if repeated",
     "kind": "risk",
     "occurrences_28d": 1,
-    "mean_rs_per_occurrence": 69611.02185880486,
+    "mean_rs_per_occurrence": 70916.9996469721,
     "provenance": "simulated"
    },
    "root_cause": "coincident_starts",
    "channel": "incomer_kw",
-   "rs_per_month": 69611.02185880486,
+   "rs_per_month": 70916.99964697182,
    "kwh_per_month": 0.0,
    "confidence": 0.9,
    "owner_role": "electrical",
@@ -859,7 +864,8 @@
    ],
    "status": "open",
    "assignee": null,
-   "kind": "risk"
+   "kind": "risk",
+   "to_confirm_rs": 0.0
   },
   {
    "provenance": "simulated",
@@ -867,32 +873,32 @@
    "detective": "compressor_leak",
    "severity": "warning",
    "title": "Air-leak proxy: about 29% of compressor load",
-   "body": "16 kW for 13.6 h · ₹1,862 today · Find and fix air leaks; isolate unused lines.",
+   "body": "16 kW for 13.6 h · ₹1,830 today · Find and fix air leaks; isolate unused lines.",
    "key": "finding.compressor_leaks",
    "params": {
-    "kw": 16.436482806062944,
+    "kw": 16.15427738696823,
     "hours": 13.583333333333334,
-    "kwh": 223.262224782355,
-    "rs_per_day": 1861.9453178743179,
-    "rs_per_occurrence": 1861.9453178743179,
-    "rs_per_month": 14663.147516289837,
+    "kwh": 219.42893450631846,
+    "rs_per_day": 1829.9767352424944,
+    "rs_per_occurrence": 1829.9767352424944,
+    "rs_per_month": 16771.535700341214,
     "start": "2026-11-28T06:00:00+05:30",
     "end": "2026-11-28T20:05:00+05:30",
     "action": "Find and fix air leaks; isolate unused lines.",
-    "basis": "Leak kW = mean no-demand compressor kW minus unload kW: an electrical proxy (no airflow measured). Priced at the observed ToD rate during production-shift minutes only; night idle running belongs to the off-shift finding. A leak survey confirms it. This root cause fired on 8 days in the trailing 28 days; mean occurrence cost × max(1, days) × 30/28 applies unless an active PF fault overrides it.",
-    "leak_index": 0.582,
-    "leak_pct": 29.1,
-    "leak_kw": 16.436482806062948,
+    "basis": "Leak kW = mean no-demand compressor kW minus unload kW: an electrical proxy (no airflow measured). Priced at the observed ToD rate during production-shift minutes only; night idle running belongs to the off-shift finding. A leak survey confirms it. This root cause fired on 9 days in the trailing 28 days; mean occurrence cost × max(1, days) × 30/28 applies unless an active PF fault overrides it.",
+    "leak_index": 0.576,
+    "leak_pct": 28.8,
+    "leak_kw": 16.15427738696823,
     "measurement": "electrical proxy (no airflow measured)",
     "kind": "opportunity",
-    "occurrences_28d": 8,
-    "mean_rs_per_occurrence": 1710.7005435671476,
+    "occurrences_28d": 9,
+    "mean_rs_per_occurrence": 1739.270368924274,
     "provenance": "simulated"
    },
    "root_cause": "compressor_leaks",
    "channel": "compressor",
-   "rs_per_month": 14663.147516289837,
-   "kwh_per_month": 1736.123927156161,
+   "rs_per_month": 16771.535700341214,
+   "kwh_per_month": 1985.4853047309239,
    "confidence": 0.9,
    "owner_role": "maintenance",
    "evidence": [
@@ -900,7 +906,7 @@
      "start": "2026-11-28T06:00:00+05:30",
      "end": "2026-11-28T12:30:00+05:30",
      "channel": "compressor",
-     "kwh": 106.83713823940913,
+     "kwh": 105.0028030152935,
      "detail": "No-demand/shift index 0.58; leaks about 29% (electrical proxy (no airflow measured)), priced in shift only",
      "heat_id": null,
      "meta": {},
@@ -910,7 +916,7 @@
      "start": "2026-11-28T13:00:00+05:30",
      "end": "2026-11-28T20:05:00+05:30",
      "channel": "compressor",
-     "kwh": 116.42508654294585,
+     "kwh": 114.42613149102496,
      "detail": "No-demand/shift index 0.58; leaks about 29% (electrical proxy (no airflow measured)), priced in shift only",
      "heat_id": null,
      "meta": {},
@@ -919,115 +925,55 @@
    ],
    "status": "open",
    "assignee": null,
-   "kind": "opportunity"
+   "kind": "opportunity",
+   "to_confirm_rs": 0.0
   },
   {
    "provenance": "simulated",
-   "id": "furnace_holding:furnace_holding:2026-11-28",
-   "detective": "furnace_holding",
+   "id": "off_shift_idle:compressor_night:2026-11-28",
+   "detective": "off_shift_idle",
    "severity": "warning",
-   "title": "Furnace holding reached 36 min",
-   "body": "184 kW for 0.4 h · ₹748 today · Have moulds ready before the next heat.",
-   "key": "finding.furnace_holding",
+   "title": "Air compressor ran 00:00–06:00 without production",
+   "body": "24 kW for 6.0 h · ₹1,052 today · Isolate compressor at shift end.",
+   "key": "finding.compressor_night",
    "params": {
-    "kw": 184.1439664121779,
-    "hours": 0.43333333333333335,
-    "kwh": 79.79571877861042,
-    "rs_per_day": 748.0848635494731,
-    "rs_per_occurrence": 748.0848635494731,
-    "rs_per_month": 8030.804082332651,
-    "start": "2026-11-28T08:19:00+05:30",
-    "end": "2026-11-28T08:48:00+05:30",
-    "action": "Have moulds ready before the next heat.",
-    "basis": "Action-inbox trigger: terminal hold of at least 17.5 min (2.5 x the 7-min practice hold); energy after the first 7 min is priced. Heat-list flag: hold over 15 min (quality review of each heat). Measured holding energy after the first 7 min is priced at observed ToD and PF. Charging dips before the final melt end are excluded. This root cause fired on 14 days in the trailing 28 days; mean occurrence cost × max(1, days) × 30/28 applies unless an active PF fault overrides it.",
-    "target_hold_min": 7.0,
-    "max_hold_min": 36.0,
-    "alert_hold_min": 17.5,
-    "flag_hold_min": 15.0,
-    "thresholds": {
-     "flag_min": 15.0,
-     "flag_purpose": "Heat-list flag: hold over 15 min (quality review of each heat)",
-     "inbox_trigger_min": 17.5,
-     "practice_hold_min": 7.0,
-     "inbox_purpose": "Action-inbox trigger: terminal hold of at least 17.5 min (2.5 x the 7-min practice hold); energy after the first 7 min is priced",
-     "provenance": "simulated"
-    },
-    "period_summary": {
-     "heats": 24,
-     "matched_sec_mean_kwh_per_t": 610.2970643401964,
-     "melt_benchmark_mean_kwh_per_t": 570.0666666666667,
-     "note": "Window averages across all matched heats (first-heat cold start included); not the evidence comparator.",
-     "provenance": "simulated"
-    },
-    "heats": [
-     {
-      "heat_id": "20261128-02",
-      "grade": "FG260",
-      "hold_min": 36.0,
-      "practice_hold_min": 7.0,
-      "heat_kwh": 948.4458026760345,
-      "sec_kwh_per_t": 660.051708631909,
-      "practice_target_kwh_per_t": 600.0,
-      "comparison": "this heat's own SEC vs its grade practice target",
-      "provenance": "simulated"
-     }
-    ],
+    "kw": 24.387356960627276,
+    "hours": 6.0,
+    "kwh": 146.32414176376366,
+    "rs_per_day": 1051.7001300926222,
+    "rs_per_occurrence": 1051.7001300926222,
+    "rs_per_month": 3165.1824170446075,
+    "start": "2026-11-28T00:00:00+05:30",
+    "end": "2026-11-28T06:00:00+05:30",
+    "action": "Isolate compressor at shift end.",
+    "basis": "Available minute energy is priced at its observed ToD rate and measured PF; long gaps are excluded. This root cause fired on 4 days in the trailing 28 days; mean occurrence cost × max(1, days) × 30/28 applies unless an active PF fault overrides it.",
     "kind": "opportunity",
-    "occurrences_28d": 14,
-    "mean_rs_per_occurrence": 535.3869388221767,
+    "occurrences_28d": 4,
+    "mean_rs_per_occurrence": 738.542563977075,
     "provenance": "simulated"
    },
-   "root_cause": "furnace_holding",
-   "channel": "furnace",
-   "rs_per_month": 8030.804082332651,
-   "kwh_per_month": 966.8703806941204,
+   "root_cause": "compressor_night",
+   "channel": "compressor",
+   "rs_per_month": 3165.1824170446075,
+   "kwh_per_month": 440.358860178131,
    "confidence": 0.9,
-   "owner_role": "production",
+   "owner_role": "maintenance",
    "evidence": [
     {
-     "start": "2026-11-28T08:19:00+05:30",
-     "end": "2026-11-28T08:25:00+05:30",
-     "channel": "furnace",
-     "kwh": 19.800334725820747,
-     "detail": "Heat 20261128-02: hold 36 min vs 7 min practice; 660 kWh/t vs FG260 practice target 600",
-     "heat_id": "20261128-02",
-     "meta": {
-      "heat_id": "20261128-02",
-      "grade": "FG260",
-      "hold_min": 36.0,
-      "practice_hold_min": 7.0,
-      "heat_kwh": 948.4458026760345,
-      "sec_kwh_per_t": 660.051708631909,
-      "practice_target_kwh_per_t": 600.0,
-      "comparison": "this heat's own SEC vs its grade practice target",
-      "provenance": "simulated"
-     },
-     "provenance": "simulated"
-    },
-    {
-     "start": "2026-11-28T08:28:00+05:30",
-     "end": "2026-11-28T08:48:00+05:30",
-     "channel": "furnace",
-     "kwh": 59.995384052789696,
-     "detail": "Heat 20261128-02: hold 36 min vs 7 min practice; 660 kWh/t vs FG260 practice target 600",
-     "heat_id": "20261128-02",
-     "meta": {
-      "heat_id": "20261128-02",
-      "grade": "FG260",
-      "hold_min": 36.0,
-      "practice_hold_min": 7.0,
-      "heat_kwh": 948.4458026760345,
-      "sec_kwh_per_t": 660.051708631909,
-      "practice_target_kwh_per_t": 600.0,
-      "comparison": "this heat's own SEC vs its grade practice target",
-      "provenance": "simulated"
-     },
+     "start": "2026-11-28T00:00:00+05:30",
+     "end": "2026-11-28T06:00:00+05:30",
+     "channel": "compressor",
+     "kwh": 146.32414176376366,
+     "detail": "Isolate air compressor outside production",
+     "heat_id": null,
+     "meta": {},
      "provenance": "simulated"
     }
    ],
    "status": "open",
    "assignee": null,
-   "kind": "opportunity"
+   "kind": "opportunity",
+   "to_confirm_rs": 0.0
   }
  ],
  "machine_health": [
@@ -1035,24 +981,24 @@
    "channel": "furnace",
    "label": "Induction furnace",
    "status": "ok",
-   "note": "Melt 1139/1200 kW; same-grade SEC trend +4.0%",
+   "note": "Melt 1140/1200 kW; same-grade SEC trend +0.1%",
    "metric": {
     "name": "achieved_melt_kw",
-    "value": 1138.5014702222766,
+    "value": 1139.522128102471,
     "reference": 1200.0,
     "unit": "kW",
-    "trend_pct": -5.124877481476952,
+    "trend_pct": -5.039822658127413,
     "grade_sec_kwh_per_t": {
      "FG260": {
-      "value": 594.7129125319173,
-      "reference": 596.8571303398983,
-      "trend_pct": -0.35925143539123905,
+      "value": 584.8369333150071,
+      "reference": 589.2324590374379,
+      "trend_pct": -0.7459748109619357,
       "provenance": "simulated"
      },
      "SG500-7": {
-      "value": 648.4434767771352,
-      "reference": 623.6877594675016,
-      "trend_pct": 3.9692485436574554,
+      "value": 614.6904316528511,
+      "reference": 614.3477877729631,
+      "trend_pct": 0.055773600346165075,
       "provenance": "simulated"
      }
     },
@@ -1064,13 +1010,13 @@
    "channel": "sand_plant",
    "label": "Sand plant & moulding",
    "status": "ok",
-   "note": "109.7 kW vs 109.8; 0 unusual weekly-profile min",
+   "note": "110.0 kW vs 109.8; 0 unusual weekly-profile min",
    "metric": {
     "name": "time_of_week_operating_kw",
-    "value": 109.69342392702794,
-    "reference": 109.80411621981625,
+    "value": 110.00869185287833,
+    "reference": 109.77664976603896,
     "unit": "kW",
-    "trend_pct": -0.10080887365526703,
+    "trend_pct": 0.2113765425834302,
     "provenance": "simulated"
    }
   },
@@ -1078,13 +1024,13 @@
    "channel": "fettling",
    "label": "Fettling & shot blast",
    "status": "ok",
-   "note": "59.9 kW vs 59.9; 0 unusual weekly-profile min",
+   "note": "60.0 kW vs 59.9; 0 unusual weekly-profile min",
    "metric": {
     "name": "time_of_week_operating_kw",
-    "value": 59.916670913863925,
-    "reference": 59.9154446111458,
+    "value": 59.95843331242641,
+    "reference": 59.860783267202436,
     "unit": "kW",
-    "trend_pct": 0.00204672222008373,
+    "trend_pct": 0.16312857917024637,
     "provenance": "simulated"
    }
   },
@@ -1095,10 +1041,10 @@
    "note": "Fan power +11% vs 4-week normal; check filter bags",
    "metric": {
     "name": "fan_operating_kw",
-    "value": 52.17797685838025,
-    "reference": 47.125777494540756,
+    "value": 52.18021974705647,
+    "reference": 47.11180947088545,
     "unit": "kW",
-    "trend_pct": 10.720670580819093,
+    "trend_pct": 10.758258562119627,
     "provenance": "simulated"
    }
   },
@@ -1106,16 +1052,16 @@
    "channel": "compressor",
    "label": "Air compressor",
    "status": "warning",
-   "note": "No-demand duty 45% vs 22%; 3.1 cycles/h; check leaks",
+   "note": "No-demand duty 45% vs 19%; 3.0 cycles/h; check leaks",
    "metric": {
     "name": "no_demand_loaded_duty",
-    "value": 45.2513966480447,
-    "reference": 21.990171990171987,
+    "value": 45.15235457063712,
+    "reference": 18.73373807458803,
     "unit": "%",
-    "trend_pct": 105.7800942542368,
-    "cycles_per_hour": 3.052391799544419,
-    "reference_cycles_per_hour": 3.087395881780897,
-    "duty_delta_pp": 23.26122465787271,
+    "trend_pct": 141.02159638863245,
+    "cycles_per_hour": 3.0068337129840548,
+    "reference_cycles_per_hour": 3.071348244408347,
+    "duty_delta_pp": 26.418616496049093,
     "provenance": "simulated"
    }
   },
@@ -1123,15 +1069,15 @@
    "channel": "cooling",
    "label": "Cooling tower & pumps",
    "status": "warning",
-   "note": "Pump 22.9 h; furnace 11.9 h; excess 5.7 h",
+   "note": "Pump 22.9 h; furnace 12.5 h; excess 6.0 h",
    "metric": {
     "name": "pump_runtime",
-    "value": 22.9,
-    "reference": 13.866666666666667,
+    "value": 22.916666666666668,
+    "reference": 14.516666666666667,
     "unit": "h",
-    "trend_pct": 65.14423076923075,
-    "furnace_hours": 11.866666666666667,
-    "excess_runtime_h": 5.683333333333334,
+    "trend_pct": 57.864523536165336,
+    "furnace_hours": 12.516666666666667,
+    "excess_runtime_h": 6.033333333333333,
     "provenance": "simulated"
    }
   },
@@ -1142,10 +1088,10 @@
    "note": "24.4 kW vs 24.1; 0 unusual weekly-profile min",
    "metric": {
     "name": "time_of_week_operating_kw",
-    "value": 24.40945893361451,
-    "reference": 24.061876832116354,
+    "value": 24.371741842728387,
+    "reference": 24.064325342825768,
     "unit": "kW",
-    "trend_pct": 1.4445344555759076,
+    "trend_pct": 1.2774781570773053,
     "provenance": "simulated"
    }
   },
@@ -1156,10 +1102,10 @@
    "note": "10.0 kW vs 10.0; 0 unusual weekly-profile min",
    "metric": {
     "name": "time_of_week_operating_kw",
-    "value": 9.991720246154252,
-    "reference": 10.008506874606654,
+    "value": 10.0195890388502,
+    "reference": 10.0046418118639,
     "unit": "kW",
-    "trend_pct": -0.16772360415711063,
+    "trend_pct": 0.14940291983840392,
     "provenance": "simulated"
    }
   },
@@ -1167,21 +1113,21 @@
    "channel": "incomer",
    "label": "Incomer / APFC",
    "status": "ok",
-   "note": "PF 0.979 vs 0.980; normalised kvar step 85",
+   "note": "PF 0.980 vs 0.980; normalised kvar step 98",
    "metric": {
     "name": "power_factor",
-    "value": 0.9791133224456485,
-    "reference": 0.9797894429200993,
+    "value": 0.9799749963597404,
+    "reference": 0.9796969217015854,
     "unit": "PF",
-    "trend_pct": -0.06900671152729743,
-    "kvar_step": 85.47693498598294,
+    "trend_pct": 0.02838374317559733,
+    "kvar_step": 97.80784313941835,
     "provenance": "simulated"
    }
   }
  ],
  "schedule": {
   "provenance": "modelled",
-  "plan_id": "e4c615d56e2a7988",
+  "plan_id": "56addcb0969e085d",
   "day": "2026-11-28",
   "day_label": "Sat 28 Nov",
   "is_today": true,
@@ -1202,7 +1148,7 @@
   "optimised": [
    "2026-11-28T06:00:00+05:30",
    "2026-11-28T07:15:00+05:30",
-   "2026-11-28T08:30:00+05:30",
+   "2026-11-28T08:35:00+05:30",
    "2026-11-28T09:50:00+05:30",
    "2026-11-28T11:05:00+05:30",
    "2026-11-28T12:20:00+05:30",
@@ -1218,65 +1164,497 @@
   "heats_moved_out_of_peak": 0,
   "heat_minutes": 75,
   "slot_minutes": 5,
-  "napkin": "No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.63 heat-equivalents of 922.5 kWh) x Rs 7.50 x 25% = Rs 1,088/day"
+  "napkin": "No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.64 heat-equivalents of 905.3 kWh) x Rs 7.50 x 25% = Rs 1,088/day"
  },
  "passport": {
   "provenance": "simulated",
-  "actual_t_co2_per_t": 2.1721104793450663,
-  "cbam_embedded_t_co2_per_t": 1.0167602916334129,
-  "indirect_t_co2_per_t": 0.9650250489329065,
+  "actual_t_co2_per_t": 2.1723828071191424,
+  "cbam_embedded_t_co2_per_t": 1.017305448581489,
+  "indirect_t_co2_per_t": 0.9647522197589065,
   "other_upstream_t_co2_per_t": 0.19032513877874702,
   "product": "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10",
   "status_label": "Simulated · unverified"
  },
+ "sec_comparison": {
+  "primary": {
+   "window": "reporting",
+   "value": 1384.6607496366773,
+   "baseline_value": 1468.7962270711832,
+   "improvement_pct": 0.05728192644004415,
+   "days": 12,
+   "baseline_days": 33,
+   "provenance": "simulated"
+  },
+  "last_7d": {
+   "window": "last_7_production_days",
+   "value": 1382.6537962954897,
+   "baseline_value": 1468.7962270711832,
+   "improvement_pct": 0.05864831975192619,
+   "days": 7,
+   "baseline_days": 33,
+   "provenance": "simulated"
+  },
+  "provenance": "simulated"
+ },
+ "uncounted_days": [
+  {
+   "date": "2026-11-26",
+   "day_label": "Thu 26 Nov",
+   "short_date": "26 Nov",
+   "phase": "reporting",
+   "code": "meter_coverage",
+   "check": "meter",
+   "reason": "37 unresolved incomer minutes after short-gap interpolation",
+   "unresolved_minutes": 37,
+   "missing_weight_count": 0,
+   "heats_detected": 11,
+   "heats_matched": 11,
+   "can_count_with_weights": false,
+   "missing_heats": [],
+   "prompt": "37 incomer minutes missing on 26 Nov; this day cannot be counted until a cumulative register reconciles it.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-25",
+   "day_label": "Wed 25 Nov",
+   "short_date": "25 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 12 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 12,
+   "heats_matched": 11,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-25",
+     "heat_id": "20261125-02",
+     "heat_no": 2,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-25T07:19:00+05:30",
+     "start_time": "07:19",
+     "end": "2026-11-25T08:18:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 2 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 25 Nov has no weight (20261125-02). Enter its real weight in the plant log for 25 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-24",
+   "day_label": "Tue 24 Nov",
+   "short_date": "24 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 10 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 10,
+   "heats_matched": 9,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-24",
+     "heat_id": "20261124-10",
+     "heat_no": 10,
+     "heat_no_source": "heat_log",
+     "start": "2026-11-24T17:26:00+05:30",
+     "start_time": "17:26",
+     "end": "2026-11-24T18:24:00+05:30",
+     "log_flag": "implausible_tonnage",
+     "prompt_example": "H 10 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 24 Nov has no weight (20261124-10). Enter its real weight in the plant log for 24 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-23",
+   "day_label": "Mon 23 Nov",
+   "short_date": "23 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 13 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 13,
+   "heats_matched": 12,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-23",
+     "heat_id": "20261123-04",
+     "heat_no": 4,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-23T09:37:00+05:30",
+     "start_time": "09:37",
+     "end": "2026-11-23T10:35:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 4 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 23 Nov has no weight (20261123-04). Enter its real weight in the plant log for 23 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-21",
+   "day_label": "Sat 21 Nov",
+   "short_date": "21 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 12 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 12,
+   "heats_matched": 11,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-21",
+     "heat_id": "20261121-05",
+     "heat_no": 5,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-21T11:08:00+05:30",
+     "start_time": "11:08",
+     "end": "2026-11-21T12:07:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 5 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 21 Nov has no weight (20261121-05). Enter its real weight in the plant log for 21 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-16",
+   "day_label": "Mon 16 Nov",
+   "short_date": "16 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "2 of 13 heats have no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 2,
+   "heats_detected": 13,
+   "heats_matched": 11,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-16",
+     "heat_id": "20261116-02",
+     "heat_no": 2,
+     "heat_no_source": "heat_log",
+     "start": "2026-11-16T07:19:00+05:30",
+     "start_time": "07:19",
+     "end": "2026-11-16T08:30:00+05:30",
+     "log_flag": "implausible_tonnage",
+     "prompt_example": "H 2 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    },
+    {
+     "date": "2026-11-16",
+     "heat_id": "20261116-12",
+     "heat_no": 12,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-16T19:50:00+05:30",
+     "start_time": "19:50",
+     "end": "2026-11-16T19:57:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 12 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "2 heats on 16 Nov have no weight (20261116-02, 20261116-12). Enter their real weights in the plant log for 16 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-10",
+   "day_label": "Tue 10 Nov",
+   "short_date": "10 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 12 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 12,
+   "heats_matched": 11,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-10",
+     "heat_id": "20261110-08",
+     "heat_no": 8,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-10T14:53:00+05:30",
+     "start_time": "14:53",
+     "end": "2026-11-10T15:54:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 8 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 10 Nov has no weight (20261110-08). Enter its real weight in the plant log for 10 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-09",
+   "day_label": "Mon 9 Nov",
+   "short_date": "9 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 14 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 14,
+   "heats_matched": 13,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-09",
+     "heat_id": "20261109-07",
+     "heat_no": 7,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-09T13:14:00+05:30",
+     "start_time": "13:14",
+     "end": "2026-11-09T13:58:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 7 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 9 Nov has no weight (20261109-07). Enter its real weight in the plant log for 9 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-07",
+   "day_label": "Sat 7 Nov",
+   "short_date": "7 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "3 of 12 heats have no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 3,
+   "heats_detected": 12,
+   "heats_matched": 9,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-07",
+     "heat_id": "20261107-01",
+     "heat_no": 1,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-07T06:00:00+05:30",
+     "start_time": "06:00",
+     "end": "2026-11-07T07:03:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 1 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    },
+    {
+     "date": "2026-11-07",
+     "heat_id": "20261107-07",
+     "heat_no": 7,
+     "heat_no_source": "heat_log",
+     "start": "2026-11-07T13:37:00+05:30",
+     "start_time": "13:37",
+     "end": "2026-11-07T14:39:00+05:30",
+     "log_flag": "implausible_tonnage",
+     "prompt_example": "H 7 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    },
+    {
+     "date": "2026-11-07",
+     "heat_id": "20261107-11",
+     "heat_no": 11,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-07T18:38:00+05:30",
+     "start_time": "18:38",
+     "end": "2026-11-07T19:34:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 11 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "3 heats on 7 Nov have no weight (20261107-01, 20261107-07, 20261107-11). Enter their real weights in the plant log for 7 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-04",
+   "day_label": "Wed 4 Nov",
+   "short_date": "4 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 11 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 11,
+   "heats_matched": 10,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-04",
+     "heat_id": "20261104-06",
+     "heat_no": 6,
+     "heat_no_source": "heat_log",
+     "start": "2026-11-04T12:20:00+05:30",
+     "start_time": "12:20",
+     "end": "2026-11-04T13:28:00+05:30",
+     "log_flag": "implausible_tonnage",
+     "prompt_example": "H 6 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 4 Nov has no weight (20261104-06). Enter its real weight in the plant log for 4 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-11-02",
+   "day_label": "Mon 2 Nov",
+   "short_date": "2 Nov",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 12 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 12,
+   "heats_matched": 11,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-11-02",
+     "heat_id": "20261102-03",
+     "heat_no": 3,
+     "heat_no_source": "detected_order",
+     "start": "2026-11-02T08:39:00+05:30",
+     "start_time": "08:39",
+     "end": "2026-11-02T09:38:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 3 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 2 Nov has no weight (20261102-03). Enter its real weight in the plant log for 2 Nov. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-31",
+   "day_label": "Sat 31 Oct",
+   "short_date": "31 Oct",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 12 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 12,
+   "heats_matched": 11,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-10-31",
+     "heat_id": "20261031-12",
+     "heat_no": 12,
+     "heat_no_source": "detected_order",
+     "start": "2026-10-31T19:54:00+05:30",
+     "start_time": "19:54",
+     "end": "2026-10-31T20:57:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 12 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 31 Oct has no weight (20261031-12). Enter its real weight in the plant log for 31 Oct. This demo does not save entries.",
+   "provenance": "simulated"
+  },
+  {
+   "date": "2026-10-30",
+   "day_label": "Fri 30 Oct",
+   "short_date": "30 Oct",
+   "phase": "reporting",
+   "code": "heat_log_gap",
+   "check": "heat-data",
+   "reason": "1 of 13 heats has no accepted weight",
+   "unresolved_minutes": 0,
+   "missing_weight_count": 1,
+   "heats_detected": 13,
+   "heats_matched": 12,
+   "can_count_with_weights": true,
+   "missing_heats": [
+    {
+     "date": "2026-10-30",
+     "heat_id": "20261030-05",
+     "heat_no": 5,
+     "heat_no_source": "detected_order",
+     "start": "2026-10-30T10:52:00+05:30",
+     "start_time": "10:52",
+     "end": "2026-10-30T11:52:00+05:30",
+     "log_flag": "missing_log",
+     "prompt_example": "H 5 <FG|SG> <real kg>",
+     "provenance": "simulated"
+    }
+   ],
+   "prompt": "1 heat on 30 Oct has no weight (20261030-05). Enter its real weight in the plant log for 30 Oct. This demo does not save entries.",
+   "provenance": "simulated"
+  }
+ ],
  "lead_heat": {
   "heat_id": "20261128-02",
   "heat_no": 2,
   "grade": "FG260",
-  "start": "2026-11-28T07:15:00+05:30",
-  "hold_start": "2026-11-28T08:12:00+05:30",
-  "hold_end": "2026-11-28T08:48:00+05:30",
+  "start": "2026-11-28T07:13:00+05:30",
+  "hold_start": "2026-11-28T08:07:00+05:30",
+  "hold_end": "2026-11-28T08:43:00+05:30",
   "hold_min": 36.0,
   "practice_hold_min": 7.0,
-  "kwh": 948.4458026760345,
-  "tonnes": 1.4369265169268037,
-  "sec_kwh_per_t": 660.051708631909,
+  "kwh": 924.0471388159376,
+  "tonnes": 1.4790646710666069,
+  "sec_kwh_per_t": 624.7510043962945,
   "target_sec_kwh_per_t": 600.0,
-  "excess_kwh": 79.79571877861045,
-  "excess_rs": 748.0848635494731,
+  "excess_kwh": 48.56254263615322,
+  "excess_rs": 455.27383721393636,
   "excess_windows": [
    {
-    "start": "2026-11-28T08:19:00+05:30",
-    "end": "2026-11-28T08:25:00+05:30",
-    "kwh": 19.800334725820747,
-    "provenance": "simulated"
-   },
-   {
-    "start": "2026-11-28T08:28:00+05:30",
-    "end": "2026-11-28T08:48:00+05:30",
-    "kwh": 59.995384052789696,
+    "start": "2026-11-28T08:14:00+05:30",
+    "end": "2026-11-28T08:43:00+05:30",
+    "kwh": 48.56254263615322,
     "provenance": "simulated"
    }
   ],
-  "cause_rs_per_month": 8030.804082332651,
+  "cause_rs_per_month": 2367.0459992124115,
   "action_id": "furnace_holding:furnace_holding:2026-11-28",
   "owner_role": "production",
-  "site_sec_kwh_per_t_good": 1396.0547226134663,
-  "baseline_site_sec_kwh_per_t_good": 1542.064855414143,
+  "site_sec_kwh_per_t_good": 1384.6607496366773,
+  "baseline_site_sec_kwh_per_t_good": 1468.7962270711832,
   "excess_basis": "Furnace kW in the holding-excess window (after the practice hold) x each minute's ToD energy rate",
   "cause_basis": "The grouped action card's price: the latest occurrence's trailing 28-day estimate",
-  "text": "Heat 20261128-02: hold 36 min vs 7 min practice; 948 kWh, 660 kWh/t vs FG260 practice target 600; Rs 748 of holding excess on this heat, about Rs 8,031/month for the cause if it recurs.",
+  "text": "Heat 20261128-02: hold 36 min vs 7 min practice; 924 kWh, 625 kWh/t vs FG260 practice target 600; Rs 455 of holding excess on this heat, about Rs 2,367/month for the cause if it recurs.",
   "scenario_note": "In this scenario the twin injected a mould delay; the supervisor checks the cause.",
   "provenance": "simulated"
  },
  "action_totals": {
-  "open_rs_per_month": 25827.65358815636,
-  "risk_rs_per_month": 69611.02185880486,
+  "open_rs_per_month": 23403.604802600843,
+  "risk_rs_per_month": 70916.99964697182,
   "done_rs_per_month": 0,
   "open_root_causes": 4,
   "opportunity_root_causes": 4,
   "risk_root_causes": 1,
   "information_items": 1,
+  "questions": 0,
+  "to_confirm_rs": 0,
   "open_cards": 6,
   "text": "4 opportunity root causes, 1 risk, 1 Rs 0 information item",
   "count_by_severity": {
@@ -1284,7 +1662,7 @@
    "warning": 2,
    "info": 3
   },
-  "basis": "One card per root cause; each card's Rs/month is the latest occurrence's trailing 28-day estimate, so the 24 h and 30 d views show the same price. The open total adds distinct opportunity root causes with a positive estimate; risks (e.g. a demand spike) and Rs 0 information items are counted separately and never added.",
+  "basis": "One card per root cause; each card's Rs/month is the latest occurrence's trailing 28-day estimate, so the 24 h and 30 d views show the same price. The open total adds distinct opportunity root causes with a positive estimate; risks (e.g. a demand spike) and Rs 0 information items are counted separately and never added. Heats in peak hours are a question to confirm: to_confirm_rs is that day's amount and is in no total.",
   "provenance": "simulated"
  }
 }

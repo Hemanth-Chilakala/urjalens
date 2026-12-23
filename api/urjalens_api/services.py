@@ -133,11 +133,13 @@ def actions(s, now, status="open,assigned", window="24h", session=DEFAULT_SESSIO
                     # R2-D12: opportunity root causes are counted apart from risks and Rs 0 information items.
                     open_root_causes=open_t["opportunity_root_causes"], opportunity_root_causes=open_t["opportunity_root_causes"],
                     risk_root_causes=open_t["risk_root_causes"], information_items=open_t["information_items"],
+                    questions=open_t["questions"], to_confirm_rs=open_t["to_confirm_rs"],
                     open_cards=open_t["root_causes"], text=open_t["text"],
                     count_by_severity={v: sum(c["severity"] == v for c in cards) for v in ("critical", "warning", "info")},
                     basis=("One card per root cause; each card's Rs/month is the latest occurrence's trailing 28-day estimate, "
                            "so the 24 h and 30 d views show the same price. The open total adds distinct opportunity root causes "
-                           "with a positive estimate; risks (e.g. a demand spike) and Rs 0 information items are counted separately and never added."),
+                           "with a positive estimate; risks (e.g. a demand spike) and Rs 0 information items are counted separately and never added. "
+                           "Heats in peak hours are a question to confirm: to_confirm_rs is that day's amount and is in no total."),
                     provenance="simulated"), window=window, provenance="simulated")
 
 
@@ -621,16 +623,16 @@ def _uncounted_days(s, now, complete, excluded):
                     f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} "
                     f"{'has' if miss_n == 1 else 'have'} no weight "
                     f"({', '.join(m['heat_id'] for m in missing[:3])}{'…' if miss_n > 3 else ''}). "
-                    f"Record the real weight for {'that heat' if miss_n == 1 else 'those heats'} on {short} "
-                    "in the plant log to count the day; the bot message has no date and public demo entries are previews only."
+                    f"Enter {'its real weight' if miss_n == 1 else 'their real weights'} in the plant log for {short}. "
+                    "This demo does not save entries."
                 )
             else:
                 prompt = (
                     f"{miss_n} heat{'s' if miss_n != 1 else ''} on {short} "
                     f"{'has' if miss_n == 1 else 'have'} no weight "
                     f"({', '.join(m['heat_id'] for m in missing[:3])}{'…' if miss_n > 3 else ''}). "
-                    f"Record the real grade and weight for {'that heat' if miss_n == 1 else 'those heats'} on {short} "
-                    "to count the day; the bot message format has no date."
+                    f"Enter {'its real grade and weight' if miss_n == 1 else 'their real grades and weights'} in the plant log for "
+                    f"{short}, and the day can be counted."
                 )
         elif unres > 0:
             prompt = (
@@ -1283,7 +1285,7 @@ def _annotations(today_findings, now, k=4):
         if not starts or f["root_cause"] in roots or any(f["title"] == p["label"] for p in picked):
             continue
         roots.add(f["root_cause"])
-        picked.append(dict(ts=min(starts).isoformat(), label=f["title"], kind=f.get("kind", "waste") if f.get("kind") == "risk" else "waste"))
+        picked.append(dict(ts=min(starts).isoformat(), label=f["title"], kind={"risk": "risk", "question": "info"}.get(f.get("kind"), "waste")))
         if len(picked) == k:
             break
     return sorted(picked, key=lambda a: a["ts"])
@@ -1466,11 +1468,11 @@ def _ladder(s, now):
         dict(key="round1_modelled", label="Legacy Round-1 reproduction (illustrative kVAh tariff)", value_rs_yr=r1["summary"]["bill_saved_rs"],
              low_rs_yr=r1["conservative"]["bill_saved_rs"], high_rs_yr=None,
              basis="Legacy Round-1 annual model, kept for reproducibility: kVAh billing, solar 09-17 x0.90, peak 18-22 x1.20, Rs 600/kVA on recorded MD, 0.72 t/MWh. Low = conservative scenario.", provenance="modelled"),
-        dict(key="tn_modelled", label="TN HT Tariff I, modelled", value_rs_yr=tn["summary"]["bill_saved_rs"],
+        dict(key="monte_carlo", label="Middle estimate (Monte Carlo P50, range P10-P90)", value_rs_yr=mc["bill_saved_rs"]["p50"], low_rs_yr=mc["bill_saved_rs"]["p10"],
+             high_rs_yr=mc["bill_saved_rs"]["p90"], basis=f"{mc.get('label', '')} on the TN annual model; P50 shown with P10 and P90. {s.cfg.uncertainty.peak_multiplier_note}", provenance="modelled"),
+        dict(key="tn_modelled", label="If every fix is kept up", value_rs_yr=tn["summary"]["bill_saved_rs"],
              low_rs_yr=tn["conservative"]["bill_saved_rs"], high_rs_yr=None,
              basis=f"Same annual model on {s.cfg.tariff.name}: kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario.", provenance="modelled"),
-        dict(key="monte_carlo", label="Monte Carlo P10-P90 (TN)", value_rs_yr=mc["bill_saved_rs"]["p50"], low_rs_yr=mc["bill_saved_rs"]["p10"],
-             high_rs_yr=mc["bill_saved_rs"]["p90"], basis=f"{mc.get('label', '')} on the TN annual model; P50 shown with P10 and P90. {s.cfg.uncertainty.peak_multiplier_note}", provenance="modelled"),
         dict(key="twin_estimated", label="Estimated on twin, annualised (30-day equivalent x 365/30)", value_rs_yr=twin_value,
              low_rs_yr=conservative, high_rs_yr=None, sensitivity_rs_yr=conservative,
              sensitivity_label=money["conservative_label"] if money else None,
@@ -1538,7 +1540,7 @@ def impact(s, now=None):
     def renamed(v):
         return dict(gwh_yr=v["gwh_saved"], t_co2_yr=v["t_co2_saved"], rs_crore_yr=v["rs_crore_saved"], kwh_saved_pct=v["kwh_saved_pct"],
                     bill_saved_pct=v["bill_saved_pct"], presentation=v.get("presentation"), provenance="modelled")
-    scenarios = [annual.scenario_row("tn_ht", f"{s.cfg.tariff.name} (primary)", s.tn, s.cfg),
+    scenarios = [annual.scenario_row("tn_ht", f"{s.cfg.tariff.name}, if every fix is kept up", s.tn, s.cfg),
                  annual.scenario_row("round1", "Legacy Round-1 reproduction (illustrative tariff)", s.round1, round1_config(s.cfg))]
     summary = s.tn["summary"]
     scenarios[0].update(payback_months_all_in=summary["payback_months_all_capex"],
@@ -1550,7 +1552,7 @@ def impact(s, now=None):
                 capex=s.tn.get("capex") or s.cfg.commercials.capex_table(),
                 paybacks=dict(all_in_months=summary["payback_months_all_capex"], savings_bundle_months=summary.get("payback_months_savings_bundle"),
                               conservative_all_in_months=s.tn["conservative"].get("payback_months_all_capex"),
-                              basis=summary.get("payback_basis"), headline="all_in_months", provenance="modelled"),
+                              basis=f"{summary.get('payback_basis')} These paybacks assume every fix is kept up; the middle estimate is monte_carlo.payback_months_all_capex.p50.", headline="all_in_months", provenance="modelled"),
                 payback_scenarios=annual.payback_scenarios(s.cfg, s.tn),
                 largest_measure=s.tn.get("largest_measure"),
                 furnace_physics=s.tn.get("furnace_physics"),

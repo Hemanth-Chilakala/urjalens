@@ -22,16 +22,17 @@ Built for the Schneider Electric *Yuva Yodha Energy Tech Hackathon 2026*, Challe
 
 ## Headline numbers
 
-The November reference results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated from the running API at the frozen demo clock 28 Nov 2026 20:05 IST (data revision `rc5ebbfe8bff09a4`, commit `5ef62a7`).
+These results come from [`docs/VALIDATION.md`](docs/VALIDATION.md), generated from the running API at the frozen demo clock 28 Nov 2026 20:05 IST (data revision `reec46b4ffb0e7f4`).
 
 | Result | Value | Provenance |
 |---|---|---|
-| Lead heat | Heat 20261128-02 held 36 min against a 7-min practice: 948 kWh, 660 kWh/t vs the FG260 target of 600; ₹748 of holding excess on that heat, about ₹8,031/month for the cause if it recurs | simulated |
-| Site energy per tonne of good castings | 1,542 → 1,396 kWh/t (−9.5%), last 7 production days vs baseline-phase production days | simulated |
-| Savings estimated on the twin | 34,913 kWh over 26 usable days, 9.1% of the production-adjusted baseline; 90% regression-only range 29,987–39,839 kWh | simulated |
-| Value of that electricity | ₹2,89,476 over the 26 usable days; 30-day equivalent ₹3,34,011; ₹40.6 lakh/yr annualised (conservative: excluded days earn nothing, −13%) | simulated |
+| Yearly bill saving, middle estimate | ₹29.8 lakh/yr (5.5% of the bill); 8 in 10 modelled cases fall between ₹27.8 lakh and ₹31.7 lakh. Payback 13.2 months on ₹32 lakh all-in | modelled |
+| The same if every fix is kept up | ₹33.7 lakh/yr (6.1% of the bill), 3,86,958 kWh, 261 t CO₂; payback 11.6 months all-in, 5.5 months on the Full kit + savings bundle (₹15 lakh). If only half of that arrives, 23.8 months all-in. TNERC HT Tariff I (T.O. 7 of 2026) | modelled |
+| Lead heat | Heat 20261128-02 held 36 min against a 7-min practice: 924 kWh, 625 kWh/t vs the FG260 target of 600; ₹455 of holding excess on that heat, about ₹2,367/month for the cause if it recurs | simulated |
+| Site energy per tonne of good castings | 1,469 → 1,385 kWh/t (−5.7%), 12 reporting production days vs 33 baseline production days, every heat weighed | simulated |
+| Savings estimated on the twin | 17,546 kWh over 16 usable days, 8.7% of the production-adjusted baseline; 90% regression-only range 17,007–18,086 kWh | simulated |
+| Value of that electricity | ₹1,44,361 over the 16 usable days; 30-day equivalent ₹2,70,676. 13 of 29 reporting days are left out: 12 have a heat without a weight and one has a meter gap | simulated |
 | Next-day heat plan | ₹1,088/day = 580 kWh moved out of the peak × ₹7.50 × 25%, against a feasible tariff-blind reference; no heat start moves out of the peak | modelled |
-| Annual model on TNERC HT Tariff I (T.O. 6 of 2025) | ₹44.7 lakh/yr (7.9% of the bill), 5,17,638 kWh, 349 t CO₂; payback 8.7 months all-in on ₹32 lakh, 4.1 months on the Full kit + savings bundle (₹15 lakh) | modelled |
 | Emissions worksheet, SG500-7 (CN 7307 19 10) | CBAM embedded 1.017 t CO₂e/t good against the EU default for India 3.859 (4.245 with the 2026 mark-up); total 2.172 | simulated |
 | Real meter data (UCI, Korea) | Daily savings fit missed the prototype fit criteria without production data: training CV(RMSE) 37.9%, holdout 27.95% vs 25% | measured |
 
@@ -61,7 +62,7 @@ DEMO_AT=2026-11-28T20:05:00+05:30 uvicorn urjalens_api.main:app --app-dir api --
 (cd web && npm ci && npm run dev)                       # http://localhost:5173
 ```
 
-`python scripts/test_report.py` runs the engine, API including bot, gateway and web suites. [The December test report](docs/test_report.json) records 1,572 passing tests. The [independent stress study](docs/STRESS_V2.md) met 27 of 28 performance targets.
+`python scripts/test_report.py` runs the engine, API including bot, gateway and web suites. [The December test report](docs/test_report.json) records 1,688 passing tests. The [independent stress study](docs/STRESS_V2.md) met 27 of 28 performance targets on its first run. After the peak-melting rule was changed, the same cases met 28 of 28; those cases had been seen by then, so the fair test of that rule is the [fresh second holdout](docs/PEAK_HOLDOUT.md).
 
 ## Where things are
 

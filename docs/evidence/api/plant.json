@@ -69,7 +69,7 @@
  ],
  "tariff": {
   "provenance": "assumption",
-  "name": "TNERC HT Tariff I (T.O. 6 of 2025)",
+  "name": "TNERC HT Tariff I (T.O. 7 of 2026)",
   "billing_unit": "kWh",
   "energy_rs_per_unit": 7.5,
   "energy_rs_per_kvah": 7.5,
@@ -96,10 +96,10 @@
   ],
   "pf_rule": "Whole deficit below 0.90 charged at its band's rate: PF from 0.85 1.0% per 0.01; PF from 0.75 1.5% per 0.01; lower PF 2.0% per 0.01. Applied to the energy (consumption) charge; confirm on the plant bill.",
   "green_energy_premium_share": 0.1,
-  "status": "In force: T.O. 6 of 2025 rates",
+  "status": "In force: T.O. 7 of 2026",
   "md_interval_min": 15,
-  "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled).",
-  "note": "FY2026-27: para 3.1.2 provides an inflation-linked revision from 1 Jul 2026; GoTN announced no increase in 2026 (The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.",
+  "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled).",
+  "note": "FY2026-27: T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains Rs 7.50/kWh, Rs 608/kVA-month, the 06-10/18-22 peak and 22-05 night bands, and the 90% billable-demand floor (following GoTN's no-increase announcement, The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.",
   "bands": [
    {
     "band": "night",

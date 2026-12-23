@@ -4,6 +4,13 @@ The [stress test](STRESS_V2.md) counts 13 of 18 injected peak-melting cases as f
 
 All plants here are simulated. Nothing below measures a real foundry.
 
+## In plain words
+
+- **First run: failed.** The detector claimed savings on 40 of 63 days when the foundry had no choice, and its amounts were off by 29% at the median. It had assumed when moulds were ready. No meter shows that.
+- **What we changed.** It no longer claims a saving. It asks: "Heat 5 ran in peak hours. If the moulds were ready earlier, running it at 16:10 would have cost ₹2,050 less. Were they?" The amount is in no total.
+- **Second run, new days: passed.** It asked on 208 of 210 days when a cheaper time was possible, and on none of the 88 days without peak melting. The amount was within 0.2% at the median. On 42 of those 208 days it was off by more than 20%. All 42 were busy days with 7 or more heats, where the real moulds allowed only part of the move.
+- **What it still cannot do.** On 60 of the 268 days with a question, the honest answer was "no". A meter alone cannot tell those days apart. Only the supervisor, or a logged mould-ready time, can.
+
 ## Protocol (written 23 Dec 2026, before the script existed and before any run)
 
 ### Question
@@ -82,15 +89,9 @@ The harness is first checked on another seed (7) with a few days per group, to c
 
 Two what-ifs are reported beside the main result and do not affect the verdict: the avoidable cost if the moulding line could simply wait when the floor is full, and if the crew could melt through lunch.
 
-## Re-run
+## First run: results
 
-```
-python scripts/peak_holdout.py --workers 4
-```
-
-It rewrites `docs/peak_holdout.json` and the results below.
-
-## Results
+This run failed and is kept as it was. The script no longer writes to it or to `docs/peak_holdout.json`. To repeat it, use the code of commit `2991495`.
 
 <!-- PEAK_HOLDOUT_RESULTS:BEGIN -->
 Run 2026-12-23T07:04:14+05:30 · seed 40961723 · 360 simulated days · 51 s. All days are in `docs/peak_holdout.json`.
@@ -142,3 +143,83 @@ Run 2026-12-23T07:04:14+05:30 · seed 40961723 · 360 simulated days · 51 s. Al
 - False alarms where the detector's assumed moulds, solved exactly, also give ₹500 or more: 38 of 40.
 - Hits by heats per day: 3 heats 45 of 45, 4 heats 40 of 47, 5 heats 44 of 58, 7 heats 16 of 16, 8 heats 4 of 4, 9 heats 9 of 9, 10 heats 12 of 12, 11 heats 16 of 16.
 <!-- PEAK_HOLDOUT_RESULTS:END -->
+
+## Second protocol (written 23 Dec 2026, before its script existed and before its run)
+
+### What changed, and why
+
+The first run failed because the detector assumed a mould supply that no meter shows. Its limit of 5 mould sets on the floor forced early heats into the morning peak, which hid real savings. Two changes were made:
+
+1. The invented floor limit is gone from the detector's plan.
+2. The finding is now a **question**: "Heat 5 ran in peak hours. If the moulds were ready earlier, running it at 16:10 would have cost ₹2,050 less. Were they?" For a morning heat it asks whether the pour could wait. The finding carries ₹0 a month. The amount is shown as "to confirm" and is in no total, no saving and no annual figure.
+
+**A meter cannot tell avoidable peak melting from unavoidable.** It shows when a heat ran, not when its moulds were ready. The plant's heat log does not record mould readiness either. So this run does not score silence on unavoidable days. It counts how often the honest answer to the question would be "no".
+
+### What is measured
+
+The generator, the answer key, the truth classes, the ₹500 cutoff and the case mix (360 days) are the same as in the first protocol. The seed is new: **73120586**. It appears nowhere else in the repository, and the base histories are drawn from it too.
+
+- **Asks when it should:** on days where a feasible other start avoids at least ₹500, does the detector ask? Evening days (an earlier start helps) and morning days (a later start helps) are also shown apart.
+- **Quiet when it should be:** on days with no furnace power in a peak band, does it ask anything?
+- **Right amount:** on avoidable days, (amount in the question − avoidable ₹) / avoidable ₹.
+- **How often the answer is "no":** of all days with a question, the share where the answer key finds less than ₹500 avoidable. This share depends on the mix of days built here. It says nothing about how often a real foundry would answer "no".
+- **The question taken word for word (secondary):** were the mould sets of the named heats ready for the exact times the question gives, and was there floor space until then? A day can fail this and still be avoidable at other times.
+
+### Pass bar
+
+- **Q1** Asks on at least 90% of avoidable days.
+- **Q2** Asks on none of the no-peak days.
+- **Q3** Median absolute error of the amount on avoidable days at most 20%.
+- **Q4** On every day, the question adds ₹0 to the opportunity total and to the monthly potential.
+- **Q5** No crash, and the answer key accepts every observed day.
+
+The "no" share has no pass bar, because no detector that sees only the meter could lower it without also missing avoidable days.
+
+### One run
+
+The changes were checked on seed 7 before this was written: 210 of 210 avoidable days asked, 60 of 60 unavoidable days asked, 0 of 90 no-peak days asked. The new seed is run once and reported whatever it shows.
+
+```
+python scripts/peak_holdout.py --workers 4
+```
+
+It writes `docs/peak_holdout_2.json` and the results below.
+
+## Second run: results
+
+<!-- PEAK_HOLDOUT_2_RESULTS:BEGIN -->
+Run 2026-12-23T10:24:49+05:30 · seed 73120586 · 360 simulated days · 8 s. All days are in `docs/peak_holdout_2.json`.
+
+**Verdict: pass.**
+
+| Pass bar | Result | |
+|---|---|---|
+| Q1. Asks on at least 90% of avoidable days | 208 of 210 (99.0%, 95% interval 97% to 100%) | pass |
+| Q2. Asks on none of the no-peak days | 0 of 88 (0.0%, 95% interval 0% to 4%) | pass |
+| Q3. Median absolute error of the amount at most 20% | 0.2% (95% interval 0.1% to 0.2%); nine in ten within 102% | pass |
+| Q4. The question adds ₹0 to every total | ₹0 over 360 days | pass |
+| Q5. No crash, and every observed day accepted by the answer key | 0 errors in 360 days | pass |
+
+### How often the answer would be "no"
+
+- The honest answer was "no" on 60 of 268 (22.4%, 95% interval 18% to 28%) of the days with a question.
+- On days when the peak melting could not be avoided, it still asked on 60 of 62 (96.8%, 95% interval 89% to 99%).
+- Amounts in those "no" questions: ₹1,51,762. None of it was counted as a saving.
+- Taken word for word (these heats, at exactly these times), the answer was "yes" on 189 of 268 (70.5%, 95% interval 65% to 76%).
+
+### By how the day was built
+
+| Built as | Days | Truly avoidable | Unavoidable | No peak | Asked | Answer "no" | Avoidable, not asked |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Built avoidable, evening | 90 | 90 | 0 | 0 | 90 | 0 | 0 |
+| Built avoidable, morning | 60 | 60 | 0 | 0 | 60 | 0 | 0 |
+| Built unavoidable, late moulds | 40 | 0 | 40 | 0 | 40 | 40 | 0 |
+| Built unavoidable, floor full | 40 | 22 | 18 | 0 | 40 | 18 | 0 |
+| Built with no room | 40 | 38 | 2 | 0 | 38 | 2 | 2 |
+| Built with no peak melting | 90 | 0 | 2 | 88 | 0 | 0 | 0 |
+
+### Amounts
+
+- On avoidable days: ₹7,43,493 asked about, ₹6,70,967 truly avoidable.
+- An earlier start helps (evening days): asked on 90 of 90 (100.0%, 95% interval 96% to 100%). A later start helps (morning days): 60 of 60 (100.0%, 95% interval 94% to 100%).
+<!-- PEAK_HOLDOUT_2_RESULTS:END -->

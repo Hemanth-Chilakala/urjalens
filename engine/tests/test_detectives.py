@@ -38,8 +38,14 @@ def test_all_eight_rules_and_stable_findings(twin, detected, findings):
         assert f.provenance == "simulated" and f.key.startswith("finding.")
         assert f.owner_role in ("maintenance", "production", "electrical", "management")
         # TN kWh billing: a PF dip above 0.90 has no bill value (info, Rs 0).
-        assert (f.rs_per_month >= 0 if f.detective == "power_factor" else f.rs_per_month > 0) and 0 < f.confidence <= 1
-        assert f.kind == ("risk" if f.detective == "max_demand" else "opportunity")
+        # Heats in peak hours are a question: Rs 0 a month, the amount only in to_confirm_rs.
+        if f.detective == "peak_melting":
+            assert f.kind == "question" and f.rs_per_month == f.kwh_per_month == 0 and f.to_confirm_rs >= 500
+        else:
+            assert f.to_confirm_rs == 0
+            assert (f.rs_per_month >= 0 if f.detective == "power_factor" else f.rs_per_month > 0)
+            assert f.kind == ("risk" if f.detective == "max_demand" else "opportunity")
+        assert 0 < f.confidence <= 1
         assert f.params and f.evidence
         assert len(f.title) <= 60 and len(f.body) <= 140
         assert f.id == f"{f.detective}:{f.root_cause}:{pd.Timestamp(f.evidence[0].start).date()}"
@@ -60,6 +66,8 @@ def test_finding_bodies_name_the_cost_period(findings):
             # TN kWh billing: PF is priced on the month's PF (para 3.1.1.6), not per day.
             assert f"{rupees(finding.rs_per_month)}/month at month PF" in finding.body
             assert finding.params["pricing"] == "monthly"
+        elif finding.kind == "question":
+            assert f"would have cost {rupees(finding.to_confirm_rs)} less" in finding.body and "today" not in finding.body
         else:
             assert f"{rupees(finding.params['rs_per_occurrence'])} today" in finding.body
     pf = next(f for f in findings if f.detective == "power_factor")
@@ -254,8 +262,9 @@ def test_peak_price_has_feasible_capacity_and_suppresses_optimum(twin):
     r["incomer_kvar"] = r.incomer_kw*np.tan(np.arccos(.985))
     plan = _peak_plan(twin.cfg, day, h, r)
     assert plan and plan["peak_required"] and plan["avoidable_rs"] >= 500
-    assert "still occupies peak" in plan["basis"]
-    assert plan["heats_to_move"] > 0
+    assert "still occupies peak" in plan["basis"] and "A question, not a saving" in plan["basis"]
+    assert plan["heats_to_move"] == len(plan["moved_heats"]) > 0
+    assert all(m["peak_min_avoided"] > 0 for m in plan["moved_heats"])
     assert plan["avoidable_rs"] == pytest.approx(plan["actual_furnace_cost_rs"]-plan["optimal_furnace_cost_rs"])
     r["furnace"] = 0.
     h["start"] = pd.DatetimeIndex(plan["optimal_starts"])
@@ -266,6 +275,30 @@ def test_peak_price_has_feasible_capacity_and_suppresses_optimum(twin):
     r["incomer_kw"] = r.furnace+100
     r["incomer_kvar"] = r.incomer_kw*np.tan(np.arccos(.985))
     assert not any(f.detective == "peak_melting" for f in run_detectives(r, h, twin.cfg, day, day+pd.Timedelta(days=1)))
+
+
+def test_peak_melting_asks_and_claims_nothing(findings):
+    from urjalens.detectives import peak_question
+    asked = [f for f in findings if f.detective == "peak_melting"]
+    assert asked
+    for f in asked:
+        assert f.title.endswith("ran in peak hours") and f.body.endswith("?") and "would have cost \u20b9" in f.body
+        assert f.params["rs_per_occurrence"] == f.params["rs_per_day"] == f.params["rs_per_month"] == 0
+        assert f.params["to_confirm_rs"] == f.to_confirm_rs == pytest.approx(f.params["avoidable_rs"])
+        assert f.severity == "info"
+    cards = group_findings([dict(f.to_dict(), status="open") for f in asked])
+    totals = group_totals(cards)
+    assert totals["opportunity_rs_per_month"] == totals["risk_rs_per_month"] == 0
+    assert totals["questions"] == 1 and totals["to_confirm_rs"] > 0 and "1 question to confirm" in totals["text"]
+
+    def ask(*moves):
+        heats = [{"heat_no": n, "could_run_at": t, "earlier": e} for n, t, e in moves]
+        return peak_question({"moved_heats": heats, "avoidable_rs": 2050.4, "move_to": ""})[1]
+    assert ask((5, "16:10", True)) == ("Heat 5 ran in peak hours. If the moulds were ready earlier, running it at 16:10 "
+                                       "would have cost \u20b92,050 less. Were they?")
+    assert ask((1, "10:00", False), (2, "11:10", False)) == (
+        "Heats 1 and 2 ran in peak hours. If the pour could wait, running them from 10:00 to 11:10 would have cost \u20b92,050 less. Could it?")
+    assert ask((1, "10:00", False), (2, "11:10", False), (11, "15:00", True), (12, "16:10", True)).startswith("4 heats ran in peak hours.")
 
 
 def test_condition_health_ignores_tariff_and_supplies_grade_sec(twin, detected):
@@ -371,7 +404,8 @@ def test_grouping_and_totals_do_not_double_count(findings):
     totals = group_totals(cards)
     assert totals["opportunity_rs_per_month"] == pytest.approx(
         sum(c["rs_per_month"] for c in cards if c["kind"] == "opportunity"))
-    assert totals["opportunity_root_causes"] + totals["risk_root_causes"] + totals["information_items"] == totals["root_causes"]
+    assert totals["opportunity_root_causes"] + totals["risk_root_causes"] + totals["information_items"] + totals["questions"] == totals["root_causes"]
+    assert totals["to_confirm_rs"] == pytest.approx(sum(c["to_confirm_rs"] for c in cards if c["kind"] == "question"))
     assert totals["text"].startswith(f"{totals['opportunity_root_causes']} opportunity root cause")
     assert totals["risk_rs_per_month"] == pytest.approx(sum(c["rs_per_month"] for c in cards if c["kind"] == "risk"))
     assert totals["opportunity_rs_per_month"] < sum(d["rs_per_month"] for d in dicts if d["kind"] == "opportunity")

@@ -21,9 +21,9 @@
    "kvah_penalty_rs_yr": 1784642.197961735,
    "kvah_penalty_basis": "What kVAh billing would add versus PF 0.99 at the configured rates (illustrative).",
    "pf_penalty_rs_yr": 1029873.3729806673,
-   "pf_penalty_basis": "TNERC HT Tariff I (T.O. 6 of 2025) PF rule on each month's PF; observed months, annualised.",
+   "pf_penalty_basis": "TNERC HT Tariff I (T.O. 7 of 2026) PF rule on each month's PF; observed months, annualised.",
    "pf_penalty_share_at_billing_pf": 0.13615320070873538,
-   "pf_penalty_rule_text": "PF 0.809: 9.1 points below 0.90 x 1.5% = 13.62% of consumption charges (T.O. 6 of 2025 para 3.1.1.6 tiers)",
+   "pf_penalty_rule_text": "PF 0.809: 9.1 points below 0.90 x 1.5% = 13.62% of consumption charges (T.O. 7 of 2026 para 3.1.1.6 tiers)",
    "reference_pf": 0.99,
    "provenance": "measured"
   },
@@ -308,10 +308,10 @@
   "assumptions": [
    "Measured Korean steel-plant data; Indian ToD/kVAh/demand costs are illustrative tariff counterfactuals, not actual bills.",
    "No production variable was available in the dataset; the daily M&V fit's CV(RMSE) is the training (in-sample) value.",
-   "PF counterfactual: PF 0.809: 9.1 points below 0.90 x 1.5% = 13.62% of consumption charges (T.O. 6 of 2025 para 3.1.1.6 tiers).",
+   "PF counterfactual: PF 0.809: 9.1 points below 0.90 x 1.5% = 13.62% of consumption charges (T.O. 7 of 2026 para 3.1.1.6 tiers).",
    "Net reactive block energy = lag minus lead. Apparent energy = hypot(kWh, net kvarh); sub-block timing is unavailable.",
    "Energy-weighted billing PF is total kWh / total kVAh; arithmetic kWh-weighted interval PF is reported separately.",
-   "Shifting moves peak-band energy to the normal-band rate of TNERC HT Tariff I (T.O. 6 of 2025) and assumes feasible rescheduling; no demand or production effect claimed.",
+   "Shifting moves peak-band energy to the normal-band rate of TNERC HT Tariff I (T.O. 7 of 2026) and assumes feasible rescheduling; no demand or production effect claimed.",
    "Demand charge uses observed monthly maximum kVA; no DISCOM contract minimum, ratchet or taxes are modelled.",
    "Night [00,05), weekends and configured off-shift hours are heuristic non-production periods; always-on above global p10 is not verified avoidable waste.",
    "Partial-sample energy/costs annualised by 8760/observed block-hours. Monthly demand charges are for observed months, not annualised.",
@@ -1406,13 +1406,13 @@
  },
  "heat_detection": {
   "provenance": "simulated",
-  "precision": 0.9935327405012127,
-  "recall": 0.9983753046303818,
-  "f1": 0.9959481361426257,
-  "n_true": 1231,
-  "n_detected": 1237,
-  "median_abs_kwh_err_pct": 0.0005773072059292504,
-  "p95_abs_kwh_err_pct": 0.0036122091842973685,
+  "precision": 0.9966996699669967,
+  "recall": 0.9975227085053675,
+  "f1": 0.9971110193974412,
+  "n_true": 1211,
+  "n_detected": 1212,
+  "median_abs_kwh_err_pct": 0.0006017012551625579,
+  "p95_abs_kwh_err_pct": 0.002329196914645968,
   "median_abs_start_err_min": 0.0,
   "median_abs_hold_err_min": 0.0,
   "p95_abs_start_err_min": 0.0,
@@ -1452,8 +1452,8 @@
     "provenance": "simulated"
    },
    "compressor_slippage": {
-    "total": 3,
-    "detected": 3,
+    "total": 4,
+    "detected": 4,
     "rate": 1.0,
     "provenance": "simulated"
    },
@@ -1478,8 +1478,8 @@
   },
   "overall": 1.0,
   "overall_counts": {
-   "total": 15,
-   "detected": 15,
+   "total": 16,
+   "detected": 16,
    "rate": 1.0,
    "provenance": "simulated"
   }
@@ -1488,7 +1488,7 @@
   "provenance": "modelled",
   "milp_equals_dp": true,
   "cases_checked": 2,
-  "production_solve_ms": 694.4542220000045,
+  "production_solve_ms": 693.5836109996671,
   "production_status": "optimal",
   "reference_feasible": true,
   "heat_cycle_minutes": 75,
@@ -1496,41 +1496,53 @@
  },
  "round1_reproduced": true,
  "tests": {
-  "passed": 1371,
-  "total": 1371,
+  "passed": 1688,
+  "total": 1688,
   "failed": 0,
-  "run_at": "2026-11-29 11:31 UTC",
-  "python": "3.14.5",
-  "base_commit": "0106147",
+  "run_at": "2026-12-23 05:24 UTC",
+  "python": "3.12.3",
+  "base_commit": "5f69a02",
   "branch": "prototype-round",
   "dirty": true,
   "label": "Recorded internal test run",
   "suites": {
    "engine": {
-    "total": 242,
-    "passed": 242,
+    "total": 294,
+    "passed": 294,
     "failed": 0,
     "skipped": 0,
-    "seconds": 77.9,
-    "command": "pytest  (cwd engine/)",
+    "seconds": 98.4,
+    "files": 17,
+    "command": "pytest  (cwd engine/, one process per file)",
     "provenance": "simulated"
    },
    "api": {
-    "total": 85,
-    "passed": 85,
+    "total": 1245,
+    "passed": 1245,
     "failed": 0,
     "skipped": 0,
-    "seconds": 141.9,
-    "command": "pytest --ignore=tests/bot  (cwd api/)",
+    "seconds": 290.1,
+    "files": 11,
+    "command": "pytest  (cwd api/, one process per file)",
     "provenance": "simulated"
    },
-   "bot": {
-    "total": 1044,
-    "passed": 1044,
+   "gateway": {
+    "total": 22,
+    "passed": 22,
     "failed": 0,
     "skipped": 0,
-    "seconds": 1.9,
-    "command": "pytest tests/bot  (cwd api/)",
+    "seconds": 25.8,
+    "files": 6,
+    "command": "pytest gateway/tests  (cwd ./, one process per file)",
+    "provenance": "simulated"
+   },
+   "web": {
+    "total": 127,
+    "passed": 127,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 2.4,
+    "command": "node --test tests/*.ts src/*/*.test.mjs src/lab/lab.test.ts (cwd web/)",
     "provenance": "simulated"
    }
   },
@@ -1700,7 +1712,7 @@
   {
    "group": "Practices",
    "name": "furnace_sec_kwh_per_t",
-   "value": 650,
+   "value": 614.3,
    "unit": "t",
    "provenance": "assumption",
    "source": "Annual-model assumption"
@@ -1764,7 +1776,7 @@
   {
    "group": "Practices",
    "name": "furnace_sec_kwh_per_t",
-   "value": 615,
+   "value": 603.5,
    "unit": "t",
    "provenance": "assumption",
    "source": "Annual-model assumption"
@@ -1828,7 +1840,7 @@
   {
    "group": "Practices",
    "name": "furnace_sec_kwh_per_t",
-   "value": 635,
+   "value": 608.9,
    "unit": "t",
    "provenance": "assumption",
    "source": "Annual-model assumption"
@@ -1963,10 +1975,10 @@
   {
    "group": "Tariff",
    "name": "name",
-   "value": "TNERC HT Tariff I (T.O. 6 of 2025)",
+   "value": "TNERC HT Tariff I (T.O. 7 of 2026)",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -1974,7 +1986,7 @@
    "value": "kWh",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -1982,7 +1994,7 @@
    "value": 7.5,
    "unit": "₹/unit",
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2027,7 +2039,7 @@
    ],
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2035,7 +2047,7 @@
    "value": 608.0,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2043,7 +2055,7 @@
    "value": 0.9,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2051,7 +2063,7 @@
    "value": 0.9,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2059,7 +2071,7 @@
    "value": 0.01,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2080,7 +2092,7 @@
    ],
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2088,7 +2100,7 @@
    "value": 15,
    "unit": "min",
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
@@ -2096,31 +2108,31 @@
    "value": 0.1,
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
    "name": "status",
-   "value": "In force: T.O. 6 of 2025 rates",
+   "value": "In force: T.O. 7 of 2026",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
    "name": "source",
-   "value": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled).",
+   "value": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled).",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "Tariff",
    "name": "note",
-   "value": "FY2026-27: para 3.1.2 provides an inflation-linked revision from 1 Jul 2026; GoTN announced no increase in 2026 (The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.",
+   "value": "FY2026-27: T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains Rs 7.50/kWh, Rs 608/kVA-month, the 06-10/18-22 peak and 22-05 night bands, and the 90% billable-demand floor (following GoTN's no-increase announcement, The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. PF compensation (para 3.1.1.6): 0.85 <= PF < 0.90 -> 1% of consumption charges per 0.01 below 0.90; 0.75 <= PF < 0.85 -> 1.5% per 0.01 from 0.90; PF < 0.75 -> 2% per 0.01 from 0.90 (PF 0.80 -> 15%). No PF incentive is modelled. Electricity tax is excluded.",
    "unit": null,
    "provenance": "assumption",
-   "source": "TNERC T.O. No. 6 of 2025 (30 Jun 2025), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf. HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.14, not modelled)."
+   "source": "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026), TNPDCL copy https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf (same rates as T.O. 6 of 2025, https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf). HT Tariff I (para 3.1.2): energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, 90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para 3.1.1.13, was 3.1.1.14; not modelled)."
   },
   {
    "group": "SchedulerParams",
@@ -2962,9 +2974,9 @@
    "group": "Uncertainty",
    "name": "furnace_sec_after",
    "value": [
-    630,
-    615,
-    605
+    608.1,
+    603.5,
+    600.8
    ],
    "unit": null,
    "provenance": "assumption",
@@ -3209,8 +3221,8 @@
    "group": "TwinConfig",
    "name": "hold_kw_range",
    "value": [
-    120.0,
-    220.0
+    70.0,
+    130.0
    ],
    "unit": null,
    "provenance": "assumption",
@@ -3344,7 +3356,7 @@
   {
    "group": "twin",
    "name": "THERMAL_LOSS_AFTER_KWH_PER_T",
-   "value": 8.0,
+   "value": 3.4,
    "unit": "t",
    "provenance": "assumption",
    "source": "UrjaLens assumption"
@@ -3352,7 +3364,7 @@
   {
    "group": "twin",
    "name": "THERMAL_LOSS_BASE_KWH_PER_T",
-   "value": 22.0,
+   "value": 5.4,
    "unit": "t",
    "provenance": "assumption",
    "source": "UrjaLens assumption"
@@ -3710,6 +3722,22 @@
   },
   {
    "group": "detectives",
+   "name": "PEAK_QUESTION_MIN_RS",
+   "value": 500.0,
+   "unit": "₹",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
+   "name": "MIN_PEAK_CUT_MIN",
+   "value": 15,
+   "unit": "min",
+   "provenance": "assumption",
+   "source": "UrjaLens assumption"
+  },
+  {
+   "group": "detectives",
    "name": "PROFILE_BIN_MIN",
    "value": 30,
    "unit": "min",
@@ -3804,49 +3832,71 @@
   "phases": {
    "baseline": {
     "days": 60,
-    "production_days": 51,
-    "heats": 608,
-    "heats_per_day": 11.92156862745098,
-    "liquid_t_per_day": 17.282454811648567,
-    "good_t_per_day": 11.233595627571567,
-    "starts_before_shift": 50,
-    "ends_after_shift": 33,
-    "mean_hold_min": 16.310855263157894,
-    "heats_over_nominal_cycle": 308,
+    "calendar_days": 60,
+    "eligible_days": 42,
+    "idle_days": 9,
+    "excluded_days": 18,
+    "production_days": 33,
+    "eligible_production_days": 33,
+    "heats": 389,
+    "total_liquid_t": 564.244007641239,
+    "total_good_t": 366.75860496680536,
+    "heats_per_day": 11.787878787878787,
+    "liquid_t_per_day": 17.09830326185573,
+    "good_t_per_day": 11.113897120206223,
+    "starts_before_shift": 30,
+    "ends_after_shift": 18,
+    "mean_hold_min": 16.19280205655527,
+    "heats_over_nominal_cycle": 188,
     "provenance": "simulated"
    },
    "adoption": {
     "days": 30,
-    "production_days": 26,
-    "heats": 311,
-    "heats_per_day": 11.961538461538462,
-    "liquid_t_per_day": 17.35549001158514,
-    "good_t_per_day": 11.281068507530343,
-    "starts_before_shift": 12,
+    "calendar_days": 30,
+    "eligible_days": 22,
+    "idle_days": 4,
+    "excluded_days": 8,
+    "production_days": 18,
+    "eligible_production_days": 18,
+    "heats": 207,
+    "total_liquid_t": 301.06032274645554,
+    "total_good_t": 195.6892097851961,
+    "heats_per_day": 11.5,
+    "liquid_t_per_day": 16.725573485914197,
+    "good_t_per_day": 10.87162276584423,
+    "starts_before_shift": 9,
     "ends_after_shift": 0,
-    "mean_hold_min": 12.138263665594856,
-    "heats_over_nominal_cycle": 107,
+    "mean_hold_min": 12.632850241545894,
+    "heats_over_nominal_cycle": 68,
     "provenance": "simulated"
    },
    "reporting": {
-    "days": 30,
-    "production_days": 26,
-    "heats": 313,
-    "heats_per_day": 12.038461538461538,
-    "liquid_t_per_day": 17.429047710986158,
-    "good_t_per_day": 11.328881012141002,
+    "days": 29,
+    "calendar_days": 29,
+    "eligible_days": 16,
+    "idle_days": 4,
+    "excluded_days": 13,
+    "production_days": 12,
+    "eligible_production_days": 12,
+    "heats": 141,
+    "total_liquid_t": 204.35010236929614,
+    "total_good_t": 132.82756654004248,
+    "heats_per_day": 11.75,
+    "liquid_t_per_day": 17.029175197441344,
+    "good_t_per_day": 11.068963878336874,
     "starts_before_shift": 0,
     "ends_after_shift": 0,
-    "mean_hold_min": 7.840255591054313,
-    "heats_over_nominal_cycle": 29,
+    "mean_hold_min": 7.7304964539007095,
+    "heats_over_nominal_cycle": 8,
     "provenance": "simulated"
    }
   },
-  "nominal_cycle_min": 75,
+  "nominal_cycle_min": 75.0,
   "casting_yield": 0.65,
   "yield_label": "good tonnes at an assumed 65% casting yield (not measured)",
   "shift": "06:00-22:00",
   "over_cycle_rule": "power-on minutes + mean tap 6 min > nominal cycle 75 min",
+  "basis": "Completed, eligible M&V dates only (same day set as the regression); rates divide by eligible production days, with calendar and idle days shown separately.",
   "wording": "Production-adjusted on the twin, with the same assumed yield.",
   "provenance": "simulated"
  },
@@ -3854,47 +3904,355 @@
   "heat_id": "20261128-02",
   "heat_no": 2,
   "grade": "FG260",
-  "start": "2026-11-28T07:15:00+05:30",
-  "hold_start": "2026-11-28T08:12:00+05:30",
-  "hold_end": "2026-11-28T08:48:00+05:30",
+  "start": "2026-11-28T07:13:00+05:30",
+  "hold_start": "2026-11-28T08:07:00+05:30",
+  "hold_end": "2026-11-28T08:43:00+05:30",
   "hold_min": 36.0,
   "practice_hold_min": 7.0,
-  "kwh": 948.4458026760345,
-  "tonnes": 1.4369265169268037,
-  "sec_kwh_per_t": 660.051708631909,
+  "kwh": 924.0471388159376,
+  "tonnes": 1.4790646710666069,
+  "sec_kwh_per_t": 624.7510043962945,
   "target_sec_kwh_per_t": 600.0,
-  "excess_kwh": 79.79571877861045,
-  "excess_rs": 748.0848635494731,
+  "excess_kwh": 48.56254263615322,
+  "excess_rs": 455.27383721393636,
   "excess_windows": [
    {
-    "start": "2026-11-28T08:19:00+05:30",
-    "end": "2026-11-28T08:25:00+05:30",
-    "kwh": 19.800334725820747,
-    "provenance": "simulated"
-   },
-   {
-    "start": "2026-11-28T08:28:00+05:30",
-    "end": "2026-11-28T08:48:00+05:30",
-    "kwh": 59.995384052789696,
+    "start": "2026-11-28T08:14:00+05:30",
+    "end": "2026-11-28T08:43:00+05:30",
+    "kwh": 48.56254263615322,
     "provenance": "simulated"
    }
   ],
-  "cause_rs_per_month": 8030.804082332651,
+  "cause_rs_per_month": 2367.0459992124115,
   "action_id": "furnace_holding:furnace_holding:2026-11-28",
   "owner_role": "production",
   "site_sec_kwh_per_t_good": null,
   "baseline_site_sec_kwh_per_t_good": null,
   "excess_basis": "Furnace kW in the holding-excess window (after the practice hold) x each minute's ToD energy rate",
   "cause_basis": "The grouped action card's price: the latest occurrence's trailing 28-day estimate",
-  "text": "Heat 20261128-02: hold 36 min vs 7 min practice; 948 kWh, 660 kWh/t vs FG260 practice target 600; Rs 748 of holding excess on this heat, about Rs 8,031/month for the cause if it recurs.",
+  "text": "Heat 20261128-02: hold 36 min vs 7 min practice; 924 kWh, 625 kWh/t vs FG260 practice target 600; Rs 455 of holding excess on this heat, about Rs 2,367/month for the cause if it recurs.",
   "scenario_note": "In this scenario the twin injected a mould delay; the supervisor checks the cause.",
   "provenance": "simulated"
  },
  "sensitivity": {
-  "status": "pending",
   "day": "2026-11-30",
-  "data_revision": "rc5ebbfe8bff09a4",
-  "note": "Not computed yet: GET /api/schedule/sensitivity computes it once (about 17 s) and caches it.",
-  "provenance": "modelled"
+  "rows": [
+   {
+    "group": "default",
+    "label": "Default (p75 rounded up)",
+    "value": null,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1087.5000000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 580.0,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 696.5828699999292,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "cycle",
+    "label": "Cycle 70 min",
+    "value": 70,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1681.71875,
+    "heats_moved_out_of_peak": 1,
+    "peak_kwh_moved": 896.916666666667,
+    "cycle_min": 70,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 677.8989720000936,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "cycle",
+    "label": "Cycle 75 min",
+    "value": 75,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1087.5000000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 580.0,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 657.0739740000135,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "cycle",
+    "label": "Cycle 80 min",
+    "value": 80,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 0.0,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 0.0,
+    "cycle_min": 80,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 340.71135600015623,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats",
+    "label": "10 heats, mould supply fixed",
+    "value": 10,
+    "status": "infeasible",
+    "feasible": false,
+    "reference_feasible": false,
+    "saving_rs_day": null,
+    "heats_moved_out_of_peak": null,
+    "peak_kwh_moved": null,
+    "cycle_min": 75,
+    "n_heats": 10,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 65.13629399978527,
+    "note": "Infeasible: No plan near the usual start hours satisfies the shift, mould, buffer and contract-demand limits",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats",
+    "label": "11 heats, mould supply fixed",
+    "value": 11,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1087.5,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 580.0,
+    "cycle_min": 75,
+    "n_heats": 11,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 727.814877000128,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats",
+    "label": "12 heats, mould supply fixed",
+    "value": 12,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1087.5000000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 580.0,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 676.3469319998876,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats",
+    "label": "13 heats, mould supply fixed",
+    "value": 13,
+    "status": "infeasible",
+    "feasible": false,
+    "reference_feasible": false,
+    "saving_rs_day": null,
+    "heats_moved_out_of_peak": null,
+    "peak_kwh_moved": null,
+    "cycle_min": 75,
+    "n_heats": 13,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 1.3212399999247282,
+    "note": "Infeasible: No plan near the usual start hours satisfies the shift, mould, buffer and contract-demand limits",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats_matched",
+    "label": "10 heats, mould supply matched to count",
+    "value": 10,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 3544.6875,
+    "heats_moved_out_of_peak": 1,
+    "peak_kwh_moved": 1890.5000000000005,
+    "cycle_min": 75,
+    "n_heats": 10,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.625,
+    "solve_ms": 566.5317830003005,
+    "note": "Mould supply n/16 sets/h (changes with the count)",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats_matched",
+    "label": "11 heats, mould supply matched to count",
+    "value": 11,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 2603.59375,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 1388.583333333333,
+    "cycle_min": 75,
+    "n_heats": 11,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.6875,
+    "solve_ms": 670.2414119999958,
+    "note": "Mould supply n/16 sets/h (changes with the count)",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats_matched",
+    "label": "12 heats, mould supply matched to count",
+    "value": 12,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1087.5000000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 580.0,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 660.1918139999725,
+    "note": "Mould supply n/16 sets/h (changes with the count)",
+    "provenance": "modelled"
+   },
+   {
+    "group": "heats_matched",
+    "label": "13 heats, mould supply matched to count",
+    "value": 13,
+    "status": "infeasible",
+    "feasible": false,
+    "reference_feasible": false,
+    "saving_rs_day": null,
+    "heats_moved_out_of_peak": null,
+    "peak_kwh_moved": null,
+    "cycle_min": 75,
+    "n_heats": 13,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.8125,
+    "solve_ms": 1.3842399998793553,
+    "note": "Mould supply n/16 sets/h (changes with the count) Infeasible: No plan near the usual start hours satisfies the shift, mould, buffer and contract-demand limits",
+    "provenance": "modelled"
+   },
+   {
+    "group": "mould_stock",
+    "label": "Opening mould stock 1",
+    "value": 1,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1118.7500000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 596.666666666667,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 1,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 477.53899200006344,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "mould_stock",
+    "label": "Opening mould stock 2",
+    "value": 2,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1118.7500000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 596.666666666667,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 2,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 443.865446000018,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "mould_stock",
+    "label": "Opening mould stock 3",
+    "value": 3,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1118.7500000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 596.666666666667,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 3,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 478.69638200018017,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "mould_stock",
+    "label": "Opening mould stock 4",
+    "value": 4,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1087.5000000000146,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 580.0,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 662.7040329999545,
+    "note": "",
+    "provenance": "modelled"
+   },
+   {
+    "group": "proposed_bands",
+    "label": "Proposed TN bands (peak 06-08, 17-24; not ordered)",
+    "value": null,
+    "status": "optimal",
+    "feasible": true,
+    "reference_feasible": true,
+    "saving_rs_day": 1256.71875,
+    "heats_moved_out_of_peak": 0,
+    "peak_kwh_moved": 670.2500000000009,
+    "cycle_min": 75,
+    "n_heats": 12,
+    "mould_stock0": 4,
+    "mould_sets_per_hour": 0.75,
+    "solve_ms": 667.5477329999921,
+    "note": "Scenario: proposed, not ordered (The Hindu, 28 Nov 2026)",
+    "provenance": "modelled"
+   }
+  ],
+  "slot_minutes": 5,
+  "reference": "tariff-blind feasible plan nearest the usual start hours",
+  "provenance": "modelled",
+  "basis": "Each row changes one input from the default next-day case and re-solves both the optimised plan and its tariff-blind feasible reference. Saving = reference cost - optimised cost, energy charges only (base load included in both).",
+  "cache_key": "engine.sensitivity|bc5a0de415ecbfff|2026-11-30",
+  "computed_ms": 8513,
+  "base_load": "Static after-practice base-load forecast (inputs_from_config), as in the annual model",
+  "cache": "computed",
+  "status": "ok",
+  "data_revision": "reec46b4ffb0e7f4"
  }
 }

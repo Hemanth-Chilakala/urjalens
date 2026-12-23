@@ -11,8 +11,8 @@ interface TariffEditorProps {
 const PRESETS: Array<{ id: TariffPresetId; label: string; desc: string }> = [
   {
     id: "tn_ht_2025_26",
-    label: "TNERC HT Tariff I (T.O. 6/2025)",
-    desc: "FY2025-26 live order: ₹7.50/kWh, ₹608/kVA, 90% floor",
+    label: "TNERC HT Tariff I (T.O. 7 of 2026)",
+    desc: "In force from 1 Jul 2026: ₹7.50/kWh, ₹608/kVA, 90% floor",
   },
   {
     id: "tn_ht_proposed",
@@ -222,7 +222,7 @@ export function TariffEditor({ tariff, onChange }: TariffEditorProps) {
                   <Plus size={14} /> Add band
                 </button>
                 <button type="button" onClick={() => switchPreset("tn_ht_2025_26")}>
-                  <RotateCcw size={14} /> Reset to T.O. 6/2025
+                  <RotateCcw size={14} /> Reset to T.O. 7 of 2026
                 </button>
               </div>
             </div>

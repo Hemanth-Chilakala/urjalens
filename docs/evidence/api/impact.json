@@ -3,20 +3,20 @@
  "scenarios": [
   {
    "key": "tn_ht",
-   "label": "TNERC HT Tariff I (T.O. 6 of 2025) (primary)",
-   "bill_rs": 56869471.60714284,
-   "bill_saved_rs": 4473614.732142843,
-   "bill_saved_pct": 0.07866460872094606,
-   "kwh_saved": 517638.0952380961,
-   "kwh_saved_pct": 0.09764598300824812,
-   "t_co2_saved": 349.405714285715,
-   "payback_months": 8.72407112771219,
-   "conservative_bill_saved_rs": 3067398.482142836,
+   "label": "TNERC HT Tariff I (T.O. 7 of 2026), if every fix is kept up",
+   "bill_rs": 55242890.357142836,
+   "bill_saved_rs": 3371002.232142836,
+   "bill_saved_pct": 0.0610214673842997,
+   "kwh_saved": 386958.0952380942,
+   "kwh_saved_pct": 0.07574949974933853,
+   "t_co2_saved": 261.19671428571337,
+   "payback_months": 11.639883000339056,
+   "conservative_bill_saved_rs": 2625189.107142836,
    "grid_ef_t_per_mwh": 0.675,
-   "tariff": "TNERC HT Tariff I (T.O. 6 of 2025)",
+   "tariff": "TNERC HT Tariff I (T.O. 7 of 2026)",
    "provenance": "modelled",
-   "payback_months_all_in": 8.72407112771219,
-   "payback_months_savings_bundle": 4.089408341115089
+   "payback_months_all_in": 11.639883000339056,
+   "payback_months_savings_bundle": 5.456195156408933
   },
   {
    "key": "round1",
@@ -45,35 +45,35 @@
    "provenance": "modelled"
   },
   {
-   "key": "tn_modelled",
-   "label": "TN HT Tariff I, modelled",
-   "value_rs_yr": 4473614.732142843,
-   "low_rs_yr": 3067398.482142836,
-   "high_rs_yr": null,
-   "basis": "Same annual model on TNERC HT Tariff I (T.O. 6 of 2025): kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario.",
+   "key": "monte_carlo",
+   "label": "Middle estimate (Monte Carlo P50, range P10-P90)",
+   "value_rs_yr": 2981309.768346656,
+   "low_rs_yr": 2778486.5179672404,
+   "high_rs_yr": 3172761.715494614,
+   "basis": "5,000 of 5,000 assumed draws on the TN annual model; P50 shown with P10 and P90. Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%.",
    "provenance": "modelled"
   },
   {
-   "key": "monte_carlo",
-   "label": "Monte Carlo P10-P90 (TN)",
-   "value_rs_yr": 3846665.5102529526,
-   "low_rs_yr": 3467632.0254716626,
-   "high_rs_yr": 4238151.933504213,
-   "basis": "5,000 of 5,000 assumed draws on the TN annual model; P50 shown with P10 and P90. Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%.",
+   "key": "tn_modelled",
+   "label": "If every fix is kept up",
+   "value_rs_yr": 3371002.232142836,
+   "low_rs_yr": 2625189.107142836,
+   "high_rs_yr": null,
+   "basis": "Same annual model on TNERC HT Tariff I (T.O. 7 of 2026): kWh billing, peaks 06-10 and 18-22 x1.25, night x0.95, demand on max(MD, 1,710 kVA). Low = conservative scenario.",
    "provenance": "modelled"
   },
   {
    "key": "twin_estimated",
    "label": "Estimated on twin, annualised (30-day equivalent x 365/30)",
-   "value_rs_yr": 4063797.7476138365,
-   "low_rs_yr": 3521958.0479319915,
+   "value_rs_yr": 3293224.63789407,
+   "low_rs_yr": 1756386.4735435038,
    "high_rs_yr": null,
-   "sensitivity_rs_yr": 3521958.0479319915,
-   "sensitivity_label": "Conservative sensitivity: excluded days earn nothing (the 26-day sum treated as a month)",
-   "basis": "Whole-facility regression on 26 usable twin reporting days: Rs 289,476 over 26 usable reporting days; 30-day equivalent Rs 334,011 x 365/30. Low = excluded days earn nothing (26-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only.",
+   "sensitivity_rs_yr": 1756386.4735435038,
+   "sensitivity_label": "Conservative sensitivity: excluded days earn nothing (the 16-day sum treated as a month)",
+   "basis": "Whole-facility regression on 16 usable twin reporting days: Rs 144,361 over 16 usable reporting days; 30-day equivalent Rs 270,676 x 365/30. Low = excluded days earn nothing (16-day sum treated as a month). Energy only (ToD and PF bill effects excluded). No rupee band: the 90% band is on kWh only.",
    "kwh_range_90": {
-    "low": 29987.101378500178,
-    "high": 39839.172095019334,
+    "low": 17006.907968331147,
+    "high": 18085.909694508828,
     "provenance": "simulated"
    },
    "provenance": "simulated"
@@ -300,11 +300,11 @@
    "furnace_sec_after": {
     "label": "Furnace SEC after (kWh/t liquid metal)",
     "distribution": "triangular",
-    "pessimistic": 630,
-    "mode": 615,
-    "optimistic": 605,
-    "left": 605,
-    "right": 630,
+    "pessimistic": 608.1,
+    "mode": 603.5,
+    "optimistic": 600.8,
+    "left": 600.8,
+    "right": 608.1,
     "provenance": "modelled"
    },
    "leak_share_after": {
@@ -359,7 +359,7 @@
     "provenance": "modelled"
    }
   },
-  "tariff": "TNERC HT Tariff I (T.O. 6 of 2025)",
+  "tariff": "TNERC HT Tariff I (T.O. 7 of 2026)",
   "label": "5,000 of 5,000 assumed draws",
   "basis": "Independent triangular draws over the stated input ranges on the annual model; percentiles describe those assumptions, not a confidence interval. PF tuning, scheduling and switch-off/interlock are treated as adopted in every draw. Heat plans are solved on bucketed inputs (SEC 5 kWh/t, peak multiplier 0.05) and priced at each draw's exact values; payback is all-in (kit + savings bundle + compliance).",
   "plan_buckets": {
@@ -368,155 +368,145 @@
    "provenance": "modelled"
   },
   "bill_saved_rs": {
-   "p10": 3467632.0254716626,
-   "p50": 3846665.5102529526,
-   "p90": 4238151.933504213,
-   "mean": 3849460.202273107,
+   "p10": 2778486.5179672404,
+   "p50": 2981309.768346656,
+   "p90": 3172761.715494614,
+   "mean": 2979281.708498802,
    "provenance": "modelled"
   },
   "bill_saved_pct": {
-   "p10": 0.0617178856908618,
-   "p50": 0.06842205354110517,
-   "p90": 0.07517735883931413,
-   "mean": 0.06843631821971008,
+   "p10": 0.05094937885005624,
+   "p50": 0.05457895531838777,
+   "p90": 0.05794281404459025,
+   "mean": 0.05451902658721928,
    "provenance": "modelled"
   },
   "kwh_saved": {
-   "p10": 406631.9062659722,
-   "p50": 452321.02003993466,
-   "p90": 497701.6816868197,
-   "mean": 452389.36366618564,
+   "p10": 324414.6919048855,
+   "p50": 348135.5923810927,
+   "p90": 370127.32545766485,
+   "mean": 347700.34370529454,
    "provenance": "modelled"
   },
   "t_co2_saved": {
-   "p10": 274.4765367295313,
-   "p50": 305.31668852695543,
-   "p90": 335.9486351386031,
-   "mean": 305.36282047467523,
+   "p10": 218.97991703579777,
+   "p50": 234.99152485723766,
+   "p90": 249.83594468392351,
+   "mean": 234.6977320010738,
    "provenance": "modelled"
   },
   "payback_months_all_capex": {
-   "p10": 9.21713864897102,
-   "p50": 10.173086832863032,
-   "p90": 11.308645878065288,
-   "mean": 10.227138536403263,
+   "p10": 12.384053830520719,
+   "p50": 13.199007001552951,
+   "p90": 14.188136448653184,
+   "mean": 13.243690388832812,
    "provenance": "modelled"
   },
   "histogram": {
    "bin_edges": [
-    2947433.2062373534,
-    2995007.086301492,
-    3042580.9663656307,
-    3090154.8464297694,
-    3137728.726493908,
-    3185302.606558047,
-    3232876.4866221854,
-    3280450.366686324,
-    3328024.246750463,
-    3375598.1268146015,
-    3423172.00687874,
-    3470745.8869428784,
-    3518319.7670070175,
-    3565893.6470711557,
-    3613467.5271352944,
-    3661041.407199433,
-    3708615.2872635718,
-    3756189.1673277104,
-    3803763.047391849,
-    3851336.927455988,
-    3898910.8075201265,
-    3946484.687584265,
-    3994058.567648404,
-    4041632.4477125425,
-    4089206.327776681,
-    4136780.20784082,
-    4184354.0879049585,
-    4231927.967969097,
-    4279501.848033235,
-    4327075.728097375,
-    4374649.608161513,
-    4422223.488225652,
-    4469797.36828979,
-    4517371.248353929,
-    4564945.1284180675,
-    4612519.008482207,
-    4660092.888546345,
-    4707666.768610484,
-    4755240.648674622
+    2504548.3066272214,
+    2529094.298244303,
+    2553640.289861385,
+    2578186.281478466,
+    2602732.2730955477,
+    2627278.2647126294,
+    2651824.256329711,
+    2676370.2479467923,
+    2700916.239563874,
+    2725462.2311809557,
+    2750008.2227980373,
+    2774554.214415119,
+    2799100.2060322007,
+    2823646.197649282,
+    2848192.1892663636,
+    2872738.1808834453,
+    2897284.172500527,
+    2921830.164117608,
+    2946376.15573469,
+    2970922.1473517716,
+    2995468.1389688533,
+    3020014.130585935,
+    3044560.122203016,
+    3069106.113820098,
+    3093652.1054371796,
+    3118198.0970542612,
+    3142744.0886713425,
+    3167290.080288424,
+    3191836.071905506,
+    3216382.0635225875,
+    3240928.055139669,
+    3265474.046756751,
+    3290020.038373832,
+    3314566.029990914,
+    3339112.0216079955,
+    3363658.0132250767,
+    3388204.0048421584,
+    3412749.99645924,
+    3437295.988076322
    ],
    "counts": [
-    2,
-    6,
-    4,
-    7,
-    17,
-    28,
-    49,
-    60,
-    87,
-    100,
-    152,
-    155,
-    207,
-    238,
-    248,
-    267,
-    270,
-    304,
-    334,
-    294,
-    296,
-    305,
-    230,
-    245,
-    201,
-    219,
-    158,
-    152,
-    104,
-    83,
-    71,
-    49,
-    32,
-    10,
+    3,
     5,
-    9,
-    1,
+    8,
+    6,
+    18,
+    14,
+    52,
+    54,
+    93,
+    99,
+    120,
+    152,
+    178,
+    193,
+    222,
+    245,
+    291,
+    289,
+    337,
+    283,
+    316,
+    309,
+    281,
+    232,
+    261,
+    199,
+    206,
+    141,
+    116,
+    99,
+    71,
+    54,
+    23,
+    14,
+    8,
+    4,
+    3,
     1
    ]
   },
-  "prob_payback_under_12_months": 0.9792,
+  "prob_payback_under_12_months": 0.0176,
   "peak_multiplier_note": "Low end 1.15 is a policy scenario (the Nov 2022 15% peak rate applied to LT-IIIB, not HT); the HT peak surcharge in force is 25%."
  },
  "tornado": [
-  {
-   "param": "furnace_sec_after",
-   "label": "Furnace SEC after (kWh/t liquid metal)",
-   "low_value": 630,
-   "high_value": 605,
-   "saving_low_rs": 3616140.703733757,
-   "saving_high_rs": 4636915.078733757,
-   "swing_rs": 1020774.375,
-   "provenance": "modelled"
-  },
   {
    "param": "adoption_factor",
    "label": "Share of furnace, leak, cooling and lighting gains sustained",
    "low_value": 0.6,
    "high_value": 1.0,
-   "saving_low_rs": 3479295.226045288,
-   "saving_high_rs": 4473614.732142843,
-   "swing_rs": 994319.5060975552,
+   "saving_low_rs": 2813025.226045288,
+   "saving_high_rs": 3371002.232142836,
+   "swing_rs": 557977.0060975477,
    "provenance": "modelled"
   },
   {
-   "param": "peak_multiplier",
-   "label": "Peak-band tariff multiplier",
-   "low_value": 1.15,
-   "high_value": 1.25,
-   "saving_low_rs": 3977843.4034090787,
-   "saving_high_rs": 4226852.578733757,
-   "swing_rs": 249009.17532467842,
+   "param": "furnace_sec_after",
+   "label": "Furnace SEC after (kWh/t liquid metal)",
+   "low_value": 608.1,
+   "high_value": 600.8,
+   "saving_low_rs": 3045872.5787337422,
+   "saving_high_rs": 3345218.2037337422,
+   "swing_rs": 299345.625,
    "provenance": "modelled"
   },
   {
@@ -524,9 +514,9 @@
    "label": "Compressed-air leak share after",
    "low_value": 0.2,
    "high_value": 0.08,
-   "saving_low_rs": 4017128.75825043,
-   "saving_high_rs": 4263752.7609568685,
-   "swing_rs": 246624.0027064383,
+   "saving_low_rs": 3024777.5082504153,
+   "saving_high_rs": 3271401.510956861,
+   "swing_rs": 246624.00270644575,
    "provenance": "modelled"
   },
   {
@@ -534,9 +524,19 @@
    "label": "Cooling power after (kW)",
    "low_value": 28,
    "high_value": 22,
-   "saving_low_rs": 4073357.5787337422,
-   "saving_high_rs": 4303600.078733757,
+   "saving_low_rs": 3081006.3287337273,
+   "saving_high_rs": 3311248.8287337422,
    "swing_rs": 230242.5000000149,
+   "provenance": "modelled"
+  },
+  {
+   "param": "peak_multiplier",
+   "label": "Peak-band tariff multiplier",
+   "low_value": 1.15,
+   "high_value": 1.25,
+   "saving_low_rs": 3029596.6534090713,
+   "saving_high_rs": 3234501.3287337422,
+   "swing_rs": 204904.67532467097,
    "provenance": "modelled"
   },
   {
@@ -544,8 +544,8 @@
    "label": "Power factor after",
    "low_value": 0.96,
    "high_value": 0.99,
-   "saving_low_rs": 4226852.578733757,
-   "saving_high_rs": 4226852.578733757,
+   "saving_low_rs": 3234501.3287337422,
+   "saving_high_rs": 3234501.3287337422,
    "swing_rs": 0.0,
    "provenance": "modelled"
   }
@@ -554,56 +554,174 @@
   "provenance": "modelled",
   "plants": 1000,
   "avg_plant_gwh": 2.0,
-  "gwh_yr": 195.29196601649625,
-  "t_co2_yr": 131822.07706113497,
-  "rs_crore_yr": 168.77834616068634,
-  "kwh_saved_pct": 0.09764598300824812,
-  "bill_saved_pct": 0.07866460872094606,
+  "gwh_yr": 151.49899949867708,
+  "t_co2_yr": 102261.82466160704,
+  "rs_crore_yr": 131.97901058594266,
+  "kwh_saved_pct": 0.07574949974933853,
+  "bill_saved_pct": 0.0610214673842997,
   "presentation": {
-   "gwh_saved": 195,
-   "kt_co2_saved": 132,
-   "rs_crore_saved": 169,
-   "per_site_mwh_saved": 195,
-   "per_10_sites_gwh_saved": 2.0,
-   "text": "1,000 similar hypothetical adopters: about 195 GWh, 132 kt CO2 and Rs 169 crore a year",
+   "gwh_saved": 151,
+   "kt_co2_saved": 102,
+   "rs_crore_saved": 132,
+   "per_site_mwh_saved": 151,
+   "per_10_sites_gwh_saved": 1.5,
+   "text": "1,000 similar hypothetical adopters: about 151 GWh, 102 kt CO2 and Rs 132 crore a year",
    "provenance": "modelled"
   },
-  "method": "1,000 similar hypothetical adopters: an average 2 GWh/yr cluster foundry each (assumption) x the model's % kWh and % bill saving; CO2 at 0.675 t/MWh; bill value at the model's average Rs 10.73/kWh. A fleet scenario with full adoption and no selection loss, not a market estimate; it depends on load factor, contract and mix.",
+  "method": "1,000 similar hypothetical adopters: an average 2 GWh/yr cluster foundry each (assumption) x the model's % kWh and % bill saving; CO2 at 0.675 t/MWh; bill value at the model's average Rs 10.81/kWh. A fleet scenario with full adoption and no selection loss, not a market estimate; it depends on load factor, contract and mix.",
   "label": "1,000 similar hypothetical adopters",
   "conservative": {
-   "gwh_yr": 131.42998043559118,
-   "t_co2_yr": 88715.23679402404,
-   "rs_crore_yr": 115.7253080181732,
-   "kwh_saved_pct": 0.06571499021779559,
-   "bill_saved_pct": 0.05393752386750805,
+   "gwh_yr": 115.82958459945725,
+   "t_co2_yr": 78184.96960463365,
+   "rs_crore_yr": 102.77948132400553,
+   "kwh_saved_pct": 0.057914792299728624,
+   "bill_saved_pct": 0.04752085001655604,
    "presentation": {
-    "gwh_saved": 131,
-    "kt_co2_saved": 89,
-    "rs_crore_saved": 116,
-    "per_site_mwh_saved": 131,
-    "per_10_sites_gwh_saved": 1.3,
-    "text": "1,000 similar hypothetical adopters: about 131 GWh, 89 kt CO2 and Rs 116 crore a year",
+    "gwh_saved": 116,
+    "kt_co2_saved": 78,
+    "rs_crore_saved": 103,
+    "per_site_mwh_saved": 116,
+    "per_10_sites_gwh_saved": 1.2,
+    "text": "1,000 similar hypothetical adopters: about 116 GWh, 78 kt CO2 and Rs 103 crore a year",
     "provenance": "modelled"
    },
    "provenance": "modelled"
   }
  },
+ "payback_scenarios": {
+  "provenance": "modelled",
+  "base_case_formula": "simple payback = capex / ((gross_saving_rs_yr - saas_rs_yr) / 12)",
+  "saas_rs_per_month": 6000.0,
+  "saas_rs_per_year": 72000.0,
+  "capex_cases": {
+   "all_in_rs": 3200000.0,
+   "savings_bundle_rs": 1500000.0,
+   "compliance_rs": 1700000.0,
+   "full_kit_installed_rs": 700000.0,
+   "savings_retrofit_rs": 800000.0,
+   "label": "planning assumption, no quote",
+   "exclusions": "Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.",
+   "provenance": "modelled"
+  },
+  "inputs": {
+   "furnace_sec_baseline_kwh_per_t_liquid": 614.3,
+   "furnace_sec_after_kwh_per_t_liquid": 603.5,
+   "furnace_sec_delta_kwh_per_t_liquid": 10.8,
+   "furnace_sec_input_note": "Derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed.",
+   "avoided_hold_min_per_heat": 7.962949999999999,
+   "hold_kw_mean": 100.0,
+   "avoided_hold_kwh_per_yr": 47777.69999999999,
+   "lid_turnaround_kwh_per_yr": 10800.000000000004,
+   "annual_liquid_t": 5400.0,
+   "annual_good_t": 3510.0,
+   "casting_yield": 0.65,
+   "furnace_sec_kwh_saved": 58319.99999999907,
+   "furnace_sec_rs_saved": 492074.99999999255,
+   "provenance": "modelled"
+  },
+  "cases": [
+   {
+    "provenance": "modelled",
+    "key": "full_adoption",
+    "label": "Full adoption (100% of modelled gross saving)",
+    "realisation_share": 1.0,
+    "furnace_sec_after_kwh_per_t_liquid": 603.5,
+    "gross_saving_rs_yr": 3371002.232142836,
+    "saas_rs_yr": 72000.0,
+    "net_saving_after_saas_rs_yr": 3299002.232142836,
+    "payback_months_all_in": 11.639883000339056,
+    "payback_months_savings_bundle": 5.456195156408933
+   },
+   {
+    "provenance": "modelled",
+    "key": "half_gross_saving",
+    "label": "Half realisation (50% of modelled gross saving)",
+    "realisation_share": 0.5,
+    "furnace_sec_after_kwh_per_t_liquid": 603.5,
+    "gross_saving_rs_yr": 1685501.116071418,
+    "saas_rs_yr": 72000.0,
+    "net_saving_after_saas_rs_yr": 1613501.116071418,
+    "payback_months_all_in": 23.799177836019737,
+    "payback_months_savings_bundle": 11.155864610634252
+   },
+   {
+    "provenance": "modelled",
+    "key": "without_furnace_sec_assumption",
+    "label": "Without furnace holding and lid-turnaround saving (614.3 kWh/t unchanged)",
+    "realisation_share": null,
+    "furnace_sec_after_kwh_per_t_liquid": 614.3,
+    "gross_saving_rs_yr": 2878927.2321428433,
+    "saas_rs_yr": 72000.0,
+    "net_saving_after_saas_rs_yr": 2806927.2321428433,
+    "payback_months_all_in": 13.680440148312986,
+    "payback_months_savings_bundle": 6.412706319521712
+   }
+  ]
+ },
+ "largest_measure": {
+  "key": "cooling_interlock",
+  "measure": "Cooling-pump interlock + VFD",
+  "label": "Cooling-pump interlock and VFD",
+  "rs_saved": 1047431.25,
+  "kwh_saved": 135000.0,
+  "share_of_bill_saved": 0.3107180529317485,
+  "basis": "Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only.",
+  "provenance": "modelled"
+ },
+ "furnace_physics": {
+  "hold_kw_low": 70.0,
+  "hold_kw_mean": 100.0,
+  "hold_kw_high": 130.0,
+  "hold_mean_min_baseline": 16.10325,
+  "hold_mean_min_after": 8.1403,
+  "avoided_hold_min_per_heat": 7.962949999999999,
+  "tonnes_per_heat": 1.5,
+  "heats_per_year": 3600,
+  "liquid_t_per_year": 5400.0,
+  "baseline_melt_kwh_per_t": 570.0,
+  "baseline_cold_start_kwh_per_t": 3.8000000000000003,
+  "baseline_lid_open_kwh_per_t": 17.214,
+  "baseline_tap_loss_kwh_per_t": 5.4,
+  "baseline_hold_kwh_per_t": 17.892500000000002,
+  "thermal_loss_base_kwh_per_t": 5.4,
+  "thermal_loss_after_kwh_per_t": 3.4,
+  "avoided_hold_kwh_per_heat": 13.27158333333333,
+  "avoided_hold_kwh_per_t_liquid": 8.84772222222222,
+  "avoided_hold_kwh_per_yr": 47777.69999999999,
+  "lid_turnaround_kwh_per_heat": 3.000000000000001,
+  "lid_turnaround_kwh_per_t_liquid": 2.0000000000000004,
+  "lid_turnaround_kwh_per_yr": 10800.000000000004,
+  "total_reduction_kwh_per_heat": 16.271583333333332,
+  "total_reduction_kwh_per_t_liquid": 10.847722222222222,
+  "total_reduction_kwh_per_yr": 58577.7,
+  "baseline_sec_kwh_per_t_liquid": 614.3064999999999,
+  "after_sec_kwh_per_t_liquid": 603.4587777777776,
+  "conservative_sec_kwh_per_t_liquid": 608.8826388888888,
+  "uncertainty_sec_after": [
+   608.1,
+   603.5,
+   600.8
+  ],
+  "sources": "UK Good Practice Guide 50 (ETSU, revised Feb 2000) Fig. 11, Table 4 & p. 9; Otto Junker 15 t holding losses scaled by surface area.",
+  "note": "Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid.",
+  "provenance": "modelled"
+ },
  "tn": {
   "baseline": {
-   "annual_kwh": 5301171.428571429,
-   "annual_kvah": 5580180.451127821,
-   "energy_cost_rs": 44393311.60714284,
+   "annual_kwh": 5108391.428571427,
+   "annual_kvah": 5377254.135338345,
+   "energy_cost_rs": 42766730.357142836,
    "demand_cost_rs": 12476160.0,
-   "total_cost_rs": 56869471.60714284,
+   "total_cost_rs": 55242890.357142836,
    "max_demand_kva": 1575.9398496240601,
-   "peak_window_kwh_share": 0.4755463917525773,
-   "sec_site_kwh_per_t_good": 1510.3052503052504,
+   "peak_window_kwh_share": 0.4746042459302555,
+   "sec_site_kwh_per_t_good": 1455.382173382173,
    "scope1_t": 45.0,
-   "scope2_t": 3578.290714285715,
-   "co2_t_per_t_good": 1.0322765567765568,
+   "scope2_t": 3448.1642142857136,
+   "co2_t_per_t_good": 0.9952034798534797,
    "good_castings_t": 3510.0,
    "kwh_by_load": {
-    "induction_furnace": 3510000,
+    "induction_furnace": 3317220,
     "sand_plant_moulding": 528000,
     "fettling_shot_blast": 216000,
     "dust_collector": 216000,
@@ -618,20 +736,20 @@
    "provenance": "modelled"
   },
   "urjalens": {
-   "annual_kwh": 4783533.333333333,
-   "annual_kvah": 4856379.018612521,
-   "energy_cost_rs": 39919696.875,
+   "annual_kwh": 4721433.333333333,
+   "annual_kvah": 4793333.333333333,
+   "energy_cost_rs": 39395728.125,
    "demand_cost_rs": 12476160.0,
-   "total_cost_rs": 52395856.875,
+   "total_cost_rs": 51871888.125,
    "max_demand_kva": 1500.9588268471516,
-   "peak_window_kwh_share": 0.4518189178625272,
-   "sec_site_kwh_per_t_good": 1362.830009496676,
+   "peak_window_kwh_share": 0.45118415376673343,
+   "sec_site_kwh_per_t_good": 1345.1377018043684,
    "scope1_t": 45.0,
-   "scope2_t": 3228.8849999999998,
-   "co2_t_per_t_good": 0.9327307692307691,
+   "scope2_t": 3186.9675,
+   "co2_t_per_t_good": 0.9207884615384616,
    "good_castings_t": 3510.0,
    "kwh_by_load": {
-    "induction_furnace": 3321000,
+    "induction_furnace": 3258900,
     "sand_plant_moulding": 528000,
     "fettling_shot_blast": 216000,
     "dust_collector": 216000,
@@ -676,37 +794,129 @@
   "measures": [
    {
     "measure": "Switch off idle loads after shift",
-    "kwh_saved": 127285.71428571455,
+    "kwh_saved": 127285.71428571362,
     "rs_saved": 955185.2678571343,
-    "t_co2_saved": 85.91785714285743,
+    "t_co2_saved": 85.91785714285697,
+    "key": "idle_switch_off",
+    "label": "Switch off idle loads",
+    "basis": "Stops the compressor idling at 25.1 kW overnight and on 65 idle days and cuts off-shift lighting from 12 to 5 kW.",
+    "parts": [
+     {
+      "label": "Compressor off outside the shift",
+      "how": "25.1 kW x 3,960 h",
+      "kwh": 99565.71428571362,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Off-shift lighting",
+      "how": "7 kW x 3,960 h",
+      "kwh": 27720.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Compressed-air leak index + repair",
-    "kwh_saved": 60952.38095238153,
+    "kwh_saved": 60952.3809523806,
     "rs_saved": 514285.71428570896,
     "t_co2_saved": 41.14285714285688,
+    "key": "air_leaks",
+    "label": "Fix compressed-air leaks",
+    "basis": "Repairing the leaks an inspection finds cuts leakage from an assumed 30% to 10% of compressor load (17.1 to 4.4 kW over 16 h x 300 production days); the alert only asks for the inspection and saves nothing itself.",
+    "parts": [
+     {
+      "label": "Less leakage during the shift, after repair",
+      "how": "12.7 kW x 4,800 h",
+      "kwh": 60952.3809523806,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Cooling-pump interlock + VFD",
     "kwh_saved": 135000.0,
-    "rs_saved": 1047431.2500000075,
+    "rs_saved": 1047431.25,
     "t_co2_saved": 91.125,
+    "key": "cooling_interlock",
+    "label": "Cooling-pump interlock and VFD",
+    "basis": "Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only.",
+    "parts": [
+     {
+      "label": "Pumps off when the furnace has cooled",
+      "how": "30 kW x 3,435 h",
+      "kwh": 103050.0,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Slower pumps while they run",
+      "how": "6 kW x 5,325 h",
+      "kwh": 31950.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Furnace holding-time & lid alerts",
-    "kwh_saved": 189000.0,
-    "rs_saved": 1594687.5,
-    "t_co2_saved": 127.57500000000027,
+    "kwh_saved": 58319.99999999907,
+    "rs_saved": 492074.99999999255,
+    "t_co2_saved": 39.365999999999076,
+    "key": "furnace_holding_lid",
+    "label": "Shorter furnace holds and lid repair",
+    "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+    "parts": [
+     {
+      "label": "Shorter holds",
+      "how": "13.27 kWh x 3,600 heats",
+      "kwh": 47777.69999999999,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Lid shut between heats",
+      "how": "3.00 kWh x 3,600 heats",
+      "kwh": 10800.000000000004,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Rounding (kWh/t used to one decimal)",
+      "how": "",
+      "kwh": -257.7000000009248,
+      "provenance": "modelled"
+     }
+    ],
+    "breakdown": {
+     "avoided_hold_min_per_heat": 7.962949999999999,
+     "hold_kw_mean": 100.0,
+     "avoided_hold_kwh_per_heat": 13.27158333333333,
+     "avoided_hold_kwh_per_yr": 47777.69999999999,
+     "lid_turnaround_kwh_per_heat": 3.000000000000001,
+     "lid_turnaround_kwh_per_yr": 10800.000000000004,
+     "total_kwh_per_heat": 16.271583333333332,
+     "total_kwh_per_t_liquid": 10.847722222222222,
+     "heats_per_year": 3600,
+     "sec_delta_used_kwh_per_t_liquid": 10.799999999999955,
+     "provenance": "modelled"
+    },
     "provenance": "modelled"
    },
    {
     "measure": "ToD-aware heat scheduling",
-    "kwh_saved": 5400.0,
-    "rs_saved": 362024.99999999255,
+    "kwh_saved": 5400.000000000931,
+    "rs_saved": 362025.0,
     "t_co2_saved": 3.6450000000004366,
+    "key": "tod_scheduling",
+    "label": "ToD-aware heat scheduling",
+    "basis": "Moves heats out of peak tariff hours (+25%, 06-10 and 18-22) under mould, buffer and demand limits using the live MILP scheduler, including the cooling window that shifts with the plan.",
+    "parts": [
+     {
+      "label": "Shorter cooling window under the new plan",
+      "how": "24 kW; the rest of this line is price, not energy",
+      "kwh": 5400.000000000931,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
@@ -714,69 +924,172 @@
     "kwh_saved": 0.0,
     "rs_saved": 0.0,
     "t_co2_saved": 0.0,
+    "key": "apfc_pf",
+    "label": "Power-factor tuning (APFC)",
+    "basis": "Raises PF from 0.950 to 0.985, which saves Rs 0 on the kWh bill while PF stays at or above 0.90 (still lowers kVA and losses).",
+    "parts": [
+     {
+      "label": "Energy",
+      "how": "Power factor changes kVA, not kWh",
+      "kwh": 0.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    }
   ],
   "summary": {
-   "kwh_saved": 517638.0952380961,
-   "kwh_saved_pct": 0.09764598300824812,
-   "bill_saved_rs": 4473614.732142843,
-   "bill_saved_pct": 0.07866460872094606,
-   "t_co2_saved": 349.405714285715,
-   "net_saving_after_saas_rs": 4401614.732142843,
-   "payback_months_all_capex": 8.72407112771219,
-   "payback_months_savings_bundle": 4.089408341115089,
+   "kwh_saved": 386958.0952380942,
+   "kwh_saved_pct": 0.07574949974933853,
+   "bill_saved_rs": 3371002.232142836,
+   "bill_saved_pct": 0.0610214673842997,
+   "t_co2_saved": 261.19671428571337,
+   "net_saving_after_saas_rs": 3299002.232142836,
+   "payback_months_all_capex": 11.639883000339056,
+   "payback_months_savings_bundle": 5.456195156408933,
    "payback_basis": {
     "all_in_rs": 3200000.0,
     "savings_bundle_plus_full_kit_rs": 1500000.0,
-    "headline": "payback_months_all_capex (all-in, incl. compliance items not credited to TN savings)",
+    "headline": "meters, repairs and compliance equipment together (compliance items not credited to TN savings)",
     "label": "planning assumption, no quote",
     "provenance": "modelled"
    },
    "provenance": "modelled"
   },
   "conservative": {
-   "kwh_saved": 348366.4285714291,
-   "kwh_saved_pct": 0.06571499021779559,
-   "bill_saved_rs": 3067398.482142836,
-   "bill_saved_pct": 0.05393752386750805,
-   "t_co2_saved": 235.14733928571422,
-   "payback_months_all_capex": 12.819663303204175,
-   "payback_months_savings_bundle": 6.009217173376958,
+   "kwh_saved": 295851.4285714282,
+   "kwh_saved_pct": 0.057914792299728624,
+   "bill_saved_rs": 2625189.107142836,
+   "bill_saved_pct": 0.04752085001655604,
+   "t_co2_saved": 199.69971428571398,
+   "payback_months_all_capex": 15.040014032870362,
+   "payback_months_savings_bundle": 7.050006577907983,
    "measures": [
     {
      "measure": "Switch off idle loads after shift",
-     "kwh_saved": 115405.71428571455,
-     "rs_saved": 866034.6428571343,
-     "t_co2_saved": 77.89885714285765,
+     "kwh_saved": 115405.71428571362,
+     "rs_saved": 866034.6428571418,
+     "t_co2_saved": 77.89885714285674,
+     "key": "idle_switch_off",
+     "label": "Switch off idle loads",
+     "basis": "Stops the compressor idling at 25.1 kW overnight and on 65 idle days and cuts off-shift lighting from 12 to 8 kW.",
+     "parts": [
+      {
+       "label": "Compressor off outside the shift",
+       "how": "25.1 kW x 3,960 h",
+       "kwh": 99565.71428571362,
+       "provenance": "modelled"
+      },
+      {
+       "label": "Off-shift lighting",
+       "how": "4 kW x 3,960 h",
+       "kwh": 15840.0,
+       "provenance": "modelled"
+      }
+     ],
      "provenance": "modelled"
     },
     {
      "measure": "Compressed-air leak index + repair",
-     "kwh_saved": 34285.71428571455,
-     "rs_saved": 289285.71428570896,
-     "t_co2_saved": 23.142857142857338,
+     "kwh_saved": 34285.71428571362,
+     "rs_saved": 289285.71428569406,
+     "t_co2_saved": 23.142857142856883,
+     "key": "air_leaks",
+     "label": "Fix compressed-air leaks",
+     "basis": "Repairing the leaks an inspection finds cuts leakage from an assumed 30% to 20% of compressor load (17.1 to 10.0 kW over 16 h x 300 production days); the alert only asks for the inspection and saves nothing itself.",
+     "parts": [
+      {
+       "label": "Less leakage during the shift, after repair",
+       "how": "7.1 kW x 4,800 h",
+       "kwh": 34285.71428571362,
+       "provenance": "modelled"
+      }
+     ],
      "provenance": "modelled"
     },
     {
      "measure": "Cooling-pump interlock + VFD",
      "kwh_saved": 110925.0,
-     "rs_saved": 857334.3750000075,
-     "t_co2_saved": 74.87437499999942,
+     "rs_saved": 857334.375,
+     "t_co2_saved": 74.87437499999987,
+     "key": "cooling_interlock",
+     "label": "Cooling-pump interlock and VFD",
+     "basis": "Replaces continuous 24 h cooling at 30 kW with a 27 kW VFD running from first heat to 3 h after power-off on production days only.",
+     "parts": [
+      {
+       "label": "Pumps off when the furnace has cooled",
+       "how": "30 kW x 3,135 h",
+       "kwh": 94050.0,
+       "provenance": "modelled"
+      },
+      {
+       "label": "Slower pumps while they run",
+       "how": "3 kW x 5,625 h",
+       "kwh": 16875.0,
+       "provenance": "modelled"
+      }
+     ],
      "provenance": "modelled"
     },
     {
      "measure": "Furnace holding-time & lid alerts",
-     "kwh_saved": 81000.0,
-     "rs_saved": 683437.5,
-     "t_co2_saved": 54.67500000000018,
+     "kwh_saved": 29160.00000000093,
+     "rs_saved": 246037.5,
+     "t_co2_saved": 19.683000000000447,
+     "key": "furnace_holding_lid",
+     "label": "Shorter furnace holds and lid repair",
+     "basis": "50% of the derived cut: 7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+     "parts": [
+      {
+       "label": "Shorter holds",
+       "how": "6.64 kWh x 3,600 heats",
+       "kwh": 23888.849999999995,
+       "provenance": "modelled"
+      },
+      {
+       "label": "Lid shut between heats",
+       "how": "1.50 kWh x 3,600 heats",
+       "kwh": 5400.000000000002,
+       "provenance": "modelled"
+      },
+      {
+       "label": "Rounding (kWh/t used to one decimal)",
+       "how": "",
+       "kwh": -128.8499999990654,
+       "provenance": "modelled"
+      }
+     ],
+     "breakdown": {
+      "avoided_hold_min_per_heat": 7.962949999999999,
+      "hold_kw_mean": 100.0,
+      "avoided_hold_kwh_per_heat": 13.27158333333333,
+      "avoided_hold_kwh_per_yr": 47777.69999999999,
+      "lid_turnaround_kwh_per_heat": 3.000000000000001,
+      "lid_turnaround_kwh_per_yr": 10800.000000000004,
+      "total_kwh_per_heat": 16.271583333333332,
+      "total_kwh_per_t_liquid": 10.847722222222222,
+      "heats_per_year": 3600,
+      "sec_delta_used_kwh_per_t_liquid": 5.399999999999977,
+      "provenance": "modelled"
+     },
      "provenance": "modelled"
     },
     {
      "measure": "ToD-aware heat scheduling",
-     "kwh_saved": 6750.0,
-     "rs_saved": 371306.2499999851,
-     "t_co2_saved": 4.556249999999636,
+     "kwh_saved": 6075.0,
+     "rs_saved": 366496.875,
+     "t_co2_saved": 4.100625000000036,
+     "key": "tod_scheduling",
+     "label": "ToD-aware heat scheduling",
+     "basis": "Moves heats out of peak tariff hours (+25%, 06-10 and 18-22) under mould, buffer and demand limits using the live MILP scheduler, including the cooling window that shifts with the plan.",
+     "parts": [
+      {
+       "label": "Shorter cooling window under the new plan",
+       "how": "27 kW; the rest of this line is price, not energy",
+       "kwh": 6075.0,
+       "provenance": "modelled"
+      }
+     ],
      "provenance": "modelled"
     },
     {
@@ -784,13 +1097,72 @@
      "kwh_saved": 0.0,
      "rs_saved": 0.0,
      "t_co2_saved": 0.0,
+     "key": "apfc_pf",
+     "label": "Power-factor tuning (APFC)",
+     "basis": "Raises PF from 0.950 to 0.970, which saves Rs 0 on the kWh bill while PF stays at or above 0.90 (still lowers kVA and losses).",
+     "parts": [
+      {
+       "label": "Energy",
+       "how": "Power factor changes kVA, not kWh",
+       "kwh": 0.0,
+       "provenance": "modelled"
+      }
+     ],
      "provenance": "modelled"
     }
    ],
    "provenance": "modelled"
   },
-  "tariff": "TNERC HT Tariff I (T.O. 6 of 2025)",
+  "largest_measure": {
+   "key": "cooling_interlock",
+   "measure": "Cooling-pump interlock + VFD",
+   "label": "Cooling-pump interlock and VFD",
+   "rs_saved": 1047431.25,
+   "kwh_saved": 135000.0,
+   "share_of_bill_saved": 0.3107180529317485,
+   "basis": "Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only.",
+   "provenance": "modelled"
+  },
+  "tariff": "TNERC HT Tariff I (T.O. 7 of 2026)",
   "grid_ef_t_per_mwh": 0.675,
+  "furnace_physics": {
+   "hold_kw_low": 70.0,
+   "hold_kw_mean": 100.0,
+   "hold_kw_high": 130.0,
+   "hold_mean_min_baseline": 16.10325,
+   "hold_mean_min_after": 8.1403,
+   "avoided_hold_min_per_heat": 7.962949999999999,
+   "tonnes_per_heat": 1.5,
+   "heats_per_year": 3600,
+   "liquid_t_per_year": 5400.0,
+   "baseline_melt_kwh_per_t": 570.0,
+   "baseline_cold_start_kwh_per_t": 3.8000000000000003,
+   "baseline_lid_open_kwh_per_t": 17.214,
+   "baseline_tap_loss_kwh_per_t": 5.4,
+   "baseline_hold_kwh_per_t": 17.892500000000002,
+   "thermal_loss_base_kwh_per_t": 5.4,
+   "thermal_loss_after_kwh_per_t": 3.4,
+   "avoided_hold_kwh_per_heat": 13.27158333333333,
+   "avoided_hold_kwh_per_t_liquid": 8.84772222222222,
+   "avoided_hold_kwh_per_yr": 47777.69999999999,
+   "lid_turnaround_kwh_per_heat": 3.000000000000001,
+   "lid_turnaround_kwh_per_t_liquid": 2.0000000000000004,
+   "lid_turnaround_kwh_per_yr": 10800.000000000004,
+   "total_reduction_kwh_per_heat": 16.271583333333332,
+   "total_reduction_kwh_per_t_liquid": 10.847722222222222,
+   "total_reduction_kwh_per_yr": 58577.7,
+   "baseline_sec_kwh_per_t_liquid": 614.3064999999999,
+   "after_sec_kwh_per_t_liquid": 603.4587777777776,
+   "conservative_sec_kwh_per_t_liquid": 608.8826388888888,
+   "uncertainty_sec_after": [
+    608.1,
+    603.5,
+    600.8
+   ],
+   "sources": "UK Good Practice Guide 50 (ETSU, revised Feb 2000) Fig. 11, Table 4 & p. 9; Otto Junker 15 t holding losses scaled by surface area.",
+   "note": "Avoided holding uses capped-lognormal mean hold minutes x mean hold kW (in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid.",
+   "provenance": "modelled"
+  },
   "capex": {
    "price_list": "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP; invoice = MRP - discount + GST)",
    "kits": {
@@ -972,37 +1344,129 @@
  "measures": [
   {
    "measure": "Switch off idle loads after shift",
-   "kwh_saved": 127285.71428571455,
+   "kwh_saved": 127285.71428571362,
    "rs_saved": 955185.2678571343,
-   "t_co2_saved": 85.91785714285743,
+   "t_co2_saved": 85.91785714285697,
+   "key": "idle_switch_off",
+   "label": "Switch off idle loads",
+   "basis": "Stops the compressor idling at 25.1 kW overnight and on 65 idle days and cuts off-shift lighting from 12 to 5 kW.",
+   "parts": [
+    {
+     "label": "Compressor off outside the shift",
+     "how": "25.1 kW x 3,960 h",
+     "kwh": 99565.71428571362,
+     "provenance": "modelled"
+    },
+    {
+     "label": "Off-shift lighting",
+     "how": "7 kW x 3,960 h",
+     "kwh": 27720.0,
+     "provenance": "modelled"
+    }
+   ],
    "provenance": "modelled"
   },
   {
    "measure": "Compressed-air leak index + repair",
-   "kwh_saved": 60952.38095238153,
+   "kwh_saved": 60952.3809523806,
    "rs_saved": 514285.71428570896,
    "t_co2_saved": 41.14285714285688,
+   "key": "air_leaks",
+   "label": "Fix compressed-air leaks",
+   "basis": "Repairing the leaks an inspection finds cuts leakage from an assumed 30% to 10% of compressor load (17.1 to 4.4 kW over 16 h x 300 production days); the alert only asks for the inspection and saves nothing itself.",
+   "parts": [
+    {
+     "label": "Less leakage during the shift, after repair",
+     "how": "12.7 kW x 4,800 h",
+     "kwh": 60952.3809523806,
+     "provenance": "modelled"
+    }
+   ],
    "provenance": "modelled"
   },
   {
    "measure": "Cooling-pump interlock + VFD",
    "kwh_saved": 135000.0,
-   "rs_saved": 1047431.2500000075,
+   "rs_saved": 1047431.25,
    "t_co2_saved": 91.125,
+   "key": "cooling_interlock",
+   "label": "Cooling-pump interlock and VFD",
+   "basis": "Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only.",
+   "parts": [
+    {
+     "label": "Pumps off when the furnace has cooled",
+     "how": "30 kW x 3,435 h",
+     "kwh": 103050.0,
+     "provenance": "modelled"
+    },
+    {
+     "label": "Slower pumps while they run",
+     "how": "6 kW x 5,325 h",
+     "kwh": 31950.0,
+     "provenance": "modelled"
+    }
+   ],
    "provenance": "modelled"
   },
   {
    "measure": "Furnace holding-time & lid alerts",
-   "kwh_saved": 189000.0,
-   "rs_saved": 1594687.5,
-   "t_co2_saved": 127.57500000000027,
+   "kwh_saved": 58319.99999999907,
+   "rs_saved": 492074.99999999255,
+   "t_co2_saved": 39.365999999999076,
+   "key": "furnace_holding_lid",
+   "label": "Shorter furnace holds and lid repair",
+   "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+   "parts": [
+    {
+     "label": "Shorter holds",
+     "how": "13.27 kWh x 3,600 heats",
+     "kwh": 47777.69999999999,
+     "provenance": "modelled"
+    },
+    {
+     "label": "Lid shut between heats",
+     "how": "3.00 kWh x 3,600 heats",
+     "kwh": 10800.000000000004,
+     "provenance": "modelled"
+    },
+    {
+     "label": "Rounding (kWh/t used to one decimal)",
+     "how": "",
+     "kwh": -257.7000000009248,
+     "provenance": "modelled"
+    }
+   ],
+   "breakdown": {
+    "avoided_hold_min_per_heat": 7.962949999999999,
+    "hold_kw_mean": 100.0,
+    "avoided_hold_kwh_per_heat": 13.27158333333333,
+    "avoided_hold_kwh_per_yr": 47777.69999999999,
+    "lid_turnaround_kwh_per_heat": 3.000000000000001,
+    "lid_turnaround_kwh_per_yr": 10800.000000000004,
+    "total_kwh_per_heat": 16.271583333333332,
+    "total_kwh_per_t_liquid": 10.847722222222222,
+    "heats_per_year": 3600,
+    "sec_delta_used_kwh_per_t_liquid": 10.799999999999955,
+    "provenance": "modelled"
+   },
    "provenance": "modelled"
   },
   {
    "measure": "ToD-aware heat scheduling",
-   "kwh_saved": 5400.0,
-   "rs_saved": 362024.99999999255,
+   "kwh_saved": 5400.000000000931,
+   "rs_saved": 362025.0,
    "t_co2_saved": 3.6450000000004366,
+   "key": "tod_scheduling",
+   "label": "ToD-aware heat scheduling",
+   "basis": "Moves heats out of peak tariff hours (+25%, 06-10 and 18-22) under mould, buffer and demand limits using the live MILP scheduler, including the cooling window that shifts with the plan.",
+   "parts": [
+    {
+     "label": "Shorter cooling window under the new plan",
+     "how": "24 kW; the rest of this line is price, not energy",
+     "kwh": 5400.000000000931,
+     "provenance": "modelled"
+    }
+   ],
    "provenance": "modelled"
   },
   {
@@ -1010,6 +1474,17 @@
    "kwh_saved": 0.0,
    "rs_saved": 0.0,
    "t_co2_saved": 0.0,
+   "key": "apfc_pf",
+   "label": "Power-factor tuning (APFC)",
+   "basis": "Raises PF from 0.950 to 0.985, which saves Rs 0 on the kWh bill while PF stays at or above 0.90 (still lowers kVA and losses).",
+   "parts": [
+    {
+     "label": "Energy",
+     "how": "Power factor changes kVA, not kWh",
+     "kwh": 0.0,
+     "provenance": "modelled"
+    }
+   ],
    "provenance": "modelled"
   }
  ],
@@ -1017,37 +1492,129 @@
   "tn_ht": [
    {
     "measure": "Switch off idle loads after shift",
-    "kwh_saved": 127285.71428571455,
+    "kwh_saved": 127285.71428571362,
     "rs_saved": 955185.2678571343,
-    "t_co2_saved": 85.91785714285743,
+    "t_co2_saved": 85.91785714285697,
+    "key": "idle_switch_off",
+    "label": "Switch off idle loads",
+    "basis": "Stops the compressor idling at 25.1 kW overnight and on 65 idle days and cuts off-shift lighting from 12 to 5 kW.",
+    "parts": [
+     {
+      "label": "Compressor off outside the shift",
+      "how": "25.1 kW x 3,960 h",
+      "kwh": 99565.71428571362,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Off-shift lighting",
+      "how": "7 kW x 3,960 h",
+      "kwh": 27720.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Compressed-air leak index + repair",
-    "kwh_saved": 60952.38095238153,
+    "kwh_saved": 60952.3809523806,
     "rs_saved": 514285.71428570896,
     "t_co2_saved": 41.14285714285688,
+    "key": "air_leaks",
+    "label": "Fix compressed-air leaks",
+    "basis": "Repairing the leaks an inspection finds cuts leakage from an assumed 30% to 10% of compressor load (17.1 to 4.4 kW over 16 h x 300 production days); the alert only asks for the inspection and saves nothing itself.",
+    "parts": [
+     {
+      "label": "Less leakage during the shift, after repair",
+      "how": "12.7 kW x 4,800 h",
+      "kwh": 60952.3809523806,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Cooling-pump interlock + VFD",
     "kwh_saved": 135000.0,
-    "rs_saved": 1047431.2500000075,
+    "rs_saved": 1047431.25,
     "t_co2_saved": 91.125,
+    "key": "cooling_interlock",
+    "label": "Cooling-pump interlock and VFD",
+    "basis": "Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only.",
+    "parts": [
+     {
+      "label": "Pumps off when the furnace has cooled",
+      "how": "30 kW x 3,435 h",
+      "kwh": 103050.0,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Slower pumps while they run",
+      "how": "6 kW x 5,325 h",
+      "kwh": 31950.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Furnace holding-time & lid alerts",
-    "kwh_saved": 189000.0,
-    "rs_saved": 1594687.5,
-    "t_co2_saved": 127.57500000000027,
+    "kwh_saved": 58319.99999999907,
+    "rs_saved": 492074.99999999255,
+    "t_co2_saved": 39.365999999999076,
+    "key": "furnace_holding_lid",
+    "label": "Shorter furnace holds and lid repair",
+    "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+    "parts": [
+     {
+      "label": "Shorter holds",
+      "how": "13.27 kWh x 3,600 heats",
+      "kwh": 47777.69999999999,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Lid shut between heats",
+      "how": "3.00 kWh x 3,600 heats",
+      "kwh": 10800.000000000004,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Rounding (kWh/t used to one decimal)",
+      "how": "",
+      "kwh": -257.7000000009248,
+      "provenance": "modelled"
+     }
+    ],
+    "breakdown": {
+     "avoided_hold_min_per_heat": 7.962949999999999,
+     "hold_kw_mean": 100.0,
+     "avoided_hold_kwh_per_heat": 13.27158333333333,
+     "avoided_hold_kwh_per_yr": 47777.69999999999,
+     "lid_turnaround_kwh_per_heat": 3.000000000000001,
+     "lid_turnaround_kwh_per_yr": 10800.000000000004,
+     "total_kwh_per_heat": 16.271583333333332,
+     "total_kwh_per_t_liquid": 10.847722222222222,
+     "heats_per_year": 3600,
+     "sec_delta_used_kwh_per_t_liquid": 10.799999999999955,
+     "provenance": "modelled"
+    },
     "provenance": "modelled"
    },
    {
     "measure": "ToD-aware heat scheduling",
-    "kwh_saved": 5400.0,
-    "rs_saved": 362024.99999999255,
+    "kwh_saved": 5400.000000000931,
+    "rs_saved": 362025.0,
     "t_co2_saved": 3.6450000000004366,
+    "key": "tod_scheduling",
+    "label": "ToD-aware heat scheduling",
+    "basis": "Moves heats out of peak tariff hours (+25%, 06-10 and 18-22) under mould, buffer and demand limits using the live MILP scheduler, including the cooling window that shifts with the plan.",
+    "parts": [
+     {
+      "label": "Shorter cooling window under the new plan",
+      "how": "24 kW; the rest of this line is price, not energy",
+      "kwh": 5400.000000000931,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
@@ -1055,6 +1622,17 @@
     "kwh_saved": 0.0,
     "rs_saved": 0.0,
     "t_co2_saved": 0.0,
+    "key": "apfc_pf",
+    "label": "Power-factor tuning (APFC)",
+    "basis": "Raises PF from 0.950 to 0.985, which saves Rs 0 on the kWh bill while PF stays at or above 0.90 (still lowers kVA and losses).",
+    "parts": [
+     {
+      "label": "Energy",
+      "how": "Power factor changes kVA, not kWh",
+      "kwh": 0.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    }
   ],
@@ -1273,24 +1851,18 @@
   "provenance": "assumption"
  },
  "paybacks": {
-  "all_in_months": 8.72407112771219,
-  "savings_bundle_months": 4.089408341115089,
-  "conservative_all_in_months": 12.819663303204175,
-  "basis": {
-   "all_in_rs": 3200000.0,
-   "savings_bundle_plus_full_kit_rs": 1500000.0,
-   "headline": "payback_months_all_capex (all-in, incl. compliance items not credited to TN savings)",
-   "label": "planning assumption, no quote",
-   "provenance": "modelled"
-  },
+  "all_in_months": 11.639883000339056,
+  "savings_bundle_months": 5.456195156408933,
+  "conservative_all_in_months": 15.040014032870362,
+  "basis": "{'all_in_rs': 3200000.0, 'savings_bundle_plus_full_kit_rs': 1500000.0, 'headline': 'meters, repairs and compliance equipment together (compliance items not credited to TN savings)', 'label': 'planning assumption, no quote'} These paybacks assume every fix is kept up; the middle estimate is monte_carlo.payback_months_all_capex.p50.",
   "headline": "all_in_months",
   "provenance": "modelled"
  },
  "commercials": {
   "status": "ok",
   "basis_label": "30-day equivalent",
-  "run_rate_rs_month": 334010.7737764797,
-  "conservative_rs_month": 289476.00393961574,
+  "run_rate_rs_month": 270675.997635129,
+  "conservative_rs_month": 144360.5320720688,
   "capex": {
    "all_in_rs": 3200000.0,
    "savings_bundle_plus_full_kit_rs": 1500000.0,
@@ -1303,70 +1875,70 @@
   },
   "pro": {
    "run_rate": {
-    "saving_rs_month": 334010.7737764797,
+    "saving_rs_month": 270675.997635129,
     "saas_rs_month": 6000,
-    "net_rs_month": 328010.7737764797,
-    "payback_months_all_in": 9.755777114140203,
-    "payback_months_savings_bundle": 4.57302052225322,
+    "net_rs_month": 264675.997635129,
+    "payback_months_all_in": 12.090253852226459,
+    "payback_months_savings_bundle": 5.667306493231153,
     "cash_36m": {
      "months": 36,
-     "net_saving_rs": 11808387.855953269,
-     "net_after_all_in_rs": 8608387.855953269,
-     "net_after_savings_bundle_rs": 10308387.855953269,
+     "net_saving_rs": 9528335.914864644,
+     "net_after_all_in_rs": 6328335.914864644,
+     "net_after_savings_bundle_rs": 8028335.914864644,
      "provenance": "modelled"
     },
     "provenance": "modelled"
    },
    "conservative": {
-    "saving_rs_month": 289476.00393961574,
+    "saving_rs_month": 144360.5320720688,
     "saas_rs_month": 6000,
-    "net_rs_month": 283476.00393961574,
-    "payback_months_all_in": 11.28843343185282,
-    "payback_months_savings_bundle": 5.2914531711810096,
+    "net_rs_month": 138360.5320720688,
+    "payback_months_all_in": 23.127982756912164,
+    "payback_months_savings_bundle": 10.841241917302577,
     "cash_36m": {
      "months": 36,
-     "net_saving_rs": 10205136.141826166,
-     "net_after_all_in_rs": 7005136.141826166,
-     "net_after_savings_bundle_rs": 8705136.141826166,
+     "net_saving_rs": 4980979.154594477,
+     "net_after_all_in_rs": 1780979.1545944773,
+     "net_after_savings_bundle_rs": 3480979.1545944773,
      "provenance": "modelled"
     },
     "provenance": "modelled"
    },
    "headline": "payback_months_all_in",
-   "basis": "Owner pays the all-in capex (Rs 32.0 L headline; Rs 15.0 L on the Full kit + savings bundle) and Rs 6,000/month SaaS; saving = twin run-rate.",
+   "basis": "Owner pays Rs 32.0 L for meters, repairs and compliance equipment together (Rs 15.0 L for the Full kit + savings bundle only) and Rs 6,000/month SaaS; saving = twin run-rate.",
    "provenance": "modelled"
   },
   "zero": {
    "run_rate": {
-    "saving_rs_month": 334010.7737764797,
+    "saving_rs_month": 270675.997635129,
     "share": 0.3,
-    "invoice_rs_month": 100203.23213294391,
-    "plant_keeps_rs_month": 233807.54164353578,
+    "invoice_rs_month": 81202.79929053871,
+    "plant_keeps_rs_month": 189473.19834459032,
     "financed_capex_rs": 1500000.0,
-    "recovery_months": 14.969577009351214,
+    "recovery_months": 18.47226959052348,
     "cash_36m": {
      "months": 36,
-     "plant_saving_rs": 12024387.855953269,
-     "financier_receipts_rs": 3607316.356785981,
-     "financier_net_rs": 2107316.356785981,
-     "plant_keeps_rs": 8417071.499167288,
+     "plant_saving_rs": 9744335.914864644,
+     "financier_receipts_rs": 2923300.7744593937,
+     "financier_net_rs": 1423300.7744593937,
+     "plant_keeps_rs": 6821035.140405252,
      "provenance": "modelled"
     },
     "provenance": "modelled"
    },
    "conservative": {
-    "saving_rs_month": 289476.00393961574,
+    "saving_rs_month": 144360.5320720688,
     "share": 0.3,
-    "invoice_rs_month": 86842.80118188472,
-    "plant_keeps_rs_month": 202633.20275773102,
+    "invoice_rs_month": 43308.15962162064,
+    "plant_keeps_rs_month": 101052.37245044817,
     "financed_capex_rs": 1500000.0,
-    "recovery_months": 17.27258885694371,
+    "recovery_months": 34.63550548223154,
     "cash_36m": {
      "months": 36,
-     "plant_saving_rs": 10421136.141826166,
-     "financier_receipts_rs": 3126340.8425478498,
-     "financier_net_rs": 1626340.8425478498,
-     "plant_keeps_rs": 7294795.299278317,
+     "plant_saving_rs": 5196979.154594477,
+     "financier_receipts_rs": 1559093.746378343,
+     "financier_net_rs": 59093.74637834309,
+     "plant_keeps_rs": 3637885.4082161337,
      "provenance": "modelled"
     },
     "provenance": "modelled"
@@ -1388,26 +1960,26 @@
     ],
     "share_of_savings": 0.3,
     "months": 36,
-    "saving_rs_month": 334010.7737764797,
+    "saving_rs_month": 270675.997635129,
     "base": {
      "shortfall": 0.0,
-     "receipts_rs_month": 100203.23213294391,
-     "receipts_rs_total": 3607316.356785981,
-     "recovery_months": 14.969577009351214,
-     "surplus_rs": 2107316.356785981,
+     "receipts_rs_month": 81202.79929053871,
+     "receipts_rs_total": 2923300.7744593937,
+     "recovery_months": 18.47226959052348,
+     "surplus_rs": 1423300.7744593937,
      "recovers_principal": true,
      "provenance": "modelled"
     },
     "downside": {
      "shortfall": 0.2,
-     "receipts_rs_month": 80162.58570635512,
-     "receipts_rs_total": 2885853.0854287846,
-     "recovery_months": 18.71197126168902,
-     "surplus_rs": 1385853.0854287846,
+     "receipts_rs_month": 64962.239432430964,
+     "receipts_rs_total": 2338640.619567515,
+     "recovery_months": 23.090336988154355,
+     "surplus_rs": 838640.6195675149,
      "recovers_principal": true,
      "provenance": "modelled"
     },
-    "break_even_shortfall": 0.5841784164069108,
+    "break_even_shortfall": 0.4868814002632367,
     "basis": "Zero funds the Full kit + savings bundle only. Undiscounted receipts before cost of funds, service, defaults and tax; all non-Schneider capex is a planning assumption, no quote.",
     "provenance": "modelled"
    },
@@ -1419,26 +1991,26 @@
     ],
     "share_of_savings": 0.3,
     "months": 36,
-    "saving_rs_month": 289476.00393961574,
+    "saving_rs_month": 144360.5320720688,
     "base": {
      "shortfall": 0.0,
-     "receipts_rs_month": 86842.80118188472,
-     "receipts_rs_total": 3126340.8425478498,
-     "recovery_months": 17.27258885694371,
-     "surplus_rs": 1626340.8425478498,
+     "receipts_rs_month": 43308.15962162064,
+     "receipts_rs_total": 1559093.746378343,
+     "recovery_months": 34.63550548223154,
+     "surplus_rs": 59093.74637834309,
      "recovers_principal": true,
      "provenance": "modelled"
     },
     "downside": {
      "shortfall": 0.2,
-     "receipts_rs_month": 69474.24094550779,
-     "receipts_rs_total": 2501072.6740382803,
-     "recovery_months": 21.590736071179634,
-     "surplus_rs": 1001072.6740382803,
-     "recovers_principal": true,
+     "receipts_rs_month": 34646.527697296515,
+     "receipts_rs_total": 1247274.9971026746,
+     "recovery_months": 43.294381852789414,
+     "surplus_rs": -252725.00289732544,
+     "recovers_principal": false,
      "provenance": "modelled"
     },
-    "break_even_shortfall": 0.5202058650848969,
+    "break_even_shortfall": 0.0379026254935686,
     "basis": "Zero funds the Full kit + savings bundle only. Undiscounted receipts before cost of funds, service, defaults and tax; all non-Schneider capex is a planning assumption, no quote.",
     "provenance": "modelled"
    },
@@ -1450,15 +2022,15 @@
   "provenance": "modelled"
  },
  "bridge": {
-  "daily_saving_rs": 1087.499999999971,
+  "daily_saving_rs": 1087.5000000000146,
   "production_days": 300,
-  "daily_x_days_rs": 326249.99999999127,
-  "annual_tod_measure_rs": 362024.99999999255,
-  "annual_tod_measure_kwh": 5400.0,
+  "daily_x_days_rs": 326250.00000000437,
+  "annual_tod_measure_rs": 362025.0,
+  "annual_tod_measure_kwh": 5400.000000000931,
   "items": [
    {
     "item": "Scheduler default next day x 300 production days",
-    "rs_yr": 326249.99999999127,
+    "rs_yr": 326250.00000000437,
     "basis": "Rs 1,087.50/day on the after-practice static base-load forecast",
     "provenance": "modelled"
    },
@@ -1470,7 +2042,7 @@
    },
    {
     "item": "Furnace priced in 15-minute blocks (energy-preserving averaging)",
-    "rs_yr": 8.731149137020111e-09,
+    "rs_yr": -6.402842700481415e-10,
     "basis": "Slot profile averaged into DISCOM blocks; band edges on whole hours, so energy by band is unchanged",
     "provenance": "modelled"
    },
@@ -1488,7 +2060,7 @@
    },
    {
     "item": "Demand and PF charges",
-    "rs_yr": -7.450580596923828e-09,
+    "rs_yr": -3.725290298461914e-09,
     "basis": "MD below the 90% floor in both plans; PF rule unchanged",
     "provenance": "modelled"
    }
@@ -1527,20 +2099,20 @@
  "cooling_after_run": [
   {
    "after_run_h": 2.0,
-   "cooling_measure_rs": 1047431.2500000075,
+   "cooling_measure_rs": 1047431.25,
    "cooling_measure_kwh": 135000.0,
-   "tod_measure_rs": 362024.99999999255,
-   "bill_saved_rs": 4473614.732142843,
-   "kwh_saved": 517638.0952380961,
+   "tod_measure_rs": 362025.0,
+   "bill_saved_rs": 3371002.232142836,
+   "kwh_saved": 386958.0952380942,
    "provenance": "modelled"
   },
   {
    "after_run_h": 4.0,
-   "cooling_measure_rs": 944831.2500000075,
+   "cooling_measure_rs": 944831.25,
    "cooling_measure_kwh": 120600.0,
-   "tod_measure_rs": 362025.0,
-   "bill_saved_rs": 4371014.732142851,
-   "kwh_saved": 503238.0952380961,
+   "tod_measure_rs": 362025.00000000745,
+   "bill_saved_rs": 3268402.2321428433,
+   "kwh_saved": 372558.0952380942,
    "provenance": "modelled"
   },
   {
@@ -1548,17 +2120,17 @@
    "cooling_measure_rs": 893531.25,
    "cooling_measure_kwh": 113400.0,
    "tod_measure_rs": 362025.00000000745,
-   "bill_saved_rs": 4319714.732142851,
-   "kwh_saved": 496038.0952380961,
+   "bill_saved_rs": 3217102.2321428433,
+   "kwh_saved": 365358.0952380942,
    "provenance": "modelled"
   },
   {
    "after_run_h": 6.0,
    "cooling_measure_rs": 842231.2500000075,
    "cooling_measure_kwh": 106200.0,
-   "tod_measure_rs": 362024.9999999851,
-   "bill_saved_rs": 4268414.732142843,
-   "kwh_saved": 488838.0952380961,
+   "tod_measure_rs": 362025.0,
+   "bill_saved_rs": 3165802.232142836,
+   "kwh_saved": 358158.0952380942,
    "provenance": "modelled"
   }
  ],
@@ -1566,18 +2138,18 @@
   "tariff": "TNERC HT Tariff I, proposed peak bands (scenario)",
   "status": "Proposed, not ordered (The Hindu, 28 Nov 2026)",
   "summary": {
-   "kwh_saved": 515238.0952380961,
-   "kwh_saved_pct": 0.09719325288390901,
-   "bill_saved_rs": 4533424.107142858,
-   "bill_saved_pct": 0.08029925418774317,
-   "t_co2_saved": 347.7857142857147,
-   "net_saving_after_saas_rs": 4461424.107142858,
-   "payback_months_all_capex": 8.607117162100904,
-   "payback_months_savings_bundle": 4.034586169734799,
+   "kwh_saved": 385758.0952380942,
+   "kwh_saved_pct": 0.07551459214353362,
+   "bill_saved_rs": 3469183.4821428508,
+   "bill_saved_pct": 0.06323685049805694,
+   "t_co2_saved": 260.3867142857134,
+   "net_saving_after_saas_rs": 3397183.4821428508,
+   "payback_months_all_capex": 11.303481310870595,
+   "payback_months_savings_bundle": 5.298506864470592,
    "payback_basis": {
     "all_in_rs": 3200000.0,
     "savings_bundle_plus_full_kit_rs": 1500000.0,
-    "headline": "payback_months_all_capex (all-in, incl. compliance items not credited to TN savings)",
+    "headline": "meters, repairs and compliance equipment together (compliance items not credited to TN savings)",
     "label": "planning assumption, no quote",
     "provenance": "modelled"
    },
@@ -1586,16 +2158,44 @@
   "measures": [
    {
     "measure": "Switch off idle loads after shift",
-    "kwh_saved": 127285.71428571455,
-    "rs_saved": 1004062.4999999925,
-    "t_co2_saved": 85.91785714285743,
+    "kwh_saved": 127285.71428571362,
+    "rs_saved": 1004062.5,
+    "t_co2_saved": 85.91785714285697,
+    "key": "idle_switch_off",
+    "label": "Switch off idle loads",
+    "basis": "Stops the compressor idling at 25.1 kW overnight and on 65 idle days and cuts off-shift lighting from 12 to 5 kW.",
+    "parts": [
+     {
+      "label": "Compressor off outside the shift",
+      "how": "25.1 kW x 3,960 h",
+      "kwh": 99565.71428571362,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Off-shift lighting",
+      "how": "7 kW x 3,960 h",
+      "kwh": 27720.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Compressed-air leak index + repair",
-    "kwh_saved": 60952.38095238153,
-    "rs_saved": 507142.85714286566,
+    "kwh_saved": 60952.3809523806,
+    "rs_saved": 507142.85714285076,
     "t_co2_saved": 41.14285714285688,
+    "key": "air_leaks",
+    "label": "Fix compressed-air leaks",
+    "basis": "Repairing the leaks an inspection finds cuts leakage from an assumed 30% to 10% of compressor load (17.1 to 4.4 kW over 16 h x 300 production days); the alert only asks for the inspection and saves nothing itself.",
+    "parts": [
+     {
+      "label": "Less leakage during the shift, after repair",
+      "how": "12.7 kW x 4,800 h",
+      "kwh": 60952.3809523806,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
@@ -1603,20 +2203,84 @@
     "kwh_saved": 135000.0,
     "rs_saved": 1058625.0,
     "t_co2_saved": 91.125,
+    "key": "cooling_interlock",
+    "label": "Cooling-pump interlock and VFD",
+    "basis": "Replaces continuous 24 h cooling at 30 kW with a 24 kW VFD running from first heat to 2 h after power-off on production days only.",
+    "parts": [
+     {
+      "label": "Pumps off when the furnace has cooled",
+      "how": "30 kW x 3,435 h",
+      "kwh": 103050.0,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Slower pumps while they run",
+      "how": "6 kW x 5,325 h",
+      "kwh": 31950.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
     "measure": "Furnace holding-time & lid alerts",
-    "kwh_saved": 189000.0,
-    "rs_saved": 1565156.25,
-    "t_co2_saved": 127.57500000000027,
+    "kwh_saved": 58319.99999999907,
+    "rs_saved": 482962.5,
+    "t_co2_saved": 39.365999999999076,
+    "key": "furnace_holding_lid",
+    "label": "Shorter furnace holds and lid repair",
+    "basis": "7.96 fewer hold min/heat x 100 kW (13.27 kWh/heat) plus closed-lid turnaround loss (3.00 kWh/heat), x 3,600 heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed).",
+    "parts": [
+     {
+      "label": "Shorter holds",
+      "how": "13.27 kWh x 3,600 heats",
+      "kwh": 47777.69999999999,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Lid shut between heats",
+      "how": "3.00 kWh x 3,600 heats",
+      "kwh": 10800.000000000004,
+      "provenance": "modelled"
+     },
+     {
+      "label": "Rounding (kWh/t used to one decimal)",
+      "how": "",
+      "kwh": -257.7000000009248,
+      "provenance": "modelled"
+     }
+    ],
+    "breakdown": {
+     "avoided_hold_min_per_heat": 7.962949999999999,
+     "hold_kw_mean": 100.0,
+     "avoided_hold_kwh_per_heat": 13.27158333333333,
+     "avoided_hold_kwh_per_yr": 47777.69999999999,
+     "lid_turnaround_kwh_per_heat": 3.000000000000001,
+     "lid_turnaround_kwh_per_yr": 10800.000000000004,
+     "total_kwh_per_heat": 16.271583333333332,
+     "total_kwh_per_t_liquid": 10.847722222222222,
+     "heats_per_year": 3600,
+     "sec_delta_used_kwh_per_t_liquid": 10.799999999999955,
+     "provenance": "modelled"
+    },
     "provenance": "modelled"
    },
    {
     "measure": "ToD-aware heat scheduling",
-    "kwh_saved": 3000.0,
-    "rs_saved": 398437.5,
-    "t_co2_saved": 2.025000000000091,
+    "kwh_saved": 4200.000000000931,
+    "rs_saved": 416390.625,
+    "t_co2_saved": 2.835000000000491,
+    "key": "tod_scheduling",
+    "label": "ToD-aware heat scheduling",
+    "basis": "Moves heats out of peak tariff hours (+25%, 06-08 and 17-24) under mould, buffer and demand limits using the live MILP scheduler, including the cooling window that shifts with the plan.",
+    "parts": [
+     {
+      "label": "Shorter cooling window under the new plan",
+      "how": "24 kW; the rest of this line is price, not energy",
+      "kwh": 4200.000000000931,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    },
    {
@@ -1624,12 +2288,23 @@
     "kwh_saved": 0.0,
     "rs_saved": 0.0,
     "t_co2_saved": 0.0,
+    "key": "apfc_pf",
+    "label": "Power-factor tuning (APFC)",
+    "basis": "Raises PF from 0.950 to 0.985, which saves Rs 0 on the kWh bill while PF stays at or above 0.90 (still lowers kVA and losses).",
+    "parts": [
+     {
+      "label": "Energy",
+      "how": "Power factor changes kVA, not kWh",
+      "kwh": 0.0,
+      "provenance": "modelled"
+     }
+    ],
     "provenance": "modelled"
    }
   ],
   "provenance": "modelled",
-  "bill_saved_rs": 4533424.107142858,
-  "tod_measure_rs": 398437.5,
+  "bill_saved_rs": 3469183.4821428508,
+  "tod_measure_rs": 416390.625,
   "label": "Proposed TN peak bands (06-08, 17-24; night 00-05), not ordered: scenario only"
  },
  "owner_options": {
@@ -1640,11 +2315,11 @@
    "grid_ef_t_per_mwh": 0.675,
    "in_headline": false,
    "scope": "Market-based Scope 2 only; not CBAM embedded emissions for iron and steel.",
-   "source": "TNERC T.O. 6 of 2025, para 3.1.1.12 (certificate at 110% of the category tariff)",
+   "source": "TNERC T.O. 7 of 2026, para 3.1.1.12 (certificate at 110% of the category tariff)",
    "provenance": "modelled",
-   "annual_kwh": 4783533.333333333,
-   "annual_extra_rs": 3587650.0,
-   "annual_t_co2_market_based": 3228.885,
+   "annual_kwh": 4721433.333333333,
+   "annual_extra_rs": 3541075.0,
+   "annual_t_co2_market_based": 3186.9675,
    "basis_kwh": "after-measures annual kWh of the TN annual model"
   },
   "in_headline": false,
@@ -1659,11 +2334,11 @@
     {
      "contract_demand_kva": 1850.0,
      "floor_kva": 1665.0,
-     "billable_kva_mean": 1673.8868797527678,
-     "saving_rs_yr": 263481.3253238048,
+     "billable_kva_mean": 1666.3396478473835,
+     "saving_rs_yr": 318545.9293054889,
      "months_md_above_cd": 0,
-     "max_md_kva": 1686.8923358824045,
-     "headroom_kva": 163.1076641175955,
+     "max_md_kva": 1669.018943542151,
+     "headroom_kva": 180.98105645784904,
      "levy_risk": false,
      "verdict": "No month above this CD in the data",
      "provenance": "modelled"
@@ -1671,11 +2346,11 @@
     {
      "contract_demand_kva": 1800.0,
      "floor_kva": 1620.0,
-     "billable_kva_mean": 1658.8868797527678,
-     "saving_rs_yr": 372921.3253238048,
+     "billable_kva_mean": 1648.0858683701433,
+     "saving_rs_yr": 451725.5043714354,
      "months_md_above_cd": 0,
-     "max_md_kva": 1686.8923358824045,
-     "headroom_kva": 113.1076641175955,
+     "max_md_kva": 1669.018943542151,
+     "headroom_kva": 130.98105645784904,
      "levy_risk": false,
      "verdict": "No month above this CD in the data",
      "provenance": "modelled"
@@ -1683,11 +2358,11 @@
     {
      "contract_demand_kva": 1750.0,
      "floor_kva": 1575.0,
-     "billable_kva_mean": 1658.6611643584577,
-     "saving_rs_yr": 374568.1448406919,
+     "billable_kva_mean": 1638.207484976105,
+     "saving_rs_yr": 523798.1896143375,
      "months_md_above_cd": 0,
-     "max_md_kva": 1686.8923358824045,
-     "headroom_kva": 63.107664117595505,
+     "max_md_kva": 1669.018943542151,
+     "headroom_kva": 80.98105645784904,
      "levy_risk": false,
      "verdict": "No month above this CD in the data",
      "provenance": "modelled"
@@ -1704,28 +2379,28 @@
    "monthly_md": [
     {
      "month": "2026-08",
-     "md_kva": 1669.7683033758994,
-     "md_at": "2026-08-21T16:15:00+05:30",
+     "md_kva": 1669.018943542151,
+     "md_at": "2026-08-20T19:15:00+05:30",
      "complete": true,
      "provenance": "modelled"
     },
     {
      "month": "2026-09",
-     "md_kva": 1686.8923358824045,
-     "md_at": "2026-09-10T18:45:00+05:30",
+     "md_kva": 1655.2386615682785,
+     "md_at": "2026-09-09T19:15:00+05:30",
      "complete": true,
      "provenance": "modelled"
     },
     {
      "month": "2026-10",
-     "md_kva": 1619.3228538170695,
-     "md_at": "2026-10-02T11:15:00+05:30",
+     "md_kva": 1590.3648498178857,
+     "md_at": "2026-10-02T15:00:00+05:30",
      "complete": true,
      "provenance": "modelled"
     },
     {
      "month": "2026-11",
-     "md_kva": 1824.4918122677711,
+     "md_kva": 1826.639802050941,
      "md_at": "2026-11-28T06:30:00+05:30",
      "complete": false,
      "provenance": "modelled"
@@ -1735,17 +2410,17 @@
     "current_cd_kva": 1900.0,
     "current_floor_kva": 1710.0,
     "months": 4,
-    "billable_kva_before_mean": 1738.6229530669427,
+    "billable_kva_before_mean": 1739.1599505127351,
     "demand_rs_per_kva_month": 608.0,
     "rows": [
      {
       "contract_demand_kva": 1850.0,
       "floor_kva": 1665.0,
-      "billable_kva_mean": 1711.5381128815186,
-      "saving_rs_yr": 197610.99399285362,
+      "billable_kva_mean": 1706.4146863982728,
+      "saving_rs_yr": 238909.44697911662,
       "months_md_above_cd": 0,
-      "max_md_kva": 1824.4918122677711,
-      "headroom_kva": 25.508187732228862,
+      "max_md_kva": 1826.639802050941,
+      "headroom_kva": 23.360197949059057,
       "levy_risk": false,
       "verdict": "No month above this CD in the data",
       "provenance": "modelled"
@@ -1753,11 +2428,11 @@
      {
       "contract_demand_kva": 1800.0,
       "floor_kva": 1620.0,
-      "billable_kva_mean": 1700.2881128815186,
-      "saving_rs_yr": 279690.9939928536,
+      "billable_kva_mean": 1692.7243517903426,
+      "saving_rs_yr": 338794.12827857665,
       "months_md_above_cd": 1,
-      "max_md_kva": 1824.4918122677711,
-      "headroom_kva": -24.491812267771138,
+      "max_md_kva": 1826.639802050941,
+      "headroom_kva": -26.639802050940943,
       "levy_risk": true,
       "verdict": "Levy risk: a month's MD exceeded this CD",
       "provenance": "modelled"
@@ -1765,11 +2440,11 @@
      {
       "contract_demand_kva": 1750.0,
       "floor_kva": 1575.0,
-      "billable_kva_mean": 1700.118826335786,
-      "saving_rs_yr": 280926.1086305189,
+      "billable_kva_mean": 1685.3155642448141,
+      "saving_rs_yr": 392848.64221075317,
       "months_md_above_cd": 1,
-      "max_md_kva": 1824.4918122677711,
-      "headroom_kva": -74.49181226777114,
+      "max_md_kva": 1826.639802050941,
+      "headroom_kva": -76.63980205094094,
       "levy_risk": true,
       "verdict": "Levy risk: a month's MD exceeded this CD",
       "provenance": "modelled"
@@ -1785,7 +2460,7 @@
      "2026-11"
     ]
    },
-   "current_month_note": "2026-11 to date (incomplete) includes a 1,824.5 kVA block at 2026-11-28 06:30 (the twin's scripted demand spike). With it, any CD below that MD carries a levy risk for exceeding contracted demand; the screen uses the complete months."
+   "current_month_note": "2026-11 to date (incomplete) includes a 1,826.6 kVA block at 2026-11-28 06:30 (the twin's scripted demand spike). With it, any CD below that MD carries a levy risk for exceeding contracted demand; the screen uses the complete months."
   }
  }
 }

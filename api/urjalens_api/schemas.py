@@ -53,7 +53,8 @@ class Finding(Numeric):
     evidence: list[Evidence]
     status: ActionStatus
     assignee: str | None
-    kind: Literal["opportunity", "risk"] = "opportunity"
+    kind: Literal["opportunity", "risk", "question"] = "opportunity"
+    to_confirm_rs: float = 0.0   # questions only: that day's amount, in no total until the plant confirms it
 
 
 class Band(Numeric):

@@ -25,7 +25,7 @@ export function UncountedDays({
         {sorted.slice(0, limit).map((d) => (
           <li key={d.date}>
             {d.can_count_with_weights
-              ? `${num(d.missing_weight_count)} ${d.missing_weight_count === 1 ? "heat" : "heats"} on ${d.short_date} ${d.missing_weight_count === 1 ? "has no weight. Add it" : "have no weight. Add them"} and the day counts.`
+              ? `${num(d.missing_weight_count)} ${d.missing_weight_count === 1 ? "heat" : "heats"} on ${d.short_date} ${d.missing_weight_count === 1 ? "has no weight. Its real weight" : "have no weight. Their real weights"} would let the day count.`
               : uiText(d.prompt)}
           </li>
         ))}

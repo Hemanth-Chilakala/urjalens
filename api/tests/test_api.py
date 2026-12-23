@@ -410,8 +410,8 @@ def test_passport_pdf_one_page_with_baseline(client):
 
 def test_tn_tariff_contract(client):
     t = strict(client.get("/api/plant"))["tariff"]
-    assert t["name"] == "TNERC HT Tariff I (T.O. 6 of 2025)" and t["billing_unit"] == "kWh"
-    # T.O. 6 of 2025 para 3.1.1.6: tiered PF compensation on the whole deficit from 0.90.
+    assert t["name"] == "TNERC HT Tariff I (T.O. 7 of 2026)" and t["billing_unit"] == "kWh"
+    # T.O. 7 of 2026 para 3.1.1.6: tiered PF compensation on the whole deficit from 0.90.
     assert [(x["pf_at_or_above"], x["rs_share_per_point"]) for x in t["pf_penalty_tiers"]] == [(0.85, 0.01), (0.75, 0.015), (0.0, 0.02)]
     assert "1.5% per 0.01" in t["pf_rule"]
     assert t["energy_rs_per_unit"] == t["energy_rs_per_kvah"] == 7.5
@@ -642,7 +642,11 @@ def test_impact_scenarios_ladder_and_scale(client):
     r1 = data["scenarios"][1]
     assert round(r1["bill_saved_rs"] / 1e5, 1) == 83.1 and round(r1["t_co2_saved"]) == 388
     assert data["monte_carlo"]["label"] == "5,000 of 5,000 assumed draws"
-    assert [r["key"] for r in data["ladder"]] == ["round1_modelled", "tn_modelled", "monte_carlo", "twin_estimated"]
+    assert [r["key"] for r in data["ladder"]] == ["round1_modelled", "monte_carlo", "tn_modelled", "twin_estimated"]
+    # The middle estimate comes first; the larger figure is labelled as the case where every fix is kept up.
+    rung = {r["key"]: r for r in data["ladder"]}
+    assert rung["monte_carlo"]["value_rs_yr"] == data["monte_carlo"]["bill_saved_rs"]["p50"] < rung["tn_modelled"]["value_rs_yr"]
+    assert rung["tn_modelled"]["label"] == "If every fix is kept up"
     assert all({"label", "value_rs_yr", "low_rs_yr", "high_rs_yr", "basis", "provenance"} <= r.keys() for r in data["ladder"])
     assert data["scale"]["plants"] == 1000 and data["scale"]["avg_plant_gwh"] == 2.0
     assert data["scale"]["gwh_yr"] == pytest.approx(2000 * data["scenarios"][0]["kwh_saved_pct"])

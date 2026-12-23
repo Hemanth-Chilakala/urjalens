@@ -134,6 +134,7 @@ export function ActionList({
       <ol className="action-list">
         {actions.map((a, i) => {
           const risk = a.kind === "risk";
+          const question = a.kind === "question";
           const seen = occurrenceLabel(a.occurrences, a.first_seen, a.last_seen);
           const heat = heatEvidence(a);
           return (
@@ -149,6 +150,7 @@ export function ActionList({
                   {sentence(a.severity)}
                 </span>
                 {risk && <span className="chip risk-chip">Risk</span>}
+                {question && <span className="chip neutral">Question</span>}
                 {electricalProxy(a) && (
                   <span className="chip neutral">
                     Electrical proxy (no airflow measured)
@@ -162,9 +164,15 @@ export function ActionList({
               <div className="action-title-row">
                 <h3>{a.title}</h3>
                 <strong className="impact-number">
-                  {a.rs_per_month > 0 ? rs(a.rs_per_month) : "No ₹ charge"}
+                  {question
+                    ? rs(a.to_confirm_rs ?? null, false)
+                    : a.rs_per_month > 0
+                      ? rs(a.rs_per_month)
+                      : "No ₹ charge"}
                   <small>
-                    {risk
+                    {question
+                      ? "on that day, to confirm"
+                      : risk
                       ? "/month demand-charge risk if repeated"
                       : a.rs_per_month > 0
                         ? "/month potential"
@@ -224,7 +232,7 @@ export function ActionList({
                       }
                     >
                       <Check size={14} />
-                      {risk ? "Noted" : "Mark done"}
+                      {risk ? "Noted" : question ? "Answered" : "Mark done"}
                     </button>
                     <button
                       disabled={mutation.isPending || a.status === "dismissed"}

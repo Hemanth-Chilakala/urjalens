@@ -6,7 +6,11 @@ days come from ``scripts/stress_v2.py``; the cheapest feasible plan for each day
 comes from the exact dynamic programme below, which imports nothing from the
 detector or the scheduler; the detector runs unchanged.
 
-    python scripts/peak_holdout.py --workers 4                      # the holdout
+This file runs the SECOND holdout, on a detector that asks a question. The first
+run (seed 40961723, failed) is frozen in ``docs/peak_holdout.json``; its code is
+commit 2991495. ``summarise`` is its scoring, kept because the tables still use it.
+
+    python scripts/peak_holdout.py --workers 4                      # the second holdout
     python scripts/peak_holdout.py --seed 7 --share 0.1 --no-write  # harness check
 """
 from __future__ import annotations
@@ -26,11 +30,12 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stress_v2 as gen  # noqa: E402
 
-SEED = 40961723                 # used nowhere else in the repository
+FIRST_SEED = 40961723          # spent: the first, failed run
+SEED = 73120586                 # the second run; used nowhere else in the repository
 CUTOFF_RS = 500.0               # the detector's published cutoff
-JSON_PATH = gen.ROOT / "docs" / "peak_holdout.json"
+JSON_PATH = gen.ROOT / "docs" / "peak_holdout_2.json"
 MD_PATH = gen.ROOT / "docs" / "PEAK_HOLDOUT.md"
-MD_BEGIN, MD_END = "<!-- PEAK_HOLDOUT_RESULTS:BEGIN -->", "<!-- PEAK_HOLDOUT_RESULTS:END -->"
+MD_BEGIN, MD_END = "<!-- PEAK_HOLDOUT_2_RESULTS:BEGIN -->", "<!-- PEAK_HOLDOUT_2_RESULTS:END -->"
 
 DAY_OPEN, DAY_CLOSE = gen.SHIFT                       # 06:00-22:00, minutes
 MIN_GAP = int(gen.DET_SHAPE.gap_min[0])               # minutes between two heats
@@ -202,6 +207,19 @@ def miss_reason(row):
     return REASONS[2] if theirs is None or theirs < CUTOFF_RS else REASONS[3]
 
 
+def word_for_word(moved, heats, ready):
+    """Could the named heats have run at exactly the times the question gives?"""
+    early, late = tap_windows(ready)
+    for m in moved:
+        i = m["heat_no"] - 1
+        if i >= len(heats):
+            return False
+        h, minute = heats[i], int(m["could_run_at"][:2]) * 60 + int(m["could_run_at"][3:])
+        if not early[i] <= minute + h["end_min"] - h["start_min"] <= late[i]:
+            return False
+    return True
+
+
 # ------------------------------------------------------------------ one case
 
 def run_case(spec):
@@ -257,8 +275,14 @@ def _run_case(spec):
     n_det = int(((heats.start >= day) & (heats.start < end)).sum())
     row = {"id": spec["id"], "group": group, "heats": len(dd["heats"]), "heats_detected": n_det,
            "starts": [h["start_min"] for h in dd["heats"]], "mould_ready": ready, **t,
-           "reported": bool(peak), "reported_rs": float(peak[0].params["rs_per_occurrence"]) if peak else None,
+           "reported": bool(peak), "reported_rs": float(peak[0].to_confirm_rs) if peak else None,
            "detector_estimate_rs": None if own is None else float(own["avoidable_rs"]), "detector_plan_status": status}
+    # What the question adds to the totals a plant sees. It must be zero.
+    totals = gen._det_mod.group_totals([dict(f.to_dict(), status="open") for f in peak])
+    row["counted_rs"] = totals["opportunity_rs_per_month"] + totals["risk_rs_per_month"] + sum(
+        abs(f.rs_per_month) + abs(f.kwh_per_month) + abs(f.params["rs_per_occurrence"]) for f in peak)
+    row["question"] = peak[0].body if peak else None
+    row["word_for_word"] = word_for_word(peak[0].params["moved_heats"], dd["heats"], ready) if peak else None
     row["cls"] = truth_class(t)
     row["outcome"] = outcome(row["cls"], row["reported"])
     row["miss_reason"] = miss_reason(row) if row["outcome"] == "miss" else None
@@ -330,6 +354,34 @@ def summarise(rows):
     return out
 
 
+def summarise_questions(rows):
+    """Scoring of the second protocol."""
+    base = summarise(rows)
+    good = [r for r in rows if "error" not in r]
+    asked = [r for r in good if r["reported"]]
+    no = [r for r in asked if r["cls"] != "avoidable"]
+    avoidable = [r for r in good if r["cls"] == "avoidable"]
+    m = base["money"]["abs_error_pct"]
+    out = {
+        "days": base["days"], "errors": base["errors"], "asked_when_avoidable": base["hits"],
+        "asked_evening": rate(*[len([r for r in avoidable if r["group"] == "avoidable_evening" and q(r)]) for q in (lambda r: r["reported"], lambda r: True)]),
+        "asked_morning": rate(*[len([r for r in avoidable if r["group"] == "avoidable_morning" and q(r)]) for q in (lambda r: r["reported"], lambda r: True)]),
+        "asked_no_peak": base["false_alarms_no_peak"], "asked_when_unavoidable": base["false_alarms_unavoidable"],
+        "answer_no": rate(len(no), len(asked)),
+        "word_for_word_yes": rate(sum(bool(r["word_for_word"]) for r in asked), len(asked)),
+        "money": base["money"], "counted_rs": sum(r["counted_rs"] for r in good),
+        "groups": {g: {**v, "asked": v["hit"] + v["false_alarm"], "answer_no": v["false_alarm"]} for g, v in base["groups"].items()},
+        "miss_reasons": base["miss_reasons"], "plan_status": base["plan_status"]}
+    out["pass_bar"] = [
+        {"id": "Q1", "text": "Asks on at least 90% of avoidable days", "passed": (out["asked_when_avoidable"]["rate"] or 0) >= 0.90},
+        {"id": "Q2", "text": "Asks on none of the no-peak days", "passed": out["asked_no_peak"]["n"] > 0 and out["asked_no_peak"]["k"] == 0},
+        {"id": "Q3", "text": "Median absolute error of the amount at most 20%", "passed": m is not None and m["median"] <= 20},
+        {"id": "Q4", "text": "The question adds ₹0 to every total", "passed": out["counted_rs"] == 0},
+        {"id": "Q5", "text": "No crash, and every observed day accepted by the answer key", "passed": not out["errors"]}]
+    out["passed"] = all(p["passed"] for p in out["pass_bar"])
+    return out
+
+
 def rs(v):
     return gen._det_mod.rupees(v)
 
@@ -341,38 +393,26 @@ def _r(x):
 
 def render(res):
     s, m = res["summary"], res["summary"]["money"]
-    out = [f"Run {res['meta']['generated_at']} · seed {res['meta']['seed']} · {s['days']} simulated days · "
-           f"{res['meta']['runtime_s']:.0f} s. All days are in `docs/peak_holdout.json`.", "",
-           f"**Verdict: {'pass' if s['passed'] else 'fail'}.**", "", "| Pass bar | Result | |", "|---|---|---|"]
     a = m["abs_error_pct"]
-    values = [_r(s["hits"]), f"Unavoidable: {_r(s['false_alarms_unavoidable'])}. No peak: {_r(s['false_alarms_no_peak'])}",
-              f"{a['median']:.0f}% (95% interval {a['ci'][0]:.0f}% to {a['ci'][1]:.0f}%)" if a else "no hits",
-              f"{len(s['errors'])} errors in {s['days']} days"]
+    values = [_r(s["asked_when_avoidable"]), _r(s["asked_no_peak"]),
+              f"{a['median']:.1f}% (95% interval {a['ci'][0]:.1f}% to {a['ci'][1]:.1f}%); nine in ten within {a['p90_abs']:.0f}%" if a else "no questions",
+              f"{rs(s['counted_rs'])} over {s['days']} days", f"{len(s['errors'])} errors in {s['days']} days"]
+    out = [f"Run {res['meta']['generated_at']} · seed {res['meta']['seed']} · {s['days']} simulated days · "
+           f"{res['meta']['runtime_s']:.0f} s. All days are in `docs/{JSON_PATH.name}`.", "",
+           f"**Verdict: {'pass' if s['passed'] else 'fail'}.**", "", "| Pass bar | Result | |", "|---|---|---|"]
     out += [f"| {p['id']}. {p['text']} | {v} | {'pass' if p['passed'] else '**fail**'} |" for p, v in zip(s["pass_bar"], values)]
-    out += ["", "### By how the day was built", "",
-            "| Built as | Days | Truly avoidable | Unavoidable | No peak | Hits | Misses | False alarms |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    out += [f"| {GROUPS[g][1]} | {v['days']} | {v['avoidable']} | {v['unavoidable']} | {v['no_peak']} | {v['hit']} | {v['miss']} | {v['false_alarm']} |"
+    out += ["", "### How often the answer would be \"no\"", "",
+            f"- The honest answer was \"no\" on {_r(s['answer_no'])} of the days with a question.",
+            f"- On days when the peak melting could not be avoided, it still asked on {_r(s['asked_when_unavoidable'])}.",
+            f"- Amounts in those \"no\" questions: {rs(m['reported_rs_on_false_alarms'])}. None of it was counted as a saving.",
+            f"- Taken word for word (these heats, at exactly these times), the answer was \"yes\" on {_r(s['word_for_word_yes'])}.",
+            "", "### By how the day was built", "",
+            "| Built as | Days | Truly avoidable | Unavoidable | No peak | Asked | Answer \"no\" | Avoidable, not asked |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    out += [f"| {GROUPS[g][1]} | {v['days']} | {v['avoidable']} | {v['unavoidable']} | {v['no_peak']} | {v['asked']} | {v['answer_no']} | {v['miss']} |"
             for g, v in s["groups"].items()]
-    out += ["", "### Why it missed", "", "| Reason | Days |", "|---|---:|"]
-    out += [f"| {k.capitalize()} | {v} |" for k, v in s["miss_reasons"].items()]
-    out += ["", "### Money", "",
-            f"- On hits: {rs(m['reported_rs_on_hits'])} reported against {rs(m['true_rs_on_hits'])} truly avoidable.",
-            f"- On misses: {rs(m['true_rs_missed'])} avoidable and not reported.",
-            f"- On false alarms: {rs(m['reported_rs_on_false_alarms'])} reported, {rs(m['true_rs_on_false_alarms'])} truly avoidable."]
-    if m["signed_error_pct"]:
-        out.append(f"- Median signed error on hits: {round(m['signed_error_pct']['median']):+d}%. Nine in ten hits are within {a['p90_abs']:.0f}%.")
-    w = s["what_if"]
-    out += ["", "### What-ifs (not part of the verdict)", ""]
-    for key, text in (("line_waits_when_floor_full", "If the moulding line could wait when the floor is full"),
-                      ("no_lunch_stop", "If the crew could melt through lunch")):
-        v = w[key]
-        out.append(f"- {text}: {v['avoidable_days']} avoidable days, {v['hits']} reported, {v['false_alarms']} false alarms.")
-    b, e = s["between_100_and_500"], s["exploratory"]
-    out += [f"- Days with ₹100 to ₹500 avoidable: {b['n']}, of which {b['reported']} were reported.", "",
-            "### Looked at after the run", "",
-            f"- False alarms where the detector's assumed moulds, solved exactly, also give ₹500 or more: "
-            f"{e['false_alarms_explained_by_mould_assumption']} of {e['false_alarms']}.",
-            "- Hits by heats per day: " + ", ".join(f"{n} heats {k} of {t}" for n, (k, t) in e["hits_by_heats"].items()) + "."]
+    out += ["", "### Amounts", "",
+            f"- On avoidable days: {rs(m['reported_rs_on_hits'])} asked about, {rs(m['true_rs_on_hits'])} truly avoidable.",
+            f"- An earlier start helps (evening days): asked on {_r(s['asked_evening'])}. A later start helps (morning days): {_r(s['asked_morning'])}."]
     return "\n".join(out)
 
 
@@ -399,7 +439,7 @@ def run(seed=SEED, share=1.0, workers=1):
         "meta": {"generated_at": pd.Timestamp.now(tz=gen.TZ).isoformat(timespec="seconds"), "seed": seed, "share": share,
                  "runtime_s": time.perf_counter() - t0, "python": platform.python_version(), "numpy": np.__version__,
                  "scipy": __import__("scipy").__version__, "source_sha256": fingerprint()},
-        "summary": summarise(rows), "cases": rows})
+        "summary": summarise_questions(rows), "cases": rows})
 
 
 def write(res):

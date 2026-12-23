@@ -92,7 +92,7 @@ def test_scale_up_uses_round1_method():
 
 
 def test_round1_uses_its_own_tariff_and_ef_whatever_the_live_config():
-    assert DEFAULT.tariff.name == "TNERC HT Tariff I (T.O. 6 of 2025)"
+    assert DEFAULT.tariff.name == "TNERC HT Tariff I (T.O. 7 of 2026)"
     r1 = round1_results()
     assert round(r1["summary"]["bill_saved_rs"] / 1e5, 1) == 83.1
     assert round(r1["summary"]["bill_saved_pct"], 3) == 0.154
@@ -340,7 +340,16 @@ def test_payback_scenarios_block():
     assert DEFAULT.uncertainty.furnace_sec_after == phys["uncertainty_sec_after"]
     tn = tn_results(DEFAULT)
     assert all(m.get("basis") and m["basis"].endswith(".") for m in tn["measures"])
+    for lines in (tn["measures"], tn["conservative"]["measures"]):
+        for m in lines:           # every line's parts add up to the line
+            assert m["parts"] and sum(x["kwh"] for x in m["parts"]) == pytest.approx(m["kwh_saved"], abs=1e-6)
+            assert all(x["kwh"] >= 0 for x in m["parts"] if not x["label"].startswith("Rounding"))
+    leak = next(m for m in tn["measures"] if m["key"] == "air_leaks")
+    assert "inspection finds" in leak["basis"] and "saves nothing itself" in leak["basis"]
+    half = next(m for m in tn["conservative"]["measures"] if m["key"] == "furnace_holding_lid")
+    assert half["basis"].startswith("50% of the derived cut") and half["kwh_saved"] == pytest.approx(5.4 * 5400)
     furn = next(m for m in tn["measures"] if m["key"] == "furnace_holding_lid")
+    assert abs(next(x["kwh"] for x in furn["parts"] if x["label"].startswith("Rounding"))) < 300
     assert furn["breakdown"]["avoided_hold_kwh_per_yr"] == pytest.approx(phys["avoided_hold_kwh_per_yr"])
     assert furn["breakdown"]["lid_turnaround_kwh_per_yr"] == pytest.approx(10800.0)
     assert tn["largest_measure"]["key"] == "cooling_interlock"
