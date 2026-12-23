@@ -6,4 +6,6 @@ router = APIRouter()
 
 @router.get("/overview", response_model=schemas.Overview)
 def overview(ctx=Depends(context), sid: str = Depends(session)):
-    return safe(services.overview(*ctx, session=sid))
+    s, now = ctx
+    s.hydrate_overview(now)
+    return safe(services.overview(s, now, session=sid))

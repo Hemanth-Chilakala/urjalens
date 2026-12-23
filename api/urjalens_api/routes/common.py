@@ -3,9 +3,9 @@ import hmac
 import re
 import secrets
 from fastapi import HTTPException, Request
-import pandas as pd
-from ..jsonsafe import numeric_blocks
-from ..demo import TZ
+
+TZ = "Asia/Kolkata"
+_numeric_blocks = None
 
 # Server-issued demo sessions (R2-D2). POST /api/demo/session returns an opaque
 # token "<session_id>.<mac>", where session_id is "demo-<24 hex>" (random) and
@@ -66,7 +66,19 @@ def scope_of(sid):
     return None if sid in (None, DEFAULT_SESSION) else sid
 
 
+async def wait_for_demo(app):
+    """Wait until background startup completes; raise 503 if startup failed."""
+    ready = getattr(app.state, "ready_event", None)
+    if ready is not None and not ready.is_set():
+        await ready.wait()
+    if getattr(app.state, "boot_error", None) is not None:
+        raise HTTPException(503, "Service unavailable: demo state failed to initialize")
+    return app.state.demo
+
+
 async def context(request: Request):
+    # Wait for background DemoState startup before taking the request lock.
+    await wait_for_demo(request.app)
     # Async lock spans dependency/endpoint worker-thread boundaries safely.
     async with request.app.state.request_lock:
         s = request.app.state.demo
@@ -78,6 +90,8 @@ async def context(request: Request):
 
 
 def bounds(s, now, start, end, days=7):
+    import pandas as pd
+
     def timestamp(value):
         try:
             ts = pd.Timestamp(value)
@@ -94,7 +108,11 @@ def bounds(s, now, start, end, days=7):
 
 
 def safe(value, provenance="simulated"):
-    return numeric_blocks(value, provenance)
+    global _numeric_blocks
+    if _numeric_blocks is None:
+        from ..jsonsafe import numeric_blocks
+        _numeric_blocks = numeric_blocks
+    return _numeric_blocks(value, provenance)
 
 
 def public_disabled(request: Request, what: str):

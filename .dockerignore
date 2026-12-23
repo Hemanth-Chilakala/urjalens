@@ -16,4 +16,15 @@ screenshots
 .env.*
 !.env.example
 web/dist
+web/tests
+api/tests
+engine/tests
+docs/*
+!docs/test_report.json
+!docs/paired_holds.json
+diagrams
+gateway
+prototype
+scripts
+wireframes
 .source_revision.json
