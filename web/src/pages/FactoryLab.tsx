@@ -71,6 +71,7 @@ export default function FactoryLab() {
               <button onClick={() => void story.play(story.now!.scene, true)}><Undo2 size={15} aria-hidden="true" /> Decide again</button>
             )}
             <button onClick={() => void story.play("hard")}>Try a 90-minute repair</button>
+            <button onClick={() => void story.play("lost")}>See a warning that lost</button>
           </div>
         </div>
         <PhonePanel live={live} />
@@ -178,14 +179,17 @@ export default function FactoryLab() {
       </div>
 
       <div className="section-gap">
-        <Comparison sim={sim} cursor={cursor} run={lab.run} step={step} />
+        <Comparison sim={sim} cursor={cursor} run={lab.run} step={step} responses={lab.responses} disruptions={lab.disruptions} />
       </div>
       <div className="section-gap lab-maybe">
         <PlanCard advisories={sim.act.advisories} responses={lab.responses} cursor={cursor} />
       </div>
-      <div className="section-gap">
-        <History sim={sim} responses={lab.responses} cursor={cursor} />
-      </div>
+      {/* With one warning or none, the finished shift's decision record above already says all of this. */}
+      {(cursor < HORIZON - 1 || sim.act.advisories.length > 1) && (
+        <div className="section-gap">
+          <History sim={sim} responses={lab.responses} cursor={cursor} />
+        </div>
+      )}
       <div className="section-gap">
         <HeatLog sim={sim} cursor={cursor} />
       </div>

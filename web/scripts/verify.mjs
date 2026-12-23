@@ -250,6 +250,7 @@ await expect(path).toBeVisible();
 await expect(page).toHaveURL(/\/lab$/);
 // Docked, not modal: the page under it still takes a click.
 await expect(page.getByRole("dialog")).toHaveCount(0);
+await expect(page.getByRole("button", { name: "See a warning that lost" })).toBeVisible();
 await page.getByRole("button", { name: "Replay a mould delay" }).first().click();
 const stops = ["/scheduler", "/savings", "/impact", "/evidence"];
 for (const [i, stop] of stops.entries()) {

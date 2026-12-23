@@ -194,7 +194,8 @@ class Phone {
     while (this.token === token && this.view) {
       this.poll = new AbortController();
       try {
-        const v = await call<PhoneView>(`rooms/${this.code}/phone?since=${this.view.v}`, {
+        // After a dropped connection, ask for an answer at once so the notice can go away.
+        const v = await call<PhoneView>(`rooms/${this.code}/phone?${this.slow ? "hold=0" : `since=${this.view.v}`}`, {
           headers: { "X-Live-Phone": token },
           signal: this.poll.signal,
           timeoutMs: 30_000,

@@ -26,7 +26,7 @@ No. It is a good case.
 - We ran that morning 120 times, with the breakdown at 07:25 and repairs from none to 90 minutes. UrjaLens warned 35 times, and all 35 paid off.
 - Then we moved the breakdown through the whole day: 540 more shifts. UrjaLens warned 173 times. 161 shifts cost less. 12 cost more, by at most ₹65, and got no credit. The median saving across all 173 was ₹147.
 
-You can see a warning lose. Reload the lab and keep pressing the forward **15 min** button until the clock shows 18:15. Choose **Mould delay** at 60 minutes and press **Inject at 18:15**. Move forward until the message arrives, reply **Yes, will delay**, then press **Whole day**. The shift costs ₹25 more, and the page says no saving is credited.
+You can see a warning lose. In the lab, press **See a warning that lost**. The breakdown now comes at 18:15. Reply **Yes, will delay**. UrjaLens forecast ₹71 less, but the shift costs ₹25 more. The page shows both numbers and credits no saving.
 
 ## What it is worth in a year
 
