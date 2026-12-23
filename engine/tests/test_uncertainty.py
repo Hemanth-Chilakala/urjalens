@@ -42,8 +42,8 @@ def test_p50_is_plausible(distribution):
 
 def test_distribution_direction_and_modes(distribution):
     furnace = distribution["inputs"]["furnace_sec_after"]
-    assert furnace["left"] == 605 and furnace["mode"] == 615 and furnace["right"] == 630
-    assert furnace["pessimistic"] == 630 and furnace["optimistic"] == 605
+    assert furnace["left"] == 600.8 and furnace["mode"] == 603.5 and furnace["right"] == 608.1
+    assert furnace["pessimistic"] == 608.1 and furnace["optimistic"] == 600.8
 
 
 def test_cached_baseline_matches_full_evaluation_and_adoption():

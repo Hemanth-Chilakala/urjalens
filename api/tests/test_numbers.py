@@ -228,3 +228,56 @@ def test_validation_report_opens_a_session_before_mutations(client, monkeypatch)
     assert "## Headline numbers" in text and f"{report.rs(money['measured_rs'])} over {money['days']} usable days" in text
     assert f"{report.rs(money['run_rate_rs_30d'])} per 30 days" in text and "Data revision" in text and "Git commit" in text
     assert report.indian(1234567.2) == "12,34,567" and report.indian(1087.499999999971) == "1,088"
+
+
+def test_uncounted_days_phase_statistics_and_payback_scenarios(client):
+    mv = ok(client.get("/api/mv"))
+    ov = ok(client.get("/api/overview"))
+    val = ok(client.get("/api/validation"))
+    impact = ok(client.get("/api/impact"))
+    # Uncounted days are listed newest first on both /api/mv and /api/overview.
+    uncounted = mv["uncounted_days"]
+    assert uncounted == ov["uncounted_days"]
+    assert [u["date"] for u in uncounted] == sorted((u["date"] for u in uncounted), reverse=True)
+    for u in uncounted:
+        if u["missing_weight_count"] > 0:
+            assert len(u["missing_heats"]) == u["missing_weight_count"]
+            h0 = u["missing_heats"][0]
+            assert {"date", "heat_id", "heat_no", "start", "start_time", "prompt_example"} <= h0.keys()
+            if u["can_count_with_weights"]:
+                assert "real weight" in u["prompt"] and "no date" in u["prompt"] and "previews only" in u["prompt"]
+                assert "1450" not in u["prompt"] and "and the day counts" not in u["prompt"]
+
+    # Phase statistics match the exact eligible M&V day sets and separate calendar vs production days.
+    ps = mv["phase_statistics"]
+    assert ps == val["twin_phase_statistics"]
+    assert ps["phases"]["baseline"]["eligible_days"] == mv["baseline_period"]["days"]
+    assert ps["phases"]["reporting"]["eligible_days"] == mv["reporting_period"]["days"]
+    for p in ps["phases"].values():
+        assert p["calendar_days"] == p["eligible_days"] + p["excluded_days"]
+        assert p["eligible_days"] == p["eligible_production_days"] + p["idle_days"]
+
+    # SEC primary tile is whole reporting period vs baseline; last 7 days is secondary.
+    sec_tile = next(k for k in ov["kpis"] if k["id"] == "sec")
+    cmp = ov["sec_comparison"]
+    assert sec_tile["value"] == pytest.approx(cmp["primary"]["value"])
+    assert sec_tile["secondary_value"] == pytest.approx(cmp["last_7d"]["value"])
+    assert cmp["primary"]["days"] == ps["phases"]["reporting"]["eligible_production_days"]
+    assert cmp["primary"]["baseline_days"] == ps["phases"]["baseline"]["eligible_production_days"]
+
+    # Payback scenarios, largest measure, per-measure basis, and Rs 32 L wording on /api/impact.
+    pbs = impact["payback_scenarios"]
+    cases = {c["key"]: c for c in pbs["cases"]}
+    assert cases["full_adoption"]["payback_months_all_in"] == pytest.approx(11.639883, rel=1e-4)
+    assert cases["half_gross_saving"]["payback_months_all_in"] == pytest.approx(23.799178, rel=1e-4)
+    assert pbs["inputs"]["furnace_sec_baseline_kwh_per_t_liquid"] == 614.3
+    assert pbs["inputs"]["furnace_sec_after_kwh_per_t_liquid"] == 603.5
+    assert impact["largest_measure"]["key"] == "cooling_interlock"
+    assert all(m.get("basis") for m in impact["measures"])
+    assert "meters, repairs and compliance equipment together" in impact["commercials"]["pro"]["basis"]
+    assert impact["furnace_physics"]["hold_kw_mean"] == 100.0
+
+    # Overview cache key hashes all modules that shape the overview payload.
+    from urjalens_api import demo as demo_module
+    assert demo_module.OVERVIEW_CACHE_VERSION >= 2
+    assert len(demo_module._overview_source_hash()) == 16

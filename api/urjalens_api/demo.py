@@ -30,7 +30,7 @@ CACHE_VERSION = 6
 # Store meta key prefixes of persisted build-time caches.
 SENSITIVITY_META = "engine.sensitivity"
 OVERVIEW_META = "engine.overview"
-OVERVIEW_CACHE_VERSION = 1
+OVERVIEW_CACHE_VERSION = 2
 # Engine cache files kept beside the database (the current one plus one older).
 CACHE_FILES_KEPT = 2
 # Keep the exact order used for the engine source hash without eagerly importing
@@ -57,7 +57,14 @@ def _overview_source_hash() -> str:
     global _OVERVIEW_SOURCE_HASH
     if _OVERVIEW_SOURCE_HASH is None:
         digest = sha256()
-        for path in (_ENGINE_DIR / "config.py", Path(__file__).resolve().with_name("services.py")):
+        api_dir = Path(__file__).resolve().parent
+        for path in (
+            _ENGINE_DIR / "config.py",
+            _ENGINE_DIR / "model.py",
+            api_dir / "services.py",
+            api_dir / "schemas.py",
+            api_dir / "bot_data.py",
+        ):
             digest.update(path.read_bytes())
         _OVERVIEW_SOURCE_HASH = digest.hexdigest()[:16]
     return _OVERVIEW_SOURCE_HASH

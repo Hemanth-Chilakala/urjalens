@@ -40,7 +40,7 @@ def test_profiles_conserve_heat_energy_and_loads():
     profile = furnace_profile(hours, cfg.baseline.furnace_sec_kwh_per_t, cfg)
     assert profile.shape == (96,)
     assert profile.max() <= cfg.plant.furnace_power_kw
-    assert profile.sum() / 4 == pytest.approx(12 * 1.5 * 650)
+    assert profile.sum() / 4 == pytest.approx(12 * 1.5 * cfg.baseline.furnace_sec_kwh_per_t)
     result = evaluate(cfg.baseline, hours)
     assert isinstance(result["_profile_prod"], np.ndarray)
     assert sum(result["kwh_by_load"].values()) == pytest.approx(result["annual_kwh"], abs=1)
@@ -185,8 +185,9 @@ def test_tn_pf_tiers_para_3_1_1_6(pf, share):
 def test_tn_preset_cites_the_order_and_proposed_bands_are_a_scenario():
     from urjalens.config import TN_HT_PROPOSED, proposed_bands_config
     t = TN_HT_2025_26
-    for clause in ("3.1.2", "3.1.1.6", "3.1.1.7", "3.1.1.8", "3.1.1.9", "3.1.1.10", "3.1.1.14"):
+    for clause in ("3.1.2", "3.1.1.6", "3.1.1.7", "3.1.1.8", "3.1.1.9", "3.1.1.10", "3.1.1.13", "3.1.1.14"):
         assert clause in t.source + t.note
+    assert "T.O. No. 7 of 2026" in t.source and "TO122026.pdf" in t.source
     assert "confirm" in t.note and "The Hindu, 25 Jun 2026" in t.note
     assert DEFAULT.tariff.bands == t.bands                         # the live preset is unchanged
     p = TN_HT_PROPOSED
@@ -201,9 +202,9 @@ def test_annual_prices_the_slot_profile_without_flooring_starts():
     from urjalens.annual import cycle_furnace_minutes, to_blocks
     from urjalens.cycle import heat_cycle
     cfg = DEFAULT
-    minute = cycle_furnace_minutes([7 + 10 / 60], 615, cfg)        # a 07:10 start
+    minute = cycle_furnace_minutes([7 + 10 / 60], cfg.urjalens.furnace_sec_kwh_per_t, cfg)        # a 07:10 start
     blocks = to_blocks(minute)
-    assert blocks.sum() / 4 == pytest.approx(922.5)                # energy preserved
+    assert blocks.sum() / 4 == pytest.approx(cfg.urjalens.furnace_sec_kwh_per_t * 1.5)                # energy preserved
     assert blocks[28] == pytest.approx(1160 * 5 / 15)              # 07:00-07:15 block holds 5 of 15 minutes
     assert blocks[:29].sum() == pytest.approx(blocks[28])          # nothing billed before 07:10
     day = build_day(cfg.urjalens, [7 + 10 / 60], cfg)
@@ -309,3 +310,39 @@ def test_scale_up_label_and_rounded_presentation():
     assert p["kt_co2_saved"] == round(scaled["base"]["t_co2_saved"] / 1000)
     assert p["rs_crore_saved"] == round(scaled["base"]["rs_crore_saved"])
     assert p["text"].startswith("1,000 similar hypothetical adopters")
+
+
+def test_payback_scenarios_block():
+    from urjalens.annual import payback_scenarios
+    from urjalens.cycle import furnace_sec_physics
+    block = payback_scenarios(DEFAULT)
+    cases = {c["key"]: c for c in block["cases"]}
+    assert set(cases) == {"full_adoption", "half_gross_saving", "without_furnace_sec_assumption"}
+    # Derived GPG 50 / Otto Junker physics: 33.71L gross -> 11.64 mo all-in, 5.46 mo bundle.
+    assert cases["full_adoption"]["payback_months_all_in"] == pytest.approx(11.639883, rel=1e-4)
+    assert cases["full_adoption"]["payback_months_savings_bundle"] == pytest.approx(5.456195, rel=1e-4)
+    assert cases["half_gross_saving"]["payback_months_all_in"] == pytest.approx(23.799178, rel=1e-4)
+    assert cases["half_gross_saving"]["payback_months_savings_bundle"] == pytest.approx(11.155865, rel=1e-4)
+    no_sec = cases["without_furnace_sec_assumption"]
+    assert no_sec["furnace_sec_after_kwh_per_t_liquid"] == 614.3
+    assert no_sec["gross_saving_rs_yr"] < cases["full_adoption"]["gross_saving_rs_yr"]
+    assert no_sec["payback_months_all_in"] > cases["full_adoption"]["payback_months_all_in"]
+    inputs = block["inputs"]
+    assert inputs["furnace_sec_baseline_kwh_per_t_liquid"] == 614.3
+    assert inputs["furnace_sec_after_kwh_per_t_liquid"] == 603.5
+    assert inputs["annual_liquid_t"] == 5400.0 and inputs["annual_good_t"] == 3510.0
+    assert "25,000" in block["capex_cases"]["exclusions"]
+    # Config must stay aligned with the physics helper, and every TN measure states its basis.
+    phys = furnace_sec_physics(DEFAULT)
+    assert DEFAULT.baseline.furnace_sec_kwh_per_t == pytest.approx(phys["baseline_sec_kwh_per_t_liquid"], abs=0.05)
+    assert DEFAULT.urjalens.furnace_sec_kwh_per_t == pytest.approx(phys["after_sec_kwh_per_t_liquid"], abs=0.05)
+    assert DEFAULT.conservative.furnace_sec_kwh_per_t == pytest.approx(phys["conservative_sec_kwh_per_t_liquid"], abs=0.05)
+    assert DEFAULT.uncertainty.furnace_sec_after == phys["uncertainty_sec_after"]
+    tn = tn_results(DEFAULT)
+    assert all(m.get("basis") and m["basis"].endswith(".") for m in tn["measures"])
+    furn = next(m for m in tn["measures"] if m["key"] == "furnace_holding_lid")
+    assert furn["breakdown"]["avoided_hold_kwh_per_yr"] == pytest.approx(phys["avoided_hold_kwh_per_yr"])
+    assert furn["breakdown"]["lid_turnaround_kwh_per_yr"] == pytest.approx(10800.0)
+    assert tn["largest_measure"]["key"] == "cooling_interlock"
+    assert tn["largest_measure"]["rs_saved"] == max(m["rs_saved"] for m in tn["measures"])
+    assert "meters, repairs and compliance equipment together" in tn["summary"]["payback_basis"]["headline"]

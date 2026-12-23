@@ -117,7 +117,10 @@ TN bands: 22:00–05:00 night ×0.95, 06:00–10:00 and 18:00–22:00 peak ×1.2
 This is the wireframe's data.
 ```
 { now, date,
-  kpis: Kpi[5],
+  kpis: Kpi[5],                                             // sec tile is whole reporting period vs baseline; secondary_value is last 7 days
+  sec_comparison: { primary: { window, value, baseline_value, improvement_pct, days, baseline_days },
+                    last_7d: { window, value, baseline_value, improvement_pct, days, baseline_days }, provenance },
+  uncounted_days: UncountedDay[],                           // recent/reporting excluded days with missing heats and prompt
   lead_heat: LeadHeat | null,                               // NEW (R2-D19): the scripted long-hold heat, once it has ended
   load: { resolution: "15min", points: SeriesPoint[],      // ts, incomer_kw, furnace_kw, other_kw (≤ now)
           plan: SeriesPoint[],                              // ts, plan_kw, furnace_plan_kw: rest of today, from today's MILP plan
@@ -205,7 +208,7 @@ Read-only approval state of one exact plan in the caller's session scope, so the
             contract_demand_kva, power_factor /* 0.985 */, contract_demand_kw, pf_basis,   // NEW: the one PF assumption
             solar_kwp, power_supplies, tariff, multipliers },
   heat_cycle: { minutes /* 75 */, slots /* 15 */, melt_kw, hold_kw, profile_kw: number[],
-                quantile, quantile_minutes /* 71 */, kwh_per_heat /* 922.5 */,
+                quantile, quantile_minutes /* 71 */, kwh_per_heat /* 905.25 */,
                 melt_slots, hold_slots, tap_slots, rounding: "up", rounding_policy,   // NEW: "p75 71.0 min rounded up to 15 x 5 min = 75 min"
                 basis },
   explanation: {           // NEW (R2K11), null when there is no feasible plan and reference
@@ -253,8 +256,9 @@ Approves one exact plan for this session, judged by the dispatch clock (`DEMO_AT
 ### `GET /api/mv`
 ```
 { status: "ok" | "insufficient_data", insufficient_reason: string | null,
-  excluded_days: [{ date, reason, code, check: "meter" | "heat-data", phase }],   // code/check/phase NEW
-  exclusions: { total, by_phase: { baseline, adoption, reporting }, by_reason: { [code]: n }, by_check, text },   // NEW
+  excluded_days: [{ date, reason, code, check: "meter" | "heat-data", phase, unresolved_minutes, missing_weight_count }],
+  uncounted_days: UncountedDay[],   // reporting excluded days (or last 7 completed if none), newest first
+  exclusions: { total, by_phase: { baseline, adoption, reporting }, by_reason: { [code]: n }, by_check, text },
                                        // text: "8 days excluded by meter or heat-data checks (3 in reporting)"
   model: { features, coef, intercept, n, r2, adj_r2, cv_rmse, nmbe, rho, n_effective, ashrae: { ..., label },
            vif: { [driver]: number }, lag1_pairs, rho_method: "calendar-adjacent days" } | null,   // vif/lag1_pairs/rho_method NEW
@@ -369,7 +373,7 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
                  payback_months_all_in?, payback_months_savings_bundle? }],   // NEW on tn_ht
                  // labels: "TNERC HT Tariff I (T.O. 6 of 2025) (primary)", "Legacy Round-1 reproduction (illustrative tariff)"
   tn: { summary, conservative, measures, baseline, urjalens, notes, tariff, grid_ef_t_per_mwh, capex },   // primary
-       // summary: payback_months_all_capex (headline, Rs 32 L), payback_months_savings_bundle (Rs 15 L), payback_basis;
+       // summary: payback_months_all_capex (Rs 32 L, meters+repairs+compliance), payback_months_savings_bundle (Rs 15 L), payback_basis;
        // REMOVED from TN: payback_months_kit_only (kept only inside round1, the legacy reproduction)
   capex: <Commercials.capex_table()>,          // NEW: { price_list, kits: { starter | full: { label, mrp_rs, installed_planning_rs,
                                                //   installed_range_rs, installed_label, components: [{ key, qty, ref, item, mrp_rs, line_mrp_rs }] } },
@@ -377,7 +381,22 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
                                                //   compliance_items: [{ item, rs, measure, note, label, credited_to_tn_savings: false }], compliance_rs,
                                                //   payback_basis: { savings_bundle_plus_full_kit_rs, all_in_rs }, zero_financed_rs }
   paybacks: { all_in_months, savings_bundle_months, conservative_all_in_months, basis, headline: "all_in_months" },   // NEW
-  commercials: Commercials,                    // NEW: same object as /api/mv
+  largest_measure: { key, measure, label, rs_saved, kwh_saved, share_of_bill_saved, basis, provenance } | null,
+  furnace_physics: { hold_kw_low, hold_kw_mean, hold_kw_high, hold_mean_min_baseline, hold_mean_min_after,
+                     avoided_hold_min_per_heat, avoided_hold_kwh_per_heat, avoided_hold_kwh_per_yr,
+                     lid_turnaround_kwh_per_heat, lid_turnaround_kwh_per_yr, total_reduction_kwh_per_heat,
+                     total_reduction_kwh_per_t_liquid, total_reduction_kwh_per_yr,
+                     baseline_sec_kwh_per_t_liquid, after_sec_kwh_per_t_liquid, sources, note, provenance } | null,
+  payback_scenarios: { base_case_formula, saas_rs_per_month, saas_rs_per_year,
+                       capex_cases: { all_in_rs, savings_bundle_rs, compliance_rs, full_kit_installed_rs, savings_retrofit_rs, label, exclusions },
+                       inputs: { furnace_sec_baseline_kwh_per_t_liquid, furnace_sec_after_kwh_per_t_liquid, furnace_sec_delta_kwh_per_t_liquid,
+                                 furnace_sec_input_note, avoided_hold_min_per_heat, hold_kw_mean, avoided_hold_kwh_per_yr, lid_turnaround_kwh_per_yr,
+                                 annual_liquid_t, annual_good_t, casting_yield, furnace_sec_kwh_saved, furnace_sec_rs_saved },
+                       cases: [{ key: "full_adoption" | "half_gross_saving" | "without_furnace_sec_assumption", label, realisation_share,
+                                 furnace_sec_after_kwh_per_t_liquid, gross_saving_rs_yr, saas_rs_yr, net_saving_after_saas_rs_yr,
+                                 payback_months_all_in, payback_months_savings_bundle, provenance }],
+                       provenance },
+  commercials: Commercials,                    // NEW: same object as /api/mv (pro.basis names meters, repairs and compliance equipment together)
   bridge: { daily_saving_rs, production_days, daily_x_days_rs, annual_tod_measure_rs, annual_tod_measure_kwh,
             items: [{ item, rs_yr, basis }], reconciles, reference_hours, optimised_hours },   // NEW: annual.scheduler_bridge
   cooling_after_run: [{ after_run_h, cooling_measure_rs, cooling_measure_kwh, tod_measure_rs, bill_saved_rs, kwh_saved }],   // NEW
@@ -389,7 +408,7 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
                                       including_current_month: <same shape, incl. the incomplete month>, current_month_note },
                    green_tariff: <as in /api/renewables> },
   round1: { summary, conservative, measures, tod_sensitivity, baseline, urjalens },                // legacy, reproducible
-  measures: <tn measures>, scenarios_measures: { tn_ht: [...], round1: [...] },
+  measures: <tn measures, each carrying key, label, basis (one sentence), and breakdown on the furnace line>, scenarios_measures: { tn_ht: [...], round1: [...] },
   monte_carlo: { label: "5,000 of 5,000 assumed draws", tariff, basis, draws,
                  p10/p50/p90 per metric, histogram, prob_payback_under_12_months, inputs, plan_buckets,
                  peak_multiplier_note },                                                     // NEW note: the 1.15 low end is a policy scenario

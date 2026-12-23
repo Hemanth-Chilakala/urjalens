@@ -20,13 +20,15 @@ ASHRAE_LIMITS = {"monthly": (0.15, 0.05), "hourly": (0.30, 0.10), "daily": (0.25
 # Assumption: the common regression rule of thumb; an optional driver with a
 # higher variance inflation factor is too collinear to identify.
 VIF_MAX = 10.0
-# Assumptions: a day enters the baseline fit or the reporting period only with at
-# least 95% of its incomer minutes; fewer usable days than this is insufficient data.
+# Assumptions: a day enters the baseline fit or the reporting period only with no
+# unresolved incomer minutes after short-gap interpolation (unless a cumulative
+# register reconciles it), and at least 95% raw observed incomer minutes.
 COVERAGE_MIN = 0.95
 # Production days must also explain their furnace energy with detected heats
-# (a meter gap inside a heat drops that heat) and have tonnes for most heats.
+# (a meter gap inside a heat drops that heat) and have an accepted weight for
+# every detected heat (or a reconciled total tapped weight covering the day).
 HEAT_ENERGY_MIN = 0.97
-HEAT_LOG_MIN = 0.90
+HEAT_LOG_MIN = 1.0
 MIN_BASELINE_DAYS = 6
 MIN_REPORTING_DAYS = 1
 FIT_LABEL = "Meets prototype daily fit criteria (CV(RMSE) ≤ 25%, NMBE ±10%)"
@@ -38,18 +40,23 @@ EXCLUSION_CHECKS = {"meter_coverage": "meter", "nonpositive_kwh": "meter", "no_h
                     "heat_log_gap": "heat-data"}
 
 
-def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tuple[pd.Series, list[dict]]:
+def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN, *,
+                  unresolved_min: dict | pd.Series | None = None) -> tuple[pd.Series, list[dict]]:
     """Mask of usable complete days and the excluded days with their reason.
 
-    Meter checks (any day): incomer coverage below ``min_coverage``; daily kWh
-    missing, non-finite or not positive (cannot be valued). Heat-data checks
-    (production days; production status comes from the calendar and heat log,
-    see ``aggregate.daily_summary``): no detected heats; tonnes not positive and
-    finite; furnace kWh missing or not positive; detected heats explaining less
-    than ``HEAT_ENERGY_MIN`` of furnace kWh (a gap dropped a heat); fewer than
-    ``HEAT_LOG_MIN`` of heats with a logged tonnage. Non-finite shares fail the
-    check instead of passing it. Each exclusion has ``code``, ``check`` and
-    ``phase`` so callers can count them (``exclusion_summary``).
+    Meter checks (any day): any unresolved incomer minutes after <=5 min
+    internal interpolation (from column ``unresolved_incomer_min``, argument
+    ``unresolved_min``, or ``daily.attrs["unresolved_incomer_min"]``) unless
+    ``register_reconciled`` is True; incomer coverage below ``min_coverage``;
+    daily kWh missing, non-finite or not positive (cannot be valued). Heat-data
+    checks (production days; production status comes from the calendar and heat
+    log, see ``aggregate.daily_summary``): no detected heats; tonnes not
+    positive and finite; furnace kWh missing or not positive; detected heats
+    explaining less than ``HEAT_ENERGY_MIN`` of furnace kWh (a gap dropped a
+    heat); any detected heat lacking an accepted weight unless
+    ``total_tapped_reconciled`` is True. Non-finite shares fail the check
+    instead of passing it. Each exclusion has ``code``, ``check`` and ``phase``
+    so callers can count them (``exclusion_summary``).
     """
     if daily.empty:
         return pd.Series(dtype=bool), []
@@ -58,6 +65,23 @@ def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tu
     coverage = num("coverage", ones)
     production = daily["production_day"].astype(bool) if "production_day" in daily else pd.Series(False, index=daily.index)
     liquid = num("liquid_t", ones * 0)
+    reconciled_meter = (daily["register_reconciled"].fillna(False).astype(bool)
+                        if "register_reconciled" in daily else pd.Series(False, index=daily.index))
+    reconciled_weight = (daily["total_tapped_reconciled"].fillna(False).astype(bool)
+                         if "total_tapped_reconciled" in daily else pd.Series(False, index=daily.index))
+    unres_series = None
+    if "unresolved_incomer_min" in daily:
+        unres_series = pd.to_numeric(daily["unresolved_incomer_min"], errors="coerce")
+    elif unresolved_min is not None:
+        if isinstance(unresolved_min, pd.Series) and len(unresolved_min) == len(daily) and unresolved_min.index.equals(daily.index):
+            unres_series = pd.to_numeric(unresolved_min, errors="coerce")
+        elif "date" in daily:
+            lookup = dict(unresolved_min)
+            unres_series = pd.to_numeric(daily["date"].map(lambda d: lookup.get(d, lookup.get(str(d), np.nan))), errors="coerce")
+    elif "date" in daily and isinstance(daily.attrs.get("unresolved_incomer_min"), dict):
+        lookup = daily.attrs["unresolved_incomer_min"]
+        if lookup:
+            unres_series = pd.to_numeric(daily["date"].map(lambda d: lookup.get(d, lookup.get(str(d), np.nan))), errors="coerce")
     reasons = pd.Series([None] * len(daily), index=daily.index, dtype=object)
     codes = pd.Series([None] * len(daily), index=daily.index, dtype=object)
 
@@ -67,7 +91,15 @@ def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tu
             values = list(texts(mask)) if callable(texts) else [texts] * int(mask.sum())
             reasons[mask] = values
             codes[mask] = code
-    mark(~(coverage >= min_coverage), "meter_coverage",
+    if unres_series is not None:
+        bad_unres = ~reconciled_meter & (~np.isfinite(unres_series) | (unres_series > 0))
+        mark(bad_unres, "meter_coverage",
+             lambda m: [
+                 f"{int(v)} unresolved incomer minute{'s' if int(v) != 1 else ''} after short-gap interpolation"
+                 if np.isfinite(v) else "unresolved incomer minutes unknown"
+                 for v in unres_series[m]
+             ])
+    mark(~reconciled_meter & ~(coverage >= min_coverage), "meter_coverage",
          lambda m: [f"meter coverage {float(c):.1%} < {min_coverage:.0%}" for c in coverage[m]])
     if "kwh" in daily:
         kwh = num("kwh", ones)
@@ -87,9 +119,15 @@ def coverage_gate(daily: pd.DataFrame, min_coverage: float = COVERAGE_MIN) -> tu
              lambda m: [f"detected heats explain {float(v):.1%} of furnace kWh (meter gap inside a heat)" for v in share[m]])
     if "heats_matched" in daily and "heats" in daily:
         heats = num("heats", ones)
-        logged = num("heats_matched", ones) / heats.where(heats > 0)
-        mark(production & ~(logged >= HEAT_LOG_MIN), "heat_log_gap",
-             lambda m: [f"heat log covers {float(v):.0%} of heats" for v in logged[m]])
+        matched = num("heats_matched", ones)
+        missing_weights = ~np.isfinite(matched) | ~np.isfinite(heats) | (heats <= 0) | (matched != heats)
+        mark(production & ~reconciled_weight & missing_weights, "heat_log_gap",
+             lambda m: [
+                 f"{int(round(h - mt))} of {int(round(h))} heat{'s' if int(round(h)) != 1 else ''} {'has' if int(round(h - mt)) == 1 else 'have'} no accepted weight"
+                 if np.isfinite(mt) and np.isfinite(h) and h > 0 and 0 <= mt < h
+                 else "heat weight coverage incomplete or non-finite"
+                 for mt, h in zip(matched[m], heats[m])
+             ])
     excluded = [{"date": str(daily.at[i, "date"]) if "date" in daily else str(i), "reason": reasons[i],
                  "code": codes[i], "check": EXCLUSION_CHECKS[codes[i]],
                  "phase": str(daily.at[i, "phase"]) if "phase" in daily and pd.notna(daily.at[i, "phase"]) else None}

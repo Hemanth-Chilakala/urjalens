@@ -372,18 +372,113 @@ def measures(cfg: PlantConfig, after: Practices) -> list[tuple[str, Callable]]:
     ]
 
 
-def run_scenario(cfg: PlantConfig, after: Practices) -> dict:
+MEASURE_META = {
+    "Switch off idle loads after shift": ("idle_switch_off", "Switch off idle loads"),
+    "Compressed-air leak index + repair": ("air_leaks", "Fix compressed-air leaks"),
+    "Cooling-pump interlock + VFD": ("cooling_interlock", "Cooling-pump interlock and VFD"),
+    "Furnace holding-time & lid alerts": ("furnace_holding_lid", "Shorter furnace holds and lid repair"),
+    "ToD-aware heat scheduling": ("tod_scheduling", "ToD-aware heat scheduling"),
+    "Power-factor (APFC) tuning": ("apfc_pf", "Power-factor tuning (APFC)"),
+}
+
+
+def measure_basis(name: str, cfg: PlantConfig, after: Practices, physics: dict) -> str:
+    """One-sentence physical basis for each annual-model measure line."""
+    b, f, p, t = cfg.baseline, cfg.loads, cfg.plant, cfg.tariff
+    b_leak = f.compressor_prod_air_kw * b.compressor_leak_share / (1 - b.compressor_leak_share)
+    a_leak = f.compressor_prod_air_kw * after.compressor_leak_share / (1 - after.compressor_leak_share)
+    shift_h = p.shift_end_hour - p.shift_start_hour
+    if name == "Switch off idle loads after shift":
+        return (
+            f"Stops the compressor idling at {b_leak + f.compressor_unload_kw:.1f} kW overnight and on "
+            f"{p.non_production_days_per_year} idle days and cuts off-shift lighting from {b.night_lighting_kw:g} "
+            f"to {after.night_lighting_kw:g} kW."
+        )
+    if name == "Compressed-air leak index + repair":
+        return (
+            f"Cuts shift air-leak load from {b.compressor_leak_share:.0%} to {after.compressor_leak_share:.0%} "
+            f"({b_leak:.1f} to {a_leak:.1f} kW across {shift_h} h x {p.production_days_per_year} production days; "
+            "electrical proxy, no airflow measured)."
+        )
+    if name == "Cooling-pump interlock + VFD":
+        return (
+            f"Replaces continuous 24 h cooling at {b.cooling_kw:g} kW with a {after.cooling_kw:g} kW VFD running "
+            f"from first heat to {after.cooling_after_run_h:g} h after power-off on production days only."
+        )
+    if name == "Furnace holding-time & lid alerts":
+        return (
+            f"Derived from {physics['avoided_hold_min_per_heat']:.2f} fewer hold min/heat x "
+            f"{physics['hold_kw_mean']:.0f} kW ({physics['avoided_hold_kwh_per_heat']:.2f} kWh/heat) plus "
+            f"closed-lid turnaround loss ({physics['lid_turnaround_kwh_per_heat']:.2f} kWh/heat), x "
+            f"{physics['heats_per_year']:,} heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed)."
+        )
+    if name == "ToD-aware heat scheduling":
+        return (
+            "Moves heats out of peak tariff bands (+25%, 06-10 and 18-22) under mould, buffer and demand limits "
+            "using the live MILP scheduler, including the cooling window that shifts with the plan."
+        )
+    if name == "Power-factor (APFC) tuning":
+        if t.billing_unit == "kWh" and t.pf_penalty_below is not None:
+            return (
+                f"Raises PF from {b.power_factor:.3f} to {after.power_factor:.3f}, which saves Rs 0 on the kWh bill "
+                f"while PF stays at or above {t.pf_penalty_below:.2f} (still lowers kVA and losses)."
+            )
+        return f"Raises PF from {b.power_factor:.3f} to {after.power_factor:.3f}, lowering billed kVAh and demand."
+    return "Incremental change in the annual representative-day model."
+
+
+def largest_measure(steps: list[dict], bill_saved_rs: float | None = None) -> dict | None:
+    """Return the annual measure with the largest rupee saving."""
+    if not steps:
+        return None
+    top = max(steps, key=lambda s: float(s.get("rs_saved") or 0.0))
+    rs = float(top.get("rs_saved") or 0.0)
+    key, label = MEASURE_META.get(top["measure"], (top["measure"].lower().replace(" ", "_"), top["measure"]))
+    return {
+        "key": top.get("key", key),
+        "measure": top["measure"],
+        "label": top.get("label", label),
+        "rs_saved": rs,
+        "kwh_saved": float(top.get("kwh_saved") or 0.0),
+        "share_of_bill_saved": (rs / bill_saved_rs) if bill_saved_rs else None,
+        "basis": top.get("basis"),
+        "provenance": "modelled",
+    }
+
+
+def run_scenario(cfg: PlantConfig, after: Practices, *, include_basis: bool = False) -> dict:
     """Apply measures in adoption order, crediting only incremental savings."""
+    from .cycle import furnace_sec_physics
     practices, hours = cfg.baseline, baseline_heat_hours(cfg)
     baseline = previous = evaluate(practices, hours, cfg)
+    physics = furnace_sec_physics(cfg) if include_basis else None
     steps = []
     for name, apply in measures(cfg, after):
         practices, hours = apply(practices, hours)
         result = evaluate(practices, hours, cfg)
-        steps.append({"measure": name, "kwh_saved": previous["annual_kwh"] - result["annual_kwh"],
-                      "rs_saved": previous["total_cost_rs"] - result["total_cost_rs"],
-                      "t_co2_saved": previous["scope1_t"] + previous["scope2_t"]
-                      - (result["scope1_t"] + result["scope2_t"])})
+        step = {"measure": name, "kwh_saved": previous["annual_kwh"] - result["annual_kwh"],
+                "rs_saved": previous["total_cost_rs"] - result["total_cost_rs"],
+                "t_co2_saved": previous["scope1_t"] + previous["scope2_t"]
+                - (result["scope1_t"] + result["scope2_t"])}
+        if include_basis and physics is not None:
+            key, label = MEASURE_META.get(name, (name.lower().replace(" ", "_"), name))
+            step["key"] = key
+            step["label"] = label
+            step["basis"] = measure_basis(name, cfg, after, physics)
+            if name == "Furnace holding-time & lid alerts":
+                step["breakdown"] = {
+                    "avoided_hold_min_per_heat": physics["avoided_hold_min_per_heat"],
+                    "hold_kw_mean": physics["hold_kw_mean"],
+                    "avoided_hold_kwh_per_heat": physics["avoided_hold_kwh_per_heat"],
+                    "avoided_hold_kwh_per_yr": physics["avoided_hold_kwh_per_yr"],
+                    "lid_turnaround_kwh_per_heat": physics["lid_turnaround_kwh_per_heat"],
+                    "lid_turnaround_kwh_per_yr": physics["lid_turnaround_kwh_per_yr"],
+                    "total_kwh_per_heat": physics["total_reduction_kwh_per_heat"],
+                    "total_kwh_per_t_liquid": physics["total_reduction_kwh_per_t_liquid"],
+                    "heats_per_year": physics["heats_per_year"],
+                    "sec_delta_used_kwh_per_t_liquid": float(cfg.baseline.furnace_sec_kwh_per_t - after.furnace_sec_kwh_per_t),
+                }
+        steps.append(step)
         previous = result
     return {"baseline": baseline, "final": previous, "steps": steps, "heat_hours": hours}
 
@@ -417,27 +512,31 @@ def _summary(baseline: dict, final: dict, cfg: PlantConfig, legacy: bool = False
     out["payback_months_savings_bundle"] = _payback(c.savings_capex_rs, net)
     out["payback_basis"] = {
         "all_in_rs": c.all_in_capex_rs, "savings_bundle_plus_full_kit_rs": c.savings_capex_rs,
-        "headline": "payback_months_all_capex (all-in, incl. compliance items not credited to TN savings)",
+        "headline": "meters, repairs and compliance equipment together (compliance items not credited to TN savings)",
         "label": c.non_schneider_label}
     return out
 
 
 def scenario_results(cfg: PlantConfig = DEFAULT, legacy: bool = False) -> dict:
     """Base and conservative scenarios at ``cfg``'s tariff (the TN preset by default)."""
-    scenario = run_scenario(cfg, cfg.urjalens)
+    scenario = run_scenario(cfg, cfg.urjalens, include_basis=not legacy)
     baseline, final = scenario["baseline"], scenario["final"]
-    cons = run_scenario(cfg, cfg.conservative)
+    cons = run_scenario(cfg, cfg.conservative, include_basis=not legacy)
     conservative = _summary(baseline, cons["final"], cfg, legacy)
     conservative.pop("net_saving_after_saas_rs")
     conservative.pop("payback_months_kit_only", None)
     conservative.pop("payback_basis", None)
     conservative["bill_saved_pct"] = 1 - cons["final"]["total_cost_rs"] / baseline["total_cost_rs"]
     conservative["measures"] = cons["steps"]
-    return {"baseline": {k: v for k, v in baseline.items() if not k.startswith("_")},
-            "urjalens": {k: v for k, v in final.items() if not k.startswith("_")},
-            "baseline_heat_hours": baseline_heat_hours(cfg),
-            "optimised_heat_hours": scenario["heat_hours"], "measures": scenario["steps"],
-            "summary": _summary(baseline, final, cfg, legacy), "conservative": conservative}
+    summary = _summary(baseline, final, cfg, legacy)
+    out = {"baseline": {k: v for k, v in baseline.items() if not k.startswith("_")},
+           "urjalens": {k: v for k, v in final.items() if not k.startswith("_")},
+           "baseline_heat_hours": baseline_heat_hours(cfg),
+           "optimised_heat_hours": scenario["heat_hours"], "measures": scenario["steps"],
+           "summary": summary, "conservative": conservative}
+    if not legacy:
+        out["largest_measure"] = largest_measure(scenario["steps"], summary["bill_saved_rs"])
+    return out
 
 
 def round1_results(cfg: PlantConfig = DEFAULT) -> dict:
@@ -461,11 +560,100 @@ def round1_results(cfg: PlantConfig = DEFAULT) -> dict:
     return result
 
 
+def payback_scenarios(cfg: PlantConfig = DEFAULT, results: dict | None = None) -> dict:
+    """Explicit payback sensitivity block for the TN annual model (base formula unchanged).
+
+    Reports simple payback on both the all-in capex (Full kit + savings bundle +
+    conditional compliance) and the savings-bundle-only capex (Full kit + savings
+    bundle), for: (1) full adoption, (2) half the modelled gross saving, and
+    (3) keeping the furnace SEC input unchanged at the baseline value.
+    """
+    from .cycle import furnace_sec_physics
+    res = tn_results(cfg) if results is None else results
+    physics = furnace_sec_physics(cfg)
+    c = cfg.commercials
+    p = cfg.plant
+    base_sec = float(cfg.baseline.furnace_sec_kwh_per_t)
+    after_sec = float(cfg.urjalens.furnace_sec_kwh_per_t)
+    gross_full = float(res["summary"]["bill_saved_rs"])
+    saas_mo = float(c.saas_rs_per_month)
+    saas_yr = saas_mo * 12.0
+    all_in = float(c.all_in_capex_rs)
+    bundle = float(c.savings_capex_rs)
+    annual_liquid = float(p.production_days_per_year * p.heats_per_day * p.tonnes_per_heat)
+    annual_good = annual_liquid * float(p.casting_yield)
+    furnace_step = next((m for m in res["measures"] if m["measure"].startswith("Furnace")), None)
+    no_sec = run_scenario(cfg, replace(cfg.urjalens, furnace_sec_kwh_per_t=base_sec))
+    gross_no_sec = float(no_sec["baseline"]["total_cost_rs"] - no_sec["final"]["total_cost_rs"])
+
+    def row(key: str, label: str, share: float | None, sec_after: float, gross: float) -> dict:
+        net = gross - saas_yr
+        pb_all = _payback(all_in, net)
+        pb_bundle = _payback(bundle, net)
+        return {
+            "key": key,
+            "label": label,
+            "realisation_share": share,
+            "furnace_sec_after_kwh_per_t_liquid": sec_after,
+            "gross_saving_rs_yr": gross,
+            "saas_rs_yr": saas_yr,
+            "net_saving_after_saas_rs_yr": net,
+            "payback_months_all_in": pb_all if np.isfinite(pb_all) else None,
+            "payback_months_savings_bundle": pb_bundle if np.isfinite(pb_bundle) else None,
+            "provenance": "modelled",
+        }
+
+    return {
+        "base_case_formula": "simple payback = capex / ((gross_saving_rs_yr - saas_rs_yr) / 12)",
+        "saas_rs_per_month": saas_mo,
+        "saas_rs_per_year": saas_yr,
+        "capex_cases": {
+            "all_in_rs": all_in,
+            "savings_bundle_rs": bundle,
+            "compliance_rs": float(c.compliance_rs),
+            "full_kit_installed_rs": float(c.kit_capex_rs),
+            "savings_retrofit_rs": float(c.savings_bundle_rs),
+            "label": c.non_schneider_label,
+            "exclusions": "Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.",
+        },
+        "inputs": {
+            "furnace_sec_baseline_kwh_per_t_liquid": base_sec,
+            "furnace_sec_after_kwh_per_t_liquid": after_sec,
+            "furnace_sec_delta_kwh_per_t_liquid": round(base_sec - after_sec, 4),
+            "furnace_sec_input_note": (
+                f"Derived from twin + GPG 50 / Otto Junker physics ({base_sec:.1f} to {after_sec:.1f} kWh/t liquid): "
+                f"{physics['avoided_hold_min_per_heat']:.2f} avoided hold min/heat x {physics['hold_kw_mean']:.0f} kW "
+                f"({physics['avoided_hold_kwh_per_yr']:,.0f} kWh/yr) plus closed-lid turnaround "
+                f"({physics['lid_turnaround_kwh_per_yr']:,.0f} kWh/yr); no melt-phase lid saving claimed."
+            ),
+            "avoided_hold_min_per_heat": physics["avoided_hold_min_per_heat"],
+            "hold_kw_mean": physics["hold_kw_mean"],
+            "avoided_hold_kwh_per_yr": physics["avoided_hold_kwh_per_yr"],
+            "lid_turnaround_kwh_per_yr": physics["lid_turnaround_kwh_per_yr"],
+            "annual_liquid_t": annual_liquid,
+            "annual_good_t": annual_good,
+            "casting_yield": float(p.casting_yield),
+            "furnace_sec_kwh_saved": float(furnace_step["kwh_saved"]) if furnace_step else None,
+            "furnace_sec_rs_saved": float(furnace_step["rs_saved"]) if furnace_step else None,
+        },
+        "cases": [
+            row("full_adoption", "Full adoption (100% of modelled gross saving)", 1.0, after_sec, gross_full),
+            row("half_gross_saving", "Half realisation (50% of modelled gross saving)", 0.5, after_sec, gross_full * 0.5),
+            row("without_furnace_sec_assumption",
+                f"Without furnace holding and lid-turnaround saving ({base_sec:.1f} kWh/t unchanged)",
+                None, base_sec, gross_no_sec),
+        ],
+        "provenance": "modelled",
+    }
+
+
 def tn_results(cfg: PlantConfig = DEFAULT) -> dict:
     """The primary annual scenario on the live (TN HT) tariff and current grid EF."""
+    from .cycle import furnace_sec_physics
     result = scenario_results(cfg)
     result["tariff"] = cfg.tariff.name
     result["grid_ef_t_per_mwh"] = cfg.carbon.grid_ef_t_per_mwh
+    result["furnace_physics"] = furnace_sec_physics(cfg)
     cycle_min = None
     try:
         from .cycle import heat_cycle

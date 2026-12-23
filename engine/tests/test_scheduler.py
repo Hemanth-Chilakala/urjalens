@@ -112,7 +112,7 @@ def test_production_cycle_profile_and_feasible_reference():
     assert profile[0] == pytest.approx(np.mean(DEFAULT.twin.melt_kw_range))
     assert profile[-1] == 0                                   # tap slot
     assert profile[-2] == pytest.approx(np.mean(DEFAULT.twin.hold_kw_range))
-    assert profile.sum() * inp.slot_minutes / 60 == pytest.approx(615 * 1.5)   # energy conserved
+    assert profile.sum() * inp.slot_minutes / 60 == pytest.approx(DEFAULT.urjalens.furnace_sec_kwh_per_t * 1.5)   # energy conserved
     started = perf_counter()
     result = optimise(inp)
     assert perf_counter() - started < 3                      # R2-D4 stop rule: about 3 s
@@ -310,8 +310,8 @@ def test_check_plan_handles_a_wholly_pre_shift_start():
 def test_five_minute_profile_is_derived_and_energy_preserving():
     from urjalens.cycle import heat_cycle
     five, ten = heat_cycle(DEFAULT, 5), heat_cycle(DEFAULT, 10, rounding="nearest")
-    # The 10-minute nearest-slot profile is the shipped Round-2 profile (70 min).
-    assert list(ten.profile_kw) == pytest.approx([1160] * 4 + [725, 170, 0])
+    # The 10-minute nearest-slot profile at GPG 50 hold (100 kW) and 905.25 kWh/heat (70 min).
+    assert list(ten.profile_kw) == pytest.approx([1160] * 4 + [691.5, 100, 0])
     assert five.minutes == 75 and five.slots == 15 and five.tap_slots == 1
     for cycle in (five, ten, heat_cycle(DEFAULT, 5, cycle_minutes=80), heat_cycle(DEFAULT, 5, kwh_per_heat=975)):
         assert sum(cycle.profile_kw) * cycle.slot_minutes / 60 == pytest.approx(cycle.kwh_per_heat)
@@ -341,9 +341,9 @@ def test_plan_explanation_napkin_arithmetic():
     assert e["band_terms_rs"] == pytest.approx(result.saving_rs, abs=1e-6) and abs(e["other_rs"]) < 1e-6
     peak = next(t for t in e["terms"] if t["band"] == "peak")
     assert peak["rs"] == pytest.approx(e["peak_kwh_moved"] * 7.5 * 0.25)
-    assert e["kwh_per_heat"] == pytest.approx(922.5)
+    assert e["kwh_per_heat"] == pytest.approx(905.25)
     assert "x Rs 7.50 x 25%" in e["napkin"] and e["heats_moved_out_of_peak"] == result.heats_moved_out_of_peak
-    assert "start(s)" not in e["napkin"] and "heat-equivalents of 922.5 kWh" in e["napkin"]
+    assert "start(s)" not in e["napkin"] and "heat-equivalents of 905.3 kWh" in e["napkin"]
 
 
 def test_sensitivity_rows_and_feasibility():

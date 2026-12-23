@@ -11,19 +11,122 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from math import ceil
+from statistics import NormalDist
 
 import numpy as np
 from scipy.signal import lfilter
 
 from .config import DEFAULT, PlantConfig
 
-# Assumptions shared with the twin: ramp duration and unmodelled losses.
+# Assumptions shared with the twin: ramp duration and empty-turnaround lining loss.
+# Sources (shared with web/src/lab/thermal.ts): UK Good Practice Guide 50 (ETSU,
+# revised Feb 2000) Fig. 11 (50 kW lid-shut empty/holding at 1.5 t) and Table 4
+# (+32 kW meter power for open-lid radiation, scaled from 6 t), plus p. 9 (10%
+# cold-start penalty -> 85 kWh cap). Using empty-lining decay cap * (1 - exp(-t/tau))
+# at the twin's mean 6-min tap/turnaround (4-8 min) and mean 1.45 t tapped weight:
+# - lid open  (80 kW, cap 170 kWh, tau 127.5 min): 7.815 kWh / 1.45 t = 5.39 -> 5.4 kWh/t
+# - lid shut  (50 kW, cap  85 kWh, tau 102.0 min): 4.856 kWh / 1.45 t = 3.35 -> 3.4 kWh/t
+# Replaces Round-1's calibrated 22.0 -> 8.0 kWh/t (14 kWh/t drop unsupported by 6-min idle).
 RAMP_MIN_RANGE = (2, 3)
-THERMAL_LOSS_BASE_KWH_PER_T = 22.0
-THERMAL_LOSS_AFTER_KWH_PER_T = 8.0
+THERMAL_LOSS_BASE_KWH_PER_T = 5.4
+THERMAL_LOSS_AFTER_KWH_PER_T = 3.4
 # Assumption: sample size and seed offset for the planning-cycle statistic.
 CYCLE_SAMPLE_HEATS = 600
 CYCLE_SEED_OFFSET = 7919
+_NORMAL = NormalDist()
+
+
+def capped_lognormal_mean_min(median: float, sigma: float, cap: float, n: int = 20_000) -> float:
+    """Exact deterministic expectation of max(1, round(min(cap, lognormal(ln(median), sigma))))."""
+    mu = float(np.log(median))
+    total = 0.0
+    for i in range(n):
+        x = float(np.exp(mu + sigma * _NORMAL.inv_cdf((i + 0.5) / n)))
+        total += max(1, int(round(min(cap, x))))
+    return total / n
+
+
+def furnace_sec_physics(cfg: PlantConfig = DEFAULT) -> dict:
+    """First-principles furnace liquid-SEC baseline and derived reduction from twin + GPG 50 physics.
+
+    Uses the twin's grade mix, melt benchmark, heat-1 cold start, unchanged
+    lid-open melt penalty, empty-turnaround lining loss (``THERMAL_LOSS_*``),
+    capped-lognormal hold durations and sourced ``hold_kw_range``. Evaluates
+    the reduction per heat at ``cfg.plant.tonnes_per_heat`` (the annual model's
+    nominal heat size) times heats/year so every line telescopes cleanly.
+    """
+    t, p = cfg.twin, cfg.plant
+    hold_lo, hold_hi = float(t.hold_kw_range[0]), float(t.hold_kw_range[1])
+    hold_kw = 0.5 * (hold_lo + hold_hi)
+    hold_base_min = capped_lognormal_mean_min(t.hold_median_min_baseline, t.hold_sigma, t.hold_max_min)
+    hold_after_min = capped_lognormal_mean_min(t.hold_median_min_after, t.hold_sigma, t.hold_max_min)
+    avoided_hold_min = hold_base_min - hold_after_min
+    tph = float(p.tonnes_per_heat)
+    heats_yr = int(p.production_days_per_year * p.heats_per_day)
+    liquid_yr = float(heats_yr * tph)
+
+    melt_avg = sum(float(t.melt_kwh_per_t[g]) * float(w) for g, w in t.grade_mix.items())
+    cold_avg = melt_avg * float(t.cold_start_penalty) / float(p.heats_per_day)
+    lid_open_avg = (melt_avg + cold_avg) * float(np.mean(t.lid_open_penalty_range))
+    tap_base = float(THERMAL_LOSS_BASE_KWH_PER_T)
+    tap_after = float(THERMAL_LOSS_AFTER_KWH_PER_T)
+    hold_base_per_t = (hold_base_min / 60.0) * hold_kw / tph
+    base_sec = melt_avg + cold_avg + lid_open_avg + tap_base + hold_base_per_t
+
+    avoided_hold_kwh_heat = (avoided_hold_min / 60.0) * hold_kw
+    avoided_hold_kwh_t = avoided_hold_kwh_heat / tph
+    lid_turn_kwh_t = tap_base - tap_after
+    lid_turn_kwh_heat = lid_turn_kwh_t * tph
+    total_cut_heat = avoided_hold_kwh_heat + lid_turn_kwh_heat
+    total_cut_t = total_cut_heat / tph
+    after_sec = base_sec - total_cut_t
+    cons_sec = base_sec - 0.5 * total_cut_t
+
+    # Uncertainty bounds tied to the sourced holding range (no melt-phase lid claim).
+    pess_sec = base_sec - ((avoided_hold_min / 60.0) * hold_lo / tph)
+    opt_sec = base_sec - ((avoided_hold_min / 60.0) * hold_hi / tph + lid_turn_kwh_t)
+
+    return {
+        "hold_kw_low": hold_lo,
+        "hold_kw_mean": hold_kw,
+        "hold_kw_high": hold_hi,
+        "hold_mean_min_baseline": hold_base_min,
+        "hold_mean_min_after": hold_after_min,
+        "avoided_hold_min_per_heat": avoided_hold_min,
+        "tonnes_per_heat": tph,
+        "heats_per_year": heats_yr,
+        "liquid_t_per_year": liquid_yr,
+        "baseline_melt_kwh_per_t": melt_avg,
+        "baseline_cold_start_kwh_per_t": cold_avg,
+        "baseline_lid_open_kwh_per_t": lid_open_avg,
+        "baseline_tap_loss_kwh_per_t": tap_base,
+        "baseline_hold_kwh_per_t": hold_base_per_t,
+        "thermal_loss_base_kwh_per_t": tap_base,
+        "thermal_loss_after_kwh_per_t": tap_after,
+        "avoided_hold_kwh_per_heat": avoided_hold_kwh_heat,
+        "avoided_hold_kwh_per_t_liquid": avoided_hold_kwh_t,
+        "avoided_hold_kwh_per_yr": avoided_hold_kwh_heat * heats_yr,
+        "lid_turnaround_kwh_per_heat": lid_turn_kwh_heat,
+        "lid_turnaround_kwh_per_t_liquid": lid_turn_kwh_t,
+        "lid_turnaround_kwh_per_yr": lid_turn_kwh_heat * heats_yr,
+        "total_reduction_kwh_per_heat": total_cut_heat,
+        "total_reduction_kwh_per_t_liquid": total_cut_t,
+        "total_reduction_kwh_per_yr": total_cut_heat * heats_yr,
+        "baseline_sec_kwh_per_t_liquid": base_sec,
+        "after_sec_kwh_per_t_liquid": after_sec,
+        "conservative_sec_kwh_per_t_liquid": cons_sec,
+        "uncertainty_sec_after": (round(pess_sec, 1), round(after_sec, 1), round(opt_sec, 1)),
+        "sources": (
+            "UK Good Practice Guide 50 (ETSU, revised Feb 2000) Fig. 11, Table 4 & p. 9; "
+            "Otto Junker 15 t holding losses scaled by surface area."
+        ),
+        "note": (
+            "Avoided holding uses capped-lognormal mean hold minutes x mean hold kW "
+            "(in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). "
+            "Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid."
+        ),
+        "provenance": "modelled",
+    }
 
 
 def melt_hold_profile(rng, energy, power, ramp_n, hold, cfg):

@@ -314,13 +314,23 @@ def build(api) -> str:
         "",
         "**Twin phase statistics** (per production day; good tonnes at an assumed 65% yield, not measured):",
         "",
-        *table(["Phase", "Production days", "Heats/day", "Liquid t/day", "Good t/day", "Starts before 06:00", "Ends after 22:00", "Mean hold", f"Heats over {num(g(m, 'phase_statistics', 'nominal_cycle_min'))} min"],
-               [[k, p.get("production_days"), num(p.get("heats_per_day"), 2), num(p.get("liquid_t_per_day"), 2), num(p.get("good_t_per_day"), 2),
+        *table(["Phase", "Calendar days", "Eligible days", "Idle (eligible)", "Excluded", "Eligible prod. days", "Heats/day", "Liquid t/day", "Good t/day", "Starts before 06:00", "Ends after 22:00", "Mean hold", f"Heats over {num(g(m, 'phase_statistics', 'nominal_cycle_min'))} min"],
+               [[k, p.get("calendar_days", p.get("days")), p.get("eligible_days", "—"), p.get("idle_days", "—"), p.get("excluded_days", "—"),
+                 p.get("eligible_production_days", p.get("production_days")), num(p.get("heats_per_day"), 2), num(p.get("liquid_t_per_day"), 2), num(p.get("good_t_per_day"), 2),
                  p.get("starts_before_shift"), p.get("ends_after_shift"), f"{num(p.get('mean_hold_min'), 1)} min", p.get("heats_over_nominal_cycle")]
                 for k, p in phases.items()]),
         "",
         f"{g(m, 'phase_statistics', 'wording', default='')} Rule for the last column: {g(m, 'phase_statistics', 'over_cycle_rule', default='—')}.",
         "",
+        *(
+            ["**Uncounted reporting days** (missing weights or unresolved incomer minutes):", "",
+             *table(["Date", "Reason", "Unresolved min", "Missing heats", "Action"],
+                    [[u["date"], u["reason"], u["unresolved_minutes"],
+                      ", ".join(f"{mh['heat_id']} ({mh['start_time']})" for mh in u.get("missing_heats") or []) or "—",
+                      u.get("prompt") or "—"]
+                     for u in m.get("uncounted_days") or []]), ""]
+            if m.get("uncounted_days") else []
+        ),
         "Sub-meter engineering estimates (per 30 days, not additive to the whole-facility estimate):",
         "",
         *table(["Channel", "kWh / 30 days", "₹ / 30 days", "Normalisation"], [[x["measure"], num(x.get("kwh_30d")), rs(x.get("rs_month")), x.get("normalisation", "")] for x in m.get("by_measure", [])]),
@@ -388,8 +398,30 @@ def build(api) -> str:
         "",
         "TN measures (sequential attribution):",
         "",
-        *table(["Measure", "kWh / yr", "₹ / yr"], [[x["measure"], num(x["kwh_saved"]), lakh(x["rs_saved"])] for x in impact["scenarios_measures"]["tn_ht"]]),
+        *table(["Measure", "kWh / yr", "₹ / yr", "Physical basis"], [[x["measure"], num(x["kwh_saved"]), lakh(x["rs_saved"]), x.get("basis", "—")] for x in impact["scenarios_measures"]["tn_ht"]]),
         "",
+        *(
+            [f"**Largest annual measure:** {g(impact, 'largest_measure', 'label', default='—')} ({lakh(g(impact, 'largest_measure', 'rs_saved'))}/yr, {pct(g(impact, 'largest_measure', 'share_of_bill_saved'))} of total bill saving).", ""]
+            if impact.get("largest_measure") else []
+        ),
+        *(
+            ["**Derived furnace physics breakdown** (" + g(impact, "furnace_physics", "sources", default="") + "):", "",
+             *table(["Component", "Per heat", "Per t liquid", "Per year (3,600 heats)"], [
+                 [f"Avoided holding ({num(g(impact, 'furnace_physics', 'avoided_hold_min_per_heat'), 2)} min × {num(g(impact, 'furnace_physics', 'hold_kw_mean'))} kW)",
+                  f"{num(g(impact, 'furnace_physics', 'avoided_hold_kwh_per_heat'), 2)} kWh",
+                  f"{num(g(impact, 'furnace_physics', 'avoided_hold_kwh_per_t_liquid'), 2)} kWh/t",
+                  f"{num(g(impact, 'furnace_physics', 'avoided_hold_kwh_per_yr'))} kWh"],
+                 [f"Closed-lid turnaround ({num(g(impact, 'furnace_physics', 'thermal_loss_base_kwh_per_t'), 1)} → {num(g(impact, 'furnace_physics', 'thermal_loss_after_kwh_per_t'), 1)} kWh/t)",
+                  f"{num(g(impact, 'furnace_physics', 'lid_turnaround_kwh_per_heat'), 2)} kWh",
+                  f"{num(g(impact, 'furnace_physics', 'lid_turnaround_kwh_per_t_liquid'), 2)} kWh/t",
+                  f"{num(g(impact, 'furnace_physics', 'lid_turnaround_kwh_per_yr'))} kWh"],
+                 ["**Total furnace reduction**",
+                  f"**{num(g(impact, 'furnace_physics', 'total_reduction_kwh_per_heat'), 2)} kWh**",
+                  f"**{num(g(impact, 'furnace_physics', 'total_reduction_kwh_per_t_liquid'), 2)} kWh/t**",
+                  f"**{num(g(impact, 'furnace_physics', 'total_reduction_kwh_per_yr'))} kWh**"],
+             ]), "", g(impact, "furnace_physics", "note", default=""), ""]
+            if impact.get("furnace_physics") else []
+        ),
         "Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):",
         "",
         *table(["After-run", "Cooling measure ₹/yr", "ToD measure ₹/yr", "Total ₹/yr"],
@@ -416,6 +448,15 @@ def build(api) -> str:
             ["Zero plan principal (kit + savings bundle)", rs(capex.get("zero_financed_rs")), "—"],
         ]),
         "",
+        *(
+            ["**Annual payback scenarios** (" + g(impact, "payback_scenarios", "inputs", "furnace_sec_input_note", default="") + " "
+             + g(impact, "payback_scenarios", "capex_cases", "exclusions", default="") + ")", "",
+             *table(["Scenario", "Gross ₹/yr", "Net after SaaS ₹/yr", "All-in (₹32 lakh)", "Kit + bundle (₹15 lakh)"],
+                    [[c["label"], lakh(c["gross_saving_rs_yr"]), lakh(c["net_saving_after_saas_rs_yr"]),
+                      months(c["payback_months_all_in"]), months(c["payback_months_savings_bundle"])]
+                     for c in g(impact, "payback_scenarios", "cases", default=[])]), ""]
+            if impact.get("payback_scenarios") else []
+        ),
         "The savings ladder (each rung answers a different question; they are not added):",
         "",
         *table(["Rung", "₹ / yr", "Low", "High", "Basis"], [[x["label"], lakh(x["value_rs_yr"]), lakh(x.get("low_rs_yr")), lakh(x.get("high_rs_yr")), x["basis"]] for x in impact["ladder"]]),
@@ -533,7 +574,7 @@ def build(api) -> str:
         "- **Output and quality are assumed, not measured.** The twin draws its own job list; good tonnes use an assumed 65% casting yield. A pilot must log good tonnes, rejects and tap temperature.",
         "- **The twin is less noisy than a real plant**, so its M&V band is optimistic (compare section 1).",
         "- **Detective accuracy** is shown on injected events only; false alarms per clean shift are not yet scored.",
-        "- **Tariff:** T.O. 6 of 2025 rates; the FY2026-27 billed rate must be confirmed on the plant's own bill. Electricity tax is not included.",
+        "- **Tariff:** T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains the T.O. 6 of 2025 HT Tariff I rates; the billed rate must still be confirmed on the plant's own bill. Electricity tax is not included.",
         "- **Capex:** Schneider lines are MRP from the price list; every other line is a planning assumption with no quote.",
         "- **Carbon precursors** come from an assumed charge mix; CN classification needs a customs broker.",
         "- **WhatsApp copy** in Tamil, Hindi, Kannada and Telugu awaits native-speaker review (`docs/TRANSLATIONS.md`).",
