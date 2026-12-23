@@ -131,18 +131,18 @@ Production-adjusted on the twin, with the same assumed yield. Rule for the last 
 | Date | Reason | Unresolved min | Missing heats | Action |
 | --- | --- | --- | --- | --- |
 | 2026-11-26 | 37 unresolved incomer minutes after short-gap interpolation | 37 | — | 37 incomer minutes missing on 26 Nov; this day cannot be counted until a cumulative register reconciles it. |
-| 2026-11-25 | 1 of 12 heats has no accepted weight | 0 | 20261125-02 (07:19) | 12 heat signatures detected on 25 Nov vs 11 log entries (20261125-02). Check the signatures against the pour log first before entering any weight. |
+| 2026-11-25 | 1 of 12 heats has no accepted weight | 0 | 20261125-02 (07:19) | On 25 Nov the meter shows 12 heats and the log has 11. Check heat 2 (07:19) in the pour log. |
 | 2026-11-24 | 1 of 10 heats has no accepted weight | 0 | 20261124-10 (17:26) | 1 heat on 24 Nov has no weight (20261124-10). Enter its real weight in the plant log for 24 Nov. This demo does not save entries. |
-| 2026-11-23 | 1 of 13 heats has no accepted weight | 0 | 20261123-04 (09:37) | 13 heat signatures detected on 23 Nov vs 12 log entries (20261123-04). Check the signatures against the pour log first before entering any weight. |
-| 2026-11-21 | 1 of 12 heats has no accepted weight | 0 | 20261121-05 (11:08) | 12 heat signatures detected on 21 Nov vs 11 log entries (20261121-05). Check the signatures against the pour log first before entering any weight. |
-| 2026-11-16 | 2 of 13 heats have no accepted weight | 0 | 20261116-02 (07:19), 20261116-12 (19:50) | 13 heat signatures detected on 16 Nov vs 12 log entries (20261116-02, 20261116-12). Check the two signatures against the pour log first before entering any weight. |
-| 2026-11-10 | 1 of 12 heats has no accepted weight | 0 | 20261110-08 (14:53) | 12 heat signatures detected on 10 Nov vs 11 log entries (20261110-08). Check the signatures against the pour log first before entering any weight. |
-| 2026-11-09 | 1 of 14 heats has no accepted weight | 0 | 20261109-07 (13:14) | On 9 Nov: 14 detected heat signatures vs 13 pour-log entries; 20261109-08 shows 83 kWh/t (implausibly low). Check the two signatures (20261109-07, 20261109-08) against the pour log before entering any weight. |
-| 2026-11-07 | 3 of 12 heats have no accepted weight | 0 | 20261107-01 (06:00), 20261107-07 (13:37), 20261107-11 (18:38) | 12 heat signatures detected on 7 Nov vs 10 log entries (20261107-01, 20261107-07, 20261107-11). Check the signatures against the pour log first before entering any weight. |
+| 2026-11-23 | 1 of 13 heats has no accepted weight | 0 | 20261123-04 (09:37) | On 23 Nov the meter shows 13 heats and the log has 12. Check heat 4 (09:37) in the pour log. |
+| 2026-11-21 | 1 of 12 heats has no accepted weight | 0 | 20261121-05 (11:08) | On 21 Nov the meter shows 12 heats and the log has 11. Check heat 5 (11:08) in the pour log. |
+| 2026-11-16 | 2 of 13 heats have no accepted weight | 0 | 20261116-02 (07:19), 20261116-12 (19:50) | On 16 Nov the meter shows 13 heats and the log has 12. Check heat 2 (07:19), heat 12 (19:50) in the pour log. |
+| 2026-11-10 | 1 of 12 heats has no accepted weight | 0 | 20261110-08 (14:53) | On 10 Nov the meter shows 12 heats and the log has 11. Check heat 8 (14:53) in the pour log. |
+| 2026-11-09 | 1 of 14 heats has no accepted weight | 0 | 20261109-07 (13:14) | On 9 Nov the meter shows 14 heats and the log has 13. One heat may have been counted twice. Check 13:14 and 14:02 in the pour log before adding a weight. |
+| 2026-11-07 | 3 of 12 heats have no accepted weight | 0 | 20261107-01 (06:00), 20261107-07 (13:37), 20261107-11 (18:38) | On 7 Nov the meter shows 12 heats and the log has 10. Check heat 1 (06:00), heat 7 (13:37), heat 11 (18:38) in the pour log. |
 | 2026-11-04 | 1 of 11 heats has no accepted weight | 0 | 20261104-06 (12:20) | 1 heat on 4 Nov has no weight (20261104-06). Enter its real weight in the plant log for 4 Nov. This demo does not save entries. |
-| 2026-11-02 | 1 of 12 heats has no accepted weight | 0 | 20261102-03 (08:39) | 12 heat signatures detected on 2 Nov vs 11 log entries (20261102-03). Check the signatures against the pour log first before entering any weight. |
-| 2026-10-31 | 1 of 12 heats has no accepted weight | 0 | 20261031-12 (19:54) | 12 heat signatures detected on 31 Oct vs 11 log entries (20261031-12). Check the signatures against the pour log first before entering any weight. |
-| 2026-10-30 | 1 of 13 heats has no accepted weight | 0 | 20261030-05 (10:52) | 13 heat signatures detected on 30 Oct vs 12 log entries (20261030-05). Check the signatures against the pour log first before entering any weight. |
+| 2026-11-02 | 1 of 12 heats has no accepted weight | 0 | 20261102-03 (08:39) | On 2 Nov the meter shows 12 heats and the log has 11. Check heat 3 (08:39) in the pour log. |
+| 2026-10-31 | 1 of 12 heats has no accepted weight | 0 | 20261031-12 (19:54) | On 31 Oct the meter shows 12 heats and the log has 11. Check heat 12 (19:54) in the pour log. |
+| 2026-10-30 | 1 of 13 heats has no accepted weight | 0 | 20261030-05 (10:52) | On 30 Oct the meter shows 13 heats and the log has 12. Check heat 5 (10:52) in the pour log. |
 
 The count of left-out days changed from the 19 Dec 2026 figures because the simulated heat log was drawn again, not because detection got worse. The rule for leaving a day out did not change.
 

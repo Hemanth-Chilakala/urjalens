@@ -1251,7 +1251,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "12 heat signatures detected on 25 Nov vs 11 log entries (20261125-02). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 25 Nov the meter shows 12 heats and the log has 11. Check heat 2 (07:19) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1321,7 +1321,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "13 heat signatures detected on 23 Nov vs 12 log entries (20261123-04). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 23 Nov the meter shows 13 heats and the log has 12. Check heat 4 (09:37) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1357,7 +1357,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "12 heat signatures detected on 21 Nov vs 11 log entries (20261121-05). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 21 Nov the meter shows 12 heats and the log has 11. Check heat 5 (11:08) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1405,7 +1405,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "13 heat signatures detected on 16 Nov vs 12 log entries (20261116-02, 20261116-12). Check the two signatures against the pour log first before entering any weight.",
+   "prompt": "On 16 Nov the meter shows 13 heats and the log has 12. Check heat 2 (07:19), heat 12 (19:50) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1441,7 +1441,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "12 heat signatures detected on 10 Nov vs 11 log entries (20261110-08). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 10 Nov the meter shows 12 heats and the log has 11. Check heat 8 (14:53) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1488,7 +1488,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "On 9 Nov: 14 detected heat signatures vs 13 pour-log entries; 20261109-08 shows 83 kWh/t (implausibly low). Check the two signatures (20261109-07, 20261109-08) against the pour log before entering any weight.",
+   "prompt": "On 9 Nov the meter shows 14 heats and the log has 13. One heat may have been counted twice. Check 13:14 and 14:02 in the pour log before adding a weight.",
    "provenance": "simulated"
   },
   {
@@ -1548,7 +1548,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "12 heat signatures detected on 7 Nov vs 10 log entries (20261107-01, 20261107-07, 20261107-11). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 7 Nov the meter shows 12 heats and the log has 10. Check heat 1 (06:00), heat 7 (13:37), heat 11 (18:38) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1618,7 +1618,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "12 heat signatures detected on 2 Nov vs 11 log entries (20261102-03). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 2 Nov the meter shows 12 heats and the log has 11. Check heat 3 (08:39) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1654,7 +1654,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "12 heat signatures detected on 31 Oct vs 11 log entries (20261031-12). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 31 Oct the meter shows 12 heats and the log has 11. Check heat 12 (19:54) in the pour log.",
    "provenance": "simulated"
   },
   {
@@ -1690,7 +1690,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "13 heat signatures detected on 30 Oct vs 12 log entries (20261030-05). Check the signatures against the pour log first before entering any weight.",
+   "prompt": "On 30 Oct the meter shows 13 heats and the log has 12. Check heat 5 (10:52) in the pour log.",
    "provenance": "simulated"
   }
  ],

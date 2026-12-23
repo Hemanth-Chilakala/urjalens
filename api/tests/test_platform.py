@@ -576,8 +576,8 @@ def test_nov9_split_heat_and_peak_question_at_frozen_clock(public):
     mv = ok(public.get("/api/mv"))
     nov9 = next(u for u in mv["uncounted_days"] if u["date"] == "2026-11-09")
     assert nov9["needs_reconciliation"] is True and nov9["can_count_with_weights"] is False
-    assert "20261109-07" in nov9["prompt"] and "20261109-08" in nov9["prompt"]
-    assert "83 kWh/t" in nov9["prompt"] and "pour log" in nov9["prompt"]
+    assert "13:14" in nov9["prompt"] and "14:02" in nov9["prompt"] and "counted twice" in nov9["prompt"]
+    assert any("83 kWh/t" in r for r in nov9["reconciliation_reasons"]) and "pour log" in nov9["prompt"]
     assert "day count" not in nov9["prompt"] and "day counts" not in nov9["prompt"]
     heats_nov9 = ok(public.get("/api/heats", params={"start": "2026-11-09T00:00:00+05:30", "end": "2026-11-10T00:00:00+05:30"}))
     fg = next(g for g in heats_nov9["by_grade"] if g["grade"] == "FG260")
