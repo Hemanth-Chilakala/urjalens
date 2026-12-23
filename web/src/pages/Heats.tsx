@@ -34,14 +34,14 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
                 provenance={d.provenance}
               />
               <Metric
-                label="Avoidable holding waste"
+                label="Avoidable wait"
                 value={num(d.waste_kwh)}
                 unit="kWh"
                 note={rs(d.waste_rs, false)}
                 provenance={d.provenance}
               />
             </div>
-            <Card title="One-minute furnace trace" provenance={d.provenance}>
+            <Card title="Furnace power, minute by minute" provenance={d.provenance}>
               <Plot
                 data={d.trace.map((p) => {
                   const row: Record<string, string | number | null> = {
@@ -62,7 +62,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
                 series={d.phases.map((p, i) => ({
                   key: p.name,
                   label: p.name,
-                  color: ["#898781", "#0b5e0b", "#b67c05", "#477a85"][i],
+                  color: ["#6d7269", "#0b5e0b", "#b67c05", "#477a85"][i],
                   step: true,
                 }))}
                 summary={`Grade practice target ${num(d.benchmark_sec_kwh_per_t)} kWh/t liquid. Holding waste estimate ${num(d.waste_kwh)} kWh.`}
@@ -130,11 +130,11 @@ function Trend({ data }: { data: HeatsResponse["trend"] }) {
                   : "reporting",
           }))}
           series={[
-            { key: "mean_sec_kwh_per_t", label: "Daily mean furnace SEC" },
+            { key: "mean_sec_kwh_per_t", label: "Daily average" },
           ]}
           unit="kWh/t liquid"
           phases
-          summary="Phase boundaries follow the M&V baseline and reporting periods; the intervening days are adoption."
+          summary="Baseline: before UrjaLens. Adoption: the changeover. Reporting: the days that count."
         />
       )}
     </QueryView>
@@ -159,7 +159,7 @@ function HoldPreview({
     <div className="hold-preview">
       <button className="inspect-link" onClick={onOpen}>
         <Search size={14} />
-        Inspect the longest hold today: H{h.heat_no ?? "—"} ·{" "}
+        See today’s longest wait: H{h.heat_no ?? "—"} ·{" "}
         {num(h.hold_min)} min at {time(h.start)}
         <ArrowRight size={14} />
       </button>
@@ -193,10 +193,10 @@ function HoldPreview({
           </dd>
         </div>
         <div>
-          <dt>Denominator</dt>
+          <dt>Iron tapped</dt>
           <dd>
-            {num(h.tonnes, 2)} t liquid
-            <small>{num(h.kwh)} kWh ÷ tonnes tapped</small>
+            {num(h.tonnes, 2)} t
+            <small>from {num(h.kwh)} kWh</small>
           </dd>
         </div>
       </dl>
@@ -243,7 +243,7 @@ export default function Heats() {
     <>
       <PageTitle
         title="Heats"
-        description="Heats detected from furnace power, with specific energy, hold time and log matching"
+        description="Every melt, found from the furnace’s power draw alone, with its energy, its wait and its cost"
         provenance="simulated"
       />
       <QueryView query={q}>
@@ -259,8 +259,8 @@ export default function Heats() {
               />
             )}
             <Card
-              title="120-day specific energy trend"
-              sub="Furnace electricity per tonne of liquid metal · different boundary from site SEC per good tonne"
+              title="Furnace energy per tonne, day by day"
+              sub="Per tonne of liquid iron, furnace only. The Overview figure covers the whole site per good tonne."
               provenance={d.provenance}
             >
               <Trend data={d.trend} />
@@ -309,7 +309,7 @@ export default function Heats() {
             </div>
             <Card
               title="Detected heats"
-              sub="Select a heat to inspect its one-minute trace."
+              sub="Select a heat to see its power minute by minute."
               provenance={d.provenance}
               className="section-gap"
             >
@@ -437,11 +437,10 @@ export default function Heats() {
               )}
             </Card>
             <p className="page-note">
-              Detection against twin ground truth: precision{" "}
-              {pct(d.detection.precision)}, recall {pct(d.detection.recall)};
-              median absolute energy error{" "}
-              {pct(d.detection.median_abs_kwh_err_pct)}. This validates
-              detection on the twin, not an unseen site.
+              Checked against the simulated plant’s own record: precision{" "}
+              {pct(d.detection.precision)}, recall {pct(d.detection.recall)},
+              median energy error {pct(d.detection.median_abs_kwh_err_pct)}. A
+              real site has not been tested.
             </p>
           </>
           );

@@ -59,6 +59,24 @@ const maxPeak = (s: Schedule) =>
   );
 /** One headline sentence from the explanation, e.g. "580 kWh of melting
  * leaves the peak = 580 × ₹7.50 × 25% = ₹1,088/day". */
+/** Which limit stops the plan, and the one change that helps. */
+function limitAdvice(result: Schedule) {
+  const { n_heats, slot_minutes, power_supplies, contract_demand_kw } = result.inputs;
+  const { minutes, profile_kw } = result.heat_cycle;
+  const shift = result.infeasible?.shift_minutes;
+  const supplies = Math.max(1, power_supplies ?? 1);
+  if (shift && minutes) {
+    const fits = Math.floor(shift / minutes) * supplies;
+    if (n_heats > fits)
+      return `Furnace time is the limit. This shift fits at most ${num(fits)} heats of ${num(minutes)} minutes on ${supplies === 1 ? "one supply" : `${num(supplies)} supplies`}. Move a heat to another shift.`;
+  }
+  const base = result.load.flatMap((p) => (p.base_kw == null ? [] : [Number(p.base_kw) - Number(p.pv_kw ?? 0)]));
+  const oneMelt = Math.max(0, ...(profile_kw ?? [])) + (base.length ? Math.min(...base) : 0);
+  if (contract_demand_kw != null && oneMelt > contract_demand_kw)
+    return `Contract demand is the limit. One melt with the rest of the plant needs about ${num(oneMelt)} kW and the limit is ${num(contract_demand_kw)} kW. Raise the contract demand.`;
+  return `The shift is long enough, so moulds or contract demand are the limit. Start with more moulds ready, or let more moulds wait, and check the ${num(slot_minutes)}-minute plan again.`;
+}
+
 function headline(x: ScheduleExplanation | null): string | null {
   if (!x) return null;
   const terms = x.terms.filter((t) => Math.abs(t.rs) > 0.5);
@@ -153,11 +171,11 @@ function Workbench({
     string,
   ][] = [
     ["n_heats", "Heats", 8, 14, 1, "heats"],
-    ["buffer_max", "Mould buffer", 1, 6, 1, "heats"],
-    ["mould_stock0", "Opening mould stock", 0, 6, 1, "heats"],
+    ["buffer_max", "Moulds that can wait", 1, 6, 1, "heats"],
+    ["mould_stock0", "Moulds ready at the start", 0, 6, 1, "heats"],
     ["contract_demand_kva", "Contract demand", 1200, 2400, 50, "kVA"],
     ["solar_kwp", "Rooftop solar", 0, roofLimit ?? 0, 25, "kWp"],
-    ["peak_multiplier", "Peak tariff multiplier", 1, 1.6, 0.05, "×"],
+    ["peak_multiplier", "Peak price", 1, 1.6, 0.05, "×"],
   ];
   const r = result.result;
   const stale = shownKey !== JSON.stringify(inputs);
@@ -195,7 +213,7 @@ function Workbench({
       : "Wait for the re-solve to finish."
     : !feasible
       ? "No feasible plan to send."
-      : `Sends plan ${planId} to this tab’s simulator, exactly as shown.`;
+      : "Sends this exact plan to the WhatsApp simulator in this tab.";
   const sliders = (
     <div className="range-controls">
       {controls.map(([key, label, min, max, step, unit]) => (
@@ -225,8 +243,8 @@ function Workbench({
       ))}
       <p className="small">
         {result.inputs.mould_supply === "fixed"
-          ? `Mould supply fixed at ${num(result.inputs.mould_sets_per_hour, 2)} sets/h (default plan).`
-          : `Mould supply matched to the requested heat count: ${num(result.inputs.mould_sets_per_hour, 3)} sets/h (disclosed below).`}
+          ? `Moulds arrive at a fixed ${num(result.inputs.mould_sets_per_hour, 2)} sets an hour.`
+          : `Mould supply is matched to your heat count: ${num(result.inputs.mould_sets_per_hour, 3)} sets an hour.`}
       </p>
       {roofLimit === null && (
         <p>Solar sizing is unavailable until the roof limit loads.</p>
@@ -236,15 +254,15 @@ function Workbench({
   const constraints = (
     <Card
       id="schedule-controls"
-      title={phone ? undefined : "Constraints"}
-      sub={phone ? undefined : "Production limits · changes re-solve automatically"}
+      title={phone ? undefined : "Your limits"}
+      sub={phone ? undefined : "Move a slider and the plan updates"}
       provenance={phone ? undefined : "assumption"}
       className="constraints-card"
     >
       {phone ? (
         <details className="constraints-details">
           <summary>
-            Constraints · {num(inputs.n_heats)} heats ·{" "}
+            Your limits: {num(inputs.n_heats)} heats ·{" "}
             {num(inputs.contract_demand_kva)} kVA · peak ×
             {num(inputs.peak_multiplier, 2)}
           </summary>
@@ -263,16 +281,16 @@ function Workbench({
         pending
           ? "Solving updated constraints…"
           : result.custom
-            ? "Custom solve from the constraints you set"
-            : "Default next-day plan"
+            ? "Solved for the limits you set"
+            : "Standard plan"
       }
       provenance={result.provenance}
       className="plan-summary"
     >
       {result.rolled_from && (
         <p className="muted-note">
-          {dayLabel(result.rolled_from)} is a non-production day; this is the
-          next production day.
+          {dayLabel(result.rolled_from)} is a day off, so this plans the next
+          working day.
         </p>
       )}
       {infeasible ? (
@@ -280,10 +298,9 @@ function Workbench({
           <XCircle size={18} />
           <div>
             <strong>No feasible plan for {num(result.inputs.n_heats)} heats</strong>
-            <p>{uiText(infeasible.reason)}</p>
+            <p>{limitAdvice(result)}</p>
             <p className="small">
-              Nothing was stored or sent. Reduce heats, raise contract demand
-              or relax the mould limits.
+              {uiText(infeasible.reason)}. Nothing was stored or sent.
             </p>
           </div>
         </div>
@@ -305,13 +322,23 @@ function Workbench({
               {finishGap != null &&
                 ` (shift ends ${String(shiftEnd).padStart(2, "0")}:00${finishGap < 0 ? ", overruns" : ""})`}
             </li>
-            <li>
-              <strong>{savingShown ? rs(r.saving_rs, false) : "—"}</strong>/day
-              vs the tariff-blind reference
-            </li>
           </ul>
+          {result.inputs.mould_supply !== "fixed" && (
+            <p className="supply-note">
+              <strong>
+                This result assumes {num(result.inputs.mould_sets_per_hour, 3)}{" "}
+                mould sets an hour,
+              </strong>{" "}
+              matched to {num(result.inputs.n_heats)} heats. The standard plan
+              keeps its own fixed supply, so do not compare the two savings
+              directly.
+            </p>
+          )}
           {result.explanation && (
-            <p className="small napkin">{uiText(result.explanation.text)}</p>
+            <details>
+              <summary>Show the full arithmetic</summary>
+              <p className="small">{uiText(result.explanation.text)}</p>
+            </details>
           )}
         </>
       )}
@@ -355,7 +382,12 @@ function Workbench({
     </Card>
   );
   const cycleNote = (
-    <div className="cycle-note">
+    <details className="cycle-note">
+      <summary>
+        One heat takes {num(cycle.quantile_minutes)} min at p
+        {num((cycle.quantile ?? 0.75) * 100)}, rounded {cycle.rounding} to{" "}
+        {num(minutes)} min
+      </summary>
       <p>
         <strong>Cycle:</strong> p{num((cycle.quantile ?? 0.75) * 100)}{" "}
         {num(cycle.quantile_minutes)} min rounded {cycle.rounding} to{" "}
@@ -371,15 +403,14 @@ function Workbench({
           : "matched to the requested heat count (custom solve). "}
         {uiText(result.inputs.mould_basis)}
       </p>
-    </div>
+    </details>
   );
   const planCard = (
     <Card
-      title="Heat plan · reference and optimised"
-      sub={`${dayLabel(result.day, true)} · ${num(minutes)}-min heats`}
+      title="Heat plan"
+      sub={`${dayLabel(result.day, true)}. Reference: same limits, tariff ignored. Optimised: less melting in the peak.`}
       provenance={result.provenance}
     >
-      {cycleNote}
       {feasible ? (
         <Gantt
           baseline={result.baseline_slots.map((s) => s.start)}
@@ -388,13 +419,14 @@ function Workbench({
           bands={result.bands}
         />
       ) : (
-        <p className="empty">No plan to draw: the request is infeasible.</p>
+        <p className="empty">There is no plan to draw for these limits.</p>
       )}
+      {cycleNote}
     </Card>
   );
   const pf = result.inputs.power_factor;
   const loadCard = (
-    <Card title="Production load and solar generation" provenance={result.provenance}>
+    <Card title="Power through the day" provenance={result.provenance}>
       <Plot
         data={result.load.map((p) => ({
           ...p,
@@ -417,7 +449,7 @@ function Workbench({
             key: "base_kw",
             label: "Base load",
             type: "area",
-            color: "#898781",
+            color: "#6d7269",
             stack: "load",
           },
           {
@@ -427,7 +459,7 @@ function Workbench({
             step: true,
             stack: "load",
           },
-          { key: "pv_kw", label: "PV generation", color: "#b67c05" },
+          { key: "pv_kw", label: "Solar", color: "#b67c05" },
           {
             key: "net_kw",
             label: "Net grid demand",
@@ -439,9 +471,10 @@ function Workbench({
         bands={todBands(result.bands)}
         reference={{
           value: result.inputs.contract_demand_kw,
-          label: `CD × assumed PF ${num(pf, 3)} = ${num(result.inputs.contract_demand_kw)} kW`,
+          label: `Contract limit ${num(result.inputs.contract_demand_kw)} kW at power factor ${num(pf, 3)}`,
         }}
-        summary={`Base and furnace demand (${num(slot)}-minute heat profile), PV output and resulting grid demand. ${uiText(result.inputs.pf_basis)}. ${bandSummary(result.bands)}.`}
+        summary={`Base and furnace demand (${num(slot)}-minute heat profile), solar output and resulting grid demand. ${uiText(result.inputs.pf_basis)}. ${bandSummary(result.bands)}.`}
+        caption={`The dashed limit is the contract demand times the power factor. ${uiText(result.inputs.pf_basis)}.`}
       />
       <BandLegend bands={result.bands} />
     </Card>
@@ -449,38 +482,37 @@ function Workbench({
   const metrics = (
     <div className="metric-grid four section-gap">
       <Metric
-        label="Energy-cost saving"
+        label="Saved each day"
         value={savingShown ? rs(r.saving_rs, false) : "Not shown"}
-        unit={savingShown ? "/day" : undefined}
         note={
           savingShown
-            ? "Against the tariff-blind reference plan"
+            ? "Against the same plan with the tariff ignored"
             : infeasible
               ? "No feasible plan"
               : "The reference plan breaks a constraint"
         }
       />
       <Metric
-        label="Annualised saving"
+        label="Saved in a year"
         value={savingShown ? rs(result.annual_saving_rs) : "Not shown"}
-        note="× 300 production days; schedule only, not additive to the twin estimate"
+        note="300 production days. Scheduling only; not added to the estimate on Savings."
       />
       <Metric
-        label="Peak-band furnace energy moved"
+        label="Melting moved out of the peak"
         value={num(result.explanation?.peak_kwh_moved)}
         unit="kWh"
-        note={`${num(result.explanation?.heat_equivalents_moved, 2)} heat-equivalents of ${num(cycle.kwh_per_heat, 1)} kWh`}
+        note={`${num(result.explanation?.heat_equivalents_moved, 2)} of one heat’s ${num(cycle.kwh_per_heat, 1)} kWh`}
       />
       <Metric
-        label="Solver status"
+        label="Solver result"
         value={sentence(r.status)}
-        note={`${num(r.solve_ms)} ms · MILP / HiGHS`}
+        note={`Found in ${num(r.solve_ms)} ms by HiGHS, an open-source optimiser`}
       />
     </div>
   );
   const referenceCard = (
     <Card
-      title="Reference plan"
+      title="What the saving is compared with"
       sub={sentence(ref.method)}
       provenance={result.provenance}
       className="section-gap"
@@ -494,7 +526,7 @@ function Workbench({
         <div>
           <h3 className="sub-heading">
             {ref.feasible
-              ? "The saving is measured against this plan"
+              ? "A plan that ignores the tariff"
               : "Saving not shown"}
           </h3>
           {ref.violations.length ? (
@@ -596,15 +628,15 @@ function SensitivityCard() {
   return (
     <Card
       title="How sensitive is the saving?"
-      sub="₹/day of the default next-day plan, one input changed at a time, each against its own feasible reference"
+      sub="Rupees a day for the standard plan when one input changes"
       provenance="modelled"
       className="section-gap sensitivity-card"
     >
       {q.isPending || d?.status === "pending" ? (
         <p className="pending-note" role="status">
           <Loader2 size={15} className="spin" />
-          Computing the sensitivity table (about 15 s the first time on a cold
-          server). The rest of the page is ready.
+          Working out this table. It takes about 15 seconds the first time;
+          the rest of the page is ready.
         </p>
       ) : q.isError ? (
         <ErrorCard error={q.error} retry={() => void q.refetch()} />
@@ -725,7 +757,7 @@ export default function Scheduler() {
     <>
       <PageTitle
         title="Scheduler"
-        description="Next production day’s melting plan against the ToD tariff, mould capacity and contract demand"
+        description="When to start each heat on the next production day, so less melting falls in the expensive hours"
         provenance="modelled"
       />
       <QueryView query={q}>

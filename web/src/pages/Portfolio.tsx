@@ -290,8 +290,8 @@ export default function Portfolio() {
   return (
     <div className="pf-root">
       <PageTitle
-        title="Multi-Site Portfolio"
-        description="Owner comparison of feeder energy balance, comparable kWh/good tonne, QA checks, equipment trend screens, verified team actions, and printable monthly reports."
+        title="Portfolio"
+        description="Compare several sites fairly, and leave out any month whose meters do not add up"
         badge={
           <span className={`pf-badge ${hasDemoData ? "demo" : "local"}`}>
             {hasDemoData && hasLocalData
@@ -323,13 +323,9 @@ export default function Portfolio() {
           <div className="pf-demo-banner-main">
             <Info size={16} />
             <div>
-              <strong>Explicitly fictional simulated sites loaded.</strong>{" "}
-              Kaveri Ductile, Deccan Iron Works, and Vindhya Castings Pilot are
-              fictional examples designed to demonstrate balanced vs.
-              imbalanced feeder QA, cross-site kWh/good tonne, insufficient-data
-              health gates, and verified action recognition. Enter your own
-              actual monthly site data locally in{" "}
-              <strong>Data Entry</strong> — nothing leaves your browser.
+              <strong>These sites are fictional.</strong> They show how the
+              page handles good data, bad data and missing data. Add your own
+              monthly figures under Data entry; they stay in this browser.
             </div>
           </div>
           <button
@@ -423,7 +419,7 @@ export default function Portfolio() {
             aria-selected={activeTab === "compare"}
             onClick={() => setActiveTab("compare")}
           >
-            <BarChart3 size={14} /> Compare &amp; Sankey
+            <BarChart3 size={14} /> Compare sites
           </button>
           <button
             type="button"
@@ -491,7 +487,7 @@ export default function Portfolio() {
           )}
           {evaluations.length > 0 && activeTab !== "health" && activeTab !== "recognition" && (
             <label className="pf-field-inline">
-              Sankey site
+              Site shown
               <select
                 value={activeSiteId}
                 onChange={(e) => setSelectedSiteId(e.target.value)}
@@ -530,7 +526,7 @@ export default function Portfolio() {
           <section className="pf-kpi-strip" aria-label="Portfolio monthly summary">
             <div className="pf-kpi-card">
               <div className="pf-kpi-label">
-                <span>Weighted comparable SEC</span>
+                <span>Average of comparable sites</span>
                 <ProvenanceTag value={hasDemoData && !hasLocalData ? "simulated" : "modelled"} />
               </div>
               <div className="pf-kpi-value">
@@ -540,17 +536,17 @@ export default function Portfolio() {
                 <small>kWh/good t</small>
               </div>
               <div className="pf-kpi-note">
-                Across {benchmark.comparableCount} comparable{" "}
+                Weighted by output, {benchmark.comparableCount} comparable{" "}
                 {benchmark.comparableCount === 1 ? "site" : "sites"} in{" "}
                 {formatMonthShort(activeMonth)}
                 {benchmark.excludedCount > 0
-                  ? ` (${benchmark.excludedCount} excluded by QA)`
+                  ? ` (${benchmark.excludedCount} left out by the meter check)`
                   : ""}
                 {benchmark.localEntriesOnly && benchmark.fictionalExcludedCount > 0
                   ? ` · ${benchmark.fictionalExcludedCount} fictional excluded`
                   : ""}
                 {benchmark.comparabilityCautions.length > 0
-                  ? " · Mixed furnace/grade (directional)."
+                  ? ". Furnaces and grades differ, so read it as a guide."
                   : "."}
               </div>
             </div>
@@ -574,7 +570,7 @@ export default function Portfolio() {
 
             <div className="pf-kpi-card">
               <div className="pf-kpi-label">
-                <span>Total supply &amp; output</span>
+                <span>Total electricity</span>
               </div>
               <div className="pf-kpi-value">
                 {num(benchmark.totalSupplyKwhAll / 1000, 0)}
@@ -589,7 +585,7 @@ export default function Portfolio() {
 
             <div className="pf-kpi-card">
               <div className="pf-kpi-label">
-                <span>Reported bills &amp; est. CO₂e</span>
+                <span>Bills reported</span>
               </div>
               <div className="pf-kpi-value">
                 {benchmark.sitesWithBillCount > 0
@@ -597,15 +593,15 @@ export default function Portfolio() {
                   : "—"}
               </div>
               <div className="pf-kpi-note">
-                Est. {num(benchmark.totalEstimatedCo2Tonnes, 0)} t CO₂e (assumed
-                grid + DG factors, unverified).
+                About {num(benchmark.totalEstimatedCo2Tonnes, 0)} t CO₂e on assumed
+                grid and diesel factors.
               </div>
             </div>
           </section>
 
           <Card
-            title={`Balanced feeder energy flow · ${selectedEvaluation?.site.name ?? "Select a site"}`}
-            sub={`Boundary: Grid + solar self-consumed + DG → Main bus → Sub-metered feeders & residual (${formatMonthShort(activeMonth)})`}
+            title={`Where the energy goes · ${selectedEvaluation?.site.name ?? "Select a site"}`}
+            sub={`${formatMonthShort(activeMonth)}. Supply on the left, sub-meters on the right. The gap between them is the check.`}
             provenance={
               selectedEvaluation?.record.origin === "fictional_demo"
                 ? "simulated"
@@ -625,8 +621,8 @@ export default function Portfolio() {
           </Card>
 
           <Card
-            title={`Multi-site comparable kWh / good tonne & QA · ${formatMonthShort(activeMonth)}`}
-            sub="Consistent plant-boundary SEC with explicit QA exclusion when feeder closure fails or inputs violate physical bounds"
+            title={`Electricity per good tonne, site by site · ${formatMonthShort(activeMonth)}`}
+            sub="Same boundary for every site. A site is left out when its meters do not add up."
             provenance={hasDemoData && !hasLocalData ? "simulated" : "modelled"}
           >
             <SiteComparison
@@ -641,8 +637,8 @@ export default function Portfolio() {
 
       {activeTab === "health" && (
         <Card
-          title="Equipment health trend warnings"
-          sub="Rule-based monthly OLS drift & threshold checks with an explicit 4-month minimum data gate"
+          title="Machines drifting from normal"
+          sub="Monthly trend and limit checks. A machine needs four months of readings before it is judged."
           provenance={hasDemoData && !hasLocalData ? "simulated" : "modelled"}
         >
           <HealthPanel trends={trends} filterSiteId={healthSiteFilter} />
@@ -651,8 +647,8 @@ export default function Portfolio() {
 
       {activeTab === "recognition" && (
         <Card
-          title="Team recognition for verified actions"
-          sub="Credits evidence-verified operational work signed off by a second person — avoids unsupported causal savings attribution"
+          title="Credit for finished work"
+          sub="Counts actions with evidence that a second person has signed off. It does not claim a saving for them."
           provenance={hasDemoData && !hasLocalData ? "simulated" : "modelled"}
         >
           <RecognitionPanel
@@ -682,8 +678,8 @@ export default function Portfolio() {
 
       {activeTab === "entry" && (
         <Card
-          title="Local-only multi-site data entry"
-          sub="Add your own sites, monthly feeder energy, equipment readings, and verified team actions in browser localStorage"
+          title="Your own sites"
+          sub="Sites, monthly meter readings, equipment readings and actions. Everything stays in this browser."
           provenance="assumption"
         >
           <DataEntryPanel

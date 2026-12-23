@@ -149,7 +149,15 @@ const sendPlan = page.getByRole("button", {
   name: "Send to supervisor (simulator)",
 });
 await expect(sendPlan).toBeEnabled();
-await expect(page.locator(".cycle-note")).toContainText("to 75 min");
+// Figures come from the API, so a corrected model does not need a new script.
+const api = async (path) => {
+  const r = await page.request.get(`${base}/api/${path}`);
+  expect(r.ok()).toBeTruthy();
+  return r.json();
+};
+const standard = await api("schedule/tomorrow");
+const cycleMinutes = standard.heat_cycle.minutes;
+await expect(page.locator(".cycle-note")).toContainText(`to ${cycleMinutes} min`);
 await page.locator("#n_heats").focus();
 await page.keyboard.press("ArrowRight");
 await expect(page.locator(".range-controls label").first()).toContainText(
@@ -159,12 +167,21 @@ await expect(page.locator(".range-controls label").first()).toContainText(
 await expect(sendPlan).toBeDisabled();
 await expect(page.locator(".infeasible-box")).toContainText("No feasible plan for 13 heats");
 await expect(sendPlan).toBeDisabled();
+// The advice names the limit that binds, not one that cannot help.
+const shiftMinutes = 16 * 60;
+expect(13 * cycleMinutes).toBeGreaterThan(shiftMinutes);
+await expect(page.locator(".infeasible-box")).toContainText(
+  `fits at most ${Math.floor(shiftMinutes / cycleMinutes)} heats of ${cycleMinutes} minutes`,
+);
+await expect(page.locator(".infeasible-box")).toContainText("Move a heat to another shift");
+await expect(page.locator(".infeasible-box")).not.toContainText(/contract demand/i);
 for (let i = 0; i < 3; ++i) await page.locator("#n_heats").press("ArrowLeft");
 await expect(page.locator(".range-controls label").first()).toContainText("10 heats");
 await expect(sendPlan).toBeEnabled();
 await expect(
   page.locator(".gantt").getByText("H10", { exact: true }).first(),
 ).toBeVisible();
+await expect(page.locator(".supply-note")).toContainText("matched to 10 heats");
 await sendPlan.click();
 await expect(
   page.getByRole("dialog", { name: "UrjaLens WhatsApp assistant" }),
@@ -186,25 +203,90 @@ await expect(page.locator(".solar-selector")).toContainText(
   "best tested size at the assumed roof limit",
 );
 await page.locator("#solar-size").focus();
+const solarBefore = await page.locator(".solar-selector").innerText();
+const solarPost = page.waitForResponse(
+  (r) => r.request().method() === "POST" && r.url().includes("/api/renewables"),
+);
 await page.keyboard.press("ArrowLeft");
 await expect(page.locator(".solar-selector")).toContainText("300");
-await page.waitForTimeout(900);
-await expect(page.locator(".solar-selector")).toContainText("₹29.4 lakh");
+const solar = await (await solarPost).json();
+expect(solar.selected.saving_rs_yr).toBeGreaterThan(0);
+const solarLakh = `₹${(solar.selected.saving_rs_yr / 1e5).toFixed(1)} lakh`;
+expect(solarBefore).not.toContain(solarLakh);
+await expect(page.locator(".solar-selector")).toContainText(solarLakh);
 checks.push({ interaction: "Solar POST recalculation", passed: true });
 await page.goto(`${base}/`);
 await ready();
-await page.getByRole("button", { name: /Guided tour/ }).click();
-for (let i = 0; i < 8; i++) {
-  await page.getByRole("button", { name: "Next screen" }).click();
-  await page.waitForTimeout(250);
+// The opening page repeats the API's figures, never its own.
+const today = await api("overview");
+const pair = today.sec_comparison?.primary;
+const sec = pair ?? today.kpis.find((k) => k.id === "sec");
+const impact = await api("impact");
+const whole = (v) => Math.round(v).toLocaleString("en-IN");
+const proofs = page.locator(".proofs");
+await expect(proofs).toContainText(whole(sec.value));
+await expect(proofs).toContainText(
+  `₹${(impact.tn.summary.bill_saved_rs / 1e5).toFixed(1)} lakh`,
+);
+await expect(proofs).toContainText(impact.paybacks.all_in_months.toFixed(1));
+await expect(proofs).toContainText(whole(impact.tn.summary.t_co2_saved));
+await expect(page.getByRole("link", { name: /Run the shift yourself/ })).toHaveAttribute("href", "/lab");
+await expect(page.getByRole("link", { name: /Watch the film/ }).first()).toHaveAttribute("href", "/demo.html");
+// Five top-level items; every view is reachable from them.
+await expect(page.locator(".main-nav a")).toHaveCount(5);
+if (impact.payback_scenarios) {
+  const half = impact.payback_scenarios.cases.find((c) => c.key === "half_gross_saving");
+  await expect(proofs).toContainText(half.payback_months_all_in.toFixed(1));
 }
-await expect(page).toHaveURL(/evidence/);
-await page.getByRole("button", { name: "Finish tour" }).click();
+const uncounted = today.uncounted_days ?? [];
+if (uncounted.length)
+  await expect(page.locator(".uncounted")).toContainText(
+    uncounted.length === 1 ? "1 day does not count yet" : `${uncounted.length} days do not count yet`,
+  );
+checks.push({ interaction: "Opening figures match the API; two actions; five sections", passed: true });
+const path = page.locator(".guided-path");
+await page.getByRole("button", { name: /guided path/i }).click();
+await expect(path).toBeVisible();
+await expect(page).toHaveURL(/\/lab$/);
+// Docked, not modal: the page under it still takes a click.
+await expect(page.getByRole("dialog")).toHaveCount(0);
+await page.getByRole("button", { name: "Replay a mould delay" }).first().click();
+const stops = ["/scheduler", "/savings", "/impact", "/evidence"];
+for (const [i, stop] of stops.entries()) {
+  await path.getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(new RegExp(`${stop}$`));
+  await ready();
+  const covered = await page.evaluate(() => {
+    const strip = document.querySelector(".guided-path").getBoundingClientRect();
+    const title = document.querySelector("main h1").getBoundingClientRect();
+    return title.top < strip.bottom && title.bottom > strip.top;
+  });
+  expect(covered).toBe(false);
+  if (i === 1) {
+    const words = await path.innerText();
+    await page.reload();
+    await ready();
+    await expect(path).toBeVisible();
+    expect(await path.innerText()).toBe(words);
+  }
+}
+await path.getByRole("button", { name: "Finish" }).click();
+await expect(path).toHaveCount(0);
 expect(
   await page.evaluate(() => localStorage.getItem("urjalens-tour-seen")),
 ).toBe("1");
+await page.goto(`${base}/`);
+await ready();
+await expect(path).toHaveCount(0);
+await page.getByRole("button", { name: /guided path/i }).click();
+await path.getByRole("button", { name: "Close guided path" }).click();
+await expect(path).toHaveCount(0);
+await page.reload();
+await ready();
+await expect(path).toHaveCount(0);
 checks.push({
-  interaction: "Nine-screen guided tour and remembered dismissal",
+  interaction:
+    "Guided path: five stops, not modal, survives reload, finish and close are remembered",
   passed: true,
 });
 await page.setViewportSize({ width: 390, height: 844 });
@@ -291,7 +373,9 @@ expect(sessions[0]).not.toBe(sessions[1]);
 await judge.getByRole("button", { name: "Open WhatsApp panel" }).click();
 await expect(judge.locator(".message.in .message-text")).toHaveText(["brief"]);
 await expect(judge.locator(".message.out").filter({hasText: "Daily brief"})).toHaveCount(1);
-await expect(judge.locator(".message").last()).toContainText("Hold reached 36 min");
+await expect(judge.locator(".message").last()).toContainText(
+  `Hold reached ${Math.round(today.lead_heat.hold_min)} min`,
+);
 const firstBrief = await judge.locator(".message-text").allTextContents();
 await judge.screenshot({ path: "screenshots/whatsapp-first-open-390x844.png" });
 await judge.getByRole("button", { name: "Close WhatsApp panel" }).click();

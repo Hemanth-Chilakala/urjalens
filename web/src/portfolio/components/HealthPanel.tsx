@@ -86,7 +86,7 @@ function TrendSparkline({ item }: { item: EquipmentTrendResult }) {
           x2={w - padX}
           y1={toY(item.baselineMean)}
           y2={toY(item.baselineMean)}
-          stroke="#898781"
+          stroke="#6d7269"
           strokeDasharray="2 4"
           strokeWidth={1}
         />

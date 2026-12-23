@@ -19,7 +19,7 @@
   border-radius: 6px;
   background: #fff;
   color: #3b4d3e;
-  font-size: 12px;
+  font-size: 13px;
   min-height: 30px;
   padding: 4px 8px;
   width: 84px;
@@ -44,7 +44,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
   color: #3b4d3e;
 }
 .dispatch-swatch {
@@ -68,7 +68,7 @@
   opacity: 0.55;
 }
 .dispatch-list {
-  font-size: 12px;
+  font-size: 13px;
   color: #52514e;
   margin: 8px 0;
   padding-left: 18px;

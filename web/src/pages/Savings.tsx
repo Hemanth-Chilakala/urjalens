@@ -10,6 +10,7 @@ import {
   StackTable,
 } from "../components/ui";
 import { paddedDomain, Plot } from "../components/charts";
+import { UncountedDays } from "../shell/UncountedDays";
 import {
   date,
   dayRange,
@@ -56,7 +57,7 @@ function ReconciliationCard({ r }: { r: Reconciliation }) {
     r.verified_share == null ? null : Math.max(0, Math.min(1, r.verified_share));
   return (
     <Card
-      title="Reconciliation with the annual model"
+      title="Does it agree with the yearly model?"
       sub={`Energy measures, ${uiText(r.period)}`}
       provenance={r.provenance}
       className="section-gap"
@@ -109,7 +110,7 @@ function ReconciliationCard({ r }: { r: Reconciliation }) {
         </div>
         <div>
           <h3 className="sub-heading">
-            Tariff measures that a kWh estimate cannot see
+            Savings on the bill that kWh cannot show
           </h3>
           <StackTable>
             <thead>
@@ -151,8 +152,8 @@ function Cumulative({ d }: { d: MV }) {
   return (
     <Card
       id="mv-verified"
-      title="Cumulative avoided energy · estimated on twin"
-      sub={`Reporting period ${range(w.start ?? d.reporting_period.start, w.end ?? d.reporting_period.end)} · ${num(w.days)} usable days · 90% band on kWh`}
+      title="Electricity saved so far"
+      sub={`${range(w.start ?? d.reporting_period.start, w.end ?? d.reporting_period.end)}, ${num(w.days)} usable days`}
       provenance={d.provenance}
     >
       <Plot
@@ -162,13 +163,13 @@ function Cumulative({ d }: { d: MV }) {
         series={[
           {
             key: "interval",
-            label: "90% uncertainty band (kWh)",
+            label: "90% range",
             type: "area",
             color: "#a4cba5",
           },
-          { key: "cum_saving", label: "Cumulative avoided energy" },
+          { key: "cum_saving", label: "Saved, running total" },
         ]}
-        summary="Adjusted baseline minus actual, summed over usable reporting days. The band is the 90% regression uncertainty on kWh; it is not a guaranteed saving."
+        summary="Expected use for the same tonnes minus actual use, added up day by day. The band is the uncertainty of the regression, not a guarantee."
       />
     </Card>
   );
@@ -185,8 +186,8 @@ function CashFlows({ c }: { c: Commercials }) {
   return (
     <div className="grid-two section-gap">
       <Card
-        title="UrjaLens Pro · owner buys the kit"
-        sub={`Capex ${rs(c.capex.all_in_rs)} all-in (${rs(c.capex.savings_bundle_plus_full_kit_rs)} kit + savings bundle) · ${uiText(c.capex.label)}`}
+        title="If the owner buys the kit"
+        sub={`UrjaLens Pro. ${rs(c.capex.all_in_rs)} all-in, or ${rs(c.capex.savings_bundle_plus_full_kit_rs)} for the kit and savings bundle: ${uiText(c.capex.label)}.`}
         provenance="modelled"
       >
         <StackTable className="compact-stack">
@@ -209,12 +210,12 @@ function CashFlows({ c }: { c: Commercials }) {
               <td data-label="Conservative">{rs(pc.saas_rs_month, false)}</td>
             </tr>
             <tr className="primary-row">
-              <td data-label="Per month">Payback, all-in (headline)</td>
+              <td data-label="Per month">Payback on everything</td>
               <td data-label="30-day equiv.">{months(pr.payback_months_all_in)}</td>
               <td data-label="Conservative">{months(pc.payback_months_all_in)}</td>
             </tr>
             <tr>
-              <td data-label="Per month">Payback, kit + savings bundle</td>
+              <td data-label="Per month">Payback, kit and savings bundle</td>
               <td data-label="30-day equiv.">{months(pr.payback_months_savings_bundle)}</td>
               <td data-label="Conservative">{months(pc.payback_months_savings_bundle)}</td>
             </tr>
@@ -228,8 +229,8 @@ function CashFlows({ c }: { c: Commercials }) {
         <p className="small">{uiText(c.pro.basis)}</p>
       </Card>
       <Card
-        title="UrjaLens Zero · financier funds the kit"
-        sub={`Principal ${rs(c.zero.principal_rs)} (Full kit + savings bundle) · plant pays ${pct(zr.share, 0)} of estimated savings`}
+        title={`Financing illustration for ${rs(c.zero.principal_rs)}`}
+        sub={`A lender buys the kit and is repaid ${pct(zr.share, 0)} of the estimated savings. The owner covers any compliance work.`}
         provenance="modelled"
       >
         <div className="zero-share">
@@ -276,10 +277,11 @@ function CashFlows({ c }: { c: Commercials }) {
             </tr>
           </tbody>
         </StackTable>
-        <p className="small">
-          <strong>Invoice rule:</strong> {uiText(c.invoice_rule)}
-        </p>
-        <p className="small">{uiText(lr.basis)}</p>
+        <details>
+          <summary>Invoice rule and basis</summary>
+          <p className="small">{uiText(c.invoice_rule)}</p>
+          <p className="small">{uiText(lr.basis)}</p>
+        </details>
       </Card>
     </div>
   );
@@ -293,8 +295,8 @@ export default function Savings() {
           d.status === "insufficient_data" || !d.money || !d.model ? (
             <>
               <PageTitle
-                title="Savings (M&V)"
-                description="Whole-facility estimate on the digital twin against a production-adjusted baseline"
+                title="Savings"
+                description="Electricity saved, against what the plant would have used for the same tonnes"
                 provenance="simulated"
               />
               <Card
@@ -305,6 +307,7 @@ export default function Savings() {
                   {uiText(d.insufficient_reason) ||
                     "Days that fail the meter or heat-data checks are excluded. There are not yet enough usable reporting days, so no ₹ figure is shown."}
                 </Empty>
+                <UncountedDays days={d.uncounted_days} />
                 <ExcludedDays d={d} />
               </Card>
             </>
@@ -330,58 +333,53 @@ function SavingsBody({
   return (
     <>
       <PageTitle
-        title="Savings (M&V)"
-        description={`${pct(d.verified.avoided_pct)} of the adjusted baseline · ${num(m.measured_kwh)} kWh over ${num(m.days)} usable days · 90% range ${num(m.kwh_range_90.low)}–${num(m.kwh_range_90.high)} kWh · simulated twin, production-adjusted with the same assumed yield`}
+        title="Savings"
+        description={`The plant used ${pct(d.verified.avoided_pct)} less electricity than it would have for the same tonnes: ${num(m.measured_kwh)} kWh over ${num(m.days)} usable days.`}
         provenance="simulated"
       />
       <Cumulative d={d} />
       <div className="metric-grid four section-gap money-block">
         <Metric
-          label={`Measured · ${num(m.days)} usable days`}
+          label={`Saved in ${num(m.days)} usable days`}
           value={rs(m.measured_rs, false)}
           provenance="simulated"
           note={
             <>
-              Avoided electricity at each day’s TN energy rate ·{" "}
-              {dayRange(d.reporting_period.start, d.reporting_period.end)}. No
-              rupee band: the 90% band is on kWh.
+              {dayRange(d.reporting_period.start, d.reporting_period.end)}, at
+              each day’s energy rate.
             </>
           }
         />
         <Metric
-          label="30-day equivalent (run-rate)"
+          label="At this rate, 30 days"
           value={rs(m.run_rate_rs_30d, false)}
-          unit="/30 days"
           provenance="modelled"
           note={uiText(m.run_rate_formula)}
         />
         <Metric
-          label="Annualised"
+          label="At this rate, a year"
           value={rs(m.annual_rs_yr)}
-          unit="/year"
           provenance="modelled"
           note={`${uiText(m.annualisation)} · ${num(m.annual_kwh_yr)} kWh/yr`}
         />
         <Metric
-          label="Conservative sensitivity"
+          label="Cautious case, a month"
           value={rs(m.conservative_rs_month, false)}
-          unit="/month"
           provenance="modelled"
-          note={`${spct(m.conservative_change)} · excluded days earn nothing (${rs(m.conservative_rs_yr)}/yr)`}
+          note={`${spct(m.conservative_change)}: days we excluded earn nothing. ${rs(m.conservative_rs_yr)} a year.`}
         />
       </div>
       <p className="small money-scope">{uiText(m.scope)}</p>
-      <ExcludedDays d={d} />
       <div className="metric-grid three section-gap">
         <Metric
-          label="Avoided energy (twin)"
+          label="Electricity saved"
           value={num(m.measured_kwh)}
           unit="kWh"
           provenance={d.provenance}
-          note={`90% range ${num(m.kwh_range_90.low)}–${num(m.kwh_range_90.high)} kWh (±${pct(m.kwh_band_90.relative)}, regression only; n′ = ${num(model.n_effective, 1)} of ${num(model.n)} days)`}
+          note={`90% range ${num(m.kwh_range_90.low)}–${num(m.kwh_range_90.high)} kWh (±${pct(m.kwh_band_90.relative)}, regression only; ${num(model.n_effective, 1)} effective of ${num(model.n)} days)`}
         />
         <Metric
-          label="Baseline fit"
+          label="Does the baseline fit?"
           value={
             <span className={`fit-verdict ${fitOk ? "ok" : "fail"}`}>
               {fitOk ? <CheckCircle2 size={20} /> : <AlertTriangle size={20} />}
@@ -391,29 +389,27 @@ function SavingsBody({
           provenance={d.provenance}
           note={
             <>
-              CV(RMSE) {pct(model.cv_rmse)} (limit ≤
-              {pct(model.ashrae.limits.cv_rmse, 0)}) · NMBE {pct(model.nmbe)}{" "}
-              (limit ±{pct(model.ashrae.limits.nmbe, 0)}). Twin data is less
-              noisy than a real plant; the Korean meter data misses these
-              criteria (Evidence).
+              Typical daily error, CV(RMSE): {pct(model.cv_rmse)}, limit{" "}
+              {pct(model.ashrae.limits.cv_rmse, 0)}. Bias, NMBE:{" "}
+              {pct(model.nmbe)}, limit ±{pct(model.ashrae.limits.nmbe, 0)}.
+              Simulated data is less noisy than a real plant.
             </>
           }
         />
         <Metric
-          label="Chronological holdout (twin)"
+          label="Error on days it had not seen"
           value={h ? pct(h.out_of_sample_cv, 2) : "—"}
-          unit="CV out of sample"
           provenance={d.provenance}
           note={
             h
-              ? `Trained on ${num(h.train_days)} baseline days (${dayRange(h.train_period.start, h.train_period.end)}), tested on the next ${num(h.test_days)}: bias ${spct(h.out_of_sample_bias, 2)}; training CV(RMSE) ${pct(h.training_cv_rmse, 2)}.`
+              ? `Fitted on ${num(h.train_days)} days (${dayRange(h.train_period.start, h.train_period.end)}), tested on the next ${num(h.test_days)}. Bias ${spct(h.out_of_sample_bias, 2)}; error on the fitted days ${pct(h.training_cv_rmse, 2)}.`
               : "No holdout available."
           }
         />
       </div>
       <Card
-        title="Actual vs adjusted baseline"
-        sub="Whole-facility daily electricity · baseline, adoption and reporting windows"
+        title="What the plant used, and what it would have used"
+        sub="Whole-plant electricity each day. The dashed line adjusts for the tonnes melted."
         provenance={d.provenance}
         className="section-gap"
       >
@@ -427,22 +423,24 @@ function SavingsBody({
           series={[
             {
               key: "baseline",
-              label: "Adjusted baseline",
-              color: "#898781",
+              label: "Expected without UrjaLens",
+              color: "#6d7269",
               dash: true,
             },
             { key: "actual", label: "Actual with UrjaLens" },
           ]}
           unit="kWh/day"
           phases
-          summary="Avoided energy is the adjusted baseline minus actual energy in the reporting period. Shaded phases distinguish fitting, adoption and reporting."
+          summary="The saving is the gap between the two lines in the reporting period. The baseline period fits the model; adoption is not counted."
         />
       </Card>
+      <UncountedDays days={d.uncounted_days} />
+      <ExcludedDays d={d} />
       <CashFlows c={d.commercials} />
       <div className="grid-two section-gap">
         <Card
-          title="Production and electricity"
-          sub="Baseline regression against liquid tonnes"
+          title="More tonnes, more electricity"
+          sub="Each dot is a day. Green dots below the line are savings."
           provenance={d.provenance}
         >
           <Plot
@@ -466,18 +464,19 @@ function SavingsBody({
             x="liquid_t"
             xType="number"
             unit="kWh/day"
+            height={400}
             series={[
-              { key: "baseline", label: "Baseline", type: "scatter", color: "#898781" },
+              { key: "baseline", label: "Baseline", type: "scatter", color: "#6d7269" },
               { key: "adoption", label: "Adoption", type: "scatter", color: "#b67c05" },
               { key: "reporting", label: "Reporting", type: "scatter" },
               { key: "fit", label: "Baseline fit, production days", color: "#52514e", dash: true },
             ]}
-            summary="X axis: liquid tonnes/day. The dashed line is the baseline model on a production day (intercept + production-day term + kWh per tonne)."
+            summary="Across: liquid tonnes a day. The dashed line is the baseline model for a production day."
           />
         </Card>
         <Card
-          title="By-measure attribution, normalised"
-          sub="Sub-meter engineering estimates explain the result; they are not separate savings."
+          title="Which fixes did the work"
+          sub="Sub-meter estimates. They explain the total and are not added to it."
           provenance={d.provenance}
         >
           <StackTable>
@@ -511,15 +510,14 @@ function SavingsBody({
       </div>
       {d.reconciliation && <ReconciliationCard r={d.reconciliation} />}
       <Card
-        title="Real-data fit check"
+        title="The same method on a real factory: it missed"
         sub={d.real_data.dataset}
         provenance={d.real_data.provenance}
         className="section-gap"
       >
         <p className="fit-missed-line">
           <AlertTriangle size={16} />
-          Fit missed on real meter data: {uiText(d.real_data.cv_rmse_label)} vs
-          the 25% threshold
+          {uiText(d.real_data.cv_rmse_label)} against the 25% limit
           {d.real_data.holdout
             ? `; out of sample ${pct(d.real_data.holdout.out_of_sample_cv, 2)}`
             : ""}

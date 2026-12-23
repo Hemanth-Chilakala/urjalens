@@ -36,6 +36,27 @@ export function ProvenanceTag({ value }: { value: Provenance }) {
     </span>
   );
 }
+const pageSource: Record<Provenance, string> = {
+  simulated: "Simulated plant data",
+  measured: "Real meter data",
+  modelled: "Modelled estimate",
+  assumption: "Assumed inputs",
+};
+/** One source label for a whole page or section. Tags inside it that would
+ * only repeat it are hidden by CSS; a tag that differs still shows. */
+export function SourceLabel({ value }: { value: Provenance }) {
+  return (
+    <span
+      tabIndex={0}
+      className={`provenance source-label ${value}`}
+      title={provenanceCopy[value]}
+      aria-label={`${pageSource[value]}. ${provenanceCopy[value]}`}
+    >
+      <span />
+      {pageSource[value]}
+    </span>
+  );
+}
 export function Card({
   title,
   sub,
@@ -87,11 +108,11 @@ export function PageTitle({
   children?: ReactNode;
 }) {
   return (
-    <div className="page-heading">
+    <div className={`page-heading${provenance ? ` source-${provenance}` : ""}`}>
       <div className="page-heading-text">
         <div className="page-title-row">
           <h1>{title}</h1>
-          {badge ?? (provenance && <ProvenanceTag value={provenance} />)}
+          {badge ?? (provenance && <SourceLabel value={provenance} />)}
         </div>
         <p>{description}</p>
       </div>
@@ -101,20 +122,24 @@ export function PageTitle({
 }
 export function Skeleton() {
   return (
-    <div
-      className="loading-layout"
-      role="status"
-      aria-label="Loading plant intelligence"
-    >
-      <div className="skeleton heading" />
-      <div className="kpi-grid">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div className="card skeleton" key={i} />
+    <div className="loading-layout" role="status">
+      <div className="metric-grid four">
+        {[0, 1, 2, 3].map((i) => (
+          <div className="card skeleton metric-skeleton" key={i} />
         ))}
       </div>
       <div className="card skeleton chart-skeleton" />
       <span className="sr-only">Loading data…</span>
     </div>
+  );
+}
+/** While a page's code loads: its heading, then the same blocks. */
+export function PageSkeleton() {
+  return (
+    <>
+      <div className="skeleton heading" />
+      <Skeleton />
+    </>
   );
 }
 export function ErrorCard({
@@ -127,8 +152,8 @@ export function ErrorCard({
   return (
     <div className="error-card" role="alert">
       <AlertCircle size={24} />
-      <h2>We couldn’t load this data</h2>
-      <p>Check the connection to the plant API, then try again.</p>
+      <h2>This data did not load</h2>
+      <p>The demo server sleeps when nobody uses it. Wait a few seconds, then try again.</p>
       <code>{error.message}</code>
       <button onClick={retry}>
         <RefreshCw size={15} />
@@ -153,7 +178,7 @@ export function QueryView<T>({
   return children(query.data);
 }
 export function Empty({
-  children = "No data for this period. Choose another window.",
+  children = "No data for this period. Choose a longer one.",
 }: {
   children?: ReactNode;
 }) {
@@ -293,9 +318,9 @@ export function PassportButtons({
       </div>
       {pinned && (
         <p className="pin-note">
-          Pinned to {dateTime(pinned.at)} IST · data revision{" "}
-          <code>{pinned.data_revision}</code>. The PDF and link show the same
-          numbers as this page.
+          The PDF and link are fixed to the numbers on this page:{" "}
+          {dateTime(pinned.at)} IST, revision{" "}
+          <code>{pinned.data_revision}</code>.
         </p>
       )}
       {error && <p role="status">{error}</p>}

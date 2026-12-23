@@ -1,5 +1,8 @@
 import { chromium, expect } from "@playwright/test";
 import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+const study=JSON.parse(readFileSync(new URL("../../docs/paired_holds.json",import.meta.url),"utf8"));
+const row=min=>study.summary.find(r=>r.durationMin===min);
 const b=await chromium.launch({headless:true});
 try {
   const page=await b.newPage({offline:true});
@@ -12,7 +15,7 @@ try {
   await click("Replay a mould delay");
   await click("Yes, will delay");
   await click("Whole day");
-  await expect(page.locator(".lab-gate")).toContainText("90.2 kWh");
+  await expect(page.locator(".lab-gate")).toContainText(`${study.guided.delta.toFixed(1)} kWh`);
   await go("Energy X-Ray");
   await click("Try simulated example");
   await expect(page.getByText("Budget Optimiser",{exact:true}).first()).toBeVisible();
@@ -21,11 +24,11 @@ try {
   await go("Public evidence");
   await page.locator(".benchmark summary").click();
   await expect(page.locator(".benchmark details")).toContainText("Matched");
-  await expect(page.locator(".pair-grid .saved")).toHaveCount(29);
+  await expect(page.locator(".pair-grid .saved")).toHaveCount(row(60).lowerKwh);
   await page.getByLabel("Simulated delay").selectOption("90");
-  await expect(page.locator(".pair-grid .excluded")).toHaveCount(15);
+  await expect(page.locator(".pair-grid .excluded")).toHaveCount(row(90).lateBoth);
   await page.getByLabel("Simulated delay").selectOption("0");
-  await expect(page.locator(".pair-grid .other")).toHaveCount(30);
+  await expect(page.locator(".pair-grid .other")).toHaveCount(row(0).n);
   expect(errors).toEqual([]);
   console.log("Portable HTML passed on file:// with network disabled");
 } finally {await b.close()}

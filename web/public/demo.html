@@ -14,32 +14,35 @@ nav,main{width:min(1060px,92vw);margin:auto}
 nav,nav a,footer,.brand{display:flex;align-items:center;gap:10px}
 nav{padding:14px 0;justify-content:space-between}
 .brand{font-weight:750;font-size:21px}
-a{color:#076444;text-underline-offset:3px}
+a{color:#0b5e3b;text-underline-offset:3px}
 nav a{color:#fff;text-decoration:none}
-nav a:last-child{color:#bbf4d2;font-weight:600;font-size:15px}
+nav a:last-child{color:#7fdcab;font-weight:600;font-size:15px}
 h1{font-size:clamp(22px,3vw,34px);line-height:1.2;letter-spacing:-.025em;margin:24px 0 6px}
 p{margin:6px 0 16px;color:#3f5a50}
 video{display:block;width:100%;max-height:67vh;background:#092e29;aspect-ratio:16/9;border-radius:10px}
 footer{margin:14px 0;flex-wrap:wrap;gap:8px 22px}
-footer a:first-child{padding:9px 14px;background:#0b583b;color:white;border-radius:6px;text-decoration:none;font-weight:650}
+footer a:first-child{padding:10px 16px;background:#ffb340;color:#12251c;border-radius:6px;text-decoration:none;font-weight:650}
 small{display:block;padding:14px 0 32px;border-top:1px solid #cfded5;color:#456055}
+a:focus-visible,video:focus-visible{outline:3px solid #b45309;outline-offset:3px;border-radius:4px}
+header a:focus-visible{outline-color:#ffb340}
 </style>
 </head>
 <body>
-<header><nav><a class="brand" href="/"><img src="/lens.svg" width="28" height="28" alt="">UrjaLens</a><a href="/lab">Open Factory Lab →</a></nav></header>
+<header><nav><a class="brand" href="/"><img src="/lens.svg" width="28" height="28" alt="">UrjaLens</a><a href="/lab">Factory lab →</a></nav></header>
 <main>
 <h1>Can a later furnace start save energy?</h1>
-<p>4 min 17 sec · English captions · Simulated Coimbatore foundry</p>
+<p>Under five minutes, with English captions. The foundry is simulated.</p>
 <video controls playsinline preload="metadata" poster="/poster.jpg" aria-label="UrjaLens prototype demonstration with English captions" src="/UrjaLens_Demo.mp4">
 <a href="/UrjaLens_Demo.mp4">Watch the MP4</a>
 </video>
 <footer>
-<a href="/lab">Replay the mould delay</a>
-<a href="/evidence">Explore public meter data</a>
+<a href="/lab">Run the shift yourself</a>
+<a href="/">See the plant today</a>
+<a href="/evidence">Check the evidence</a>
 <a href="/UrjaLens_Demo.mp4" download>Download MP4</a>
 <a href="https://github.com/Hemanth-Chilakala/urjalens">Source code</a>
 </footer>
-<small>At 1:05, a supervisor decides whether to delay heat 3. At 2:42, see how public readings test the importer and where the simulated decision fails. All savings are estimates. No foundry has installed UrjaLens.</small>
+<small>All savings shown are estimates. No foundry has installed UrjaLens.</small>
 </main>
 </body>
 </html>

@@ -1,4 +1,6 @@
 import { chromium,expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const study=JSON.parse(readFileSync(new URL("../../docs/paired_holds.json",import.meta.url),"utf8"));
 const root=process.argv[2];
 const browser=await chromium.launch({headless:true});
 try{
@@ -21,12 +23,12 @@ try{
  await page.getByRole('button',{name:'Replay a mould delay',exact:true}).click();
  await page.getByRole('button',{name:'Yes, will delay',exact:true}).click();
  await page.getByRole('button',{name:'Whole day',exact:true}).click();
- await expect(page.locator('.lab-gate')).toContainText('90.2 kWh');
+ await expect(page.locator('.lab-gate')).toContainText(`${study.guided.delta.toFixed(1)} kWh`);
  await page.goto(root+'/evidence');
  await page.locator('.benchmark summary').click();
  await expect(page.locator('.benchmark details')).toContainText('Matched');
  await page.getByLabel('Simulated delay').selectOption('90');
- await expect(page.locator('.pair-grid .excluded')).toHaveCount(15);
+ await expect(page.locator('.pair-grid .excluded')).toHaveCount(study.summary.find(r=>r.durationMin===90).lateBoth);
  await page.goto(root+'/');
  await expect(page.getByRole('link',{name:'Watch demo (4:17)'})).toBeVisible({timeout:30000});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

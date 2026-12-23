@@ -209,7 +209,7 @@ export function SiteComparison({
       </div>
 
       {benchmark.weightedSecComparable !== null && (
-        <p className="pf-cell-sub" style={{ fontSize: 11 }}>
+        <p className="pf-cell-sub" style={{ fontSize: 12 }}>
           Vertical dark marker = output-weighted comparable benchmark:{" "}
           <strong>{num(benchmark.weightedSecComparable, 0)} kWh/good t</strong>{" "}
           (simple mean:{" "}
@@ -315,7 +315,7 @@ export function SiteComparison({
                   <td className="pf-no-print">
                     <button
                       type="button"
-                      style={{ minHeight: 28, padding: "4px 8px", fontSize: 11 }}
+                      style={{ minHeight: 28, padding: "4px 8px", fontSize: 12 }}
                       aria-expanded={isOpen}
                       onClick={() =>
                         setExpandedSiteId(isOpen ? null : ev.record.id)
@@ -350,7 +350,7 @@ export function SiteComparison({
               </strong>
               <button
                 type="button"
-                style={{ minHeight: 28, padding: "3px 9px", fontSize: 11 }}
+                style={{ minHeight: 28, padding: "3px 9px", fontSize: 12 }}
                 onClick={() => setExpandedSiteId(null)}
               >
                 Close
@@ -370,7 +370,7 @@ export function SiteComparison({
               ))}
             </ul>
             {ev.record.notes && (
-              <p className="pf-cell-sub" style={{ marginTop: 10, fontSize: 11 }}>
+              <p className="pf-cell-sub" style={{ marginTop: 10, fontSize: 12 }}>
                 Entry note: {ev.record.notes}
               </p>
             )}
@@ -378,7 +378,7 @@ export function SiteComparison({
         );
       })()}
 
-      <p className="pf-cell-sub" style={{ fontSize: 11 }}>
+      <p className="pf-cell-sub" style={{ fontSize: 12 }}>
         *Estimated Scope 2+1 electricity emissions use each site’s assumed grid
         emission factor (default 0.716 kg CO₂/kWh) and 0.85 kg CO₂e/kWh for DG
         backup. Not a verified CBAM or GHG Protocol audit figure. Cross-site SEC

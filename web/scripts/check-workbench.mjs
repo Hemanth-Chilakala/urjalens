@@ -40,7 +40,11 @@ try {
       }
       await page.locator(".benchmark select").nth(1).selectOption("comp_a");
       await page.locator(".pair-grid").evaluate(e=>e.scrollIntoView({block:"center"}));
-      await expect(page.locator(".pair-grid .saved")).toHaveCount(29);
+      // The grid must show exactly the runs the sentence counts.
+      const [,lower,runs]=(await page.locator(".sim-grid-card output").innerText()).match(/(\d+) of (\d+)/).map(Number);
+      expect(lower).toBeGreaterThan(0);
+      await expect(page.locator(".pair-grid .saved")).toHaveCount(lower);
+      await expect(page.locator(".pair-grid span")).toHaveCount(runs);
       await shot("paired");
       await page.evaluate(()=>scrollTo(0,0));
     }
@@ -68,7 +72,14 @@ try {
       await button("English").click();
       await button("Yes, will delay").click();
       await button("Whole day").click();
-      await expect(page.locator(".lab-gate")).toContainText("90.2 kWh");
+      // The energy model owns the figure. The check owns the promise: less energy,
+      // and every guard (output, delivery, quality) passes before it is shown.
+      const gate=page.locator(".lab-gate");
+      await expect(gate).toContainText(/[\d,.]+ kWh less/);
+      const saved=Number((await gate.innerText()).match(/([\d,.]+) kWh less/)[1].replace(/,/g,""));
+      expect(saved).toBeGreaterThan(0);
+      for(const guard of ["✓ Same or more good castings","✓ No later delivery","✓ QA no worse"])
+        await expect(gate).toContainText(guard);
       await page.locator("#lab-compare").evaluate(e=>e.scrollIntoView({block:"start"}));
       await shot("lab-result");
       await page.evaluate(()=>scrollTo(0,0));

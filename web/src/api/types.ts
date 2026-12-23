@@ -215,7 +215,53 @@ export interface ActionTotals {
   basis: string;
   provenance?: Provenance;
 }
+/** A reporting day that cannot count yet, and what would fix it. */
+export interface UncountedDay {
+  date: string;
+  short_date: string;
+  phase?: string | null;
+  reason: string;
+  unresolved_minutes?: N;
+  missing_weight_count: number;
+  can_count_with_weights: boolean;
+  prompt: string;
+}
+export interface SecWindow {
+  value: N;
+  baseline_value: N;
+  days: number;
+  baseline_days: number;
+}
+export interface PaybackCase {
+  key:
+    | "full_adoption"
+    | "half_gross_saving"
+    | "without_furnace_sec_assumption"
+    | (string & {});
+  label: string;
+  gross_saving_rs_yr: N;
+  net_saving_after_saas_rs_yr: N;
+  payback_months_all_in: N;
+  payback_months_savings_bundle: N;
+}
+export interface PaybackScenarios {
+  saas_rs_per_year: N;
+  capex_cases: {
+    all_in_rs: N;
+    savings_bundle_rs: N;
+    compliance_rs: N;
+    exclusions: string;
+  };
+  inputs: {
+    furnace_sec_baseline_kwh_per_t_liquid: N;
+    furnace_sec_after_kwh_per_t_liquid: N;
+    annual_good_t: N;
+  };
+  cases: PaybackCase[];
+}
 export interface Overview {
+  uncounted_days?: UncountedDay[];
+  sec_comparison?: { primary: SecWindow; last_7d?: SecWindow };
   now: string;
   date: string;
   kpis: Kpi[];
@@ -775,6 +821,7 @@ export interface Reconciliation {
 export interface MV {
   status: "ok" | "insufficient_data";
   insufficient_reason: string | null;
+  uncounted_days?: UncountedDay[];
   excluded_days: {
     date: string;
     reason: string;
@@ -1255,6 +1302,7 @@ export interface ScalePresentation {
   text: string;
 }
 export interface Impact {
+  payback_scenarios?: PaybackScenarios;
   scenarios: ImpactScenario[];
   ladder: LadderRung[];
   tn: {

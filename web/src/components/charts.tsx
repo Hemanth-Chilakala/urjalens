@@ -17,7 +17,7 @@ import type { Band, N, Provenance, SeriesPoint } from "../api/types";
 import { hour, num, time } from "../lib/format";
 import { Empty } from "./ui";
 export const green = "#0b5e0b",
-  grey = "#898781",
+  grey = "#6d7269",
   amber = "#b67c05";
 function NowPill({
   viewBox,
@@ -30,8 +30,8 @@ function NowPill({
     y = (viewBox?.y ?? 0) - 24;
   return (
     <g>
-      <rect x={x - 28} y={y} width={56} height={18} rx={4} fill="#0b3d2e" />
-      <text x={x} y={y + 12} fill="white" fontSize={9} textAnchor="middle">
+      <rect x={x - 38} y={y} width={76} height={18} rx={4} fill="#0b3d2e" />
+      <text x={x} y={y + 12} fill="white" fontSize={12} textAnchor="middle">
         {value}
       </text>
     </g>
@@ -57,7 +57,7 @@ function MarkerLabel({
       x={x}
       y={y}
       textAnchor={anchor}
-      fontSize={10}
+      fontSize={12}
       fontWeight={600}
       fill={color ?? green}
     >
@@ -93,7 +93,10 @@ export function Plot({
   phases = false,
   yDomain,
   yTickDigits,
+  caption = summary,
 }: {
+  /** Shown under the chart when it should differ from the spoken summary. */
+  caption?: string;
   yDomain?: [number, number];
   /** Fixed decimals for left-axis ticks; 0 also disables fractional ticks. */
   yTickDigits?: number;
@@ -195,7 +198,7 @@ export function Plot({
               tickLine={false}
               axisLine={false}
               minTickGap={35}
-              tick={{ fontSize: 11, fill: "#77756e" }}
+              tick={{ fontSize: 12, fill: "#565c53" }}
               tickFormatter={(v) =>
                 x === "hour"
                   ? `${String(Math.floor(Number(v))).padStart(2, "0")}:00`
@@ -213,7 +216,7 @@ export function Plot({
               tickLine={false}
               axisLine={false}
               width={57}
-              tick={{ fontSize: 11, fill: "#77756e" }}
+              tick={{ fontSize: 12, fill: "#565c53" }}
               domain={axis.domain}
               ticks={axis.ticks}
               allowDecimals={yTickDigits !== 0}
@@ -227,8 +230,8 @@ export function Plot({
                 value: unit,
                 position: "insideTopLeft",
                 dy: -24,
-                fill: "#77756e",
-                fontSize: 10,
+                fill: "#565c53",
+                fontSize: 12,
               }}
             />
             {series.some((s) => s.axis === "right") && (
@@ -238,12 +241,12 @@ export function Plot({
                 axisLine={false}
                 tickLine={false}
                 width={48}
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 12 }}
                 label={{
                   value: rightUnit,
                   angle: 90,
                   position: "insideRight",
-                  fontSize: 10,
+                  fontSize: 12,
                 }}
               />
             )}
@@ -278,7 +281,7 @@ export function Plot({
                   // ToD labels are repeated in the BandLegend; phones hide them.
                   className: "phase" in b ? "phase-label" : "tod-label",
                   position: "insideTop",
-                  fontSize: 10,
+                  fontSize: 12,
                   fill: "#7a6b44",
                 }}
               />
@@ -293,7 +296,7 @@ export function Plot({
                   value: reference.label,
                   className: "cd-label",
                   position: "insideTopLeft",
-                  fontSize: 10,
+                  fontSize: 12,
                   fill: grey,
                 }}
               />
@@ -327,7 +330,7 @@ export function Plot({
                       color={m.color}
                     />
                   ) : (
-                    { value: m.label, position: "top", fontSize: 10 }
+                    { value: m.label, position: "top", fontSize: 12 }
                   )
                 }
               />
@@ -378,12 +381,13 @@ export function Plot({
             <Legend
               iconType="plainline"
               iconSize={16}
-              wrapperStyle={{ fontSize: 11, paddingTop: 10 }}
+              wrapperStyle={{ fontSize: 12, paddingTop: 10 }}
+              formatter={(label) => <span className="legend-label">{label}</span>}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <figcaption>{summary}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }
@@ -539,13 +543,13 @@ export function LoadChart({
         series={[
           {
             key: "incomer_kw",
-            label: "Actual incomer",
+            label: "Metered so far",
             step: true,
             type: "area",
           },
           {
             key: "plan_kw",
-            label: "Plan",
+            label: "Plan for the rest of today",
             color: "#0b3d2e",
             dash: true,
             step: true,
@@ -558,7 +562,8 @@ export function LoadChart({
             ? undefined
             : { value: cd, label: cdLabel ?? `CD equivalent ${num(cd)} kW` }
         }
-        summary={`15-minute incomer demand; actual readings end at the live clock, followed by today's plan. ${bandSummary(bands)}.`}
+        summary={`Demand at the incoming meter every 15 minutes up to now, then today's plan. ${bandSummary(bands)}.`}
+        caption=""
       />
       <BandLegend bands={bands} />
       {notes.length > 0 && (
@@ -682,10 +687,10 @@ export function Gantt({
       </svg>
       <BandLegend bands={bands} />
       <figcaption>
-        One rectangle per {minutes}-min heat. Red outlines mark reference heats
-        that run into a peak band.
+        Each block is one {minutes}-minute heat. A red outline marks a
+        reference heat that runs into a peak band.
         <span className="gantt-scroll-hint">
-          Scroll horizontally to compare all heat slots.
+          Scroll sideways to see every heat.
         </span>
       </figcaption>
     </figure>

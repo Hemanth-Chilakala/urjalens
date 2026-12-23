@@ -17,7 +17,7 @@ interface PositionedLink extends SankeyLink {
 }
 
 const VIEW_W = 860;
-const VIEW_H = 340;
+const VIEW_H = 380;
 const PAD_TOP = 32;
 const PAD_BOTTOM = 18;
 const NODE_W = 16;
@@ -28,6 +28,8 @@ const COL_X: Record<0 | 1 | 2 | 3, number> = {
   3: 710,
 };
 const NODE_GAP = 10;
+/** Two lines of label need this much room, however thin the ribbon. */
+const LABEL_H = 27;
 
 function layoutSankey(balance: EnergyBalance) {
   const data = buildEnergySankey(balance);
@@ -44,7 +46,7 @@ function layoutSankey(balance: EnergyBalance) {
     const count = data.nodes.filter((n) => n.column === col).length;
     if (count - 1 > maxGaps) maxGaps = count - 1;
   }
-  const usableH = Math.max(80, innerH - maxGaps * NODE_GAP);
+  const usableH = Math.max(80, innerH - maxGaps * (NODE_GAP + 8));
   const scale = usableH / data.busTotalKwh;
 
   const positionedNodes = new Map<string, PositionedNode>();
@@ -52,13 +54,23 @@ function layoutSankey(balance: EnergyBalance) {
 
   for (const col of columns) {
     const colNodes = data.nodes.filter((n) => n.column === col);
-    const totalHeight =
-      colNodes.reduce((sum, n) => sum + Math.max(4, n.valueKwh * scale), 0) +
-      Math.max(0, colNodes.length - 1) * NODE_GAP;
+    // Thin nodes sit further apart so their labels never touch.
+    const nodeH = (n: SankeyNode) => Math.max(4, n.valueKwh * scale);
+    const gapAfter = (i: number) =>
+      i >= colNodes.length - 1
+        ? 0
+        : Math.max(
+            NODE_GAP,
+            LABEL_H - (nodeH(colNodes[i]) + nodeH(colNodes[i + 1])) / 2,
+          );
+    const totalHeight = colNodes.reduce(
+      (sum, n, i) => sum + nodeH(n) + gapAfter(i),
+      0,
+    );
     let cursorY = PAD_TOP + (innerH - totalHeight) / 2;
 
-    for (const n of colNodes) {
-      const h = Math.max(4, n.valueKwh * scale);
+    for (const [i, n] of colNodes.entries()) {
+      const h = nodeH(n);
       const pn: PositionedNode = {
         ...n,
         x: COL_X[col],
@@ -68,7 +80,7 @@ function layoutSankey(balance: EnergyBalance) {
       };
       positionedNodes.set(n.id, pn);
       nodes.push(pn);
-      cursorY += h + NODE_GAP;
+      cursorY += h + gapAfter(i);
     }
   }
 
@@ -120,10 +132,10 @@ function layoutSankey(balance: EnergyBalance) {
 }
 
 const STATUS_LABEL: Record<EnergyBalance["status"], string> = {
-  balanced: "Balanced (≤ 2% residual)",
-  minor_gap: "Minor gap (2–5% residual)",
-  imbalanced: "Imbalanced — QA fail",
-  missing_supply: "Missing supply data",
+  balanced: "Meters add up (within 2%)",
+  minor_gap: "Small gap (2–5%)",
+  imbalanced: "Meters do not add up",
+  missing_supply: "Supply reading missing",
 };
 
 export function EnergySankey({
@@ -169,18 +181,18 @@ export function EnergySankey({
       {!compact && (
         <dl className="pf-balance-summary">
           <div className="pf-mini-stat">
-            <dt>Total supply (boundary)</dt>
+            <dt>Supplied</dt>
             <dd>{num(balance.totalSupplyKwh)} kWh</dd>
           </div>
           <div className="pf-mini-stat">
-            <dt>Sub-metered feeders</dt>
+            <dt>Seen by sub-meters</dt>
             <dd>{num(balance.subMeteredKwh)} kWh</dd>
           </div>
           <div className={`pf-mini-stat ${residualTone}`}>
             <dt>
               {balance.residualKwh < 0
-                ? "Over-metered discrepancy"
-                : "Unmetered / dist. loss"}
+                ? "Counted twice or misread"
+                : "Not metered, or lost"}
             </dt>
             <dd>
               {balance.residualKwh < 0 ? "−" : ""}
@@ -191,7 +203,7 @@ export function EnergySankey({
             </dd>
           </div>
           <div className={`pf-mini-stat ${residualTone}`}>
-            <dt>Balance closure</dt>
+            <dt>Share accounted for</dt>
             <dd>
               {balance.closurePct !== null ? `${num(balance.closurePct, 1)}%` : "—"}
             </dd>
@@ -213,8 +225,8 @@ export function EnergySankey({
         </span>
         <span className="pf-cell-sub" style={{ margin: 0 }}>
           {data.conserved
-            ? "Flow check passed: every bus node conserves kWh exactly."
-            : "Warning: numerical flow conservation check failed."}
+            ? "Every kWh in the picture is accounted for."
+            : "Warning: the flows in the picture do not add up."}
         </span>
       </div>
 
@@ -225,18 +237,18 @@ export function EnergySankey({
           role="img"
           aria-label={`Energy flow Sankey diagram for ${title}. Supply ${num(balance.totalSupplyKwh)} kWh, sub-metered ${num(balance.subMeteredKwh)} kWh, status ${STATUS_LABEL[balance.status]}.`}
         >
-          <g fill="#6b6e67" fontSize="10" fontWeight="700">
+          <g fill="#6b6e67" fontSize="11" fontWeight="700">
             <text x={COL_X[0] + NODE_W / 2} y="16" textAnchor="middle">
-              SUPPLY
+              Supply
             </text>
             <text x={COL_X[1] + NODE_W / 2} y="16" textAnchor="middle">
-              PLANT BUS
+              Main panel
             </text>
             <text x={COL_X[2] + NODE_W / 2} y="16" textAnchor="middle">
-              FEEDERS
+              Sub-meters
             </text>
             <text x={COL_X[3] + NODE_W / 2} y="16" textAnchor="middle">
-              END-USE
+              Used for
             </text>
           </g>
 
@@ -335,7 +347,7 @@ export function EnergySankey({
                     height={n.h}
                     rx={3}
                     fill={n.color}
-                    stroke={selectedId === n.id ? "#3dcd58" : "#ffffff"}
+                    stroke={selectedId === n.id ? "#2f9d68" : "#ffffff"}
                     strokeWidth={selectedId === n.id ? 2.5 : 1}
                   />
                   {n.column === 1 ? (
@@ -343,7 +355,7 @@ export function EnergySankey({
                       x={n.x + n.w / 2}
                       y={n.y + n.h + 14}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="11"
                       fontWeight="650"
                       fill="#1b2a21"
                     >
@@ -355,7 +367,7 @@ export function EnergySankey({
                         x={isFeeder ? fTx : tx}
                         y={isFeeder ? fTy : ty}
                         textAnchor={fAnchor}
-                        fontSize="10.5"
+                        fontSize="11.5"
                         fontWeight="650"
                         fill={n.role === "gap_in" ? "#a62323" : "#18241d"}
                       >
@@ -365,7 +377,7 @@ export function EnergySankey({
                         x={isFeeder ? fTx : tx}
                         y={isFeeder ? fTy + 12 : labelY2}
                         textAnchor={fAnchor}
-                        fontSize="9.5"
+                        fontSize="11"
                         fill="#5d625b"
                       >
                         {num(n.valueKwh)} kWh · {pct(n.shareOfBus, 1)}
@@ -400,8 +412,7 @@ export function EnergySankey({
                 </span>
               ) : (
                 <span>
-                  Select or focus any node or ribbon to inspect exact kWh and
-                  bus share.
+                  Select a block or ribbon to see its exact figure.
                 </span>
               )}
             </div>

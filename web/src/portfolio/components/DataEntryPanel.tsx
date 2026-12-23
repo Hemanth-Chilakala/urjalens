@@ -680,7 +680,7 @@ export function DataEntryPanel({
                       <button
                         type="button"
                         className="pf-btn-danger"
-                        style={{ minHeight: 28, padding: "4px 8px", fontSize: 11 }}
+                        style={{ minHeight: 28, padding: "4px 8px", fontSize: 12 }}
                         onClick={() => requestDeleteSite(s.id)}
                       >
                         Remove
@@ -953,7 +953,7 @@ export function DataEntryPanel({
                           <button
                             type="button"
                             className="pf-btn-danger"
-                            style={{ minHeight: 28, padding: "4px 8px", fontSize: 11 }}
+                            style={{ minHeight: 28, padding: "4px 8px", fontSize: 12 }}
                             onClick={() => handleDeleteMonthly(r.id)}
                           >
                             Delete
@@ -1073,7 +1073,7 @@ export function DataEntryPanel({
               />
             </div>
           </div>
-          <p className="pf-cell-sub" style={{ marginTop: 10, fontSize: 11 }}>
+          <p className="pf-cell-sub" style={{ marginTop: 10, fontSize: 12 }}>
             Note: Trend warnings stay gated as <em>Insufficient data</em> until
             at least 4 distinct monthly readings exist for the same site, asset,
             and metric.

@@ -95,35 +95,34 @@ export default function Actions() {
     <>
       <PageTitle
         title="Actions"
-        description="Waste findings with an owner, an evidence window and a monthly ₹ estimate"
+        description="Each finding has an owner, the readings behind it and a price per month"
         provenance="simulated"
       />
       <QueryView query={q}>
         {(d) => (
           <>
-            <p className="totals-headline">{uiText(d.totals.text)}</p>
             <div className="totals-block">
               <div className="metric-grid four actions-metrics">
                 <Metric
-                  label="Open opportunity"
+                  label="Could be saved"
                   value={rs(d.totals.open_rs_per_month)}
-                  unit="/month"
+                  unit="a month"
                   provenance={d.provenance}
-                  note={`${num(d.totals.opportunity_root_causes)} root causes, one price each`}
+                  note={`${num(d.totals.opportunity_root_causes)} causes, one price each`}
                 />
                 <Metric
                   label="Demand-charge risk"
                   value={rs(d.totals.risk_rs_per_month)}
-                  unit="/month"
+                  unit="a month"
                   provenance={d.provenance}
-                  note="If a spike repeats; never in the open total"
+                  note="If the spike repeats. Never added to savings."
                 />
                 <Metric
                   label="Completed actions"
                   value={rs(d.totals.done_rs_per_month)}
-                  unit="/month"
+                  unit="a month"
                   provenance={d.provenance}
-                  note="Track the effect on Savings"
+                  note="Marked done in this session"
                 />
                 <Metric
                   label="Open cards"
@@ -133,12 +132,13 @@ export default function Actions() {
                 />
               </div>
               <p className="totals-note">
-                Estimates can overlap between findings and are not verified
-                savings. Do not add them to the twin estimate on Savings.
+                Findings can overlap, so do not add these estimates to the
+                figure on Savings.
               </p>
             </div>
             <Card
               title="Action inbox"
+              sub={uiText(d.totals.text)}
               id="action-inbox"
               provenance={d.provenance}
               className="section-gap"
