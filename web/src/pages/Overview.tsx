@@ -68,10 +68,8 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
   const half = i?.payback_scenarios?.cases.find(
     (c) => c.key === "half_gross_saving",
   );
-  const sum = i?.tn.summary;
-  const top = i?.measures.reduce((a, b) =>
-    (b.rs_saved ?? 0) > (a.rs_saved ?? 0) ? b : a,
-  );
+  // The middle of the simulated years, not the case where every fix is kept up.
+  const mid = i?.monte_carlo;
   return (
     <section className="proofs" aria-labelledby="proofs-title">
       <div className="proofs-head">
@@ -105,19 +103,18 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
         </Proof>
         <Proof
           loading={!i}
-          value={rs(sum?.bill_saved_rs)}
+          value={rs(mid?.bill_saved_rs.p50)}
           unit="a year"
           to="/impact"
           link="Where it comes from"
         >
-          {pct(sum?.bill_saved_pct)} off the electricity bill.
-          {top && /holding/i.test(top.measure) && (
-            <> The largest part, {rs(top.rs_saved)}, is shorter furnace waits.</>
-          )}
+          {pct(mid?.bill_saved_pct.p50)} off the electricity bill. Middle of{" "}
+          {num(mid?.draws)} model runs; 8 in 10 fall between{" "}
+          {rs(mid?.bill_saved_rs.p10)} and {rs(mid?.bill_saved_rs.p90)}.
         </Proof>
         <Proof
           loading={!i}
-          value={num(i?.paybacks.all_in_months, 1)}
+          value={num(mid?.payback_months_all_capex.p50, 1)}
           unit="months"
           to="/impact"
           link="What it costs"
@@ -125,16 +122,16 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
           To earn back the full {rs(i?.capex.payback_basis.all_in_rs)}: meters,
           repairs and compliance equipment.
           {half &&
-            ` If only half the saving arrives, ${num(half.payback_months_all_in, 1)} months.`}
+            ` If only half the full saving arrives, ${num(half.payback_months_all_in, 1)} months.`}
         </Proof>
         <Proof
           loading={!i}
-          value={num(sum?.t_co2_saved)}
+          value={num(mid?.t_co2_saved.p50)}
           unit={"t CO₂ a year"}
           to="/carbon"
           link="Carbon per casting"
         >
-          Avoided by using {num(sum?.kwh_saved)} fewer units of grid
+          Avoided by using {num(mid?.kwh_saved.p50)} fewer units of grid
           electricity.
         </Proof>
       </ul>

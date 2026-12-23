@@ -131,43 +131,61 @@ function Capex({ d }: { d: ImpactData }) {
     </Card>
   );
 }
-/** The full case and the half case side by side, with the assumption that matters most. */
-function TwoCases({ p }: { p: PaybackScenarios }) {
+/** The middle, full and half cases side by side, with the assumption that matters most. */
+function Cases({ p, mid }: { p: PaybackScenarios; mid: number | null }) {
   const find = (key: string) => p.cases.find((c) => c.key === key);
   const full = find("full_adoption");
   const half = find("half_gross_saving");
   const noFurnace = find("without_furnace_sec_assumption");
   if (!full || !half) return null;
-  const rows: [string, (c: PaybackCase) => string][] = [
+  type Case = Pick<
+    PaybackCase,
+    | "gross_saving_rs_yr"
+    | "net_saving_after_saas_rs_yr"
+    | "payback_months_all_in"
+    | "payback_months_savings_bundle"
+  >;
+  const net = mid == null ? null : mid - (p.saas_rs_per_year ?? 0);
+  const back = (cost: number | null) =>
+    net && net > 0 && cost != null ? cost / (net / 12) : null;
+  const middle: Case = {
+    gross_saving_rs_yr: mid,
+    net_saving_after_saas_rs_yr: net,
+    payback_months_all_in: back(p.capex_cases.all_in_rs),
+    payback_months_savings_bundle: back(p.capex_cases.savings_bundle_rs),
+  };
+  const rows: [string, (c: Case) => string][] = [
     ["Saved a year", (c) => rs(c.gross_saving_rs_yr)],
     [
       `After software, ${rs(p.saas_rs_per_year, false)} a year`,
       (c) => rs(c.net_saving_after_saas_rs_yr),
     ],
     [
-      `Payback on ${rs(p.capex_cases.all_in_rs)}, everything`,
-      (c) => months(c.payback_months_all_in),
+      `Months to earn back ${rs(p.capex_cases.all_in_rs)}, everything`,
+      (c) => num(c.payback_months_all_in, 1),
     ],
     [
-      `Payback on ${rs(p.capex_cases.savings_bundle_rs)}, kit and repairs`,
-      (c) => months(c.payback_months_savings_bundle),
+      `Months to earn back ${rs(p.capex_cases.savings_bundle_rs)}, kit and repairs`,
+      (c) => num(c.payback_months_savings_bundle, 1),
     ],
   ];
   return (
     <div className="two-cases">
       <table>
-        <caption>Full saving and half saving</caption>
+        <caption>Three cases for the same foundry</caption>
         <thead>
           <tr>
             <td />
+            <th scope="col">Middle estimate</th>
             <th scope="col">Every fix kept up</th>
-            <th scope="col">Half the saving</th>
+            <th scope="col">Half of that</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(([label, value], i) => (
             <tr key={label} className={i === 2 ? "lead-row" : undefined}>
               <th scope="row">{label}</th>
+              <td>{value(middle)}</td>
               <td>{value(full)}</td>
               <td>{value(half)}</td>
             </tr>
@@ -180,7 +198,7 @@ function TwoCases({ p }: { p: PaybackScenarios }) {
         {num(p.inputs.furnace_sec_after_kwh_per_t_liquid)} kWh per liquid tonne.
         {noFurnace &&
           (noFurnace.gross_saving_rs_yr ?? 0) > 0 &&
-          ` Without that, the saving is ${rs(noFurnace.gross_saving_rs_yr)} a year and everything pays back in ${months(noFurnace.payback_months_all_in)}.`}{" "}
+          ` Without that, the full case is ${rs(noFurnace.gross_saving_rs_yr)} a year and everything pays back in ${months(noFurnace.payback_months_all_in)}.`}{" "}
         {uiText(p.capex_cases.exclusions)}
       </p>
     </div>
@@ -215,16 +233,19 @@ export default function Impact() {
             <>
               <section className="card impact-hero">
                 <div className="impact-hero-main">
-                  <span className="eyebrow">Saved in a full year</span>
+                  <span className="eyebrow">Saved in a year, middle estimate</span>
                   <div className="hero-value">
-                    {rs(sum.bill_saved_rs)}
-                    <span>{pct(sum.bill_saved_pct)} of the bill</span>
+                    {rs(m.bill_saved_rs.p50)}
+                    <span>{pct(m.bill_saved_pct.p50)} of the bill</span>
                   </div>
                   <p>
-                    {num(sum.kwh_saved)} kWh and {num(sum.t_co2_saved)} t CO₂,
-                    if every fix is kept up all year. {uiText(d.tn.tariff)}.
+                    Of {num(m.draws)} model runs, 8 in 10 fall between{" "}
+                    {rs(m.bill_saved_rs.p10)} and {rs(m.bill_saved_rs.p90)}.
+                    With every fix kept up all year it is{" "}
+                    {rs(sum.bill_saved_rs)}, {num(sum.kwh_saved)} kWh and{" "}
+                    {num(sum.t_co2_saved)} t CO₂. {uiText(d.tn.tariff)}.
                   </p>
-                  <h2 className="sub-heading">Where it comes from</h2>
+                  <h2 className="sub-heading">Where it comes from, with every fix kept up</h2>
                   <div className="measure-bars">
                     {measures.map((r) => (
                       <div key={r.measure}>
@@ -242,7 +263,7 @@ export default function Impact() {
                   </div>
                 </div>
                 {d.payback_scenarios ? (
-                  <TwoCases p={d.payback_scenarios} />
+                  <Cases p={d.payback_scenarios} mid={m.bill_saved_rs.p50} />
                 ) : (
                 <dl className="impact-hero-facts">
                   <div className="headline">

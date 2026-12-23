@@ -226,10 +226,10 @@ const whole = (v) => Math.round(v).toLocaleString("en-IN");
 const proofs = page.locator(".proofs");
 await expect(proofs).toContainText(whole(sec.value));
 await expect(proofs).toContainText(
-  `₹${(impact.tn.summary.bill_saved_rs / 1e5).toFixed(1)} lakh`,
+  `₹${(impact.monte_carlo.bill_saved_rs.p50 / 1e5).toFixed(1)} lakh`,
 );
-await expect(proofs).toContainText(impact.paybacks.all_in_months.toFixed(1));
-await expect(proofs).toContainText(whole(impact.tn.summary.t_co2_saved));
+await expect(proofs).toContainText(impact.monte_carlo.payback_months_all_capex.p50.toFixed(1));
+await expect(proofs).toContainText(whole(impact.monte_carlo.t_co2_saved.p50));
 await expect(page.getByRole("link", { name: /Run the shift yourself/ })).toHaveAttribute("href", "/lab");
 await expect(page.getByRole("link", { name: /Watch the film/ }).first()).toHaveAttribute("href", "/demo.html");
 // Five top-level items; every view is reachable from them.
@@ -373,9 +373,20 @@ expect(sessions[0]).not.toBe(sessions[1]);
 await judge.getByRole("button", { name: "Open WhatsApp panel" }).click();
 await expect(judge.locator(".message.in .message-text")).toHaveText(["brief"]);
 await expect(judge.locator(".message.out").filter({hasText: "Daily brief"})).toHaveCount(1);
-await expect(judge.locator(".message").last()).toContainText(
-  `Hold reached ${Math.round(today.lead_heat.hold_min)} min`,
-);
+// The brief ends with the three costliest open cards, in the API's order and with the API's rupees.
+// A question ("were the moulds ready?") is never one of them.
+const priced = (await api("actions?window=24h")).actions
+  .filter((a) => a.status === "open" && a.kind !== "question" && a.rs_per_month > 0)
+  .slice(0, 3);
+expect(priced).toHaveLength(3);
+const bubbles = judge.locator(".message.out");
+await expect(bubbles.last()).toContainText("3. ");
+const first = (await bubbles.count()) - priced.length;
+for (const [i, a] of priced.entries()) {
+  const bubble = bubbles.nth(first + i);
+  await expect(bubble).toContainText(`${i + 1}. `);
+  await expect(bubble).toContainText(`₹${whole(a.rs_per_month)}/month`);
+}
 const firstBrief = await judge.locator(".message-text").allTextContents();
 await judge.screenshot({ path: "screenshots/whatsapp-first-open-390x844.png" });
 await judge.getByRole("button", { name: "Close WhatsApp panel" }).click();

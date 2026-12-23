@@ -3105,6 +3105,7 @@ tr.history-row td {
 .two-cases td,
 .two-cases tr:hover {
   background: none;
+  border-bottom: 0;
 }
 .two-cases thead th {
   font-size: 13px;
@@ -3119,6 +3120,7 @@ tr.history-row td {
   text-align: left;
   font-size: 13px;
   font-weight: 500;
+  white-space: normal;
 }
 .two-cases tbody td {
   font-weight: 700;
@@ -3160,16 +3162,23 @@ tr.history-row td {
   .two-cases {
     padding: 14px 12px;
   }
-  .two-cases th {
+  /* Each label takes its own line, so the three figures keep their full width. */
+  .two-cases tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .two-cases thead td {
+    display: none;
+  }
+  .two-cases thead th,
+  .two-cases td {
+    padding: 4px 0 8px;
+    text-align: left;
     white-space: normal;
   }
-  .two-cases td,
-  .two-cases .lead-row td {
-    padding-left: 8px;
-    font-size: 14px;
-  }
-  .two-cases thead th {
-    padding-left: 8px;
+  .two-cases tbody th {
+    grid-column: 1 / -1;
+    padding: 8px 0 0;
   }
 }
 @media (max-width: 1180px) {
