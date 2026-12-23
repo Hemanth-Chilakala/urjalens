@@ -611,3 +611,23 @@ test("the decision record is right for a win, a refusal, silence and a busy day"
   assert.match(busy.gap, /every reply/);
   for (const r of [win.record, no.record, hard.record, busy]) assert.doesNotMatch(JSON.stringify(r), /undefined|NaN/);
 });
+
+test("asking somebody else to approve is not an approval, and a clock or furnace number is not a delay", () => {
+  const hold = (t: string) => parseReply(t, "prestart_hold", false, 45, 3);
+  for (const t of [
+    "Please confirm heat 3", "please confirm 15 min", "confirm", "sir please confirm", "approve sir", "pls accept", "accept heat 3 please", "please accept 15 min",
+    "heat 3 after 9", "after 9", "after ९", "start after 9", "will wait after 9", "yes 9", "late 9", "delay to 9",
+    "Furnace 2 late", "hold furnace 2", "furnace 2 delay", "delay furnace 2", "wait for furnace 2",
+    "please wait", "wait pannunga", "hold on sir", "will you wait 15 min", "will we wait 15 minutes", "कृपया मंजूर", "yes 👎",
+  ]) assert.equal(hold(t).decision, "unclear", t);
+  for (const t of ["yes, delay", "Delay it", "yes, wait", "yes, please wait", "approve", "I accept", "haan ji", "please delay"])
+    assert.equal(hold(t).decision, "accept", t);
+  for (const t of ["15", "15.", "delay by 15", "delay heat 3 by 15", "start after 15 minutes", "after 15 min", "wait for 15 minutes", "15 mins sir", "हाँ, १५ मिनट देर करो", "15 நிமிடம் தாமதிக்கவும்"])
+    assert.deepEqual(hold(t), { decision: "modify", minutes: 15 }, t);
+
+  const replan = (t: string) => parseReply(t, "replan", true, 45, 3);
+  for (const t of ["Please confirm OT", "OT pls confirm", "Sir please approve OT", "confirm OT", "allow OT please", "please get OT approved", "Please confirm plan", "please adopt the plan"])
+    assert.equal(replan(t).decision, "unclear", t);
+  for (const t of ["Approve overtime", "I approve overtime", "OT is approved", "Allow overtime", "yes, approve the overtime", "OT ok sir", "ஓவர்டைம் சரி", "ओवरटाइम मंज़ूर"])
+    assert.equal(replan(t).decision, "overtime", t);
+});
