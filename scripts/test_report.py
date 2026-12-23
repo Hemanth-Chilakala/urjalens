@@ -62,7 +62,7 @@ def run(name: str, extra: list[str]) -> dict:
 def run_web() -> dict:
     web = ROOT / "web"
     tests = sorted(str(path.relative_to(web)) for pattern in
-                   ("tests/*.ts", "src/*/*.test.mjs", "src/lab/lab.test.ts") for path in web.glob(pattern))
+                   ("tests/*.ts", "src/**/*.test.mjs", "src/**/*.test.ts") for path in web.glob(pattern))
     proc = subprocess.run(["node", "--experimental-strip-types", "--test", "--test-reporter=tap", *tests],
                           cwd=web, capture_output=True, text=True, encoding="utf-8")
     stats = dict(re.findall(r"^# (tests|pass|fail|skipped|duration_ms) ([0-9.]+)", proc.stdout, re.M))
@@ -71,7 +71,7 @@ def run_web() -> dict:
         raise SystemExit(f"Web tests failed\n{failing}\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}")
     return dict(total=int(stats["tests"]), passed=int(stats["pass"]), failed=int(stats["fail"]),
                 skipped=int(stats["skipped"]), seconds=round(float(stats["duration_ms"]) / 1000, 1),
-                command="node --test tests/*.ts src/*/*.test.mjs src/lab/lab.test.ts (cwd web/)")
+                command="node --test tests/*.ts src/**/*.test.{mjs,ts} (cwd web/)")
 
 
 def git(*args: str) -> str | None:
