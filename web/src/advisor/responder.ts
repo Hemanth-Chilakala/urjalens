@@ -1,9 +1,14 @@
 import { directAnswer, leakCheckLine, MEANINGS } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
+import { gapIn, gapNear } from "./guards.ts";
+import { normalizeQuery } from "./reading.ts";
 import {
   channelDisplayName,
   cleanProse,
+  findingBody,
+  findingTitle,
+  actionText,
   fmtHeatLabel,
   fmtShortDate,
   fmtShortDateTime,
@@ -21,7 +26,7 @@ import type {
   MachineChannel,
   PlantDataSnapshot,
 } from "./types.ts";
-import type { TopicId } from "./topics.ts";
+import { TOPICS, type TopicId } from "./topics.ts";
 import type { Heat, LeadHeat, Provenance } from "../api/types.ts";
 import { dayLabel, humanise, num, pct, rs, time } from "../lib/format.ts";
 
@@ -64,6 +69,12 @@ function formatDataStamp(snapshot: PlantDataSnapshot, lang: AdvisorLang): string
   return lang === "ta"
     ? `${mode}: ${at} IST`
     : `${mode}: ${at} IST`;
+}
+
+/** A question for the plant to confirm. It is shown apart and enters no total. */
+function openQuestion(f: { title: string; to_confirm_rs?: number | null }, lang: AdvisorLang, text = cleanProse(f.title, lang)): string {
+  const amount = f.to_confirm_rs && f.to_confirm_rs > 0 ? ` (${rs(f.to_confirm_rs, false)} ${lang === "ta" ? "உறுதிப்படுத்த" : "to confirm"})` : "";
+  return `${lang === "ta" ? "உறுதிப்படுத்த வேண்டிய கேள்வி (எந்த மொத்தத்திலும் சேர்க்கப்படாது)" : "Question to confirm (not added to any total)"}: ${text}${amount}.`;
 }
 
 function missingDataAnswer(
@@ -180,9 +191,8 @@ function buildSpecificHeatAnswer(
     lang === "ta"
       ? `${heatName} (${shortDay}, ஷிஃப்ட் ${heat.shift}, ${heat.grade ?? "—"}, ${num(heat.tonnes, 2)} t): ஹோல்டிங் ${num(heat.hold_min)} நிமிடம், மொத்தம் ${num(heat.kwh, 1)} kWh (ஹோல்டிங் ${num(heat.kwh_hold, 1)} kWh).`
       : `${heatName} (${shortDay}, Shift ${heat.shift}, ${heat.grade ?? "—"}, ${num(heat.tonnes, 2)} t): ${num(heat.hold_min)} min hold, ${num(heat.kwh, 1)} kWh total (${num(heat.kwh_hold, 1)} kWh in hold).`,
-    lang === "ta"
-      ? `SEC: ${num(heat.sec_kwh_per_t)} kWh/t (இலக்கு ${num(heat.target_sec_kwh_per_t)} kWh/t) · நிலை: ${heat.flag ? humanise(heat.flag) : "எச்சரிக்கை இல்லை"}.`
-      : `Specific energy: ${num(heat.sec_kwh_per_t)} kWh/t vs target ${num(heat.target_sec_kwh_per_t)} kWh/t · Flag: ${heat.flag ? humanise(heat.flag) : "none"}.`,
+    // The energy per tonne is already in the summary and the cards.
+    ...(heat.flag ? [`${lang === "ta" ? "நிலை" : "Flag"}: ${humanise(heat.flag)}.`] : []),
   ];
   if (isLead) {
     bullets.push(
@@ -216,6 +226,8 @@ function buildSpecificHeatAnswer(
         ]
       : followUpsFor(lang, "heat_lookup");
 
+  const met = (yes: string, no: string) =>
+    heat.sec_kwh_per_t == null || heat.target_sec_kwh_per_t == null ? "" : heat.sec_kwh_per_t <= heat.target_sec_kwh_per_t ? yes : no;
   const prefixEn = isTodayDefault ? `Today's ${heatName} (${shortDay})` : `${heatName} (${shortDay})`;
   const prefixTa = isTodayDefault ? `இன்றைய ${heatName} (${shortDay})` : `${heatName} (${shortDay})`;
 
@@ -230,8 +242,8 @@ function buildSpecificHeatAnswer(
         : `${prefixEn}: ${num(heat.hold_min)} min hold · ${num(heat.sec_kwh_per_t)} kWh/t`,
     summary:
       lang === "ta"
-        ? `${prefixTa} (${heat.grade ?? "—"}) ${num(heat.hold_min)} நிமிடம் ஹோல்டிங்கில் இருந்தது; SEC ${num(heat.sec_kwh_per_t)} kWh/t (இலக்கு ${num(heat.target_sec_kwh_per_t)} kWh/t)${isLead ? `, கூடுதல் ஹோல்டிங் செலவு ${rs(lead.excess_rs, false)}` : ""}.${isTodayDefault && others.length > 0 ? " மற்ற தேதிகளைக் கீழே பார்க்கலாம்." : ""}`
-        : `${prefixEn} (${heat.grade ?? "—"}) held for ${num(heat.hold_min)} min and used ${num(heat.sec_kwh_per_t)} kWh/t (target ${num(heat.target_sec_kwh_per_t)} kWh/t)${isLead ? `, costing ${rs(lead.excess_rs, false)} in extra holding energy` : ""}.${isTodayDefault && others.length > 0 ? " Earlier dates are linked below." : ""}`,
+        ? `${prefixTa} (${heat.grade ?? "—"}) ${num(heat.hold_min)} நிமிடம் ஹோல்டிங்கில் இருந்தது; SEC ${num(heat.sec_kwh_per_t)} kWh/t (இலக்கு ${num(heat.target_sec_kwh_per_t)} kWh/t${met(", எட்டியது", ", எட்டவில்லை")})${isLead ? `, கூடுதல் ஹோல்டிங் செலவு ${rs(lead.excess_rs, false)}` : ""}.${isTodayDefault && others.length > 0 ? " மற்ற தேதிகளைக் கீழே பார்க்கலாம்." : ""}`
+        : `${prefixEn} (${heat.grade ?? "—"}) held for ${num(heat.hold_min)} min and used ${num(heat.sec_kwh_per_t)} kWh/t (target ${num(heat.target_sec_kwh_per_t)} kWh/t${met(", met", ", missed")})${isLead ? `, costing ${rs(lead.excess_rs, false)} in extra holding energy` : ""}.${isTodayDefault && others.length > 0 ? " Earlier dates are linked below." : ""}`,
     bullets,
     metrics,
     provenances: ["simulated"],
@@ -297,12 +309,48 @@ function onNamedWeekday(cls: ClassificationResult, snapshot: PlantDataSnapshot):
   return { ...cls, entities: { ...e, isoDate: shiftIsoDate(today, -back) } };
 }
 
-export function buildAdvisorAnswer(
-  question: string,
-  preferredLang: AdvisorLang,
-  snapshot: PlantDataSnapshot,
-  options: { autoDetectLang?: boolean; previous?: ClassificationResult | null; topic?: TopicId | null } = {},
-): AdvisorAnswer {
+interface AnswerOptions {
+  autoDetectLang?: boolean;
+  previous?: ClassificationResult | null;
+  /** A reading the visitor picked by hand. */
+  topic?: TopicId | null;
+}
+
+/**
+ * The answer, checked twice before it is shown. A safety question never leads with a figure, even
+ * when another reading was picked by hand. A question that names something the answer leaves out
+ * is declined, and the decline says what is missing.
+ */
+export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang, snapshot: PlantDataSnapshot, options: AnswerOptions = {}): AdvisorAnswer {
+  const answer = buildAnswer(question, preferredLang, snapshot, options);
+  const cls = answer.classification;
+  // Not sure enough to answer, but the question names what is missing: say that instead.
+  const likely = [...(cls.topic ? [cls.topic] : []), ...(cls.near ?? [])];
+  if (likely.length && (cls.guardReason === "low_confidence" || (cls.guardReason === "unsupported_action" && cls.entities?.isHypothetical))) {
+    const missing = gapNear(normalizeQuery(question), likely.map((t) => TOPICS[t].intent), snapshot, answer.lang === "ta");
+    if (missing) return { ...answer, summary: missing, classification: { ...cls, gap: missing } };
+  }
+  if (cls.intent === "unsupported" || cls.ask === "safe_limit" || answer.missingEndpoints.length) return answer;
+  const norm = normalizeQuery(question);
+  const { lang } = answer;
+  if (options.topic) {
+    if (classifyQuestion(question, preferredLang, options.previous).ask === "safe_limit") {
+      const safe = buildAnswer(question, preferredLang, snapshot, { ...options, topic: "safe_limit" });
+      const about = lang === "ta" ? "மின்சாரம் பற்றி மட்டும், பாதுகாப்பு பற்றி அல்ல" : "About energy only, not safety";
+      return { ...answer, title: safe.title, summary: safe.summary, metrics: [], bullets: [`${about}: ${answer.summary}`], uncertainty: safe.uncertainty };
+    }
+  }
+  const gap = gapIn(question, norm, answer, snapshot);
+  if (!gap) return answer;
+  if (options.topic) return { ...answer, bullets: [gap, ...answer.bullets] };
+  const near = cls.topic ? [cls.topic] : [];
+  return {
+    ...buildDeclineAnswer(question, lang, { ...cls, intent: "unsupported", confidence: 0, guardReason: "not_covered", gap, near }, gap, answer.dataStamp, answer.evidenceLinks.slice(0, 1)),
+    title: lang === "ta" ? "அந்த விவரம் இங்கே இல்லை" : "The plant data doesn't cover that",
+  };
+}
+
+function buildAnswer(question: string, preferredLang: AdvisorLang, snapshot: PlantDataSnapshot, options: AnswerOptions): AdvisorAnswer {
   const read = classifyQuestion(question, preferredLang, options.previous, { topic: options.topic });
   const classification = onNamedWeekday(read, snapshot);
   const lang: AdvisorLang = (options.autoDetectLang ?? true) ? classification.detectedLang : preferredLang;
@@ -310,7 +358,7 @@ export function buildAdvisorAnswer(
 
   // "Why did heat 7 wait 36 minutes?" is checked against the heat log before any reason is given.
   const heatWhy = classification.intent === "heat_lookup" && classification.ask === "why_hold";
-  const direct = heatWhy ? null : directAnswer(classification, lang, snapshot);
+  const direct = heatWhy ? null : directAnswer(classification, lang, snapshot, normalizeQuery(question));
   if (direct && "missing" in direct) {
     const slices = direct.missing.map((k) => snapshot[k]);
     return missingDataAnswer(
@@ -388,6 +436,8 @@ export function buildAdvisorAnswer(
 }
 
 /** The full report for one topic. */
+const hoursOf = (b: { start_hour: number; end_hour: number }) => [b.start_hour, b.end_hour].map((h) => `${String(h).padStart(2, "0")}:00`).join("–");
+
 function topicAnswer(
   question: string,
   lang: AdvisorLang,
@@ -405,23 +455,24 @@ function topicAnswer(
       [{ label: lang === "ta" ? ta : en, to }],
       dataStamp,
     );
+  const base = {
+    id: nextId(), question, lang, classification, dataStamp, missingEndpoints: [],
+    suggestedFollowUps: followUpsFor(lang, classification.intent as Parameters<typeof followUpsFor>[1]),
+  };
   switch (classification.intent) {
     case "lab_what_if": {
       const delayMin = classification.entities?.delayMin ?? null;
       const delay = delayMin != null ? ` (${num(delayMin)} ${lang === "ta" ? "நிமிடம்" : "min"})` : "";
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `தொடக்க நேர சோதனை${delay} → Factory Lab`
             : `Test start-time delay${delay} in Factory Lab`,
         summary:
           lang === "ta"
-            ? `மோல்டுகள் நேரத்துக்குத் தயாராக இருந்தால் மட்டுமே ஹீட் திட்டம் சரியாக இருக்கும். அவை தாமதமானால் உருகிய உலோகம் ஃபர்னஸில் காத்திருக்கும்; தாமதமான தொடக்கத்தை முதலில் Factory Lab-இல் சோதியுங்கள்.`
-            : `The heat plan only holds if the moulds are ready on time. If they are late, melted metal waits in the furnace, so test a later start in Factory Lab first.`,
+            ? `மோல்டுகள் நேரத்துக்குத் தயாராக இருந்தால் மட்டுமே ஹீட் திட்டம் சரியாக இருக்கும். அவை தாமதமானால், உருகிய உலோகத்தைக் காத்திருக்க வைப்பதை விட உருக்குதலைத் தாமதமாகத் தொடங்கினால் மின்சாரம் குறைவு. முதலில் Factory Lab-இல் சோதியுங்கள்.`
+            : `The heat plan only holds if the moulds are ready on time. If they are late, starting the melt later uses less power than keeping melted metal waiting. Test a later start in Factory Lab first.`,
         bullets: [],
         metrics: [],
         provenances: ["modelled"],
@@ -429,7 +480,6 @@ function topicAnswer(
           lang === "ta"
             ? "Factory Lab முடிவுகள் மாதிரிக் கணக்கீடுகள்; தளத்தில் சரிபார்க்கவும்."
             : "Factory Lab is a model. Check on the floor that the moulds are ready.",
-        dataStamp,
         evidenceLinks: [
           {
             label: lang === "ta" ? "Factory Lab திற" : "Open Factory Lab",
@@ -440,8 +490,6 @@ function topicAnswer(
             to: "/scheduler",
           },
         ],
-        suggestedFollowUps: followUpsFor(lang, "lab_what_if"),
-        missingEndpoints: [],
       };
     }
 
@@ -511,43 +559,17 @@ function topicAnswer(
             );
           }
 
-          const actualHold =
-            lead && lead.hold_min != null && Math.abs(lead.hold_min - claimed) <= 3
-              ? { heat_id: lead.heat_id, heat_no: lead.heat_no, hold_min: lead.hold_min, day: leadHeatDayIso(lead) }
-              : (() => {
-                  const found = allHeats.find(
-                    (h) => h.hold_min != null && Math.abs(h.hold_min - claimed) <= 3,
-                  );
-                  return found
-                    ? { heat_id: found.heat_id, heat_no: found.heat_no, hold_min: found.hold_min, day: heatDayIso(found) }
-                    : null;
-                })();
+          const actualHold = allHeats
+            .filter((h) => h.hold_min != null && Math.abs(h.hold_min - claimed) <= 3)
+            .sort((a, b) => Number(b.heat_id === lead?.heat_id) - Number(a.heat_id === lead?.heat_id))[0];
 
           const actualLabel = actualHold ? fmtHeatLabel(actualHold.heat_no, actualHold.heat_id, lang) : "";
-          const actualDay = actualHold ? fmtShortDate(actualHold.day) : "";
-          const links: EvidenceLink[] = [];
-          if (actualHold) {
-            links.push({
-              label:
-                lang === "ta"
-                  ? `${actualLabel} (${actualDay}) தடம்`
-                  : `Open ${actualLabel} (${actualDay}) trace`,
-              to: `/heats?heat=${encodeURIComponent(actualHold.heat_id)}`,
-            });
-          }
-          if (candidates.length === 1) {
-            links.push({
-              label:
-                lang === "ta"
-                  ? `${reqLabel} (${fmtShortDate(heatDayIso(candidates[0]))}) தடம்`
-                  : `Open ${reqLabel} (${fmtShortDate(heatDayIso(candidates[0]))}) trace`,
-              to: `/heats?heat=${encodeURIComponent(candidates[0].heat_id)}`,
-            });
-          }
-          links.push({
-            label: lang === "ta" ? "தேதியைத் தேர்ந்தெடுக்க ஹீட்கள்" : "Choose a date in Heats",
-            to: "/heats",
-          });
+          const actualDay = actualHold ? fmtShortDate(heatDayIso(actualHold)) : "";
+          const links: EvidenceLink[] = [...(actualHold ? [actualHold] : []), ...(candidates.length === 1 ? candidates : [])].map((h) => ({
+            label: `${fmtHeatLabel(h.heat_no, h.heat_id, lang)} (${fmtShortDate(heatDayIso(h))})`,
+            to: `/heats?heat=${encodeURIComponent(h.heat_id)}`,
+          }));
+          links.push({ label: lang === "ta" ? "அனைத்து ஹீட்கள்" : "Browse all heats", to: "/heats" });
 
           const sentence =
             lang === "ta"
@@ -588,10 +610,24 @@ function topicAnswer(
         if (candidates.length === 0) {
           const maxNo = allHeats.reduce((m, h) => Math.max(m, h.heat_no ?? 0), 0);
           const dateNote = targetDate ? ` (${fmtShortDate(targetDate)})` : "";
+          const inWindow = !targetDate || (targetDate >= (availableDays[0] ?? "") && targetDate <= (availableDays.at(-1) ?? ""));
+          const left = targetDate
+            ? snapshot.carbon?.data?.coverage?.excluded_heats?.find((h) => h.heat_id === `${targetDate.replace(/-/g, "")}-${String(reqNo).padStart(2, "0")}`)
+            : undefined;
+          // The carbon worksheet names heats whose meter reading and pour log do not agree.
+          const leftOut = left
+            ? lang === "ta"
+              ? " மீட்டர் அளவும் ஊற்றுப் பதிவும் பொருந்தாததால் கார்பன் பணித்தாள் இந்த ஹீட்டை விலக்கியுள்ளது; அதனால் அதன் குறைந்த மின்சார எண்ணை நம்ப முடியாது."
+              : " The carbon worksheet leaves this heat out because its meter reading and pour log don't match, so its low energy figure can't be trusted."
+            : "";
           const sentence =
             lang === "ta"
-              ? `${reqLabel}${dateNote} இந்தப் பதிவில் (${windowRange}, ஹீட் 1–${num(maxNo)}) இல்லை, அதனால் வேறு ஹீட்டைக் காட்டவில்லை.`
-              : `${reqLabel}${targetDate ? ` on ${fmtShortDate(targetDate)}` : ""} is not in this plant's records (${windowRange}, heats 1–${num(maxNo)}), so I won't substitute another heat.`;
+              ? inWindow
+                ? `${reqLabel}${dateNote} இந்தப் பதிவில் (${windowRange}, ஹீட் 1–${num(maxNo)}) இல்லை, அதனால் வேறு ஹீட்டைக் காட்டவில்லை.`
+                : `${reqLabel}${dateNote} ${windowRange} ஹீட் பதிவுக்கு வெளியே உள்ளது, அதனால் வேறு ஹீட்டைக் காட்டவில்லை.${leftOut}`
+              : inWindow
+                ? `${reqLabel}${targetDate ? ` on ${fmtShortDate(targetDate)}` : ""} is not in this plant's records (${windowRange}, heats 1–${num(maxNo)}), so I won't substitute another heat.`
+                : `${reqLabel} on ${fmtShortDate(targetDate)} is outside the ${windowRange} heat log, so I won't substitute another heat.${leftOut}`;
           return buildDeclineAnswer(
             question,
             lang,
@@ -682,8 +718,12 @@ function topicAnswer(
         if (dayHeats.length === 0) {
           const sentence =
             lang === "ta"
-              ? `${shortDay} அன்று இந்த ஆலைப் பதிவில் (${windowRange}) ஹீட் தரவு இல்லை.`
-              : `No heats are recorded for ${shortDay} in this plant's records (${windowRange}).`;
+              ? targetDate < availableDays[0] || targetDate > availableDays[availableDays.length - 1]
+                ? `${shortDay} என்பது ${windowRange} ஹீட் பதிவுக்கு வெளியே உள்ளது.`
+                : `${shortDay} அன்று இந்த ஆலைப் பதிவில் (${windowRange}) ஹீட் தரவு இல்லை.`
+              : targetDate < availableDays[0] || targetDate > availableDays[availableDays.length - 1]
+                ? `${shortDay} is outside the ${windowRange} heat log.`
+                : `No heats are recorded for ${shortDay} in this plant's records (${windowRange}).`;
           return buildDeclineAnswer(
             question,
             lang,
@@ -706,9 +746,7 @@ function topicAnswer(
             ? secValues.reduce((s, v) => s + v, 0) / secValues.length
             : null;
         return {
-          id: nextId(),
-          question,
-          lang,
+          ...base,
           classification: { ...classification, confidence: 0.9 },
           title:
             lang === "ta"
@@ -725,28 +763,15 @@ function topicAnswer(
               : `${hl} (${h.grade ?? "—"}): ${num(h.hold_min)} min hold, ${num(h.sec_kwh_per_t)} kWh/t${h.flag ? ` · ${humanise(h.flag)}` : ""}.`;
           }),
           metrics: [
-            {
-              label: lang === "ta" ? "மொத்த ஹீட்கள்" : "Heats run",
-              value: `${num(dayHeats.length)} (${num(flagged.length)} flagged)`,
-              provenance: "simulated",
-            },
-            {
-              label: lang === "ta" ? "சராசரி SEC" : "Average SEC",
-              value: `${num(avgSec, 1)} kWh/t`,
-              provenance: "simulated",
-            },
-            {
-              label: lang === "ta" ? "மிக நீண்ட ஹோல்டிங்" : "Longest hold",
-              value: `${longestLabel} (${num(longestHold.hold_min)} min)`,
-              provenance: "simulated",
-            },
+            { label: lang === "ta" ? "மொத்த ஹீட்கள்" : "Heats run", value: `${num(dayHeats.length)} (${num(flagged.length)} flagged)`, provenance: "simulated" },
+            { label: lang === "ta" ? "சராசரி SEC" : "Average SEC", value: `${num(avgSec, 1)} kWh/t`, provenance: "simulated" },
+            { label: lang === "ta" ? "மிக நீண்ட ஹோல்டிங்" : "Longest hold", value: `${longestLabel} (${num(longestHold.hold_min)} min)`, provenance: "simulated" },
           ],
           provenances: ["simulated"],
           uncertainty:
             lang === "ta"
               ? "மாதிரி கோயம்புத்தூர் ஆலைத் தரவு (simulated)."
               : "From the simulated Coimbatore foundry heat log for that day.",
-          dataStamp,
           evidenceLinks: [
             {
               label:
@@ -757,8 +782,6 @@ function topicAnswer(
             },
             { label: lang === "ta" ? "அனைத்து ஹீட்கள்" : "Open Heats", to: "/heats" },
           ],
-          suggestedFollowUps: followUpsFor(lang, "heat_lookup"),
-          missingEndpoints: [],
         };
       }
 
@@ -844,29 +867,15 @@ function topicAnswer(
       for (const f of openOpps.slice(0, 3)) {
         bullets.push(
           lang === "ta"
-            ? `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta")}: ${cleanProse(f.title, lang)} — சுமார் ${rs(f.rs_per_month, false)}/மாதம்.`
+            ? `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta")}: ${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta"))} — சுமார் ${rs(f.rs_per_month, false)}/மாதம்.`
             : `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "en")}: ${cleanProse(f.title, lang)} — about ${rs(f.rs_per_month, false)}/month.`,
         );
       }
-      if (riskFinding) {
-        bullets.push(
-          lang === "ta"
-            ? `டிமாண்ட் ஆபத்து (சேமிப்பில் சேர்க்கப்படாது): ${cleanProse(riskFinding.title, lang)} — மீண்டும் நடந்தால் ${rs(riskFinding.rs_per_month, false)}/மாதம்.`
-            : `Demand-charge risk (kept separate from savings): ${cleanProse(riskFinding.title, lang)} — ${rs(riskFinding.rs_per_month, false)}/month if repeated.`,
-        );
-      }
-      for (const qf of questionFindings.slice(0, 2)) {
-        const qAmt = qf.to_confirm_rs && qf.to_confirm_rs > 0 ? qf.to_confirm_rs : null;
-        bullets.push(
-          lang === "ta"
-            ? `உறுதிப்படுத்த வேண்டிய கேள்வி (எந்த மொத்தத்திலும் சேர்க்கப்படாது): ${cleanProse(qf.title, lang)}${qAmt ? ` — சுமார் ${rs(qAmt, false)} ஆலையில் உறுதிப்படுத்த வேண்டும்` : ""}.`
-            : `Question to confirm (not added to any total): ${cleanProse(qf.title, lang)}${qAmt ? ` — about ${rs(qAmt, false)} to confirm with the plant` : ""}.`,
-        );
-      }
+      for (const qf of questionFindings.slice(0, 2)) bullets.push(openQuestion(qf, lang));
       if (t) {
         const peakBands = t.bands
           .filter((b) => b.band === "peak")
-          .map((b) => `${String(b.start_hour).padStart(2, "0")}:00–${String(b.end_hour).padStart(2, "0")}:00`)
+          .map(hoursOf)
           .join(" & ");
         bullets.push(
           lang === "ta"
@@ -876,10 +885,7 @@ function topicAnswer(
       }
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `மின் கட்டணம் உயர முக்கிய காரணங்கள்: ${rs(totals?.open_rs_per_month, false)}/மாதம் வீண்${riskFinding ? ` + ${rs(riskFinding.rs_per_month, false)} டிமாண்ட் ஆபத்து` : ""}`
@@ -895,14 +901,11 @@ function topicAnswer(
           lang === "ta"
             ? "மாதிரி ஆலைத் தரவு மற்றும் அமைக்கப்பட்ட TNERC கட்டண மதிப்பீடுகள்; உங்கள் உண்மையான மின் கட்டண ரசீதுடன் ஒப்பிட்டு உறுதிப்படுத்தவும்."
             : "Based on the simulated plant readings and configured TNERC tariff rates; confirm against your own monthly utility bill.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "வேலைப் பட்டியல் (Actions)" : "Open Actions", to: "/actions#action-inbox" },
           { label: lang === "ta" ? "மேலோட்ட சுமை & பீக் நேரங்கள்" : "Overview load & peak hours", to: "/#overview-load" },
           { label: lang === "ta" ? "நாளைய திட்டம்" : "Shift heats out of peak", to: "/scheduler#schedule-controls" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "bill_drivers"),
-        missingEndpoints: [],
       };
     }
 
@@ -949,15 +952,8 @@ function topicAnswer(
       if (risk) {
         bullets.push(
           lang === "ta"
-            ? `காரணம்: ${cleanProse(risk.title, lang)} — ${cleanProse(risk.body, lang)}`
-            : `What happened: ${cleanProse(risk.title, lang)} — ${cleanProse(risk.body, lang)}`,
-        );
-      }
-      if (t) {
-        bullets.push(
-          lang === "ta"
-            ? `டிமாண்ட் கட்டணம் ${rs(t.demand_rs_per_kva_month, false)}/kVA·மாதம்; பில்லிங் தளம் ${num(floorKva)} kVA (${pct(t.demand_floor_share, 0)}). இது சேமிப்பில் கூட்டப்படாமல் தனி ஆபத்தாகவே காட்டப்படும்.`
-            : `Demand charge is ${rs(t.demand_rs_per_kva_month, false)}/kVA·month with a ${num(floorKva)} kVA billing floor (${pct(t.demand_floor_share, 0)} of ${num(cdKva)} kVA). Demand risk is kept separate and never added to savings.`,
+            ? `காரணம்: ${findingTitle(risk, lang)} — ${findingBody(risk, lang)} ${actionText(risk, lang)}`
+            : `What happened: ${findingTitle(risk, lang)} — ${findingBody(risk, lang)} ${actionText(risk, lang)}`,
         );
       }
 
@@ -971,10 +967,7 @@ function topicAnswer(
       links.push({ label: lang === "ta" ? "மேலோட்ட சுமை" : "Overview load", to: "/#overview-load" });
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? risk
@@ -986,10 +979,10 @@ function topicAnswer(
         summary:
           lang === "ta"
             ? risk && maxKva != null && cdKva != null
-              ? `${crossedCd ? `ஆம், தாண்டிவிட்டது: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.` : `இல்லை, தாண்டவில்லை: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.`}${floorKva != null && maxKva > floorKva ? ` ஆனால் குறைந்தபட்சக் கட்டண அளவான ${num(floorKva)} kVA-ஐத் தாண்டியதால், இது மீண்டும் நடந்தால் மாதம் ${rs(risk.rs_per_month, false)} கூடும்.` : ""} மணல் ஆலையையும் ஃபர்னஸையும் சில நிமிட இடைவெளியில் தொடங்குங்கள்.`
+              ? `${crossedCd ? `ஆம், தாண்டிவிட்டது: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.` : `இல்லை, தாண்டவில்லை: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.`}${floorKva != null && maxKva > floorKva ? ` ஆனால் குறைந்தபட்சக் கட்டண அளவான ${num(floorKva)} kVA-ஐத் தாண்டியதால், இது மீண்டும் நடந்தால் மாதம் ${rs(risk.rs_per_month, false)} கூடும்.` : ""}`
               : `கான்ட்ராக்ட் டிமாண்ட் ${num(cdKva)} kVA, 90% பில்லிங் தளம் ${num(floorKva)} kVA (${rs(t?.demand_rs_per_kva_month, false)}/kVA·மாதம்).`
             : risk && maxKva != null && cdKva != null
-              ? `${crossedCd ? `Yes, you crossed it: today's highest 15 minutes was ${num(maxKva, 0)} kVA against a contract of ${num(cdKva)} kVA.` : `No, you stayed within it: today's highest 15 minutes was ${num(maxKva, 0)} kVA, below the ${num(cdKva)} kVA contract.`}${floorKva != null && maxKva > floorKva ? ` It was above the ${num(floorKva)} kVA minimum you are billed for, so repeating it would add ${rs(risk.rs_per_month, false)} a month.` : ""} Start the sand plant and the furnace a few minutes apart.`
+              ? `${crossedCd ? `Yes, you crossed it: today's highest 15 minutes was ${num(maxKva, 0)} kVA against a contract of ${num(cdKva)} kVA.` : `No, you stayed within it: today's highest 15 minutes was ${num(maxKva, 0)} kVA, below the ${num(cdKva)} kVA contract.`}${floorKva != null && maxKva > floorKva ? ` It was above the ${num(floorKva)} kVA minimum you are billed for, so repeating it would add ${rs(risk.rs_per_month, false)} a month.` : ""}`
               : `Contract demand is ${num(cdKva)} kVA with a ${num(floorKva)} kVA billing floor at ${rs(t?.demand_rs_per_kva_month, false)}/kVA·month.`,
         bullets,
         metrics,
@@ -998,10 +991,7 @@ function topicAnswer(
           lang === "ta"
             ? "டிமாண்ட் உச்ச ஆபத்து என்பது ஒரு மாதத்தின் மிக உயர்ந்த 15-நிமிட பதிவைப் பொறுத்தது; இது உறுதியான சேமிப்பு அல்ல."
             : "Demand-charge risk depends on the single highest 15-minute block in the billing month and is never counted as savings.",
-        dataStamp,
         evidenceLinks: links,
-        suggestedFollowUps: followUpsFor(lang, "demand_charge"),
-        missingEndpoints: [],
       };
     }
 
@@ -1020,7 +1010,7 @@ function topicAnswer(
         const prev = byChannel.get(f.channel) ?? { channel: f.channel, rsMonth: 0, kwhMonth: 0, titles: [] };
         prev.rsMonth += f.rs_per_month;
         prev.kwhMonth += f.kwh_per_month ?? 0;
-        prev.titles.push(cleanProse(f.title, lang));
+        prev.titles.push(findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, lang)));
         byChannel.set(f.channel, prev);
       }
       const ranked = [...byChannel.values()].sort((a, b) => b.rsMonth - a.rsMonth);
@@ -1068,20 +1058,10 @@ function topicAnswer(
             : `Separate demand-charge risk: ${rs(risk.rs_per_month, false)}/month from sand plant and furnace starting together.`,
         );
       }
-      for (const qf of openQuestions.slice(0, 2)) {
-        const qAmt = qf.to_confirm_rs && qf.to_confirm_rs > 0 ? qf.to_confirm_rs : null;
-        bullets.push(
-          lang === "ta"
-            ? `உறுதிப்படுத்த வேண்டிய கேள்வி (எந்த மொத்தத்திலும் சேர்க்கப்படாது): ${cleanProse(qf.title, lang)}${qAmt ? ` (${rs(qAmt, false)} உறுதிப்படுத்த)` : ""}.`
-            : `Question to confirm (not added to any total): ${cleanProse(qf.title, lang)}${qAmt ? ` (${rs(qAmt, false)} to confirm)` : ""}.`,
-        );
-      }
+      for (const qf of openQuestions.slice(0, 2)) bullets.push(openQuestion(qf, lang));
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? top
@@ -1105,13 +1085,10 @@ function topicAnswer(
           lang === "ta"
             ? "ஒவ்வொரு மதிப்பீடும் கடந்த 28 நாட்கள் மாதிரி தரவின் அடிப்படையிலானது; கம்பிரசர் கசிவை தள ஆய்வில் உறுதிப்படுத்த வேண்டும்."
             : "Monthly figures use trailing 28-day simulated data; air-leak estimates require on-site inspection to confirm.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "அனைத்து வேலைகள்" : "Open Actions", to: "/actions#action-inbox" },
           { label: lang === "ta" ? "இயந்திர நிலை (மேலோட்டம்)" : "Machine health on Overview", to: "/" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "machine_ranking"),
-        missingEndpoints: [],
       };
     }
 
@@ -1161,25 +1138,14 @@ function topicAnswer(
         }
 
         const bullets: string[] = [];
-        if (leakFinding) {
-          bullets.push(
-            lang === "ta"
-              ? `கண்டறிதல்: ${cleanProse(leakFinding.title, lang)} — சுமார் ${rs(leakFinding.rs_per_month, false)}/மாதம் (${humanise(leakFinding.owner_role)}).`
-              : `Finding: ${cleanProse(leakFinding.title, lang)} — about ${rs(leakFinding.rs_per_month, false)}/month (${humanise(leakFinding.owner_role)}).`,
-          );
-        }
         for (const f of otherCompFindings.slice(0, 2)) {
           bullets.push(
             lang === "ta"
-              ? `கூடுதல் கம்பிரசர் எச்சரிக்கை: ${cleanProse(f.title, lang)} (${rs(f.rs_per_month, false)}/மாதம்).`
+              ? `கூடுதல் கம்பிரசர் எச்சரிக்கை: ${findingTitle(f, lang, name)} (${rs(f.rs_per_month, false)}/மாதம்).`
               : `Other compressor finding: ${cleanProse(f.title, lang)} (${rs(f.rs_per_month, false)}/month).`,
           );
         }
-        bullets.push(
-          lang === "ta"
-            ? `${leakCheckLine(lang)}. எனவே கம்பிரசரை நேரில் ஆய்வு செய்யுங்கள்.`
-            : `${leakCheckLine(lang)}. So have the compressor inspected before acting.`,
-        );
+        if (!leakFinding) bullets.push(`${leakCheckLine(lang)}.`);
 
         const links: EvidenceLink[] = [];
         if (leakFinding) {
@@ -1191,10 +1157,7 @@ function topicAnswer(
         links.push({ label: lang === "ta" ? "அனைத்து வேலைகள்" : "Open Actions", to: "/actions#action-inbox" });
 
         return {
-          id: nextId(),
-          question,
-          lang,
-          classification,
+          ...base,
           title:
             lang === "ta"
               ? leakFinding
@@ -1218,10 +1181,7 @@ function topicAnswer(
             lang === "ta"
               ? "காற்று ஓட்ட மீட்டர் இல்லாத மின்சார மதிப்பீடு; தள ஆய்வு மட்டுமே கசிவு உள்ளதா என்பதை உறுதி செய்யும்."
               : "Estimated from power readings, with no airflow meter. Only an inspection can confirm a leak.",
-          dataStamp,
           evidenceLinks: links,
-          suggestedFollowUps: followUpsFor(lang, "machine_status"),
-          missingEndpoints: [],
         };
       }
 
@@ -1248,14 +1208,7 @@ function topicAnswer(
         });
       }
       for (const f of chFindings.slice(0, 2)) {
-        if (f.kind === "question") {
-          const qAmt = f.to_confirm_rs && f.to_confirm_rs > 0 ? f.to_confirm_rs : null;
-          metrics.push({
-            label: lang === "ta" ? "உறுதிப்படுத்த வேண்டிய கேள்வி (தனி)" : "Question to confirm (not in totals)",
-            value: qAmt ? `${rs(qAmt, false)} to confirm` : lang === "ta" ? "ஆலையில் உறுதிப்படுத்தவும்" : "Confirm with plant",
-            provenance: f.provenance,
-          });
-        } else {
+        if (f.kind !== "question") {
           metrics.push({
             label: f.kind === "risk" ? (lang === "ta" ? "ஆபத்து (தனி)" : "Risk (separate)") : (lang === "ta" ? "திறந்த செயல்" : "Open finding"),
             value: `${rs(f.rs_per_month, false)}/month`,
@@ -1265,26 +1218,13 @@ function topicAnswer(
       }
 
       const bullets: string[] = [];
-      if (healthRow) {
-        bullets.push(
-          lang === "ta"
-            ? `இயந்திர நிலை: ${cleanProse(healthRow.note, lang)}.`
-            : `Equipment check: ${cleanProse(healthRow.note, lang)}.`,
-        );
-      }
       for (const f of chFindings.slice(0, 3)) {
         if (f.kind === "question") {
-          const qAmt = f.to_confirm_rs && f.to_confirm_rs > 0 ? f.to_confirm_rs : null;
-          const qText = cleanProse(f.body || f.title, lang);
-          bullets.push(
-            lang === "ta"
-              ? `உறுதிப்படுத்த வேண்டிய கேள்வி (எந்த மொத்தத்திலும் சேர்க்கப்படாது): ${qText}${qAmt ? ` (${rs(qAmt, false)} உறுதிப்படுத்த)` : ""} — ${humanise(f.owner_role)}.`
-              : `Question to confirm (not added to any total): ${qText}${qAmt ? ` (${rs(qAmt, false)} to confirm)` : ""} — ${humanise(f.owner_role)}.`,
-          );
+          bullets.push(openQuestion(f, lang, findingBody(f, lang).replace(/\.$/, "") || undefined));
         } else {
           bullets.push(
             lang === "ta"
-              ? `${cleanProse(f.title, lang)} — ${rs(f.rs_per_month, false)}/மாதம் (${humanise(f.owner_role)}).`
+              ? `${findingTitle(f, lang, name)} — ${rs(f.rs_per_month, false)}/மாதம் (${humanise(f.owner_role)}).`
               : `${cleanProse(f.title, lang)} — ${rs(f.rs_per_month, false)}/month (${humanise(f.owner_role)}).`,
           );
         }
@@ -1316,19 +1256,16 @@ function topicAnswer(
       const topSummaryEn = !topF
         ? " No open waste alerts are flagged on this machine."
         : topF.kind === "question"
-          ? ` Open question to confirm (not counted in totals): ${cleanProse(topF.title, "en")}${topF.to_confirm_rs ? ` (${rs(topF.to_confirm_rs, false)} to confirm)` : ""}.`
+          ? ` ${openQuestion(topF, "en")}`
           : ` Related finding: ${cleanProse(topF.title, "en")}${topF.rs_per_month > 0 ? ` (${rs(topF.rs_per_month, false)}/month)` : ", with no extra charge"}.`;
       const topSummaryTa = !topF
         ? " இந்த இயந்திரத்தில் திறந்த வீண் எச்சரிக்கை இல்லை."
         : topF.kind === "question"
-          ? ` உறுதிப்படுத்த வேண்டிய கேள்வி (மொத்தத்தில் சேர்க்கப்படாது): ${cleanProse(topF.title, "ta")}${topF.to_confirm_rs ? ` (${rs(topF.to_confirm_rs, false)} உறுதிப்படுத்த)` : ""}.`
-          : ` தொடர்புடைய செயல்: ${cleanProse(topF.title, "ta")}${topF.rs_per_month > 0 ? ` (${rs(topF.rs_per_month, false)}/மாதம்)` : "; கூடுதல் கட்டணம் இல்லை"}.`;
+          ? ` ${openQuestion(topF, "ta")}`
+          : ` தொடர்புடைய செயல்: ${findingTitle(topF, "ta", name)}${topF.rs_per_month > 0 ? ` (${rs(topF.rs_per_month, false)}/மாதம்)` : "; கூடுதல் கட்டணம் இல்லை"}.`;
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `${name}: ${healthRow ? (healthRow.status === "ok" ? "சாதாரணம்" : "எச்சரிக்கை") : "நிலை"}`
@@ -1344,10 +1281,7 @@ function topicAnswer(
           lang === "ta"
             ? "மாதிரி கோயம்புத்தூர் ஆலைத் தரவு; தளத்தில் சரிபார்க்கவும்."
             : "From the simulated Coimbatore foundry model; check on the shop floor before maintenance work.",
-        dataStamp,
         evidenceLinks: links,
-        suggestedFollowUps: followUpsFor(lang, "machine_status"),
-        missingEndpoints: [],
       };
     }
 
@@ -1410,10 +1344,7 @@ function topicAnswer(
       }
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `இன்றைய நிலை (${todayShort}): ${num(ov.heats_today.done)}/${num(ov.heats_today.planned)} ஹீட்கள் · ${rs(totals.open_rs_per_month, false)}/மாதம் வாய்ப்பு`
@@ -1429,14 +1360,11 @@ function topicAnswer(
           lang === "ta"
             ? "இன்றைய நாள் இன்னும் முழுமையடையவில்லை; மாதிரி கோயம்புத்தூர் ஆலைத் தரவு."
             : "Today is still in progress on the simulated Coimbatore foundry clock.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "மேலோட்டம்" : "Open Overview", to: "/" },
           { label: lang === "ta" ? "அனைத்து வேலைகள்" : "Open Actions", to: "/actions#action-inbox" },
           { label: lang === "ta" ? "ஹீட்கள்" : "Open Heats", to: "/heats" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "today_summary"),
-        missingEndpoints: [],
       };
     }
 
@@ -1446,36 +1374,12 @@ function topicAnswer(
         return lacks(["overview"], "Open Overview", "மேலோட்டம்", "/");
       }
       const lead = ov.lead_heat;
-      if (!lead) {
-        return {
-          id: nextId(),
-          question,
-          lang,
-          classification,
-          title:
-            lang === "ta"
-              ? "முக்கிய ஹோல்டிங் எச்சரிக்கை இல்லை"
-              : "No lead holding finding right now",
-          summary:
-            lang === "ta"
-              ? "தற்போதைய மேலோட்ட தரவில் நீண்ட ஹோல்டிங் எச்சரிக்கை ஹீட் எதுவும் இல்லை."
-              : "There is no active long-holding heat alert in today's overview.",
-          bullets: [],
-          metrics: [],
-          provenances: [ov.load.provenance],
-          uncertainty:
-            lang === "ta"
-              ? "ஹோல்டிங் 17.5 நிமிடங்களுக்கு மேல் இருந்தால் மட்டுமே எச்சரிக்கை காட்டப்படும்."
-              : "Holding alerts trigger when terminal holding exceeds the configured threshold.",
-          dataStamp,
-          evidenceLinks: [
-            { label: lang === "ta" ? "ஹீட்கள்" : "Inspect Heats", to: "/heats" },
-            { label: lang === "ta" ? "மேலோட்டம்" : "Overview", to: "/#overview-load" },
-          ],
-          suggestedFollowUps: followUpsFor(lang, "lead_heat"),
-          missingEndpoints: [],
-        };
-      }
+      if (!lead)
+        return buildDeclineAnswer(
+          question, lang, { ...classification, intent: "unsupported", confidence: 0.2, guardReason: "not_kept" },
+          lang === "ta" ? "இன்று நீண்ட நேரம் காத்திருந்த ஹீட் எதுவும் பதிவாகவில்லை." : "No heat is flagged for a long wait today.",
+          dataStamp, [{ label: lang === "ta" ? "ஹீட்கள்" : "Inspect Heats", to: "/heats" }],
+        );
       const owner = humanise(lead.owner_role);
       const heatName = fmtHeatLabel(lead.heat_no, lead.heat_id, lang);
       const heatDay = fmtShortDate(leadHeatDayIso(lead));
@@ -1523,10 +1427,7 @@ function topicAnswer(
       ];
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `முக்கிய ஹோல்டிங் வீண்: ${heatName} (${heatDay}) — ${num(lead.hold_min)} நிமிடம்`
@@ -1553,10 +1454,7 @@ function topicAnswer(
           lang === "ta"
             ? "மாதிரி டிஜிட்டல் ட்வின் தரவு; தளத்தில் மேற்பார்வையாளர் நேரடியாகக் காரணத்தைச் சரிபார்க்க வேண்டும்."
             : "Simulated digital-twin data; on a real shop floor the supervisor confirms the cause before acting.",
-        dataStamp,
         evidenceLinks: links,
-        suggestedFollowUps: followUpsFor(lang, "lead_heat"),
-        missingEndpoints: [],
       };
     }
 
@@ -1620,21 +1518,7 @@ function topicAnswer(
         ...questions.slice(0, 2),
       ];
       const bullets = displayed.map((f) => {
-        if (f.kind === "question") {
-          const qAmt = f.to_confirm_rs && f.to_confirm_rs > 0 ? f.to_confirm_rs : null;
-          const qTag =
-            lang === "ta"
-              ? "உறுதிப்படுத்த வேண்டிய கேள்வி (எந்த மொத்தத்திலும் சேர்க்கப்படாது)"
-              : "Question to confirm (not added to any total)";
-          const qVal = qAmt
-            ? lang === "ta"
-              ? `${rs(qAmt, false)} உறுதிப்படுத்த`
-              : `${rs(qAmt, false)} to confirm`
-            : lang === "ta"
-              ? "ஆலையில் உறுதிப்படுத்தவும்"
-              : "confirm with plant";
-          return `${cleanProse(f.title, lang)} — ${qVal} · ${qTag} · ${humanise(f.owner_role)}`;
-        }
+        if (f.kind === "question") return openQuestion(f, lang);
         const tag =
           f.kind === "risk"
             ? lang === "ta"
@@ -1643,7 +1527,7 @@ function topicAnswer(
             : lang === "ta"
               ? "சேமிப்பு வாய்ப்பு"
               : "Saving fix";
-        return `${cleanProse(f.title, lang)} — ${rs(f.rs_per_month, false)}/month · ${tag} · ${humanise(f.owner_role)}`;
+        return `${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, lang))} — ${rs(f.rs_per_month, false)}${lang === "ta" ? "/மாதம்" : "/month"} · ${tag} · ${humanise(f.owner_role)}`;
       });
 
       const links: EvidenceLink[] = [
@@ -1666,18 +1550,15 @@ function topicAnswer(
       }
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `திறந்த வேலைகள்: ${rs(totals.open_rs_per_month, false)}/மாதம் வாய்ப்பு · ${rs(totals.risk_rs_per_month, false)}/மாதம் ஆபத்து (தனி)`
             : `Open actions: ${rs(totals.open_rs_per_month, false)}/month in fixes; ${rs(totals.risk_rs_per_month, false)}/month demand risk kept separate`,
         summary:
           lang === "ta"
-            ? `தற்போது ${totals.opportunity_root_causes} சேமிப்பு வேலைகள் உள்ளன — மொத்தம் ${rs(totals.open_rs_per_month, false)}/மாதம். அதோடு ${rs(totals.risk_rs_per_month, false)}/மாதம் டிமாண்ட் கட்டண ஆபத்து தனியாகக் காட்டப்படுகிறது; அது சேமிப்பில் கூட்டப்படுவதில்லை.${questionCount > 0 ? ` மேலும் ${num(questionCount)} உறுதிப்படுத்த வேண்டிய கேள்வி உள்ளது${toConfirmRs > 0 ? ` (${rs(toConfirmRs, false)} உறுதிப்படுத்த)` : ""}; இது எந்த மொத்தத்திலும் சேர்க்கப்படாது.` : ""}`
-            : `There are ${totals.opportunity_root_causes} open waste fixes worth ${rs(totals.open_rs_per_month, false)}/month. A separate ${rs(totals.risk_rs_per_month, false)}/month demand-charge risk is listed on its own and never added to savings.${questionCount > 0 ? ` There is also ${num(questionCount)} question to confirm with the plant${toConfirmRs > 0 ? ` (${rs(toConfirmRs, false)} to confirm)` : ""}, which is never added to any total.` : ""}`,
+            ? `${totals.opportunity_root_causes} சேமிப்பு வேலைகள் உள்ளன: மொத்தம் ${rs(totals.open_rs_per_month, false)}/மாதம். ${rs(totals.risk_rs_per_month, false)}/மாதம் டிமாண்ட் கட்டண ஆபத்து தனி; சேமிப்பில் சேராது.`
+            : `There are ${totals.opportunity_root_causes} open waste fixes worth ${rs(totals.open_rs_per_month, false)}/month. The ${rs(totals.risk_rs_per_month, false)}/month demand-charge risk is separate and never added to savings.`,
         bullets,
         metrics,
         provenances: uniqueProvenances([act?.provenance, totals.provenance]),
@@ -1685,10 +1566,7 @@ function topicAnswer(
           lang === "ta"
             ? "ஒவ்வொரு மதிப்பீடும் கடந்த 28 நாட்கள் மாதிரி தரவின் அடிப்படையிலானது; கம்பிரசர் கசிவை தள ஆய்வில் உறுதிப்படுத்த வேண்டும்."
             : "Monthly figures use trailing 28-day simulated data; air-leak estimates require on-site inspection to confirm.",
-        dataStamp,
         evidenceLinks: links,
-        suggestedFollowUps: followUpsFor(lang, "actions_waste"),
-        missingEndpoints: [],
       };
     }
 
@@ -1778,10 +1656,7 @@ function topicAnswer(
       }
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `உற்பத்தி திட்டம் (${dayText}): ${savingLabel}`
@@ -1801,10 +1676,7 @@ function topicAnswer(
           lang === "ta"
             ? "மாடல் கணிப்பு; பவர் ஃபேக்டர் 0.985 மற்றும் மோல்டு தயார்நிலை அனுமானங்களைச் சார்ந்தது. ஆலை மேற்பார்வையாளர் அனுமதித்த பிறகே நடைமுறைப்படுத்தப்படும்."
             : "Modelled using assumed PF 0.985 and configured mould readiness; rush orders or breakdowns can change actual starts.",
-        dataStamp,
         evidenceLinks: links,
-        suggestedFollowUps: followUpsFor(lang, "schedule_plan"),
-        missingEndpoints: [],
       };
     }
 
@@ -1858,10 +1730,7 @@ function topicAnswer(
       }
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `மதிப்பிடப்பட்ட சேமிப்பு: ${rs(m?.measured_rs ?? v.avoided_rs, false)} (${num(v.avoided_kwh)} kWh)`
@@ -1877,13 +1746,10 @@ function topicAnswer(
           lang === "ta"
             ? "90% வரம்பு kWh-க்கு மட்டுமே (ரூபாய் வரம்பு வழங்கப்படவில்லை). இது மாதிரி ஆலைத் தரவு; உற்பத்தி டன்னேஜ் இல்லாத உண்மையான கொரிய UCI ஆலைத் தரவில் தினசரி வரம்பு எட்டப்படவில்லை."
             : "The 90% band covers kWh regression uncertainty only (no rupee uncertainty band is claimed). These figures are from the simulated foundry; on real Korean UCI steel-plant meter data without tonnage, the daily fit target was missed.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "சேமிப்பு விவரம்" : "Open Savings", to: "/savings#mv-verified" },
           { label: lang === "ta" ? "உண்மையான தரவு சான்று" : "Compare real UCI check", to: "/evidence#evidence-real" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "savings_mv"),
-        missingEndpoints: [],
       };
     }
 
@@ -1893,8 +1759,10 @@ function topicAnswer(
         return lacks(["heats"], "Open Heats", "ஹீட்கள்", "/heats");
       }
 
+      // A heat without a logged weight has no energy per tonne, so it is not in the mean.
+      const valued = (grade?: string) => heats.heats.filter((h) => h.sec_kwh_per_t != null && (!grade || h.grade === grade)).length;
       const metrics: AdvisorMetric[] = heats.by_grade.map((g) => ({
-        label: `${g.grade} (${g.heats} heats)`,
+        label: lang === "ta" ? `${g.grade} (மதிப்பு உள்ள ${num(valued(g.grade))} ஹீட்கள்)` : `${g.grade} (${num(valued(g.grade))} heats with a value)`,
         value: `${num(g.mean_sec_kwh_per_t)} kWh/t (target ${num(g.target_sec_kwh_per_t)})`,
         provenance: heats.provenance,
       }));
@@ -1907,37 +1775,35 @@ function topicAnswer(
         ),
       ];
 
-      const gradeLine = heats.by_grade
+      // "Grey iron only": leave the other grade out.
+      const only = /\b(gr[ea]y|fg)\b|கிரே/i.test(question) ? "FG" : /\b(ductile|sg|nodular|spheroidal)\b|டக்டைல்/i.test(question) ? "SG" : null;
+      const grades = heats.by_grade.filter((g) => !only || g.grade.startsWith(only));
+      const g = grades.length === 1 ? grades[0] : null;
+      const gradeLine = grades
         .map((g) => `${g.grade}: ${num(g.mean_sec_kwh_per_t)} kWh a tonne (target ${num(g.target_sec_kwh_per_t)})`)
         .join("; ");
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
-            ? `கிரேடு & ஷிஃப்ட் வாரியாக மின்சாரம் (${num(heats.heats.length)} ஹீட்கள்)`
-            : `Energy per tonne by grade & shift (${num(heats.heats.length)} heats)`,
+            ? g ? `${g.grade}: டன்னுக்கு ${num(g.mean_sec_kwh_per_t)} kWh` : `கிரேடு & ஷிஃப்ட் வாரியாக மின்சாரம் (${num(valued())} ஹீட்கள்)`
+            : g ? `${g.grade}: ${num(g.mean_sec_kwh_per_t)} kWh a tonne` : `Energy per tonne by grade & shift (${num(valued())} heats)`,
         summary:
           lang === "ta"
-            ? `${num(heats.heats.length)} ஹீட்களில் சராசரி மின்சாரம்: ${gradeLine}.`
-            : `${gradeLine}. That is the average per tonne of liquid metal over ${num(heats.heats.length)} heats.`,
-        bullets,
-        metrics,
+            ? `ஒரு டன்னுக்கான மதிப்பு உள்ள ${num(valued(g?.grade))} ஹீட்களின் சராசரி மின்சாரம்: ${gradeLine}.`
+            : `${gradeLine}. That is the average per tonne of liquid metal over the ${num(valued(g?.grade))} heats that have a value${g ? "" : `, out of ${num(heats.heats.length)} in the log`}.`,
+        bullets: g ? [] : bullets,
+        metrics: g ? metrics.filter((m) => m.label.startsWith(g.grade)) : metrics,
         provenances: uniqueProvenances([heats.provenance]),
         uncertainty:
           lang === "ta"
             ? "மாதிரி ஆலை ஹீட் தரவு; எடை பதிவு இல்லாத ஹீட்களுக்கு kWh/t கணக்கிட முடியாது."
             : "Simulated heats; heats without a logged tap weight cannot compute kWh/t.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "ஹீட் பட்டியல்" : "Open Heats table", to: "/heats" },
           { label: lang === "ta" ? "மேலோட்டம்" : "Overview", to: "/#overview-load" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "heats_sec"),
-        missingEndpoints: [],
       };
     }
 
@@ -1960,7 +1826,7 @@ function topicAnswer(
           provenance: c.provenance,
         },
         {
-          label: lang === "ta" ? "மொத்த தடம் (Scope 3)" : "Total footprint (Scope 3)",
+          label: lang === "ta" ? "மொத்த தடம் (வாங்குபவரின் Scope 3)" : "Full footprint (the buyer's Scope 3)",
           value: `${num(c.total_t_co2_per_t, 3)} t CO₂/t`,
           provenance: c.provenance,
         },
@@ -1974,10 +1840,7 @@ function topicAnswer(
       }
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `கார்பன் பணித்தாள் (${c.grade}): CBAM ${num(c.cbam_embedded_t_co2_per_t, 3)} · மொத்தம் ${num(c.total_t_co2_per_t, 3)} t CO₂/t`
@@ -1988,8 +1851,8 @@ function topicAnswer(
             : `${num(c.cbam_embedded_t_co2_per_t, 3)} tonnes of CO₂ per tonne of good castings under the EU's CBAM rules${def ? `, against the EU default for India of ${num(def.default_t_co2e_per_t, 3)}` : ""}. The full footprint, with electricity, is ${num(c.total_t_co2_per_t, 3)} (${c.product}).`,
         bullets: [
           lang === "ta"
-            ? `பகுப்பு: நேரடி ${num(c.direct_t_co2_per_t, 3)} + பிக் அயர்ன் ${num(c.precursor_t_co2_per_t, 3)} = CBAM ${num(c.cbam_embedded_t_co2_per_t, 3)}; மின்சாரம் ${num(c.indirect_t_co2_per_t, 3)} t CO₂/t.`
-            : `Breakdown: direct ${num(c.direct_t_co2_per_t, 3)} + pig iron ${num(c.precursor_t_co2_per_t, 3)} = ${num(c.cbam_embedded_t_co2_per_t, 3)}; electricity ${num(c.indirect_t_co2_per_t, 3)} t CO₂/t.`,
+            ? `பகுப்பு: நேரடி ${num(c.direct_t_co2_per_t, 3)} + பிக் அயர்ன் ${num(c.precursor_t_co2_per_t, 3)} = CBAM ${num(c.cbam_embedded_t_co2_per_t, 3)}; மின்சாரம் ${num(c.indirect_t_co2_per_t, 3)} + ஃபெரோ அலாய் ${num(c.other_upstream_t_co2_per_t, 3)}; மொத்தம் ${num(c.total_t_co2_per_t, 3)} t CO₂/t.`
+            : `Breakdown: direct ${num(c.direct_t_co2_per_t, 3)} + pig iron ${num(c.precursor_t_co2_per_t, 3)} = ${num(c.cbam_embedded_t_co2_per_t, 3)}; electricity ${num(c.indirect_t_co2_per_t, 3)} + ferroalloys ${num(c.other_upstream_t_co2_per_t, 3)}; full footprint ${num(c.total_t_co2_per_t, 3)} t CO₂/t.`,
           lang === "ta"
             ? `ஹீட் பொருத்தம்: ${c.coverage.heats_matched}/${c.coverage.heats_detected} ஹீட்கள் (${pct(c.coverage.share_furnace_kwh_matched)}).`
             : `Coverage: ${c.coverage.heats_matched}/${c.coverage.heats_detected} heats matched (${pct(c.coverage.share_furnace_kwh_matched)} of furnace kWh).`,
@@ -2000,7 +1863,6 @@ function topicAnswer(
           lang === "ta"
             ? "சரிபார்க்கப்படாத மாதிரி பணித்தாள் (unverified) — அங்கீகரிக்கப்பட்ட CBAM சான்றிதழ் அல்ல. சார்ஜ் கலவை மற்றும் மகசூலை ஆலைப் பதிவேடுகளுடன் உறுதிப்படுத்தவும்."
             : "Simulated and unverified worksheet — not an accredited third-party CBAM report. Confirm charge mix, casting yield, and CN code with your customs broker.",
-        dataStamp,
         evidenceLinks: [
           {
             label: lang === "ta" ? "கார்பன் பணித்தாள்" : "Open Carbon worksheet",
@@ -2008,8 +1870,6 @@ function topicAnswer(
           },
           { label: lang === "ta" ? "அனுமானங்கள்" : "Assumptions register", to: "/evidence" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "carbon_cbam"),
-        missingEndpoints: [],
       };
     }
 
@@ -2045,10 +1905,7 @@ function topicAnswer(
       ];
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `கூரை சோலார்: ${num(sel.kwp)} kWp (${rs(sel.saving_rs_yr)}/ஆண்டு)`
@@ -2058,6 +1915,9 @@ function topicAnswer(
             ? `உங்கள் கூரை வரம்பில் ${num(sel.kwp)} kWp சோலார் அமைத்தால் ஆண்டுக்கு சுமார் ${rs(sel.saving_rs_yr)} சேமிக்கலாம் (${num(sel.payback_yr, 1)} ஆண்டு பேபேக், ${pct(sel.self_share)} சுய-பயன்பாடு).`
             : `A ${num(sel.kwp)} kWp rooftop system (at the ${num(r.solar.roof_limit_kwp)} kWp roof limit) is modelled to save ${rs(sel.saving_rs_yr)}/yr with a ${num(sel.payback_yr, 1)}-year payback and ${pct(sel.self_share)} self-consumption.`,
         bullets: [
+          lang === "ta"
+            ? `இது தனி முதலீடு (${rs(sel.capex_rs)}); UrjaLens-க்கான ${rs(snapshot.impact?.data?.capex.payback_basis.all_in_rs)} முதலீட்டிலோ திரும்பும் காலத்திலோ சேராது. பேட்டரி கணக்கிடப்படவில்லை.`
+            : `This is a separate investment of ${rs(sel.capex_rs)}, not part of the ${rs(snapshot.impact?.data?.capex.payback_basis.all_in_rs)} for UrjaLens or its payback. No battery is modelled.`,
           lang === "ta"
             ? `ஆண்டு உற்பத்தி: ${num(sel.gen_kwh)} kWh · தவிர்க்கப்படும் CO₂: ${num(sel.t_co2_yr)} t/ஆண்டு.`
             : `Annual generation: ${num(sel.gen_kwh)} kWh/yr · ${num(sel.t_co2_yr)} t CO₂/yr avoided.`,
@@ -2071,13 +1931,10 @@ function topicAnswer(
           lang === "ta"
             ? "மாடல் ஸ்கிரீனிங் மதிப்பீடுகள்; கூரை பரப்பு, நிழல் மற்றும் EPC மேற்கோள்களைத் தளத்தில் உறுதிப்படுத்த வேண்டும்."
             : "Modelled screening estimates; confirm roof strength, shading, EPC quotes, and DISCOM rules on site.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "சோலார் திட்டம்" : "Open Solar planner", to: "/decarbonise#solar" },
           { label: lang === "ta" ? "ஓபன் ஆக்சஸ்" : "Open Access", to: "/decarbonise#open-access" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "decarbonise_solar"),
-        missingEndpoints: [],
       };
     }
 
@@ -2090,11 +1947,11 @@ function topicAnswer(
       const t = p.tariff;
       const peakBands = t.bands
         .filter((b) => b.band === "peak")
-        .map((b) => `${String(b.start_hour).padStart(2, "0")}:00–${String(b.end_hour).padStart(2, "0")}:00`)
+          .map(hoursOf)
         .join(" and ");
       const nightBands = t.bands
         .filter((b) => b.band === "night")
-        .map((b) => `${String(b.start_hour).padStart(2, "0")}:00–${String(b.end_hour).padStart(2, "0")}:00`)
+          .map(hoursOf)
         .join(" and ");
 
       const metrics: AdvisorMetric[] = [
@@ -2121,10 +1978,7 @@ function topicAnswer(
       ];
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? `${t.name} · ${rs(t.energy_rs_per_unit, false, 2)}/${t.billing_unit}`
@@ -2147,13 +2001,10 @@ function topicAnswer(
           lang === "ta"
             ? "மின்சார வரி சேர்க்கப்படவில்லை; உங்கள் உண்மையான மின் கட்டண ரசீதில் கட்டணத்தை உறுதிப்படுத்தவும்."
             : "Electricity tax is excluded; verify billed rates and demand clauses on your own electricity bill.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "மேலோட்ட சுமை & டாரிஃப்" : "Overview load & tariff bands", to: "/#overview-load" },
           { label: lang === "ta" ? "அனுமானப் பதிவேடு" : "Assumptions register", to: "/evidence" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "tariff_plant"),
-        missingEndpoints: [],
       };
     }
 
@@ -2171,16 +2022,6 @@ function topicAnswer(
           provenance: "measured",
         },
         {
-          label: lang === "ta" ? "UCI பவர் ஃபேக்டர்" : "UCI billing PF",
-          value: num(rd.power_factor.energy_weighted_pf, 3),
-          provenance: "measured",
-        },
-        {
-          label: lang === "ta" ? "UCI தினசரி பொருத்தம்" : "UCI daily fit",
-          value: `CV ${pct(rd.mv.cv_rmse)} · ${rd.mv.ashrae.cv_rmse_ok ? "Met" : "Missed"}`,
-          provenance: "measured",
-        },
-        {
           label: lang === "ta" ? "பதிவான அனுமானங்கள்" : "Assumptions listed",
           value: `${num(val.assumptions.length)} inputs`,
           provenance: "assumption",
@@ -2188,10 +2029,7 @@ function topicAnswer(
       ];
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? "உண்மையான தரவு vs மாதிரி ட்வின்"
@@ -2215,13 +2053,10 @@ function topicAnswer(
           lang === "ta"
             ? "கள சோதனைக்கு முன் உண்மையான மகசூல், மின் கட்டண ரசீது, தவறான எச்சரிக்கை விகிதம் மற்றும் உபகரண விலைகளை உறுதிப்படுத்த வேண்டும்."
             : "Still needing a real foundry pilot: actual casting yield, utility bill clauses, false-alarm rates, and supplier hardware quotes.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "உண்மையான தரவு சான்று" : "Open Evidence & real UCI check", to: "/evidence#evidence-real" },
           { label: lang === "ta" ? "சேமிப்பு & நிச்சயமற்ற வரம்பு" : "Inspect Savings uncertainty", to: "/savings#mv-verified" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "evidence_limits"),
-        missingEndpoints: [],
       };
     }
 
@@ -2234,50 +2069,30 @@ function topicAnswer(
       const annualRs = imp?.monte_carlo.bill_saved_rs.p50 ?? null;
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? "UrjaLens என்ன செய்கிறது?"
             : "What UrjaLens does for a foundry",
         summary:
           lang === "ta"
-            ? `UrjaLens இரும்பு ஆலையின் ${num(channelCount)} மின் மீட்டர் பிரிவுகளைக் கண்காணித்து, நீண்ட ஃபர்னஸ் ஹோல்டிங், காற்று கசிவு, தேவையற்ற பம்ப் ஓட்டம் மற்றும் டிமாண்ட் உச்சங்களைக் கண்டறிகிறது. அதோடு பீக் நேரத்தைத் தவிர்க்கும் நாளைய ஹீட் திட்டம், சேமிப்புக் கணக்கு மற்றும் EU CBAM கார்பன் பணித்தாளையும் தருகிறது.`
-            : `UrjaLens monitors ${num(channelCount)} foundry power channels to spot energy waste (long furnace holds, air leaks, idle pumps, and demand spikes), plans next-day heat starts around peak tariff hours, and tracks savings and export carbon worksheets. It is read-only and never controls the furnace.`,
+            ? `UrjaLens ஆலையின் ${num(channelCount)} மின் மீட்டர் பிரிவுகளைப் பார்த்து வீணைக் கண்டறிகிறது (நீண்ட ஹோல்டிங், காற்று கசிவு, பம்ப் ஓட்டம், டிமாண்ட் உச்சம்). பீக் நேரத்தைத் தவிர்க்கும் நாளைய ஹீட் திட்டம், சேமிப்புக் கணக்கு, கார்பன் பணித்தாளையும் தருகிறது. இது தரவைப் படிக்க மட்டுமே செய்யும்; ஃபர்னஸை இயக்காது.`
+            : `UrjaLens reads ${num(channelCount)} power channels to find waste (long furnace holds, air leaks, idle pumps, demand spikes). It also plans the next day's heats around the peak hours, and keeps the savings and the export carbon worksheet. It is read-only and never controls the furnace.`,
         bullets: [
           lang === "ta"
-            ? `தற்போதைய டெமோ ஆலையில்: ${openCount != null ? `${num(openCount)} திறந்த சேமிப்பு வேலைகள்` : "திறந்த வேலைகள்"}${annualRs != null ? ` · நடு மதிப்பீட்டில் ஆண்டுக்கு ${rs(annualRs)} சேமிப்பு (மாடல்)` : ""}.`
-            : `In this demo plant: ${openCount != null ? `${num(openCount)} open waste fixes` : "active waste findings"}${annualRs != null ? ` and a middle estimate of ${rs(annualRs)} saved a year (modelled)` : ""}.`,
-          lang === "ta"
-            ? "ஹீட் எடை பதிவும் திட்ட அனுமதியும் மேற்பார்வையாளருக்கு எளிதான வாட்ஸ்அப்/குரல் வடிவத்தில் உள்ளன."
-            : "Supervisors can review plans and log heat weights via the app or WhatsApp workflow.",
+            ? `தற்போதைய டெமோ ஆலையில்: ${openCount != null ? `${num(openCount)} திறந்த சேமிப்பு வேலைகள்` : "திறந்த வேலைகள்"}${annualRs != null ? ` · நடு மதிப்பீட்டில் மென்பொருள் கட்டணத்திற்கு முன் ஆண்டுக்கு ${rs(annualRs)} சேமிப்பு (மாடல்)` : ""}.`
+            : `In this demo plant: ${openCount != null ? `${num(openCount)} open waste fixes` : "waste fixes"}${annualRs != null ? ` and a middle estimate of ${rs(annualRs)} saved a year (modelled, before the software fee)` : ""}.`,
         ],
-        metrics: [
-          {
-            label: lang === "ta" ? "கண்காணிக்கப்படும் பிரிவுகள்" : "Monitored circuits",
-            value: `${num(channelCount)} channels`,
-            provenance: "assumption",
-          },
-          {
-            label: lang === "ta" ? "கட்டுப்பாட்டு முறை" : "Control mode",
-            value: lang === "ta" ? "படிக்க மட்டுமே (Read-only)" : "Read-only (no machine control)",
-            provenance: "assumption",
-          },
-        ],
+        metrics: [],
         provenances: ["simulated", "modelled"],
         uncertainty:
           lang === "ta"
             ? "இந்த டெமோ மாதிரி கோயம்புத்தூர் ஆலையைக் காட்டுகிறது; இன்னும் எந்த இந்திய ஆலையிலும் நேரடி கள சோதனை நடக்கவில்லை."
             : "This demo shows a simulated Coimbatore foundry; no Indian foundry pilot has run yet.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "மேலோட்டம்" : "Open Overview", to: "/" },
           { label: lang === "ta" ? "சான்று & வரம்புகள்" : "What is real vs simulated", to: "/evidence#evidence-real" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "product_overview"),
-        missingEndpoints: [],
       };
     }
 
@@ -2288,10 +2103,7 @@ function topicAnswer(
       const roles = [...new Set(list.map((f) => humanise(f.owner_role)))];
 
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? "கட்டுப்பாடு இல்லை · மனித அனுமதி கட்டாயம்"
@@ -2302,58 +2114,35 @@ function topicAnswer(
             : `No: UrjaLens never starts, stops or changes the furnace or any other machine. The plant owner or shift supervisor reviews and approves the next heat plan before anything changes on the floor.`,
         bullets: [
           lang === "ta"
-            ? `திட்ட அனுமதி: Scheduler பக்கத்தில் ஹீட் தொடக்க நேரங்களை மேற்பார்வையாளர் அல்லது உரிமையாளர் சரிபார்த்து அனுமதிக்கிறார்.`
-            : `Schedule approval: the owner or production supervisor reviews and approves the start times on the Scheduler page.`,
-          lang === "ta"
             ? `வேலைப் பொறுப்பாளர்கள்: ஒவ்வொரு எச்சரிக்கையும் ${roles.length > 0 ? roles.join(", ") : "உற்பத்தி, பராமரிப்பு, மின்சாரம்"} குழுக்களுக்குப் பிரித்து வழங்கப்படும்.`
             : `Action ownership: open fixes are assigned by role (${roles.length > 0 ? roles.join(", ") : "Production, Maintenance, Electrical"}) and closed by staff after checking on site.`,
         ],
-        metrics: [
-          {
-            label: lang === "ta" ? "ஃபர்னஸ் கட்டுப்பாடு" : "Furnace / PLC control",
-            value: lang === "ta" ? "இல்லை (படிக்க மட்டுமே)" : "None (read-only)",
-            provenance: "assumption",
-          },
-          {
-            label: lang === "ta" ? "திட்ட அனுமதி" : "Who approves plans",
-            value: lang === "ta" ? "உரிமையாளர் / மேற்பார்வையாளர்" : "Owner / Shift supervisor",
-            provenance: "assumption",
-          },
-        ],
+        metrics: [],
         provenances: ["assumption"],
         uncertainty:
           lang === "ta"
             ? "டெமோ பயன்முறையில் திட்ட அனுமதிகள் இந்த உலாவி அமர்வில் மட்டுமே சேமிக்கப்படும்."
             : "In this demo, plan approvals stay inside your browser session and never send commands to equipment.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "திட்டமிடல் & அனுமதி" : "Open Scheduler approval", to: "/scheduler#schedule-controls" },
           { label: lang === "ta" ? "வேலைப் பொறுப்புகள்" : "View action owners", to: "/actions#action-inbox" },
         ],
-        suggestedFollowUps: followUpsFor(lang, "approval_control"),
-        missingEndpoints: [],
       };
     }
 
     case "voice_log_help": {
       const mode = snapshot.health?.data?.heat_log_mode ?? "preview";
       return {
-        id: nextId(),
-        question,
-        lang,
-        classification,
+        ...base,
         title:
           lang === "ta"
             ? "ஹீட் பதிவு: குரல் அல்லது கைமுறை → வாட்ஸ்அப்"
             : "Heat logging: voice or manual → WhatsApp",
         summary:
           lang === "ta"
-            ? "டேப்பிங் முடிந்ததும் `H 7 SG 1450` வடிவத்தில் ஹீட் எண், கிரேடு (SG அல்லது FG), மற்றும் எடையை (500–3,000 கிலோ) பதிவு செய்யலாம். இந்தப் பக்கத்தில் உள்ள குரல்/கைமுறை அட்டையில் சரிபார்த்து வாட்ஸ்அப் சிமுலேட்டருக்கு அனுப்பவும்."
-            : "After tapping, log heat number, grade (SG or FG), and weight (500–3,000 kg) as `H 7 SG 1450`. Review it in the Voice & Manual Heat Logger card here before sending to the WhatsApp simulator.",
+            ? "டேப்பிங் முடிந்ததும் `H 7 SG 1450` வடிவத்தில் ஹீட் எண், கிரேடு (SG அல்லது FG), மற்றும் எடையை (500–3,000 கிலோ) பதிவு செய்யலாம். இந்தப் பக்கத்தின் குரல் அட்டையில் சரிபார்த்து வாட்ஸ்அப் சிமுலேட்டருக்கு அனுப்பவும்."
+            : "After tapping, log heat number, grade (SG for SG500-7, FG for FG260) and weight (500–3,000 kg) as `H 7 SG 1450`. Review it in the Voice & Manual Heat Logger card here before sending to the WhatsApp simulator.",
         bullets: [
-          lang === "ta"
-            ? "வடிவம்: `H <ஹீட் எண்> <SG|FG> <கிலோ>` — உதா: `H 7 SG 1450`."
-            : "Format: `H <heat_no> <SG|FG> <weight_kg>` — e.g. `H 7 SG 1450` (SG = SG500-7, FG = FG260).",
           lang === "ta"
             ? mode === "preview"
               ? "தற்போது டெமோ முன்னோட்ட முறை — இந்த உலாவி அமர்வில் மட்டுமே தெரியும்."
@@ -2362,24 +2151,12 @@ function topicAnswer(
               ? "Currently in preview mode — logs stay in this browser session."
               : "Currently in commit mode.",
         ],
-        metrics: [
-          {
-            label: lang === "ta" ? "வாட்ஸ்அப் வடிவம்" : "Log format",
-            value: "H 7 SG 1450",
-            provenance: "assumption",
-          },
-          {
-            label: lang === "ta" ? "எடை வரம்பு" : "Accepted weight",
-            value: "500–3,000 kg (0.5–3.0 t)",
-            provenance: "assumption",
-          },
-        ],
+        metrics: [],
         provenances: ["assumption"],
         uncertainty:
           lang === "ta"
             ? "சத்தமான ஃபர்னஸ் தளத்தில் குரல் அங்கீகாரம் எண்களைத் தவறாகப் புரிந்துகொள்ளலாம்; அனுப்பும் முன் சரிபார்க்கவும்."
             : "Speech recognition can mishear digits near a furnace; always check the heat number, grade, and weight before sending.",
-        dataStamp,
         evidenceLinks: [
           { label: lang === "ta" ? "ஹீட் பட்டியல்" : "Open Heats", to: "/heats" },
           {
@@ -2389,8 +2166,6 @@ function topicAnswer(
             whatsappIntent: { text: "help" },
           },
         ],
-        suggestedFollowUps: followUpsFor(lang, "voice_log_help"),
-        missingEndpoints: [],
       };
     }
 

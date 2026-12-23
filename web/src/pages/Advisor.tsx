@@ -1,7 +1,6 @@
 import { lazy, Suspense, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
-  AlertTriangle,
   ArrowUpRight,
   ClipboardList,
   Globe,
@@ -65,9 +64,12 @@ const TOPIC_LABELS: Record<AdvisorIntentId, Record<AdvisorLang, string>> = {
   unsupported: { en: "Outside plant data", ta: "வரம்பிற்கு வெளியே" },
 };
 import type { TrialActivityCounters } from "../advisor/UsabilityTrialPanel.tsx";
-import { VoiceHeatLogger } from "../advisor/VoiceHeatLogger.tsx";
 import "../advisor/advisor.css";
 
+/** Its own file, so the question box does not wait for it. */
+const VoiceHeatLogger = lazy(() => import("../advisor/VoiceHeatLogger.tsx").then((m) => ({ default: m.VoiceHeatLogger })));
+/** The rules card under the answers. */
+const AdvisorScope = lazy(() => import("../advisor/AdvisorScope.tsx").then((m) => ({ default: m.AdvisorScope })));
 /** Off by default, so it is only fetched when test mode is opened. */
 const UsabilityTrialPanel = lazy(() => import("../advisor/UsabilityTrialPanel.tsx").then((m) => ({ default: m.UsabilityTrialPanel })));
 
@@ -564,73 +566,24 @@ export default function Advisor() {
               )}
             </div>
           </section>
-          <section
-            className="card"
-            aria-labelledby="adv-scope-heading"
-          >
-            <header className="card-header">
-              <div>
-                <h2 id="adv-scope-heading">
-                  {isTa
-                    ? "இந்த ஆலோசகரின் வரம்பு & நேர்மை விதிகள்"
-                    : "What it will and will not do"}
-                </h2>
-                <p>
-                  {isTa
-                    ? "எதைச் செய்ய முடியும், எதை மறுக்கும்"
-                    : "The rules behind every answer"}
-                </p>
-              </div>
-              <AlertTriangle size={16} aria-hidden="true" />
-            </header>
-            <div className="card-body">
-              <ul className="adv-scope-list">
-                <li>
-                  <strong>{isTa ? "தரவு ஆதாரம்:" : "Plant data only."}</strong>{" "}
-                  {isTa
-                    ? "மற்ற பக்கங்களில் உள்ள அதே ஆலை எண்களை மட்டுமே காட்டும்; தரவு இல்லாவிட்டால் வெளிப்படையாகச் சொல்லும்."
-                    : "It reads the same figures as the other pages. If one is missing, it says so."}
-                </li>
-                <li>
-                  <strong>{isTa ? "கேள்வியைப் புரிந்துகொள்ளும் விதம்:" : "How it reads a question."}</strong>{" "}
-                  {isTa
-                    ? "எங்கள் சொந்த மாதிரிக் கேள்விகளில் பயிற்சி பெற்ற ஒரு சிறிய உரை வகைப்படுத்தி தலைப்பைத் தேர்வு செய்கிறது; எண்கள் ஆலைத் தரவிலிருந்து வருகின்றன. அது தவறாகப் புரிந்துகொள்ளலாம்; உறுதியில்லாதபோது எப்படிப் புரிந்துகொண்டது என்று காட்டும்."
-                    : "A small text classifier trained on our own example questions picks the topic; the figures come from the plant data. It can misread a question, so when it is unsure it shows how it read yours."}
-                </li>
-                <li>
-                  <strong>{isTa ? "ஆபத்து ≠ சேமிப்பு:" : "A risk is not a saving."}</strong>{" "}
-                  {isTa
-                    ? "டிமாண்ட் கட்டண ஆபத்து எப்போதும் சேமிப்பு வாய்ப்புகளிலிருந்து தனியாகவே காட்டப்படும்."
-                    : "Demand-charge risk is never added to the savings you could make."}
-                </li>
-                <li>
-                  <strong>{isTa ? "பாதுகாப்பு நிறுத்தம்:" : "No control."}</strong>{" "}
-                  {isTa
-                    ? "ஃபர்னஸ்/PLC கட்டுப்பாடு, பொது உரையாடல், சரிபார்க்கப்பட்ட CBAM சான்றிதழ் உரிமைகோரல்கள் மற்றும் தெளிவற்ற கேள்விகளை வெளிப்படையாக மறுக்கும்."
-                    : "It cannot operate the furnace. It turns down unclear or unrelated questions."}
-                </li>
-                <li>
-                  <strong>{isTa ? "பயனர் சோதனை:" : "Test mode."}</strong>{" "}
-                  {isTa
-                    ? "பயனர் சோதனை முறை முற்றிலும் உள்ளூரில் இயங்கும்; கற்பனை பயனர்கள் எதுவும் சேர்க்கப்படவில்லை."
-                    : "Times real people doing real tasks. It starts empty, and results stay in this browser until you export them."}
-                </li>
-              </ul>
-            </div>
-          </section>
+          <Suspense fallback={null}>
+            <AdvisorScope isTa={isTa} />
+          </Suspense>
         </div>
 
         <div className="adv-side-col">
-          <VoiceHeatLogger
-            lang={lang}
-            heatLogMode={health.data?.heat_log_mode ?? "preview"}
-            onSimulatorHandoff={() =>
-              setTrialActivity((prev) => ({
-                ...prev,
-                whatsappHandoffs: prev.whatsappHandoffs + 1,
-              }))
-            }
-          />
+          <Suspense fallback={<section className="card adv-voice-card" aria-busy="true" />}>
+            <VoiceHeatLogger
+              lang={lang}
+              heatLogMode={health.data?.heat_log_mode ?? "preview"}
+              onSimulatorHandoff={() =>
+                setTrialActivity((prev) => ({
+                  ...prev,
+                  whatsappHandoffs: prev.whatsappHandoffs + 1,
+                }))
+              }
+            />
+          </Suspense>
         </div>
       </div>
     </div>

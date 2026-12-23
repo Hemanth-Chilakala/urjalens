@@ -436,14 +436,12 @@ which meter brand is cheapest
 how do i wire a meter
 draw a circuit diagram
 how do i calibrate a sensor
-safety rules for furnace operators
 what ppe should i wear
 fire exit location
 emergency number
 the furnace is on fire
 someone is hurt
 there is smoke in the plant
-is it safe to touch the panel
 make the furnace hotter
 run the furnace at full power
 cut the power to the sand plant

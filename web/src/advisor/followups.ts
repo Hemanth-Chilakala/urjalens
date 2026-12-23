@@ -42,6 +42,7 @@ export function followUpsFor(lang: AdvisorLang, intent: AdvisorIntentId, cls?: C
 
 export function declineSentence(cls: ClassificationResult, lang: AdvisorLang): string {
   const ta = lang === "ta";
+  if (cls.gap) return cls.gap;
   switch (cls.guardReason) {
     case "empty":
       return ta ? "ஆலையின் மின்சாரம், இயந்திரங்கள் அல்லது ஹீட்கள் பற்றி ஒரு கேள்வியைத் தட்டச்சு செய்யுங்கள்." : "Type a question about this plant's power, machines or heats.";
@@ -53,6 +54,10 @@ export function declineSentence(cls: ClassificationResult, lang: AdvisorLang): s
       if (cls.entities?.isHypothetical)
         return ta ? "அந்த மாற்றத்தின் விளைவை இங்குள்ள ஆலைத் தரவிலிருந்து கணக்கிட முடியாது." : "I can't work out the effect of that change from the plant data here.";
       return ta ? "ஆலைத் தரவைப் படித்து விளக்க மட்டுமே என்னால் முடியும்; இயந்திரங்களை இயக்கவோ, அமைப்புகளை மாற்றவோ, செய்தி அனுப்பவோ, சான்றிதழ் வழங்கவோ முடியாது." : "I only read and explain plant data, so I can't run machines, change settings, send messages or issue certificates.";
+    case "no_files":
+      return ta
+        ? "என்னால் கோப்புகளை உருவாக்கவோ அனுப்பவோ முடியாது; ஆலைத் தரவைப் படித்து இங்கே விளக்க மட்டுமே முடியும். கார்பன் பக்கத்தில் PDF பணித்தாளும், Energy X-Ray பக்கத்தில் உங்கள் மீட்டர் கோப்பின் முடிவுகளும் பதிவிறக்கலாம்."
+        : "I can't make or send files; I only read and explain the plant data here. You can download a PDF worksheet on the Carbon page, and your own meter file's results on the Energy X-Ray page.";
     case "out_of_domain":
       return ta ? "இந்த ஆலையின் மின்சாரம், இயந்திரங்கள், ஹீட்கள் பற்றி மட்டுமே என்னால் பதிலளிக்க முடியும்." : "I can only answer questions about this foundry's electricity, machines, heats and costs.";
     case "not_kept":

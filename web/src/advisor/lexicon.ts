@@ -66,7 +66,7 @@ export const ENTRIES: readonly Entry[] = [
   ["production", "production produce output pour tap tapped", "urpathi", "utpadan", "உற்பத்தி"],
 
   // Money
-  ["savings", "save savings avoided", "semippu semipu semikka micham michcham", "bachat bachaya bachayega bachega bachegi bacha bachi", "சேமி மிச்ச"],
+  ["savings", "save savings avoided", "semippu semipu semikka micham michcham", "bachat bachaya bachayega bachega bachegi bacha bachi bachenge bachte bachta bachti", "சேமி மிச்ச"],
   ["cost", "cost price spend expense expenditure", "vilai selavu selavaagum", "daam kimat keemat kharcha kharch", "விலை செலவ"],
   ["money", "money cash rupee rs amount capital", "panam kaasu", "paisa paise rupaye", "பண காசு ரூபா ரூவா"],
   ["fee", "fee subscription saas", "", "", ""],

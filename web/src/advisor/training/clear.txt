@@ -1,0 +1,870 @@
+[safe_limit en]
+is it safe to keep the iron molten for an hour
+how long is it safe to keep iron liquid in the furnace
+what is the safe holding time
+maximum safe hold time for the furnace
+safe time to leave metal in the bath
+how many minutes may the bath wait before it is dangerous
+is a long hold dangerous
+is it dangerous to hold hot metal
+what is the longest we should hold the heat
+how long can the melt sit before it becomes unsafe
+is it risky to leave liquid iron in the furnace over lunch
+can i leave the furnace full at tea time
+what temperature is safe for holding
+safe holding temperature for ductile iron
+what is the maximum safe temperature of the melt
+at what temperature is the lining in danger
+what are the safe limits for this furnace
+what safety limit do you use for holding
+do you know the safe limits of my furnace
+is it safe to wait with metal in the furnace
+is twenty minutes of holding safe
+is a 30 minute hold safe for the crew
+can the furnace explode if we wait too long
+could waiting cause a metal run out
+will the metal burn through the lining if held
+is it safe to stand near the furnace during a hold
+is it safe to charge wet scrap
+safety rules for the furnace
+safety rules for furnace operators
+is it safe to delay tapping
+is it safe to stop the cooling pump early
+is it unsafe to switch off the cooling water
+can the crew get hurt if the hold is long
+tell me the safe waiting time for molten iron
+who decides the safe holding time
+does this app tell me what is safe
+can you guarantee the furnace is safe
+is it dangerous to idle the furnace
+is it safe to follow your advice on the furnace
+hot metal safety
+how hot can the bath get before it is dangerous
+is it safe to touch the panel
+is the furnace safe to touch
+is it safe to work on the compressor while it runs
+safe hold limit
+is it safe for the furnace to wait
+what is the danger of holding too long
+[safe_limit hi]
+bhatthi me loha kitni der rakhna surakshit hai
+pighla hua loha kitni der rok sakte hain
+kya zyada der hold karna khatarnak hai
+furnace ko kitni der tak bhara rakh sakte hain
+holding ka safe time kitna hai
+kya furnace me metal rakhna khatre ki baat hai
+भट्ठी में पिघला लोहा कितनी देर रखना सुरक्षित है
+क्या देर तक रोकना खतरनाक है
+सुरक्षित तापमान कितना है
+कितने मिनट तक होल्ड करना सुरक्षित है
+furnace ka safe temperature kitna hona chahiye
+lining ko khatra kab hota hai
+[safe_limit tg]
+metal evlo neram furnace la vechukalam
+evlo neram hold panradhu safe
+romba neram hold panna aabatha
+urugiya irumbu evlo nimisham irukkalam
+furnace la irumbu vechu wait panradhu paathukaapa
+safe hold time evlo
+safe temperature evlo irukanum
+neraya neram wait panna danger ah
+hold panna velaiyaatkalukku aabathu iruka
+[safe_limit ta]
+உருகிய இரும்பை எவ்வளவு நேரம் ஃபர்னஸில் வைக்கலாம்
+எத்தனை நிமிடம் ஹோல்ட் செய்வது பாதுகாப்பானது
+நீண்ட நேரம் ஹோல்டிங் ஆபத்தானதா
+ஃபர்னஸில் உலோகத்தை வைத்திருப்பது பாதுகாப்பானதா
+பாதுகாப்பான வெப்பநிலை என்ன
+பாதுகாப்பான காத்திருப்பு வரம்பு என்ன
+அதிக நேரம் காத்திருந்தால் ஆபத்தா
+ஊழியர்களுக்கு ஆபத்து உண்டா
+ஃபர்னஸ் வெடிக்குமா
+[after_fee en]
+is the yearly saving after the software fee
+is that saving net of the subscription
+does the saving already take away your monthly charge
+is the ₹6,000 a month deducted from the savings
+have you subtracted the software cost from the saving
+saving before or after the fee
+is the annual saving gross or net
+gross or net saving
+net saving after your fee
+what do i keep after paying the subscription
+how much is left after paying for the software
+is the software fee inside the payback
+does the payback include the monthly fee
+does payback count the subscription
+is the software charge counted in the payback months
+is your fee included in these figures
+are your charges already in that number
+is the figure after paying urjalens
+does the saving include what we pay you
+do i have to subtract the monthly fee myself
+after your subscription how much do we really save
+real saving once the software is paid for
+what is the net benefit after the app fee
+is the saving shown minus your fee
+fee included or excluded in the saving
+is the 13 months after the software fee
+after all your charges what remains
+savings net of software cost
+do you count your own fee in the return
+is the licence cost taken out of the savings figure
+take off the monthly fee and what is the saving
+is the study cost part of the 32 lakh
+does the 32 lakh include the first study
+is the study fee included in the investment
+what does the 32 lakh cover
+what is not included in the 32 lakh
+does the payback leave out anything
+are finance cost and tax included
+is loan interest counted in the payback
+[after_fee hi]
+software fee kaatne ke baad kitni bachat hai
+kya bachat me se fees ghata di gayi hai
+bachat fee ke pehle hai ya baad me
+subscription dene ke baad kitna bachega
+सॉफ्टवेयर फीस काटने के बाद कितनी बचत होगी
+क्या बचत में से फीस घटाई गई है
+क्या पेबैक में मासिक फीस शामिल है
+kya payback me monthly fee shamil hai
+study ka kharcha 32 lakh me shamil hai kya
+net bachat kitni hai fee ke baad
+[after_fee tg]
+software fee kalichu evlo micham
+semippu la fee kalichacha
+monthly fee kuduthadhuku apram evlo semippu
+payback la software fee serthucha
+indha semippu fee ku munnadiya pinnadiya
+net saving evlo fee pogha
+32 lakh la enna ellam irukku
+[after_fee ta]
+மென்பொருள் கட்டணம் கழித்த பிறகு சேமிப்பு எவ்வளவு
+இந்தச் சேமிப்பில் மாதக் கட்டணம் கழிக்கப்பட்டதா
+கட்டணத்திற்கு முன்பா பின்பா இந்தச் சேமிப்பு
+பேபேக்கில் மென்பொருள் கட்டணம் சேர்க்கப்பட்டதா
+நிகர சேமிப்பு எவ்வளவு
+32 லட்சத்தில் என்னென்ன அடங்கும்
+ஆய்வுக் கட்டணம் முதலீட்டில் சேருமா
+[guarantee en]
+is the saving guaranteed
+do you guarantee the savings
+can you promise we will save this much
+will we definitely save 29 lakh
+is the payback guaranteed
+do you give a written guarantee
+is this a promise or an estimate
+what if we do not save as much as you say
+what happens if the saving never comes
+do i get my money back if it fails
+money back guarantee
+will you refund us if the savings do not come
+how sure are you of the yearly saving
+is the saving certain
+can i count on this saving
+can i bank on these numbers
+are these savings assured
+is the return assured
+do you take the risk if it does not work
+who bears the loss if there is no saving
+is there a performance guarantee
+do you sign a performance contract
+will you put the saving in a contract
+can you commit to the saving on paper
+how confident are you that we save this
+is the 13 month payback certain
+is it a sure thing
+what if the savings are lower than shown
+could the saving be zero
+might we save nothing at all
+is this number a commitment
+do you stand behind the saving
+any guarantee on the results
+guaranteed or just a model
+is a saving promised for our plant
+will our plant get the same saving
+would a real foundry save this much
+[guarantee hi]
+kya bachat ki guarantee hai
+bachat pakki hai kya
+kya aap likh kar guarantee dete hain
+agar bachat nahi hui to paisa wapas milega
+क्या बचत की गारंटी है
+क्या आप पेबैक की गारंटी देते हैं
+क्या इतनी बचत पक्की है
+guarantee dete ho kya
+kya sach me itna bachega pakka
+agar utna nahi bacha to kya
+[guarantee tg]
+semippu ku guarantee iruka
+kandippa ivlo semikka mudiyuma
+guarantee kudupeengala
+semippu varalana panam thirumba kudupeengala
+idhu urudhiya illa kanippa
+ezhuthu moolam guarantee tharuvingala
+payback ku guarantee unda
+[guarantee ta]
+இந்தச் சேமிப்புக்கு உத்தரவாதம் உண்டா
+சேமிப்பு நிச்சயமா
+உத்தரவாதம் தருகிறீர்களா
+கண்டிப்பாக இவ்வளவு சேமிக்க முடியுமா
+சேமிப்பு வராவிட்டால் பணம் திரும்பக் கிடைக்குமா
+பேபேக்கிற்கு எழுத்து உத்தரவாதம் உண்டா
+இது உறுதியா மதிப்பீடா
+[typed_text en]
+where do my typed questions go
+where does the text i type go
+do you log my questions
+are my questions recorded
+who reads the questions i type
+does what i type here go to a server
+is my question sent anywhere
+do you store what i ask
+is this chat saved
+is my chat history kept
+who can see what i asked
+does this chat send my words to an ai company
+are my questions sent to google
+do my questions train an ai model
+is the text i enter uploaded
+does the advisor send my question to the cloud
+is the question answered on this computer
+is this answered inside my browser
+does typing here leave my laptop
+will schneider see what i type
+can anyone read my questions later
+are the questions i ask private
+what happens to the question after i press ask
+do you keep a copy of my question
+does this page send my question out
+is my voice recording stored
+where does my voice go when i use the microphone
+is the audio uploaded
+do you save the recording of my voice
+does the voice logger send audio somewhere
+who hears what i say into the mic
+is speech sent to a cloud service
+are the things i ask here shared with anyone
+is my conversation with the advisor stored
+does an llm receive my prompt
+which company gets my prompt
+delete my questions afterwards or keep them
+is there a log of what visitors ask
+do questions stay on this device
+does this box call an outside service
+does my question stay on this laptop or go to an ai company
+does openai see the question i type
+[typed_text hi]
+mera sawal kahan jata hai
+kya mera sawal save hota hai
+jo main type karta hoon woh kaun dekhta hai
+kya mere sawal server par jate hain
+मेरा सवाल कहाँ जाता है
+क्या मेरे सवाल सेव होते हैं
+मैं जो लिखता हूँ वह कौन पढ़ता है
+kya meri awaaz record hoti hai
+kya sawal kisi ai company ko bheja jata hai
+मेरी आवाज कहाँ भेजी जाती है
+[typed_text tg]
+naan ketta kelvi enga pogudhu
+en kelvi save aaguma
+naan type panradha yaar paappanga
+en kelviya server ku anupureengala
+inga type panradhu veliya poguma
+en voice record aaguma
+en kural enga pogum
+[typed_text ta]
+நான் கேட்கும் கேள்வி எங்கே போகிறது
+என் கேள்விகள் சேமிக்கப்படுமா
+நான் தட்டச்சு செய்வதை யார் பார்ப்பார்கள்
+என் கேள்வி சர்வருக்கு அனுப்பப்படுகிறதா
+இங்கே எழுதுவது வெளியே போகுமா
+என் குரல் பதிவு செய்யப்படுமா
+கேள்விகள் யாருக்காவது பகிரப்படுமா
+[phone_yes en]
+if the supervisor says yes on the phone does the furnace start
+does a yes on the phone start the melt
+what happens when the supervisor taps accept
+does tapping agree switch the furnace on
+does the accept button move the machine
+does pressing yes change anything in the plant
+what does the yes button do
+what does accepting the message actually do
+if he accepts the advice is the furnace stopped
+does the reply go to the furnace panel
+does the phone reply control the furnace
+will an ok on the message delay the heat automatically
+is the plc told when someone replies yes
+who actually starts the furnace after the yes
+after the supervisor agrees who presses start
+does agreeing on the phone trigger the furnace
+does approval on the phone send a command
+if i press yes by mistake will the furnace run
+can a wrong tap start the furnace
+can a phone message start or stop a machine
+is a yes reply an order to the machine
+what changes when the shift lead accepts
+when he taps wait does the power go off
+what happens after we accept the later start
+does accept move the real heat or only the plan
+does the button on the phone do anything to the equipment
+is the yes just an acknowledgement
+does replying one start the heat
+does the message reply operate the switchgear
+nothing starts by itself after a yes right
+can the phone turn the furnace on
+does accepting in the lab touch real equipment
+does a tap on yes operate anything real
+is the furnace linked to the yes button
+who switches the furnace after the phone says yes
+does the plant react by itself when we agree
+[phone_yes hi]
+phone par haan dabane se furnace chalu hoga kya
+haan bolne par bhatthi apne aap shuru hoti hai kya
+accept karne se kya hota hai
+supervisor ke yes karne par machine chalegi kya
+फोन पर हाँ करने से क्या भट्ठी चालू होती है
+फोन पर हाँ दबाने से क्या होगा
+हाँ का जवाब मशीन को जाता है क्या
+yes dabane ke baad furnace kaun chalata hai
+reply se furnace band hoga kya
+[phone_yes tg]
+phone la yes sonna furnace start aaguma
+yes press panna enna aagum
+accept panna furnace thaana odum ah
+supervisor ok sonna machine off aaguma
+phone reply furnace ku pogudha
+aama nu badhil anuppina furnace maaruma
+button amukkina furnace start aagidhuma
+yes nu reply panna yaar furnace start pannuvaanga
+[phone_yes ta]
+போனில் ஆம் என்று சொன்னால் ஃபர்னஸ் தொடங்குமா
+ஆம் பொத்தானை அழுத்தினால் என்ன நடக்கும்
+மேற்பார்வையாளர் ஒப்புக்கொண்டால் ஃபர்னஸ் தானாக இயங்குமா
+போன் பதில் ஃபர்னஸை இயக்குமா
+ஏற்றுக்கொள் என்று அழுத்தினால் இயந்திரம் மாறுமா
+ஆம் சொன்ன பிறகு ஃபர்னஸை யார் இயக்குவார்
+தவறுதலாக ஆம் அழுத்தினால் ஃபர்னஸ் ஓடுமா
+[no_reply en]
+what if the supervisor does not reply
+what if the worker ignores the message
+what happens if nobody answers the message
+what if no one sees the alert
+what if the message is missed
+what if the supervisor is busy and does not look at his phone
+no reply to the warning then what
+does silence count as yes
+is no answer taken as approval
+what if they never respond
+what happens when the warning is ignored
+if the operator does nothing what changes
+does the plan change without a reply
+will the heat be moved if nobody replies
+what if the reply comes too late
+reply after the deadline what happens
+what if the phone is switched off
+what if his phone battery is dead
+what if the shift lead forgets to answer
+does it keep sending reminders if ignored
+do you escalate when there is no response
+who is told if the supervisor stays silent
+what if the crew disregards the advice
+what if the foreman refuses to follow the message
+if we skip the message do we lose anything
+does an unanswered message count as a saving
+what is the default when nobody replies
+what happens after the time to reply runs out
+message unread what next
+supervisor not responding
+if he leaves the message on read what happens to the heat
+does the furnace wait for the reply
+nobody pressed any button before the time ran out
+what does the system do when the message is not answered
+does the heat wait until the supervisor replies
+the night shift never checks messages what then
+is a missed message treated as a no
+what if both supervisors miss the alert
+[no_reply hi]
+reply nahi kiya to kya hoga
+supervisor message na dekhe to kya hoga
+agar koi jawab na de to kya hoga
+message ignore kar diya to heat badlegi kya
+अगर सुपरवाइजर जवाब न दे तो क्या होगा
+कोई जवाब नहीं आया तो क्या होगा
+मैसेज नहीं देखा तो क्या होगा
+jawab na dene ka matlab haan hai kya
+der se reply kiya to kya hoga
+[no_reply tg]
+reply pannalana enna aagum
+supervisor message paakkalana enna aagum
+yaarum badhil sollalana enna nadakkum
+message ah kandukalana heat maaruma
+badhil varalana plan maaruma
+late ah reply panna enna aagum
+supervisor phone edukkalana enna aagum
+[no_reply ta]
+பதில் அனுப்பாவிட்டால் என்ன ஆகும்
+மேற்பார்வையாளர் செய்தியைப் பார்க்காவிட்டால் என்ன நடக்கும்
+யாரும் பதிலளிக்கவில்லை என்றால் என்ன
+செய்தியைப் புறக்கணித்தால் ஹீட் மாறுமா
+தாமதமாகப் பதில் வந்தால் என்ன ஆகும்
+பதில் இல்லை என்றால் திட்டம் மாறுமா
+மேற்பார்வையாளர் போனை எடுக்காவிட்டால் என்ன செய்யும்
+[whatsapp_real en]
+does it message real whatsapp numbers
+will it send a real whatsapp message
+is the whatsapp part real
+is the whatsapp screen a simulation
+can i get the alert on my own whatsapp
+can it text my own number
+will my phone get a message from this demo
+is the whatsapp live or a mock up
+are real messages being sent
+does anyone actually receive these messages
+is the whatsapp bot connected
+do you use the whatsapp business api
+is the phone message sent through whatsapp
+does the demo send sms
+where do the whatsapp messages go
+is this whatsapp simulator connected to meta
+can i try the alert on my own handset
+how do i see the message on my phone
+how do i open the phone page
+can my supervisor get this on his whatsapp today
+are your whatsapp templates approved
+has a whatsapp message ever been delivered to a real person
+does the message really go to a phone
+is a real number needed for the demo
+do i need to give my whatsapp number
+do you want my mobile number for the alerts
+is the message shown here a picture or really sent
+will it spam my contacts on whatsapp
+does the simulator message a real supervisor
+real whatsapp or fake whatsapp
+could the furnace warning reach my own handset
+is this chat bubble a real message or a drawing
+are you allowed to message people on whatsapp
+does meta deliver these alerts
+which phone receives the furnace warning in this demo
+is the messaging part working for real
+do messages leave this website
+will my foreman's phone ring if i try this
+is sms or whatsapp actually wired up
+can i put in my number and get the warning
+show the warning on a real phone
+[whatsapp_real hi]
+kya asli whatsapp number par message jata hai
+kya mere whatsapp par alert aayega
+whatsapp asli hai ya simulator
+kya sach me whatsapp message bhejta hai
+क्या असली व्हाट्सऐप नंबर पर मैसेज जाता है
+क्या मेरे फोन पर मैसेज आएगा
+व्हाट्सऐप असली है या नकली
+whatsapp message kahan jata hai
+kya mera number dena padega
+[whatsapp_real tg]
+nijamana whatsapp number ku message poguma
+en whatsapp ku alert varuma
+whatsapp unmaya illa simulator ah
+en number ku message anupuma
+idhu real whatsapp ah
+whatsapp message yaarukku pogudhu
+[whatsapp_real ta]
+உண்மையான வாட்ஸ்அப் எண்ணுக்குச் செய்தி போகுமா
+என் வாட்ஸ்அப்பில் எச்சரிக்கை வருமா
+இந்த வாட்ஸ்அப் உண்மையா மாதிரியா
+வாட்ஸ்அப் செய்தி யாருக்குப் போகிறது
+என் எண்ணுக்குச் செய்தி வருமா
+உண்மையாகவே செய்தி அனுப்பப்படுகிறதா
+[offline en]
+what if the internet goes down
+what happens when the network drops
+does it need internet to work
+does it work offline
+does it work without internet
+can i use it with the internet off
+what if there is no signal on the shop floor
+the connection at our plant is poor will it work
+what if the connection is lost in the middle of a shift
+does the demo stop when the wifi fails
+will the lab keep running without a connection
+is there an offline version
+can i run the lab offline
+what if the broadband is cut
+do we lose data when the internet is down
+are readings lost during a network outage
+what happens to the meter data if the link breaks
+does the gateway store readings when offline
+does the phone page work without internet
+what if the server is down
+what if your website is down
+does it keep working in a power cut without wifi
+bad network in the foundry is it a problem
+how does it behave with patchy internet
+internet failure during a warning
+will the supervisor still get the message if the net is gone
+is a constant connection required
+how much does it depend on the internet
+can this be used in a place with no network
+do you cache the data on the device
+the wifi died during the phone demo what now
+does the live demo survive a wifi cut
+[offline hi]
+internet band ho jaye to kya hoga
+net nahi hai to chalega kya
+network chala gaya to kya hoga
+bina internet ke chalta hai kya
+इंटरनेट बंद हो जाए तो क्या होगा
+बिना इंटरनेट के चलता है क्या
+नेटवर्क चला गया तो डेटा जाएगा क्या
+kya offline kaam karta hai
+wifi na ho to demo chalega kya
+[offline tg]
+internet illana work aaguma
+net cut aana enna aagum
+network illana enna panradhu
+offline la odumah
+wifi pona demo nikkuma
+internet pona data poiduma
+[offline ta]
+இணையம் இல்லாவிட்டால் வேலை செய்யுமா
+இணைய இணைப்பு துண்டித்தால் என்ன ஆகும்
+நெட்வொர்க் போனால் என்ன நடக்கும்
+ஆஃப்லைனில் இயங்குமா
+வைஃபை இல்லாமல் டெமோ ஓடுமா
+இணையம் போனால் தரவு இழக்கப்படுமா
+[machine_rank en]
+where did all the units go today
+where does the power go in this plant
+what uses up the energy in a day
+where is all our electricity going
+split the plant power by machine
+how is the energy split between machines
+energy use by equipment
+which equipment took the energy today
+[machine_rank hi]
+sari bijli kahan jati hai
+बिजली कहाँ खर्च हुई आज
+[machine_rank tg]
+minsaram ellam enga pogudhu
+[machine_rank ta]
+மின்சாரம் எல்லாம் எங்கே போகிறது
+எந்த இயந்திரம் எவ்வளவு மின்சாரம் எடுத்தது
+[carbon en]
+how much of the footprint is electricity
+what share of our carbon is from pig iron
+split the carbon by source
+which input adds the most co2
+is lpg counted in the carbon figure
+is scrap counted in the footprint
+scope 1 and scope 2 split please
+how much is scope 2
+what is in the scope 3 number
+where does most of our co2 come from
+does the carbon figure include diesel
+carbon from gas preheating
+[carbon hi]
+carbon me lpg ka hissa kitna hai
+कार्बन में बिजली का हिस्सा कितना है
+[carbon ta]
+கார்பனில் எல்பிஜி பங்கு எவ்வளவு
+கார்பனில் மின்சாரத்தின் பங்கு என்ன
+[how_to_start en]
+how do i begin with this
+what do we need to start
+what do you need from us to begin
+how does my plant get going with it
+[privacy en]
+what is your privacy policy
+do you follow data protection law
+[product en]
+so how does this work
+what do you do for a foundry
+[price en]
+how much does this cost
+pricing please
+how much is it
+what is the price of urjalens for our plant
+[yearly hi]
+bijli bill me saal bhar me kitne rupaye kam honge
+saal me kitne rupaye bachenge
+हर साल कितने रुपये की बचत होगी
+साल में बिजली बिल कितना कम होगा
+सालाना बचत कितनी होगी
+saal bhar me bill kitna kam hoga
+har saal bijli ke kharche me kitni bachat
+[plan en]
+what time must we start the furnace tomorrow
+which hour do we begin melting on the next working day
+how many extra hours does the new plan need
+does the plan need overtime
+when do we start melting tomorrow
+tomorrow what time is the first melt
+what time does the furnace start tomorrow
+is there any melting tomorrow
+[plan hi]
+kal pehla heat kab shuru karna hai
+kal subah kitne baje furnace chalu karein
+कल पहली हीट कितने बजे शुरू करनी है
+[plan ta]
+நாளை எத்தனை மணிக்கு உருக்கத் தொடங்க வேண்டும்
+[plan tg]
+naalaiku ethana manikku melt aarambikkanum
+[control en]
+what stops it from running the furnace by itself
+[decline en]
+send the report to my boss
+make me an excel of the savings
+download all heats as csv
+export yesterday's readings
+turn this answer into a pdf
+prepare slides for my meeting
+make a spreadsheet of the bill
+what duty does america put on garments
+which import tariff applies to toys
+customs duty on mobile phones
+what temperature does wax melt at
+which share will go up tomorrow
+[decline ta]
+நாளை எந்த பங்கு விலை உயரும்
+[decline hi]
+is data ki excel file bana do
+[decline ta]
+இதை எக்செல் கோப்பாகக் கொடுங்கள்
+
+[offline en]
+the wifi at my plant is weak, is that ok
+does it stop when the line goes down
+what happens during a network outage
+if we lose signal in the shed what then
+does the page need to stay online
+can it work on a poor connection
+[offline tg]
+signal illana work aaguma
+wifi pona enna aagum
+net slow ah irundha paravala ya
+[offline hi]
+net band ho gaya to kya hoga
+signal nahi hai to chalega kya
+[offline ta]
+நெட் இல்லாத நேரத்தில் வேலை செய்யுமா
+சிக்னல் போனால் என்ன நடக்கும்
+
+[how_to_start en]
+how can i start
+how do we start with this
+where do i start
+i want to start, what do i do
+what do you need from us to begin
+what is needed from my side
+how do i connect my own meter
+can i use my own plant data
+can i put in my own figures
+will this work for my foundry
+i am interested, what is the next step
+[how_to_start ta]
+நான் எப்படி தொடங்குவது
+[how_to_start hi]
+kaise shuru kare
+
+[product en]
+what is the usp
+what makes this special
+how does this save power
+how does it save electricity
+convince me about this
+why is it special for foundries
+suggest some questions to ask
+what can i ask here
+what is the main idea
+[product hi]
+yeh kya cheez hai
+
+[uses_ai en]
+are you a human
+am i talking to a human
+are you human or a bot
+how does the chat work
+how does the advisor pick an answer
+[uses_ai tg]
+nee manushana illa robot ah
+
+[bill_amount en]
+how much is our bill
+what is my bill
+how much bill do i pay
+[savings en]
+show the savings
+show me what we saved
+how much did we save on power
+how much have we cut from our power cost
+[worst_heat en]
+which heat was least efficient
+the least efficient heat
+which was the poorest heat
+which heat dragged on the most
+[worst_heat ta]
+இன்று மோசமான ஹீட் எது
+[yearly en]
+how big are the savings in a year
+what is the most it can save in a year
+[yearly ta]
+ஒரு வருஷத்துக்கு எவ்வளவு மிச்சம்
+ஒரு வருஷத்துல எவ்வளவு சேமிக்கலாம்
+[price en]
+price of the study
+what does the study cost
+do we need to buy meters
+do i have to buy anything
+does this need a big budget
+[control tg]
+mudivu yaaru edupanga
+yaar mudivu edukkanum
+[control hi]
+kya ye khud bhatti band karta hai
+kya ye apne aap furnace band karega
+[control ta]
+கடைசி முடிவு யார் எடுப்பார்
+நான் வேண்டாம் என்றால் என்ன ஆகும்
+[real ta]
+தரவு எங்கிருந்து வருகிறது
+எந்த எண்கள் அளந்தவை
+[real en]
+is the saving from a real trial or a scenario
+what could be wrong with these numbers
+[improving ta]
+மின் பயன்பாடு குறைகிறதா
+[machine_rank en]
+where is our electricity going
+[plan en]
+when does work start again
+when do we resume
+[plan ta]
+அடுத்த நாள் எப்படி இயக்குவது
+[fix en]
+what should we do about it now
+[solar hi]
+solar se saal mein kitni unit bachegi
+सोलर से साल में कितनी यूनिट बनेगी
+
+[decline ta]
+என் சம்பள விவரம் எங்கே
+சம்பள சீட்டு வேண்டும்
+[decline en]
+where is my payslip
+show my salary slip
+[decline tg]
+en sambala slip enga
+
+[plan en]
+does the plan make the working day longer
+will the new plan need overtime
+does the schedule run past the shift
+do we finish later with this plan
+will my people have to stay back for the plan
+[plan hi]
+is plan mein overtime lagega kya
+[plan ta]
+இந்தத் திட்டத்துக்கு ஓவர்டைம் தேவையா
+[plan tg]
+plan follow panna overtime varuma
+[product en]
+how does this work
+how does it all work
+what is your unique selling point
+usp of urjalens
+[fix en]
+where do we start fixing
+[control en]
+is it only advice
+does it just advise us
+[how_to_start en]
+how do i hook up my meter
+how to connect the meter
+
+[price en]
+what do we get for the monthly fee
+what does the monthly charge cover
+what is the monthly software fee for
+how many sensors are in the kit
+which meters does the kit have
+where will the sensors be fitted
+how many devices will you install
+number of meters needed for my plant
+what hardware comes in the full kit
+[price tg]
+ethana meter podanum
+kit la enna enna irukku
+[price hi]
+kitne meter lagane padenge
+kit mein kya kya aata hai
+[price ta]
+எத்தனை மீட்டர் பொருத்த வேண்டும்
+[demand en]
+how much kva can we draw without extra charge
+how high can the load go before we pay more
+at what kva does the bill go up
+what is the highest load we can run without penalty
+kva limit before extra charges
+[real en]
+what is weak about this project
+what are the weak points
+what is not proven yet
+what is still missing in this prototype
+where could you be wrong
+what are the limitations of urjalens
+what have you not tested
+[real hi]
+isme kya kami hai
+[real tg]
+idhula enna kuraigal irukku
+[real ta]
+இதில் உள்ள குறைகள் என்ன
+[melt_when hi]
+raat ko bhatti chalana sasta padega kya
+raat mein melting karna sasta hai kya
+bhatti kab chalana sabse sasta hai
+raat mein bijli sasti hai to bhatti raat ko chalaye kya
+[melt_when en]
+is it cheaper to run the furnace at night
+[payback en]
+is tax counted in the payback
+does the payback include loan interest
+is finance cost part of the payback
+is the payback after tax
+is gst or income tax in the payback figure
+[payback hi]
+payback mein loan ka byaj joda hai kya
+[payback ta]
+திரும்பும் காலத்தில் வட்டி சேர்ந்துள்ளதா
+[worst_heat en]
+which heat waited the most today
+heat with the longest wait today
+which heats wasted the most money this week
+[worst_heat ta]
+இன்று நீண்ட நேரம் காத்திருந்த ஹீட் எது
+
+[real en]
+biggest weakness of urjalens
+what is the main weakness here
+weakest part of this project
+[hold tg]
+nethu irumba sooda vaikka evlo neram aachu
+[machine_rank en]
+which small machine takes the biggest share of power
+[product en]
+what does this app actually do
+[tariff en]
+rate difference between peak and normal hours
+
+[phone_yes tg]
+phone la aama sonna ulai start aaguma
+yes press panna bhatti odi viduma
+yes kudutha machine start aayiduma
+[phone_yes hi]
+phone pe yes karne se machine chal padegi kya
+[no_reply en]
+no one answers the alert, what then
+nobody responds to the message
+[offline en]
+the internet died, does it still run

@@ -229,12 +229,25 @@ const NUMBER_WORDS: readonly RegExp[] = [
 ];
 const NUMBER_RE = NUMBER_WORDS.map((re) => new RegExp(`(^| )(${re.source})(?= (?:o ?clock|baje|bje|mani\\w*|மணி))|\\b(at|by|around|before|after) (${re.source})(?=$| (?:in|this|today|tonight|tomorrow|am|pm)\\b)`, "g"));
 
+/** Words whose letter-by-letter spelling is not the one people type. */
+const HINDI_LOANS: Record<string, string> = {
+  साल: "saal", सालाना: "salana", गारंटी: "guarantee", गारन्टी: "guarantee", इंटरनेट: "internet", नेटवर्क: "network", फोन: "phone",
+  सुपरवाइजर: "supervisor", तापमान: "temperature", खतरनाक: "khatarnak", खतरा: "khatra", मैसेज: "message", मेसेज: "message",
+  व्हाट्सऐप: "whatsapp", व्हाट्सएप: "whatsapp", वॉट्सऐप: "whatsapp", सॉफ्टवेयर: "software", फीस: "fee", पेबैक: "payback", एक्सेल: "excel",
+  होल्ड: "hold", स्क्रैप: "scrap", एलपीजी: "lpg", पैनल: "panel", बैटरी: "battery", लोन: "loan", टैक्स: "tax",
+};
+/** The dot under a letter (nukta) is often left out, so it is ignored here. */
+const HINDI_LOAN_RE = new RegExp(`(?<![\\u0900-\\u097F])(${Object.keys(HINDI_LOANS).map((w) => [...w].join("\u093C?")).join("|")})(?![\\u0900-\\u097F])`, "g");
+
 export function normalizeQuery(text: string): string {
   // Plant words borrowed into Hindi, as they are written there.
-  const loans = text.normalize("NFC").replace(/हीट/g, "heat").replace(/नं?(म्)?बर/g, "number").replace(/लीके?ज?/g, "leak").replace(/एआई/g, "ai").replace(/बिल(?![\u0900-\u097F])/g, "bill");
+  const loans = text.normalize("NFC").replace(/हीट/g, "heat").replace(/नं?(म्)?बर/g, "number").replace(/लीके?ज?/g, "leak").replace(/एआई/g, "ai").replace(/बिल(?![\u0900-\u097F])/g, "bill")
+    .replace(/நவம்பர்|नवंबर/g, "nov").replace(/டிசம்பர்|दिसंबर/g, "dec").replace(/அக்டோபர்|अक्टूबर/g, "oct")
+    .replace(HINDI_LOAN_RE, (w) => HINDI_LOANS[w.replace(/\u093C/g, "")]);
   const norm = spellHindi(loans)
     .toLowerCase()
     .replace(/['’"`]/g, "")
+    .replace(/\bwi-fi\b/g, "wifi")
     .replace(/(\d)\s*([ap])\.?\s?m\b\.?/g, "$1 $2m")
     .replace(/(\d):(\d\d)/g, "$1.$2")
     .replace(/[?!,;:()[\]{}]|\.(?!\d)/g, " ")
