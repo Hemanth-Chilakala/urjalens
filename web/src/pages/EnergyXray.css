@@ -957,6 +957,10 @@
   }
   .xray-finding-head {
     flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .xray-finding-title {
+    flex-basis: calc(100% - 38px);
   }
   .xray-finding-impact {
     margin-left: 38px;

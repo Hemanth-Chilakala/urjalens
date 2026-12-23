@@ -283,6 +283,7 @@ async function half(part) {
     await expect(record.locator(".lab-credit")).toHaveText("Not credited");
     await expect(desk.locator(".lab-verdict.held")).toContainText("The energy charge went up by ₹25");
     await expect(one.locator(".ph-verdict:not(.good)")).toBeVisible();
+    await expect(one.locator(".ph-checks .bad")).toHaveCount(1);
   };
   await losing("losing story", async () => {
     await desk.waitForTimeout(600);

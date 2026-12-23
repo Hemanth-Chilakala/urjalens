@@ -568,6 +568,8 @@ class Phone {
     const row = (name: Key, a: string, b: string) => h("tr", {}, h("th", { scope: "row" }, this.t(name)), h("td", {}, a), h("td", {}, b));
     const line = verdict(o)[this.lang];
     const timing = mostlyTiming(o)?.[this.lang];
+    // The same four checks as the lab screen, so a result that does not count shows why.
+    const checks = [...o.checks, { id: "charge" as const, ok: o.none.rs - o.act.rs > 0.005 }];
     return [
       h("p", { class: "ph-kicker" }, this.t("resultTitle")),
       h("h1", { tabindex: -1, class: `ph-verdict${o.credited ? " good" : ""}${line.length > 70 ? " long" : ""}` }, line.replace(/ kWh/g, "\u00a0kWh")),
@@ -583,7 +585,7 @@ class Phone {
         )),
       h("h2", { class: "ph-sub" }, this.t("checks")),
       h("ul", { class: "ph-checks" },
-        ...o.checks.map((c) => h("li", { class: c.ok ? "ok" : "bad" }, h("i", { "aria-hidden": "true" }, c.ok ? "✓" : "✗"), h("span", {}, this.t(c.id)), h("b", {}, this.t(c.ok ? "passed" : "failed"))))),
+        ...checks.map((c) => h("li", { class: c.ok ? "ok" : "bad" }, h("i", { "aria-hidden": "true" }, c.ok ? "✓" : "✗"), h("span", {}, this.t(c.id)), h("b", {}, this.t(c.ok ? "passed" : "failed"))))),
       h("p", { class: "ph-lead" }, this.t("again")),
     ];
   }
