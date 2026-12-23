@@ -1,0 +1,325 @@
+[fix en]
+where should i start to cut the waste
+where to begin saving power
+where to start
+start with what
+what do i do first
+what first
+which problem first
+which fix gives the most money
+which fix gives the biggest saving
+biggest saving opportunity
+easiest saving
+easy wins
+quick wins
+any quick fix
+low hanging fruit
+one thing i should do today
+one thing to fix this week
+top three things to do
+top 3 actions
+list the actions
+list the fixes
+pending actions
+pending jobs
+open issues list
+what is pending
+what jobs are open
+to do list for today
+to do list for maintenance
+what should my maintenance man do
+what should my team do now
+what should i tell my fitter to do
+what do you recommend
+what do you suggest
+your advice for me
+give me some advice to save power
+any suggestions
+any tips to save power
+how can i reduce my bill
+how do i bring the bill down
+how to cut electricity cost
+how to reduce power cost in my foundry
+how do i cut waste
+how do we stop the waste
+steps to reduce waste
+what can i do now without spending
+what can we do for free
+no cost savings
+zero investment savings
+what can be fixed today itself
+what can be repaired right away
+what needs attention
+what needs fixing
+what needs repair
+what is most urgent
+anything urgent
+rank the actions by money
+sort the jobs by saving
+order of priority
+priority list
+which action is worth the most
+how much is each fix worth
+how much are the open fixes worth
+total value of the fixes
+what am i losing and how do i stop it
+how do i save power from tomorrow
+which job should we take up now
+suggest improvements
+what would you do in my place
+if you were me what would you fix
+action plan
+action points for the floor
+work list
+what shuld i fix frist
+[machine_rank en]
+which machine is the problem
+which machine is the worst
+which machine is wasting power
+which equipment is the biggest waster
+which one wastes more
+where is the waste
+where are we losing power
+where are we losing money
+where does the power go
+where is my electricity going
+where does the energy go
+which machine should i worry about
+any machine misbehaving
+is any machine acting up
+any abnormal machine
+any machine faults
+any equipment problem
+which machines have warnings
+anything wrong in the plant
+anything unusual in the plant
+what is running for nothing
+what is left on for no reason
+machines running idle
+which machine runs idle
+which auxiliary is worst
+which auxiliaries waste power
+which load is unnecessary
+list machines by waste
+rank machines by waste
+waste by machine
+machine wise waste
+machine wise consumption
+breakup by machine
+top waster
+top energy user
+biggest load
+which machine eats current
+which machine takes most power
+which motor is worst
+total waste in the plant
+how much are we wasting
+how much power is wasted
+how much money is wasted every month
+wastage per month
+biggest leak of money in the plant
+what is the biggest loss
+[machine en]
+hows the compressor
+compressor ok
+compressor status
+is the compressor fine
+status of compressor
+what is the compressor doing
+is the compressor running too much
+how loaded is the compressor
+compressor load now
+compressor at night
+is the compressor on at night
+what is wrong with the compressor
+how much does the compressor waste
+how much does the leak cost me
+is there an air leak
+any air leak
+air leak cost per month
+is air leaking somewhere
+how bad is the leak
+how big is the leak
+what is the furnace doing
+furnace status
+is the furnace ok
+any problem with the furnace
+anything odd on the furnace
+furnace health
+how is the sand plant
+sand plant status
+is the sand plant running empty
+sand plant power when idle
+sand mixer idle load
+dust collector status
+is the dust collector ok
+does the bag filter need changing
+bag filter condition
+are the filter bags choked
+cooling tower status
+are the pumps running for no reason
+why is the pump on after the last heat
+how long did the pumps run
+fettling shop power
+shot blast status
+lights left on
+are lights burning at night
+how is the lighting load
+which readings show the compressor problem
+what does the meter say about the pumps
+compresor condition
+is every machine healthy
+machine health
+[leak_check en]
+how can a power meter find an air leak
+can a meter really find leaks
+can you know a leak just from power readings
+how can electricity readings show a leak
+a leak from a meter, really
+can i trust the air alert
+should i believe the air alert
+is the air leak alert true
+does the alert prove there is a hole
+does this prove there is a leak
+is it proof of a leak
+is the leak confirmed
+is the leak confirmed or suspected
+how sure is the leak
+how sure are you of the leak
+leak alert accuracy
+how many leaks caught
+did it fail on any leak
+when did the leak check fail
+what about the leaks you missed
+false alarm rate
+is the leak percentage measured
+how did you arrive at the leak figure
+how do you estimate the air loss
+is the night time air loss number solid
+how good is your air loss estimate
+could the leak alert be a mistake
+maybe it is not a leak at all
+do i need an ultrasonic test to confirm the leak
+who confirms the leak
+is the leak alert switched on here
+is it worth sending a man to look for the leak
+test results of the leak alert
+how was the leak alert tested
+tell me honestly does the leak detector work
+does it detect leaks correctly
+can the compressor alert be wrong
+[today en]
+how is today
+hows today
+how are we doing today
+how did we do today
+how was today
+todays summary
+today summary please
+summary of today
+summary for the day
+today in short
+give me todays report
+daily report
+report for today
+status today
+status now
+current status
+whats happening now
+what is going on in the plant
+what happened today
+what happened on this shift
+how is this shift going
+hows the shift
+any problem today
+any problems this shift
+any trouble today
+anything i should know today
+is everything ok today
+all ok today
+all good in the plant
+update please
+give me an update
+plant update
+morning update
+catch me up on today
+what did i miss today
+good day or bad day
+was it a good day
+is it a good day for power
+how many heats today
+heats done today
+how many tonnes today
+tonnes melted today
+how much metal today
+production today
+output today
+how much power today
+units used today
+units consumed today so far
+todays consumption
+todays power use
+what did we use today
+how much did we make today
+did we finish all heats
+are all heats done
+are we on target today
+todays numbers
+key numbers today
+plant status rite now
+hows todays prodction
+yesterdays summary
+summary of yesterday
+report for the previous day
+previous day report
+the day before
+what happened the day before
+how was the previous day
+numbers from yesterday
+how did yesterday end
+[worst_heat en]
+worst heat
+worst heat today
+which heat was bad
+which heat went wrong
+which heat wasted the most
+which heat used too much power
+which heat cost the most
+costliest heat
+most expensive heat today
+which heat took the longest
+longest heat
+slowest heat
+which heat waited the most
+which heat waited longest
+which heat was delayed
+any delayed heat today
+any bad heat today
+any problem heat
+any heat with a problem
+did any heat go wrong
+which batch was worst
+worst batch today
+which melt was the worst
+worst melt of the day
+which melt took more units
+highest units heat
+heat with highest kwh
+heat with the maximum consumption
+maximum power for one heat
+which heat is above target
+heats above target
+which heat is flagged
+flagged heats
+which heat should i look at
+which heat had the longest hold
+longest holding today
+biggest delay today
+least efficient heat
+most inefficient melt
+which heat stands out
+odd one out among the heats
+where did we lose time today
+which heet was worst
+worst performing heat this week
+bad heats this week

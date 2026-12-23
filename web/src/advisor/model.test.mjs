@@ -135,3 +135,52 @@ test("the machine that uses the most and the one that wastes the most are told a
 test("late moulds: the first sentence says when the plan holds", () => {
   assert.match(ask("is the plan safe if moulds are late").summary, /^The heat plan only holds if the moulds are ready on time\./);
 });
+
+test("the rate at an hour is a tariff question; melting at an hour is not", () => {
+  const rate = ask("what is the unit rate at 7 pm");
+  assert.equal(rate.classification.intent, "tariff_plant");
+  assert.match(rate.summary, /^19:00 is in the peak hours, so each unit costs ₹9\.38/);
+  assert.equal(ask("can we run a heat at 8 pm").classification.intent, "melt_time");
+});
+
+test("days and heats spoken as words", () => {
+  assert.match(ask("how did the previous day go").summary, /27 Nov/);
+  assert.match(ask("how was the day before yesterday").summary, /26 Nov/);
+  assert.equal(classifyQuestion("show me heat number ten").entities.heatNo, 10);
+  assert.equal(classifyQuestion("why was the fifth melt slow").entities.heatNo, 5);
+  assert.equal(classifyQuestion("how many units does one heat take").entities.heatNo, null);
+});
+
+test("tomorrow's readings are not known today", () => {
+  assert.equal(ask("what will be the highest kva tomorrow").classification.intent, "unsupported");
+  assert.equal(ask("which heat will be worst tomorrow").classification.intent, "unsupported");
+});
+
+test("doubt about a leak alert gets the test results, a plain leak question gets the compressor", () => {
+  for (const q of ["can a power meter really find an air leak", "does the leak alert prove anything", "leak alert, can i trust it"]) assert.equal(ask(q).classification.intent, "leak_check", q);
+  assert.equal(ask("is my compressor leaking").classification.intent, "machine_status");
+});
+
+test("a shared word is not enough: questions from elsewhere are declined", () => {
+  for (const q of ["import tariff on toys in america", "is there light on jupiter", "my horoscope for today please", "how much is the train ticket", "bill of materials for a sofa", "roman empire peak"])
+    assert.equal(ask(q).classification.intent, "unsupported", q);
+});
+
+test("what a judge asks first is answered", () => {
+  const first = {
+    privacy: ["does my file leave this computer", "will schneider see my numbers"],
+    control: ["can this switch off my furnace", "do i have to follow the plan"],
+    real: ["is this a real plant", "which numbers are measured"],
+    customers: ["has any foundry tried it", "who uses this"],
+    price: ["what is the upfront cost", "is there a monthly fee"],
+    payback: ["when does it break even"],
+    product: ["what does this do", "give me the elevator pitch"],
+    schneider: ["how is this different from ecostruxure", "is this just an energy monitor"],
+    uses_ai: ["how much did ai help you"],
+    fix: ["where should i start to save power"],
+    today: ["how are we doing today"],
+    bill_why: ["what is the biggest reason for my bill"],
+    demand: ["how close are we to the limit"],
+  };
+  for (const [topic, list] of Object.entries(first)) for (const q of list) assert.equal(classifyQuestion(q).topic, topic, q);
+});

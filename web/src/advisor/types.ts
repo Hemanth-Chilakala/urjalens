@@ -74,6 +74,7 @@ export type AdvisorAsk =
   | "peak_hours"
   | "cheap_hours"
   | "melt_when"
+  | "rate_at"
   | "pf_rule"
   | "bill_amount"
   | "headroom"
@@ -149,6 +150,7 @@ export interface QueryEntities {
   /** The question says "now". */
   isNow?: boolean;
   /** A named day of the week, 0 = Sunday. */
+  /** 0 is Sunday; 7 stands for the day before yesterday. */
   weekday?: number | null;
   /** The question covers more than one day ("this week"). */
   manyDays?: boolean;

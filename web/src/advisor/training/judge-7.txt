@@ -1,0 +1,618 @@
+[schneider en]
+why is this not just an energy monitor
+is this an energy monitor
+energy monitor or something more
+what more than an energy monitor
+how is it different from my energy meter
+how is it different from ecostruxure
+how is this different from schneider ecostruxure
+how is this different from other products
+how is this different from what schneider sells
+how is this different from a dashboard
+how are you better
+are you better than ecostruxure
+what is better here
+what is new
+what is new in this
+whats new here
+anything new here
+what is different about urjalens
+what makes urjalens different
+what makes urjalens special
+so what is the difference
+i already have a meter
+i already have energy monitoring
+i already have software for this
+we have a dashboard from the meter company
+my meter company gives an app already
+can i use my existing meters
+does it work with existing meters
+will my current meter work
+which meters work with this
+which hardware does it support
+schneider hardware needed or not
+is it tied to schneider
+does it only work with schneider
+how does it fit with schneider
+how does this connect to ecostruxure
+is this part of ecostruxure
+is this an ecostruxure add on
+would schneider use this
+what is in it for schneider
+why is this good for schneider
+how is this better than hiring an energy auditor
+how is this better than an audit
+how is this better than excel
+how is this better than scada
+other tools already do that
+isnt there already software for this
+who else does this
+competition
+any competitor
+compare with other energy software
+[schneider ta]
+இது வெறும் மீட்டர் டாஷ்போர்டா
+மற்ற மென்பொருளை விட இது எப்படிச் சிறந்தது
+என் பழைய மீட்டர் வேலை செய்யுமா
+ஷ்னைடருக்கு இதனால் என்ன பயன்
+[schneider tg]
+vera software ah vida idhu epdi better
+en pazhaya meter work aaguma
+schneider ku idhula enna labam
+[schneider hi]
+doosre software se kaise behtar hai
+purana meter chalega kya
+schneider ko kya fayda
+[uses_ai en]
+did ai make this
+did ai write this
+did ai help
+did ai help build this
+how much ai did you use
+how much of it did ai do
+how much of the work was done by ai
+which ai tools did you use
+what ai tools helped you
+is ai used anywhere
+is there ai in this
+where is the ai
+what does the ai do
+what is the ai part
+did claude build this
+did chatgpt make this
+is this answer by chatgpt
+is this made by a bot
+is it machine generated
+who is answering me
+who is answering my question
+how are you answering
+how do you answer questions
+how do you work out what i mean
+are the numbers from ai
+does ai make up the numbers
+can i trust ai numbers here
+does the ai decide anything
+is it machine learning
+is this gen ai
+gen ai used or not
+llm or not
+[uses_ai ta]
+AI உதவியுடன் செய்ததா
+இதில் AI எங்கே இருக்கிறது
+AI இதை உருவாக்கியதில் எவ்வளவு பங்கு
+[uses_ai hi]
+kya ye AI ne likha hai
+banane mein AI ka kitna role hai
+AI kya karta hai isme
+[uses_ai tg]
+idhu AI ezhudhinadha
+AI evlo help pannuchu idha seiya
+[made_by en]
+who built this
+who created this
+who made urjalens
+who developed urjalens
+whose project is this
+whose work is this
+who is urjalens
+which company makes this
+is this by schneider
+did schneider make this
+made by a student
+your background
+about the maker
+[how_to_start en]
+how do i start
+how do i start using this
+how can i get this
+how can i get this for my plant
+how do i get this in my foundry
+where do i sign up
+what do i do to get this
+what do i have to do to use this
+can i use my own data here
+can i put my own numbers
+can i upload my readings
+where do i load my file
+how do i use my own meter file
+what file format do you need
+which data do you need from me
+what do you need from my plant
+how do i set it up
+how is it set up
+how long to set up
+how much time to install
+installation time
+will installation stop my production
+does installing need a shutdown
+who will install it
+who does the installation
+what comes in the kit
+which meters go where
+is it hard to install
+is it easy to use
+what happens after i say yes
+what is the next step
+can we do a trial in my plant
+can i get a pilot in my foundry
+can you come to my foundry
+[how_to_start hi]
+kaise shuru karein
+lagane mein kitna time lagega
+mujhe ye chahiye, kya karun
+[how_to_start tg]
+epdi start panradhu
+install panna evlo naal aagum
+enaku idhu venum enna pannanum
+[today en]
+how are we doing
+how are we doing now
+how are we doing this shift
+how is the plant today
+how is the factory today
+how is the plant running
+how is the floor today
+hows the plant
+hows the plant doing
+hows production
+hows it going today
+how is work today
+hows the day been
+how did the shift go
+how did the morning go
+how did the day end
+how did we perform today
+what is the situation now
+what is the situation today
+what is the state of the plant
+where are we today
+where do we stand
+where do we stand today
+where do things stand
+since morning what has happened
+since morning how many heats
+so far today
+progress today
+todays progress
+todays performance
+todays report please
+todays result
+todays output
+todays energy
+energy summary for today
+energy use today
+is energy use fine today
+is today a good day for energy
+is today better or worse
+is everything fine
+everything ok
+everything running fine
+all well today
+all machines ok today
+any issue today
+any issues today
+any issues now
+any problem in this shift
+any problem in the plant now
+any bad news today
+any news from the floor
+anything happening
+anything special today
+anything went wrong today
+did anything go wrong today
+did the day go well
+did we do well today
+did we have a good shift
+brief me
+brief me on today
+brief me about the plant
+quick update
+quick status
+short report of today
+shift report
+shift summary
+end of day report
+day report
+tell me about today
+tell me about the shift
+total heats today
+total tonnes today
+tonnage today
+how much did we melt today
+how much did we pour today
+kwh today
+units today
+[today ta]
+இன்று ஆலை எப்படி ஓடுகிறது
+இன்று வேலை எப்படிப் போனது
+இன்று எல்லாம் சரியாக இருக்கிறதா
+இதுவரை இன்று எவ்வளவு உருக்கினோம்
+காலை முதல் எத்தனை ஹீட்
+காலை முதல் உற்பத்தி எவ்வளவு
+இன்னைக்கு என்ன நிலவரம்
+இன்னைக்கு எல்லாம் ஓகேவா
+இன்னைக்கு எவ்வளவு யூனிட் ஆச்சு
+ஷிப்ட் எப்படிப் போச்சு
+[today tg]
+inniku velai epdi
+inniku ellam ok va
+shift epdi pochu
+kaalaila irundhu ethana heat
+inniku evlo unit aachu
+inniku enna visesham plant la
+[today hi]
+aaj plant kaisa chala
+aaj sab theek hai kya
+shift kaisi rahi
+subah se kitni heat hui
+aaj kitna maal bana
+aaj ki halat kya hai
+[fix en]
+where should i start
+where do we start
+where do i begin
+what should i do
+what should i do first
+what should we do now
+what do i do now
+what to do now
+what to do today
+what do we do about it
+what do we do to save power
+what can i do about the waste
+how can i save power
+how can i save money
+how can we save electricity
+how do i save money here
+how do i save electricity
+how can we waste less
+how do i waste less power
+cut my waste
+help me cut the waste
+help me save power
+first thing to fix
+first step to save power
+best thing to fix
+the one thing i must fix
+single biggest thing to fix
+most important fix
+most important job today
+most valuable fix
+fastest way to save
+fastest saving
+easiest thing to fix
+easiest fix
+simple fix
+cheapest fix
+fix without spending money
+savings without investment
+what costs nothing to fix
+quick savings
+quick fix for the shop floor
+give me one quick win
+give me the top fixes
+give me the list of fixes
+show me the fixes
+show actions
+actions please
+action list
+what are the actions
+what are the open jobs
+what jobs are pending
+what work is pending
+what is on the list
+what is next to fix
+which fix is first
+which fix should i do first
+which job is urgent
+which job first
+in what order should i fix things
+fixes in order of money
+prioritise the fixes
+prioritize the actions
+sort by saving
+your suggestion
+your recommendation
+recommendations
+advise me
+suggest something
+suggest a way to save power
+[fix ta]
+என்ன செய்யலாம்
+இப்போது என்ன செய்வது
+எங்கே தொடங்கலாம் செலவைக் குறைக்க
+எளிதாக என்ன சரிசெய்யலாம்
+எந்த வேலையை முதலில் செய்வது
+வரிசைப்படி வேலைகளைச் சொல்லுங்கள்
+உடனடியாகச் செய்ய வேண்டியது என்ன
+[fix tg]
+enga irundhu start pannalam
+selavu kammi panna enna pannanum
+ippo enna seiyalam
+endha velai modhalla
+[fix hi]
+kya karna chahiye
+abhi kya karein
+kharcha kam karne ke liye kahan se shuru karein
+pehle kaun sa kaam karein
+[bill_why en]
+why is my bill high
+why is our bill so high
+why is it so high
+why do we pay this much
+why such a big bill
+why this much bill
+why is electricity so expensive for us
+what makes my bill high
+what makes the bill high
+what is making my bill high
+what is the main cause of my bill
+what is the biggest cause of my bill
+what is the biggest reason for the bill
+what is behind the bill
+whats behind this bill
+what are we paying for
+what do we pay for in the bill
+what am i paying for
+what adds up in the bill
+what takes most of the bill
+what is the biggest cost in my bill
+biggest cost driver
+main driver of the bill
+top reason for our bill
+top cause of our power cost
+which part of the bill is biggest
+which part of the bill is the largest
+break down my bill
+break down the bill for me
+breakdown of the bill
+give me the breakup of the bill
+split up the bill
+analyse my bill
+bill analysis
+where is all the money going
+where is my money going
+where does our power money go
+who is eating my bill
+is my bill too high
+is this bill normal
+why does eb charge us so much
+why is eb taking so much
+why do we spend so much on electricity
+spending too much on power, why
+[bill_why ta]
+பில் அதிகமாக வர முக்கிய காரணம் என்ன
+பில்லை எது ஏற்றுகிறது
+பில்லில் என்னென்ன இருக்கிறது
+EB க்கு ஏன் இவ்வளவு கட்டுகிறோம்
+பணம் எங்கே போகிறது
+[bill_why tg]
+bill jaasthi aaga kaaranam enna
+bill la enna enna iruku
+eb bill yen ivlo adhigam
+[bill_why hi]
+bill zyada aane ka kaaran kya hai
+bill mein kya kya hai
+sabse zyada kharcha kis cheez ka hai
+paisa kahan ja raha hai bijli mein
+[payback en]
+how long till i get my money back
+how long until it pays for itself
+how long before i recover the cost
+how long before we break even
+when do we break even
+when do i recover my investment
+when does it start paying
+when is the money recovered
+months to break even
+money back in how many months
+will this pay off
+will it pay back at all
+is it a good deal
+is the return good
+what return do i get
+rate of return
+[yearly en]
+how much do i save
+how much do we save
+how much will we save
+how much can i save
+how much money will i save
+how much money can we save
+what will i save
+what will this save
+savings in a year
+savings potential
+yearly savings
+total yearly saving
+rupees saved per year
+gain per year
+is the saving big
+how much less will i pay in a year
+[demand en]
+how close to the limit are we
+how close are we to crossing
+how far are we from the limit
+are we over the limit
+are we under the limit
+is our load too high
+is the load too high now
+is our demand high
+is demand ok
+is the demand under control
+demand status
+demand today
+current demand
+whats our demand
+whats the highest load
+whats our maximum kva
+maximum load we touched
+maximum kva drawn
+peak kva
+peak load
+peak load today
+biggest load we drew
+how much room do we have
+any room for more load
+capacity left
+load left
+how much load is left
+can i add a new furnace
+can we connect more machines
+will a new motor cross the limit
+[worst_heat en]
+which was the worst heat
+which was the worst melt
+show the worst heat
+tell me the worst heat
+what was the worst heat
+bad heat today
+which heat was slow
+which heat was slowest
+which heat was longest
+which heat was inefficient
+which heat used most power
+which heat took most power
+which melt used the most units
+which melt was costly
+which heat had a problem
+which heat had trouble
+which heat had a delay
+any heat delayed today
+any long wait today
+which heat to check
+most wasteful heat
+most power hungry melt
+electricity per heat highest
+[decline en]
+is ai going to take over the world
+is ai good or bad
+how does gmail work
+privacy settings on instagram
+facebook privacy
+customer care of airtel
+field trip for students
+football field size
+is god real
+are ghosts real
+is the moon landing real
+is this ring real gold
+who wrote harry potter
+who built the pyramids
+who discovered electricity
+who is elon musk
+what did you eat
+where do you live
+what is your age
+do you love me
+are you married
+what is a black hole
+how do birds fly
+how do planes fly
+how do i lose belly fat
+how do i learn english
+how do i get a passport
+how do i get a loan
+how much is a laptop
+how much is a car
+how much does gold cost
+how much to paint my house
+how much for this shirt
+how much sleep do i need
+where can i buy shoes
+where can i eat
+where is the railway station
+where is the toilet
+which phone should i buy
+which college is best
+which bus goes to gandhipuram
+what should i cook tonight
+what should i wear
+what should i do in life
+what is the time in london
+what is love
+when is diwali
+when is the next holiday
+when is the next train
+why is the sky blue
+why is the sea salty
+why is petrol so costly
+why is gold price high
+why do cats purr
+can you dance
+can you drive
+can i park here
+can i get a job here
+can you lend me money
+stop the war
+shut down my laptop
+kill the mosquito
+how to kill rats
+how to shut down windows
+break a leg
+break my heart
+bill clinton
+bill gates
+duck bill
+heat the food
+heat the milk
+miami heat score
+light bill of my house
+light music
+current girlfriend
+current time in tokyo
+charge my phone
+charge sheet
+peak season for tourism
+night shift nurse salary
+furnace operator salary
+melt my heart
+iron deficiency
+iron man movie
+cast of the movie
+cast iron pan price
+sand dunes
+blast from the past
+power of prayer
+power nap
+unit of money in japan
+saving private ryan
+save tigers
+solar system planets
+green tea benefits
+green card
+carbon copy
+pilot training cost
+pilot salary
+client meeting tomorrow
+approve my loan
+approve my leave
+sign my form
+fix my phone
+fix my car
+fix a meeting
+repair my ac
+plan b
+plan my day
+history of coimbatore
+population of tamil nadu

@@ -1,0 +1,275 @@
+[schneider en]
+difference between this and an energy meter
+how are you different from an energy monitoring system
+other energy monitors already do this
+there are many energy dashboards, what is new
+what is different here
+how are you different from others
+how is it better than ecostruxure
+is this a copy of ecostruxure
+ecostruxure already does this
+ecostruxure vs urjalens
+urjalens versus power monitoring expert
+what does ecostruxure not do that you do
+does it compete with schneider
+does this replace ecostruxure
+can this work along with ecostruxure
+why would schneider buy this
+why should schneider back this
+what does schneider gain
+how does it help schneider
+how does it use schneider products
+which schneider meter is needed
+does it need a powerlogic meter
+will it run with my old meter
+any brand of meter ok
+does it work with l&t meters
+is a schneider meter compulsory
+my meter already gives kwh, so what
+my scada has all this already
+we have ems in the plant already
+i can see kwh on the panel, why pay for this
+what does it tell me beyond kwh
+beyond a normal dashboard, what
+compared to a data logger
+compared to an energy audit
+better than an energy auditor
+can an energy auditor not do this
+why not simply hire a consultant
+can i do the same in excel
+what is novel here
+where is the innovation
+what is the innovation
+what is your competitive advantage
+who are your competitors
+similar products in the market
+how do you compare with other tools
+what makes this unique
+why is this better than a smart meter app
+difference from normal ems
+isnt this just another dashboard
+is it just a dashboard
+what extra will i get over my meter
+how is this unlike a power monitor
+does it connect with my scada
+can it plug into our existing system
+[price en]
+upfront cost
+what is the upfront cost for a foundry like mine
+initial cost
+initial investment how much
+starting cost
+how much to start
+how much money to begin
+how much do i pay on day one
+what do i pay first
+what will it cost me
+what will it cost for my plant
+how much is this
+price please
+price list
+pricing
+cost of the system
+cost of the whole setup
+total cost with meters
+meter kit cost
+hardware cost
+installation charges
+monthly fee
+is there a monthly charge for this
+monthly subscription how much
+any yearly charges
+recurring cost
+running cost of the software
+hidden charges
+any extra charges later
+is it free
+free or paid
+is there a free trial
+one time or monthly payment
+do i pay every month
+how much should i budget
+can a small foundry afford this
+is it expensive
+too costly for us or not
+what are you charging
+your rate for this
+your fees
+what is the quotation
+give me a quote
+ballpark price
+roughly how much to install it
+how many lakhs to put this in
+how many lakhs do i need to spend
+capital needed
+capex for this
+cost to get going
+cost to set this up in my shop
+entry price
+cheapest way to try it
+emi possible
+how much for the sensors
+price per meter
+what does the kit cost
+what is included in the price
+what do i pay without the hardware
+software price alone
+how mch does it cost
+prise of this software
+[how_to_start en]
+what do i need to start
+what do you need from me
+steps to start
+how do i try it in my plant
+how do i try this with my own data
+can i load my own data
+can i test it with my bill
+how long does it take to install
+how many days to set up
+do we need to stop production to install
+what is needed to install it
+how do we install this
+next step if i am interested
+i want this in my factory, what now
+i am interested, what next
+which file do i need to give
+how do i connect my meter
+what is the first step for us
+do i need new meters to begin
+how do we do a pilot
+how soon can we go live
+how to onboard my foundry
+procedure to get it
+[payback en]
+when will it recover its cost
+when does it break even
+how soon does it pay off
+how many months to recover the money
+how many months to get back what i spend
+in how many months it pays back
+time to recover the investment
+return on investment
+what is the roi
+roi please
+is it worth the money
+is it worth it
+is it a good investment
+will i ever get my money back
+is the investment safe
+when will i be in profit
+when do i start making money from it
+when does it turn profitable
+after how many months is it pure gain
+payback period pls
+payback months
+how fast does it pay
+how quick is the return
+does it pay for itself
+will the savings cover the cost
+do the savings cover the price
+if i put in 32 lakh when does it return
+what if the savings are only half
+worst case payback
+best case payback
+slowest payback you expect
+how sure is the payback
+what is the payback based on
+how did you get that payback
+why does it take that long to pay back
+can it pay back within a year
+is payback under one year
+will it pay back within two years
+[yearly en]
+how much will i save yearly
+annual saving
+savings per year in lakhs
+how many lakhs a year
+how much money a year
+yearly benefit
+what is the yearly gain
+total gain per year
+what does my foundry gain in a year
+how much can my foundry save
+how much can a foundry like mine save
+how much will this save me
+how much can you save me
+what saving can i expect
+expected saving
+what is the saving potential
+max saving possible
+how much percent of the bill can be saved
+what percentage will my bill drop
+how much will my bill come down
+by how much will the bill fall
+how big is the saving
+profit increase per year
+what is the upside for a foundry
+annual upside
+yearly profit from this
+twelve month saving
+over a year what do i save
+is 29 lakh a year possible
+where does the yearly saving come from
+[savings en]
+how much saved so far
+savings till now
+savings this month
+what did we save this month
+this month saving how much
+month to date saving
+net saving this month
+how much money did we save already
+how many units saved
+units saved this month
+kwh saved so far
+rupees saved so far
+did we really save anything
+have we saved anything yet
+any saving seen till today
+actual saving achieved
+what is the saving to date
+what is the verified saving
+how much did it save the plant
+how much less did we spend this month
+what did the plant gain this month
+can my accountant use this saving figure
+can i show this saving to my auditor
+monthly saving figure
+monthly benefit so far
+[savings_proof en]
+how do you know we saved
+how do you measure savings
+how is the saving calculated
+what is the saving compared against
+what is the baseline
+baseline period
+what if production was just lower
+less production also cuts the bill, how do you separate it
+is the saving because of fewer heats
+how do you remove the effect of production
+is the method standard
+which standard do you follow for savings
+how can i check your saving claim
+how do i verify the saving
+who checks the savings
+formula for savings
+how accurate is the savings number
+is the saving statistically sound
+r squared of your model
+would an auditor accept this method
+[improving en]
+are we improving
+is the plant getting better
+is our efficiency going up
+better or worse than last month
+are we better than before
+did our energy use come down
+is kwh per tonne falling
+trend of energy per tonne
+is it going up or down
+performance compared with earlier
+before and after comparison
+how much have we improved
+any improvement seen
+is power use per tonne lower now
+are we heading the right way

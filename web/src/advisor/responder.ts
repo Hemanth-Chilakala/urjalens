@@ -293,7 +293,7 @@ function onNamedWeekday(cls: ClassificationResult, snapshot: PlantDataSnapshot):
   const e = cls.entities;
   const today = (snapshot.health?.data?.clock?.at ?? snapshot.overview?.data?.now)?.slice(0, 10);
   if (cls.intent !== "heat_lookup" || !today || e?.weekday == null || e.manyDays || e.heatId || e.isoDate || e.monthDay || e.relativeDay) return cls;
-  const back = (new Date(`${today}T00:00:00Z`).getUTCDay() - e.weekday + 7) % 7;
+  const back = e.weekday === 7 ? 2 : (new Date(`${today}T00:00:00Z`).getUTCDay() - e.weekday + 7) % 7;
   return { ...cls, entities: { ...e, isoDate: shiftIsoDate(today, -back) } };
 }
 

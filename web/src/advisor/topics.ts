@@ -75,5 +75,10 @@ const GROUPS: readonly (readonly TopicId[])[] = [
   ["machine", "machine_rank"],
   ["machine", "leak_check"],
   ["plan", "melt_when"],
+  // "No plant uses it yet, and this foundry is simulated" is the answer to both.
+  ["real", "customers"],
+  ["product", "schneider"],
+  // The bill answer names the machines that waste most.
+  ["bill_why", "machine_rank"],
 ];
 export const related = (a: TopicId, b: TopicId): boolean => a === b || GROUPS.some((g) => g.includes(a) && g.includes(b));

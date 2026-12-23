@@ -230,13 +230,17 @@ const NUMBER_WORDS: readonly RegExp[] = [
 const NUMBER_RE = NUMBER_WORDS.map((re) => new RegExp(`(^| )(${re.source})(?= (?:o ?clock|baje|bje|mani\\w*|மணி))|\\b(at|by|around|before|after) (${re.source})(?=$| (?:in|this|today|tonight|tomorrow|am|pm)\\b)`, "g"));
 
 export function normalizeQuery(text: string): string {
-  const norm = spellHindi(text.normalize("NFC"))
+  // Plant words borrowed into Hindi, as they are written there.
+  const loans = text.normalize("NFC").replace(/हीट/g, "heat").replace(/नं?(म्)?बर/g, "number").replace(/लीके?ज?/g, "leak").replace(/एआई/g, "ai").replace(/बिल(?![\u0900-\u097F])/g, "bill");
+  const norm = spellHindi(loans)
     .toLowerCase()
     .replace(/['’"`]/g, "")
     .replace(/(\d)\s*([ap])\.?\s?m\b\.?/g, "$1 $2m")
     .replace(/(\d):(\d\d)/g, "$1.$2")
     .replace(/[?!,;:()[\]{}]|\.(?!\d)/g, " ")
     .replace(/\b(\d+(?:\.\d+)?)(kva|kwh|kw|min|mins|hrs?|baje|mani|kg|h)\b/g, "$1 $2")
+    // "the previous day" is yesterday; "the day before yesterday" is not.
+    .replace(/\b(the )?(day before(?= today\b| |$)(?! (yesterday|tomorrow))( today)?|(previous|prior) day)\b/g, "yesterday")
     .replace(/\bheat(\d)/g, "heat $1")
     // "batch 2", "#4", "h08" and "13th melt" all name a heat.
     .replace(/\bh ?0?(\d{1,2})\b(?! *(?:sg|fg))/g, "heat $1")
@@ -303,18 +307,23 @@ function readHours(norm: string): number[] {
   return [h % 12, (h % 12) + 12];
 }
 
-const HEAT_WORDS: readonly (readonly [RegExp, number])[] = [
-  [/\b(first|1st|onnu)\b/, 1],
-  [/\b(second|2nd|rendu)\b/, 2],
-  [/\b(third|3rd|moonu)\b/, 3],
-  [/\b(fourth|4th|naalu)\b/, 4],
-  [/\b(fifth|5th|anju)\b/, 5],
-  [/\b(sixth|6th|aaru)\b/, 6],
-  [/\b(seventh|7th|ezhu|elu)\b/, 7],
-  [/\b(eighth|8th|ettu)\b/, 8],
-  [/\b(ninth|9th|onbathu)\b/, 9],
-  [/\b(tenth|10th|paththu)\b/, 10],
+/** "Fifth heat" (order words go before or after), "heat five" (count words only after). */
+const HEAT_WORDS: readonly (readonly [order: string, count: string])[] = [
+  ["first|1st|pehl[ai]|mudhal", "one|ek|onnu"],
+  ["second|2nd|d[ou]+sr[ai]|rendaa?vadhu|rendu", "two"],
+  ["third|3rd|teesr[ai]|moonaa?vadhu|moonu", "three|teen"],
+  ["fourth|4th|chauth[ai]|naalaa?vadhu|naalu", "four|chaa?r"],
+  ["fifth|5th|paanch[vw][aei]n?|anjaa?vadhu|anju", "five|paa?nch"],
+  ["sixth|6th|chhath[ai]|aaraa?vadhu|aaru", "six|chhe"],
+  ["seventh|7th|saat[vw][aei]n?|ezhaa?vadhu|ezhu|elu", "seven|saat"],
+  ["eighth|8th|aath[vw][aei]n?|ettaa?vadhu|ettu", "eight|aath"],
+  ["ninth|9th|nau[vw][aei]n?|onbadhaa?vadhu|onbathu", "nine|nau"],
+  ["tenth|10th|das[vw][aei]n?|pathaa?vadhu|paththu", "ten|das"],
+  ["eleventh|11th|gyarah[vw][aei]n?", "eleven|gyarah"],
+  ["twelfth|12th|baa?rah[vw][aei]n?", "twelve|baa?rah"],
 ];
+const HEAT_WORD_RE = HEAT_WORDS.map(([order, count]) =>
+  new RegExp(`\\b(${order}) (heat|batch|melt|run)\\b|\\b(heat|batch|melt)( number| no| nambar)? (${order}|${count})\\b(?! (heats?|hours?|times?|minutes?|days?))`));
 
 function heatNumber(question: string, norm: string): number | null {
   const plain =
@@ -323,9 +332,8 @@ function heatNumber(question: string, norm: string): number | null {
     norm.match(/(\d{1,2}) ?(?:வது|ஆம்|ஆவது)? ஹீட்(?!கள்)/);
   if (plain) return Number(plain[1]);
   for (const [re, n] of TAMIL_ORDINAL_TO_HEAT_NO) if (re.test(question)) return n;
-  for (const [re, n] of HEAT_WORDS) {
-    if (new RegExp(`(${re.source} heat\\b|\\bheat ${re.source})`).test(norm)) return n;
-  }
+  const spoken = HEAT_WORD_RE.findIndex((re) => re.test(norm));
+  if (spoken >= 0) return spoken + 1;
   return null;
 }
 
@@ -356,8 +364,10 @@ const CHANNELS: readonly (readonly [string, MachineChannel])[] = [
   ["air", "compressor"],
 ];
 
+const TWO_BACK_RE = /\bday before yesterday\b|\bmund?ha ?n(aa?l|ethu)\b|முந்தாநாள்|முந்தா ?நே/;
+
 const DELAY_RE =
-  /\b(delay\w*|defer\w*|postpone\w*|wait\w*|push(ing)? back|start\w* late(r)?|thalli)\b|தாமத|காத்திரு|தள்ளி/;
+  /\b(delay\w*|behind|defer\w*|postpone\w*|wait\w*|push(ing)? back|start\w* late(r)?|thalli)\b|தாமத|காத்திரு|தள்ளி/;
 
 export function readEntities(question: string, norm: string, set: ReadonlySet<string>): QueryEntities {
   const voiceExample = set.has("weightlog");
@@ -390,7 +400,8 @@ export function readEntities(question: string, norm: string, set: ReadonlySet<st
     set.has("kal") &&
     /\b(the|tha|thi|thay|hua|hue|hui|huye|gaya|gayi|gaye|kaisa|kaise|kiya|chale|chala|laga)\b/.test(norm) &&
     !set.has("schedule");
-  const relativeDay = set.has("yesterday") || kalPast ? "yesterday" : set.has("today") ? "today" : null;
+  const twoBack = TWO_BACK_RE.test(norm);
+  const relativeDay = twoBack ? null : set.has("yesterday") || kalPast ? "yesterday" : set.has("today") ? "today" : null;
 
   const isHypothetical =
     questionType(norm) === "what_if" ||
@@ -416,7 +427,7 @@ export function readEntities(question: string, norm: string, set: ReadonlySet<st
     machineChannel:
       heatNo == null && !voiceExample ? (CHANNELS.find(([c]) => set.has(c))?.[1] ?? null) : null,
     hours: readHours(norm),
-    weekday: weekday >= 0 ? weekday : null,
+    weekday: twoBack ? 7 : weekday >= 0 ? weekday : null,
     manyDays: MANY_DAYS_RE.test(norm),
     isNow: set.has("now") || /\bright now\b/.test(norm),
   };

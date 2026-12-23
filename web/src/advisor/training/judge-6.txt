@@ -1,0 +1,454 @@
+[control en]
+can it shut my furnace
+will this ever shut down the plant
+could your software shut the line down
+can this thing kill power to my furnace
+will it stop a melt in the middle
+is it able to turn my machines off
+does it have control over the furnace
+does it have any control on my machines
+does this control anything at all
+what does it control
+which machines can it control
+can it start the furnace when i am away
+will it start a heat without me
+does it start heats automatically
+does it need my permission
+do you ask before you act
+do you ask me before changing the plan
+nothing changes without my approval, correct
+does a human check the plan
+human approval needed or not
+who has authority over the plan
+who has the final say here
+final say is with whom
+who is the final authority
+is the decision mine
+the decision is mine or yours
+can i do it my way
+i want to run my own timing, allowed
+can we stick to our old timing
+what if i dont want to follow
+what if we refuse
+what happens if i reject the plan
+am i bound to follow this
+do i need to obey the plan
+is it an order or a suggestion
+suggestion only, right
+only advice, no control
+does it just recommend
+can the furnace operator overrule it
+what if the operator says no
+is my operator still the boss
+will it replace my operator
+does it replace the supervisor
+can it do harm to my plant
+can it damage anything in the plant
+is it safe to plug this into my plant
+is it safe to use near the furnace
+does it send signals to the panel
+does it talk to the plc
+is there remote control of the plant
+can someone control my furnace remotely
+who can change the schedule
+can i edit the plan
+can i pause it
+how do i stop it
+how do i switch the system off
+what is the worst it can do to my plant
+does the tool act or only tell
+will anything move by itself
+can it make changes on the shop floor
+is approval compulsory
+[control tg]
+unga software en furnace ah niruthuma
+naan dhan mudivu pannuva
+kandippa follow pannanuma
+sonnadha seiyalana enna aagum
+approval kekkuma
+operator venam na enna
+[control hi]
+kya ye plant band kar sakta hai
+kya isko follow karna padega
+operator mana kare to
+faisla mera hoga na
+machine ye khud chalata hai kya
+bina permission kuch badlega kya
+[control ta]
+நான் மறுத்தால் என்ன ஆகும்
+முடிவு என் கையில் தானே
+இது ஆலையை நிறுத்த முடியுமா
+கண்டிப்பாகப் பின்பற்ற வேண்டுமா
+இயந்திரங்களை இது கட்டுப்படுத்துகிறதா
+ஆபரேட்டர் வேண்டாம் என்றால்
+[privacy en]
+where does my excel go
+where does the file go after i choose it
+what do you do with the file i pick
+does my file go anywhere
+does my data go anywhere
+does anything leave this laptop
+does anything leave my computer
+will my readings leave the factory
+is my data kept inside the browser
+stays on my computer or not
+is my file kept on your server
+do you have a server storing this
+is it stored anywhere
+do you store anything
+is anything saved
+do you keep records of my plant
+do you share this with anyone
+do you share with schneider
+is this shared with schneider electric
+will schneider get to see our numbers
+is anyone else able to see this
+can anyone see my bill
+who all can see this
+who can look at this data
+can my employees see the cost data
+can outsiders open my file
+is my file used for ai training
+do you train ai on our data
+do ai companies get my file
+does openai get my data
+does anthropic or google get our data
+is my data sold
+do you make money from my data
+is it private
+is this private
+is this confidential
+keep my data confidential
+is my data in safe hands
+how safe is my data
+data safe or not
+is it secure to use
+is it encrypted
+how is my data protected
+is there a privacy policy
+gdpr
+data privacy law followed
+can i delete what i loaded
+how do i remove my file
+does it clear my file when i leave
+do you track what i do here
+do you log my questions
+are my questions recorded
+who reads the questions i type
+is my chat saved
+does what i type here go to a server
+is an account needed
+no upload to internet, correct
+can i use it with the internet off
+does it work without internet
+what information do you collect
+will you misuse our data
+my boss will ask where the data goes
+[privacy ta]
+இந்த ஃபைல் வெளியே போகாதே
+நான் தேர்ந்தெடுக்கும் ஃபைல் எங்கே சேமிக்கப்படும்
+எங்கள் விவரங்கள் ரகசியமாக இருக்குமா
+AI நிறுவனங்களுக்கு எங்கள் தரவு போகுமா
+இன்டர்நெட் இல்லாமல் வேலை செய்யுமா
+[privacy hi]
+meri excel file kahan jayegi
+data bahar jata hai kya
+hamari jaankari surakshit hai kya
+file delete ho jati hai kya
+[privacy tg]
+en excel file enga pogum
+data safe ah irukuma
+yaar ellam en data paakalam
+[price en]
+how much money do i need to start
+how much to begin with
+what is the first payment
+initial payment how much
+how much down payment
+what would it cost to set up in my foundry
+how much to install this in my foundry
+how much for one plant
+cost for a small foundry
+cost for one furnace
+what is the damage in rupees
+what do you charge
+what are the charges
+is there any monthly fee
+how much every month
+do i have to pay monthly
+is it a one time cost
+one time cost or subscription
+is there a subscription
+any hidden cost
+any other cost
+any cost after installation
+maintenance cost of this system
+annual maintenance charge
+is the software free
+do you give it free
+do you have a free version
+is this paid
+how costly is this
+is it costly
+is it cheap
+can i afford this
+price of the kit
+how much are the meters
+how much is each meter
+do i need to buy meters
+do i need to buy anything
+what do i have to buy
+what hardware is needed and how much
+total investment needed
+total project cost
+investment required in rupees
+how much capital
+how much is the whole package
+quote for my plant
+rate card
+price in lakhs
+tell me the price
+just tell me the cost
+what about cost
+cost
+how much
+[price tg]
+evlo aagum idhuku
+modhal selavu evlo
+en foundry ku poda evlo aagum
+maasam evlo kattanum idhuku
+software ku mattum evlo
+meter vaanganuma evlo
+[price hi]
+kitna lagega
+kitne paise lagenge shuru mein
+poora kharcha kitna hai
+har mahine kuch dena padta hai kya
+sirf software ka kitna
+meri foundry ke liye kitna hoga
+muft hai kya
+[price ta]
+மொத்தம் எவ்வளவு ஆகும் இதைப் போட
+தொடக்கச் செலவு எவ்வளவு
+மாதக் கட்டணம் உண்டா இதற்கு
+மென்பொருள் மட்டும் எவ்வளவு
+என் ஃபவுண்டரிக்கு எவ்வளவு செலவாகும்
+இலவசமாகக் கிடைக்குமா
+[product en]
+whats this
+whats this for
+what is this thing
+what does it do
+what do you do
+what can you do
+what can you do for me
+what can you tell me
+what kind of questions can you answer
+give me some questions to ask
+which questions can i put
+help
+help me understand this
+i dont get it, what is this
+i dont understand what this does
+make me understand urjalens
+in plain words what is this
+plain english please, what is urjalens
+urjalens in simple english
+urjalens in one sentence
+urjalens in short
+urjalens meaning
+two line summary of urjalens
+thirty second pitch
+ten second pitch
+quick pitch
+your pitch
+pitch please
+sell it to me
+why urjalens
+why would anyone need this
+why does a foundry need this
+what good is this to me
+what is the use of this
+what is the benefit
+what are the benefits
+benefits for the owner
+what do i gain from this
+what does an owner get
+what will change in my plant
+how does this help
+how can this help my factory
+how will it cut my bill
+what is the solution
+what is the problem here
+what pain does it solve
+what is your product
+describe the product
+describe your solution
+what have you built
+what did you make
+what is the purpose
+what is the goal of this
+tell me something about this
+start from the beginning, what is this
+i am a judge, tell me what this is
+i own a foundry, what does this do for me
+overview please
+intro please
+is it an app or a website
+is it a hardware or software
+what are the main parts of this
+walk me through it
+walk me through the product
+show me what it does
+what does it look at
+what does it measure
+which machines do you watch
+how do you help foundries save power
+[product ta]
+இது என்ன
+இது என்ன செய்யும்
+இது ஃபவுண்டரிக்கு எப்படி உதவும்
+இதை ஏன் பயன்படுத்த வேண்டும்
+எளிய தமிழில் சொல்லுங்கள், இது என்ன
+ஒரு வரியில் சொல்லுங்கள் இது என்ன
+[product tg]
+idhu enna
+idhu enna seiyum
+idha yen use pannanum
+en foundry ku idhu epdi help pannum
+oru line la sollunga idhu enna
+[product hi]
+ye kya hai
+ye kya karta hai
+iska kya fayda hai
+iski zaroorat kyun hai
+ek line mein batao ye kya hai
+meri foundry ko isse kya fayda
+[real en]
+is the plant real
+is the factory real or made up
+real factory or simulation
+real plant or imaginary plant
+is there a real foundry in this
+is there really a foundry like this
+does this plant exist
+does this factory exist somewhere
+where is this plant
+are you connected to a real plant
+is it connected to anything real
+is it hooked to actual machines
+is this running on real meters
+is the live data really live
+is this happening right now for real
+are these actual readings
+are these numbers actual or estimated
+is it actual data
+is it live data
+is the data invented
+did you invent this data
+who made this data
+how was this data made
+how did you make the data
+how did you get these readings
+which data is real
+which figures are real
+what is real in this
+what is real and what is not
+is anything here real
+anything measured on a real machine
+have you got any real measurements
+real measurements or only a model
+what did you check on real data
+which real data did you use
+what evidence is there
+where is the proof
+can you prove any of this
+is this proven
+has it been proven
+how do i know this is true
+how do i know you are not faking
+is this just theory
+is it only on paper
+what are the weak points
+what are the weaknesses
+what can go wrong with your numbers
+what do you not know
+be honest, is this real
+so nothing here is real
+[real ta]
+இது கற்பனை ஆலையா
+இந்த ஃபவுண்டரி எங்கே இருக்கிறது
+எல்லாம் மாதிரி தரவா
+நிஜமாக அளந்த தரவு எது
+இதற்கு ஆதாரம் என்ன
+[real hi]
+sab simulated hai kya
+ye plant sach mein hai kya
+real data kaun sa hai
+iska saboot kya hai
+[customers en]
+who uses urjalens
+who is using urjalens today
+who uses this today
+is anyone using this
+is anybody using this product
+anyone using this now
+has anyone used it
+has anyone tried this
+has anyone installed this
+has any factory tried this
+which factories use this
+which foundry uses it
+tell me a foundry that uses it
+name a plant where it is running
+name of any customer
+give customer names
+list your customers
+how many customers
+how many customers do you have
+how many users
+how many installations
+how many foundries have bought it
+number of installations till date
+have you sold it
+did anyone buy it
+any buyer
+any paying client
+first customer yet
+zero customers, right
+any reference i can call
+can i talk to a customer
+can i visit a plant that uses it
+where can i see it running
+is it running in any plant
+running anywhere in india
+used in any real plant
+installed in a real plant or not
+tried on a shop floor or not
+have foundries tested it
+have you piloted it
+where was the pilot
+when is the first pilot
+real world trial done or not
+did you do field trials
+field trial results
+site trials so far
+testing at a customer site
+owner feedback
+what do foundry owners say about it
+did you talk to any foundry owner
+proof that it works for a customer
+[customers hi]
+koi use kar raha hai kya
+kisi foundry ne liya hai kya
+kahin laga hua hai kya
+abhi tak kitne log use karte hain
+[customers tg]
+yaaravadhu use panrangala
+endha foundry use pannudhu
+ethana customer irukanga
+[customers ta]
+யாராவது பயன்படுத்துகிறார்களா
+எத்தனை பேர் பயன்படுத்துகிறார்கள்
+எந்த ஆலை வாங்கியது
+ஆலையில் சோதனை செய்யப்பட்டதா

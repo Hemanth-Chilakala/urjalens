@@ -1,0 +1,381 @@
+[privacy en]
+is the csv sent anywhere
+does the excel sheet i load stay on my pc
+when i pick a file, is it uploaded
+where do my readings end up
+who gets a copy of my file
+does anything go out of this browser
+does this page send my meter readings to you
+do you save the file i give
+is my file stored after i close the tab
+what happens to my data when i close the page
+are you collecting our numbers
+do third parties get our figures
+is our consumption data given to anyone
+will schneider electric see my plant data
+is my data passed to schneider
+do the hackathon judges see my file
+will eb come to know our readings
+does tneb get this information
+is my data used to train an ai
+are the numbers fed to openai
+does google see my file
+does chatgpt read my meter data
+is it processed locally
+all local or on some server
+local processing or cloud
+does it work offline so my data stays here
+can i use this without internet for safety
+is a login needed to see my plant
+do you need my name and email
+do you track visitors
+any cookies or tracking on this
+is my production secret safe with you
+our costs are confidential, who sees them
+i dont want my numbers online
+will our numbers become public
+can my rival get to know our power cost
+nda needed for the data
+is there encryption
+how do you protect the file
+what about data security
+data safety pls explain
+data goes where
+file goes to which server
+uploaded to cloud or not
+do you retain our data
+how long do you keep my file
+delete my file after use or not
+who is able to open my readings
+is it gdpr safe
+does it leak our data
+does the file ever leave my machine
+can you look at my numbers from your side
+are you able to see what i load here
+my file is only on this device, correct
+is anything transmitted when i drop a file
+do you upload anything in the background
+will my bill details be exposed
+does the app phone home
+does the spreadsheet go to a cloud service
+does the csv remain on my system
+is my upload visible to other users
+privacy policy
+is our info sold to vendors
+keeps data private or shares it
+which people in your team can read my file
+is it ok to load real plant data here
+can i trust you with our meter data
+i am worried about sharing plant data
+whether data is secured sir
+kindly tell where our data is stored
+is my informaton safe
+is my data saftey guaranteed
+does my data go to an ai company
+[control en]
+can this switch off my furnace
+can it stop the plant
+will it shut the furnace by itself
+could a bug here stop my furnace
+could it trip the furnace by mistake
+does it have power to stop machines
+is it connected to the furnace panel
+does it touch the plc
+any chance it starts a motor on its own
+can it turn off the compressor without telling us
+will it cut power to the line
+does your software press any button
+who stops the furnace, you or my man
+does it give commands to the machine
+can it write to our controls
+read only or can it control
+only monitors or also controls
+does it run the furnace for us
+is it going to run my plant automatically
+does it act alone
+automatic control or just suggestion
+does it do anything on its own
+what can it physically do in my plant
+can a hacker stop my furnace through this
+is there any danger to connect this to the furnace
+will my operator lose his say
+can my foreman refuse
+do we have to listen to it
+do i have to follow the plan strictly
+is the plan binding on us
+are we forced to melt at the time it says
+must we accept every suggestion
+can i say no to it
+what if my supervisor does not agree
+who takes the call finally
+who decides, man or machine
+human in the loop or not
+is there a person approving before changes
+whose approval is needed
+approval from whom
+does the owner have to sign off
+is there an off button for its control
+can i override its advice
+suppose i ignore it, does it still do it
+it will not stop anything without asking, right
+does it need my ok first
+please confirm it does not control the furnace
+who is responsible if the advice is wrong
+is it an autopilot for the furnace
+fully automatic or manual
+does it change any settings in my plant
+can it alter the furnace power
+will it interfere with my furnce
+can it shutdwon the compresser by itself
+does the system intervene during a melt
+is it a control system
+does it take decisions for us
+just advises or acts also
+can it stop a heat halfway
+[real en]
+is there a real plant behind this
+which plant is this
+does this foundry actually exist
+is the coimbatore foundry a real one
+are these readings from an actual meter
+did you take these readings from a real factory
+is it a live plant or a demo
+is this only a demo
+demo data or live data
+is any number here measured
+which numbers are measured and which are made up
+which part is genuine
+what part of this is simulated
+how much of this is simulated
+are the rupee figures real
+are these savings real or on paper
+is it just a simulation
+is this plant imaginary
+did you make up these numbers
+where did you get this data
+where do the numbers come from
+source of the data
+data source pls
+is it connected to a real meter right now
+is it live now
+has it been hooked to a real furnace
+did you ever connect it to a real plant
+did your team visit a foundry for this data
+is this wired to real machines
+what real world evidence do you have
+any real data used at all
+what did you test it on
+tested on actual foundry data or not
+how was it validated
+what proof do you have that it works
+what are the limits of this project
+what is not proven yet
+which claims are assumptions
+what did you assume
+how honest are these numbers
+is this a digital twin
+whose data is this
+are these real heats
+did these heats really happen
+is the furnace real
+is this from a public dataset
+which public dataset did you use
+what is actual here and what is modelled
+real or fake
+is it fake data
+genuine readings or dummy
+is this dashboard showing a live factory
+all this is dummy data only, no
+is the plant data orignal
+simulated or measurd
+what should i not believe on this site
+can these figures be trusted
+how reliable are the figures shown
+what have you not tested
+[customers en]
+who is using it now
+who has installed it
+any live site
+any live installation
+any foundry tried it
+has a foundry tested this
+any pilot done
+was there a pilot
+pilot results please
+did you run a trial in a plant
+any trial in a real foundry so far
+have you done a field test
+field tested or not
+how many foundries have it
+how many plants run this today
+how many paying customers
+do you have any clients
+client names
+name one user
+give one reference plant
+show me a reference customer
+which company has bought it
+has anyone paid for this
+who bought it
+sold to anyone yet
+any orders so far
+is any msme using it
+any coimbatore foundry using this
+who are your users
+any user feedback
+what do existing users say
+customer reviews
+any success story
+any case study
+has any owner agreed to try it
+do you have a letter from a foundry
+did any foundry owner see this
+is it in use somewhere
+deployed anywhere
+where is it running today
+is it installed in any factory in india
+is it being used in tamil nadu
+has it saved money for anybody yet
+proven at a customer site
+first customer who
+are we the first plant to try this
+nobody is using it yet, right
+traction so far
+do you have users
+any adoption yet
+market response till now
+which foundries have signed up
+has this gone live at a plant
+are there testimonials
+is it still a prototype or in use
+[uses_ai en]
+how much did ai help you
+was ai involved in making it
+which parts were made by ai
+did you use ai to code
+ai written code or human written
+did ai do your project
+did you take ai help
+is the code ai generated
+what was the role of ai in this project
+role of ai here
+where does ai come in
+where exactly is the ai
+is this really ai or just rules
+is there any actual ai in it
+no ai here, right
+are you using an llm
+is it chatgpt inside
+do you call openai
+does it use an ai api
+is this chat run by gpt
+who is replying to me, ai or program
+are these replies written by ai
+are the answers pre written
+how does this chat work
+how does the question box work
+how do you know what i am asking
+do you use a trained model
+what model do you use
+which machine learning model
+does ml do the savings calculation
+does ai calculate the savings
+can the answers be invented
+will it make up an answer
+could the ai be wrong
+do you disclose ai use
+did you declare the use of ai
+was this website built with ai tools
+ai assisted or handmade
+is this ai slop
+did a human write any of this
+hand coded or ai
+did u use ai
+are you ai
+bot or human
+is it artifical inteligence
+[made_by en]
+who is behind this
+who are you people
+who is the developer
+who is on the team
+how many people built this
+is it a student project
+is this a hackathon project
+which college are you from
+is it from schneider
+are you a company
+are you a startup
+introduce the team
+tell me about the team
+who should i contact about this
+which hackathon is this for
+who owns urjalens
+one person or a team
+[product en]
+explain urjalens in one line
+what is urjalens in simple words
+say it simply, what does this do
+tell me about this product
+tell me about urjalens
+in short what is this
+short summary of the product
+one minute pitch
+elevator pitch please
+pitch it to me
+sell me this in one sentence
+why should i care about this
+why should a foundry owner use this
+why do i need this
+what is in it for me
+what problem are you solving
+what problem does this solve
+which problem in foundries does it fix
+who is this for
+who should use it
+is it for foundries only
+can a small foundry use this
+what is the idea here
+what is the main idea
+what is your usp
+main benefit for a foundry
+what are the features
+key features
+list what it can do
+what all can it do
+what can i ask you
+what can i ask here
+how can you help me
+how will this help my foundry
+how does it work
+how does the whole thing work
+how does it save power
+how do you reduce the bill
+how does it find waste
+what do i get from this
+what will i get if i use it
+explain like i am five
+explain to a non technical person
+i am new here, what is this
+what am i looking at
+what is this website
+what is this page about
+what is this project about
+project summary
+give me an overview
+give a quick intro
+quick demo explanation
+what does the tool actually do
+what exactly do you do
+use of this software
+purpose of this app
+is it an energy management system
+what do you monitor
+what does the name urjalens mean
+convince me
+tell me why this matters
+what is special for foundries
+explain the solution in brief sir
+wat does this do
+whats urja lens
+abt this tool

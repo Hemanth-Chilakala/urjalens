@@ -1,0 +1,298 @@
+[demand en]
+how close are we to the limit
+are we near the limit
+near the kva limit or not
+how much kva is left
+how many kva left
+room left before the limit
+how much more load can i add
+can i add another motor
+how much headroom
+headroom please
+spare kva
+spare load available
+are we safe on demand
+are we crossing the demand
+did we cross the contract demand
+did we cross the limit today
+have we gone over our sanctioned load
+what is our contract demand
+our kva limit
+sanctioned demand is how much
+max demand today
+maximum demand now
+peak demand today
+highest kva today
+highest kva we touched
+highest load today
+highest apparent power today
+apparent power now
+what kva did we reach
+kva reading
+md reading
+what is the md
+what was the highest demand
+when did demand peak
+what time was the highest kva
+what made the demand shoot up
+why did demand spike
+demand spike reason
+which machines caused the demand peak
+sand plant and furnace together, is it a problem
+what if both start together
+penalty for crossing demand
+demand penalty how much
+what will i pay if i cross
+fine for crossing kva
+excess demand charge
+cost of one kva
+demand charge per kva
+how much is the demand charge
+how much are we paying for demand
+is the load in the danger zone
+are we in the red on load
+is our load limit at risk
+will we exceed the limit
+how risky is our demand
+load limit status
+demnad status
+[bill_why en]
+why so much bill
+why is the bill so big
+what is eating my bill
+what makes up my bill
+break up of my bill
+bill breakup
+split of the electricity bill
+what are we paying the electricity board for
+what am i paying eb for
+what is in the bill
+biggest part of the bill
+biggest cause of the bill
+main reason for high bill
+main cost in the bill
+what costs the most in power
+what is driving the bill
+what drives our power cost
+why are we paying so much to eb
+why is power cost so high here
+why do we pay so much for power
+reason for heavy bill
+bill too high what to do
+my bill is too much
+why did my bill go up
+what is pushing the bill up
+where does my bill money go
+where does the eb money go
+largest item in the electricity bill
+which item costs most in the bill
+explain my bill
+explain the electricity bill to me
+is the bill high because of the furnace
+is it the furnace or the peak hours that costs more
+what part of the bill is waste
+how much of the bill is waste
+how much of my bill can be avoided
+electricty bill why so high
+[bill_amount en]
+how much is my bill
+what is our bill
+monthly bill amount
+bill per month
+monthly electricity cost
+total power cost a month
+how much do we pay eb each month
+how much do we spend on power
+annual power bill
+what do we pay the board
+total electricity spend
+[tariff en]
+rate per unit
+unit rate
+cost of one unit
+cost per kwh
+price per kwh
+what does a unit cost us
+what do we pay per unit
+per unit how much
+our electricity rate
+which tariff are we on
+what tariff do we have
+eb rate now
+rate at 7 pm
+rate at 8 am
+unit price at 9 in the evening
+what is the rate at noon
+what is the unit cost at 6 pm
+how much per unit at 11 at night
+is 8 pm peak
+is 9 am a peak hour
+is 6 am expensive
+is 2 pm normal rate
+is 7 in the evening peak or normal
+is noon a peak hour
+is 5 pm in the peak band
+does 10 pm count as night rate
+what is the extra charge at 7 pm
+how much more do i pay at 8 pm
+how much costlier is power at 7 pm
+premium at 8 am how much
+is power costly at 9 am
+is electricity cheap at 11 pm
+do we get a discount at midnight
+night discount how much
+peak surcharge percent
+how much extra in peak
+is there a night discount
+time of day rates
+[tariff tg]
+7 mani ku unit rate evlo
+night 11 mani ku rate kammi ah
+saayangaalam 6 manikku evlo rate
+kaalai 8 mani peak ah
+[tariff hi]
+shaam 7 baje unit ka rate kya hai
+subah 8 baje bijli mehngi hai kya
+raat 11 baje rate kam hota hai kya
+dopahar 12 baje peak hai kya
+[tariff ta]
+இரவு 11 மணிக்கு யூனிட் விலை எவ்வளவு
+மாலை 7 மணி பீக் நேரமா
+காலை 8 மணிக்கு கட்டணம் அதிகமா
+மதியம் 12 மணிக்கு என்ன ரேட்
+[peak_hours en]
+when is peak
+peak time
+peak timing
+what are the peak hours
+which hours are costly
+when is power costly
+when should i not run machines
+when should we avoid melting
+from when to when is peak
+[cheap_hours en]
+cheap time
+when is power cheap
+which hours are cheap
+lowest rate timing
+when does the night rate start
+cheapest hours for running
+[melt_time en]
+is it ok to melt now
+can i start a heat now
+should i start the furnace now
+start the furnace now or later
+can we run a heat at 8 pm
+is 7 pm a good time to melt
+is 6 in the morning fine for melting
+should i melt at 9 am or wait till 10
+start at 6 or wait until 10
+is it better to start at 5 or 10
+wait till 10 or start now
+will melting at 7 pm cost more
+how much more for a heat at 7 pm
+extra cost of melting at 8 am
+heat at noon, good idea
+running the furnace around noon, ok
+can we melt at lunch time
+melting after 10 pm ok
+furnace on at 11 pm, worth it
+heat at midnight, cheap
+late night melting good or bad
+is melting in the evening costly
+[melt_when en]
+best time to melt
+best time to run the furnace
+when to start the furnace
+when should we run heats
+which time is good for melting
+ideal time for a heat
+when is melting cheapest
+what time should i switch on the furnace
+[plan en]
+plan for tomorrow
+tomorrows plan
+whats the plan tomorrow
+what is tomorrow like
+heats planned for tomorrow
+when do we start tomorrow
+first heat time tomorrow
+start time tomorrow
+next day schedule
+next shift plan
+what is the schedule
+show the heat schedule
+how many heats are planned
+how much will the plan save
+does the plan save money
+is there work tomorrow
+are we working tomorrow
+why this plan
+[late_moulds en]
+what if moulds are late
+moulds late what to do
+moulds are not ready, should i start
+moulding is running behind, what now
+moulding is 30 min behind
+if the moulds come late tomorrow
+mould line delay, start furnace or wait
+what if the mould line stops
+moulds delayed by one hour
+should i delay the furnace if moulds are late
+[solar en]
+can we put solar
+is solar good for us
+how much solar can we put
+solar panel size for our roof
+what size solar plant fits here
+how many kw of solar
+how much power will solar give
+solar saving per year
+how much can the roof generate
+power from our own roof
+is rooftop solar worth it for a foundry
+payback on solar
+sun power for this plant, how much
+[carbon en]
+our carbon footprint
+co2 per tonne
+carbon per tonne
+cbam number
+what is our cbam value
+will europe tax our castings
+carbon tax for export to europe
+what do eu buyers ask for
+co2 figure for my german customer
+how green are our castings
+are our emissions high
+emission value of our castings
+does this help with cbam
+[pf en]
+power factor now
+pf value
+is our pf ok
+any pf penalty
+are we losing money on pf
+is the capacitor bank working
+[hold en]
+how long did the furnace wait today
+furnace waiting time today
+cost of furnace waiting
+how much did holding cost
+how much power lost in holding
+metal waiting in the furnace cost
+why did heat 2 wait
+[sec en]
+units per tonne
+kwh per tonne
+power for one tonne
+energy per tonne of casting
+how many units to melt one tonne
+what is a good kwh per tonne
+[no_app en]
+does my supervisor need a smartphone
+how does the supervisor get the alert
+is it on whatsapp
+what message will my supervisor get
+do workers need training
+is there a mobile app
