@@ -7,9 +7,9 @@
 | Demo clock | 2026-11-28 20:05 IST (mode `frozen`, DEMO_AT `2026-11-28T20:05:00+05:30`) |
 | Data revision | `r67381f0d9ade5cd` |
 | App version | 0.2.0 |
-| Git commit | `unknown` |
+| Git commit | `1ddd279` on `prototype-round` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-c0b3f2d25613b406dc8bf2c0` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-dd4f3826398c6b7c35ade2cd` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -31,7 +31,7 @@ Provenance labels: **measured** (real meter data), **simulated** (digital twin),
 | Pro (twin run-rate) | payback 12.1 months all-in, 5.7 months on kit + savings bundle | conservative: 23.1 months / 10.8 months |
 | Zero (twin run-rate) | ₹15.0 lakh principal, ₹81,203/month, recovery 18.5 months | 20% shortfall: 23.1 months; conservative + 20% shortfall: 43.3 months |
 | Carbon worksheet, SG500-7 | 2.172 t CO₂/t good (CBAM embedded 1.017) | Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive) |
-| Tests | 1688/1688 passed in a recorded internal run (2026-12-23 05:24 UTC, commit 5f69a02) | engine + API + bot suites |
+| Tests | 1813/1813 passed in a recorded internal run (2026-12-23 14:40 UTC, commit 1ddd279) | engine, API, bot, gateway and web suites |
 
 ## 1. Real meter data: UCI steel plant (measured)
 
@@ -178,12 +178,12 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 666 ms |
+| Solver status / time | optimal / 707 ms |
 | Plan id | `9ac8852fedfc13f2` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
 | Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.64 heat-equivalents of 905.3 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
-**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.6 s):
+**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.7 s):
 
 | Case | Status | ₹/day | Peak kWh moved | Mould sets/h | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -388,12 +388,12 @@ One PF assumption for kW ↔ kVA: Contract demand 1,900 kVA x assumed PF 0.985 (
 
 | Suite | Passed | Total | Failed | Seconds |
 | --- | --- | --- | --- | --- |
-| engine | 294 | 294 | 0 | 98.4 |
-| api | 1245 | 1245 | 0 | 290.1 |
-| gateway | 22 | 22 | 0 | 25.8 |
-| web | 127 | 127 | 0 | 2.4 |
+| engine | 299 | 299 | 0 | 119.5 |
+| api | 1286 | 1286 | 0 | 300.3 |
+| gateway | 22 | 22 | 0 | 25.2 |
+| web | 206 | 206 | 0 | 18.5 |
 
-A recorded internal run at 2026-12-23 05:24 UTC on Python 3.12.3, commit `5f69a02` with uncommitted changes (`python scripts/test_report.py`).
+A recorded internal run at 2026-12-23 14:40 UTC on Python 3.12.3, commit `1ddd279` (`python scripts/test_report.py`).
 
 ## 13. What this prototype does not prove
 

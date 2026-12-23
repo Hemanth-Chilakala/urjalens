@@ -59,8 +59,9 @@ try {
       await button("₹5 lakh").evaluate(e=>e.scrollIntoView({block:"center"}));
     }
     if(route==="advisor"){
-      await button("Lead holding waste").click();
-      await expect(page.locator("main")).toContainText("Production",{timeout:30000});
+      // The wording of the suggestions may change; a click on the first must always bring an answer card.
+      await page.locator(".adv-prompts-wrap .adv-chip-btn").first().click();
+      await expect(page.locator(".adv-evidence-label").first()).toBeVisible({timeout:30000});
       await page.evaluate(()=>scrollTo(0,0));
     }
     if(route==="lab"){

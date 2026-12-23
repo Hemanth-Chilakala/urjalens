@@ -129,7 +129,7 @@
   "saving_rs": 3513.4375,
   "heats_moved_out_of_peak": 1,
   "binding_constraints": [],
-  "solve_ms": 569.4038010005897,
+  "solve_ms": 589.7216170000092,
   "reference_feasible": true,
   "reference_status": "optimal",
   "reference_violations": [],
