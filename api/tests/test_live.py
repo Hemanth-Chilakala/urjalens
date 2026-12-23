@@ -177,15 +177,39 @@ def test_reply_to_an_old_advisory_is_refused(hub):
 
 
 def test_free_text_waits_for_the_lab_to_read_it(hub):
-    room, phone = room_with(hub)
-    hub.reply(room, phone, "hold-2", text="hmm")
+    room, a, b = room_with(hub, 2)
+    hub.reply(room, a, "hold-2", text="hmm")
     assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "hmm"}]
-    hub.read_text(room, "hold-2", "Phone 1", False)
-    assert room.round.decision is None and hub.phone_view(room, phone)["round"]["mine"]["status"] == "unclear"
-    hub.reply(room, phone, "hold-2", text="only 15 minutes")
-    hub.read_text(room, "hold-2", "Phone 1", True)
-    assert room.round.decision["text"] == "only 15 minutes"
+    hub.read_text(room, "hold-2", "Phone 1", False, note=words("Outside allowed range 0-45 min"))
+    assert room.round.decision is None
+    assert hub.phone_view(room, a)["round"]["mine"]["status"] == "unclear"
+    assert hub.phone_view(room, a)["round"]["mine"]["note"]["en"] == "Outside allowed range 0-45 min"
+    assert hub.phone_view(room, b)["round"]["mine"] is None
+    hub.reply(room, a, "hold-2", text="only 15 minutes")
+    summary = words("Delay 15 min (start 09:01)")
+    hub.read_text(room, "hold-2", "Phone 1", True, summary=summary, decision_kind="modify", minutes=15, start_clock="09:01")
+    # Other phones receive the normalised decision only, never the words typed by Phone 1.
+    assert room.round.decision["text"] is None
+    assert room.round.decision["summary"] == summary
+    other = hub.phone_view(room, b)["round"]["decision"]
+    assert other["text"] is None and other["summary"] == summary and not other["yours"]
+    assert "only 15 minutes" not in json.dumps(hub.phone_view(room, b))
+    # Sender still sees their own reply in `mine` and the validated decision summary.
+    own = hub.phone_view(room, a)["round"]
+    assert own["mine"]["text"] == "only 15 minutes" and own["decision"]["summary"] == summary
+    # A fresh phone joining after the decision never sees typed words either.
+    _, c = hub.join(room.code, "latecomer")
+    assert "only 15 minutes" not in json.dumps(hub.phone_view(room, c))
     error("reply_gone", hub.read_text, room, "hold-2", "Phone 1", True)
+
+
+def test_closing_a_room_blocks_joining_and_notifies_phones(hub, clock):
+    room, phone = room_with(hub)
+    hub.reply(room, phone, "hold-2", text="secret typed refusal")
+    hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Start as planned (08:46)"), decision_kind="reject")
+    room.close(clock())
+    assert hub.phone_view(room, phone)["closed"] is True
+    error("room_gone", hub.join, room.code, "fresh-phone")
 
 
 def test_free_text_queue_is_bounded(hub):

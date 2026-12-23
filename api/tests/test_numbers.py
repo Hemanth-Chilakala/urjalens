@@ -33,15 +33,28 @@ def test_money_basis_run_rate_drives_ladder_and_cash_flows(client):
     assert money["measured_label"] == f"Rs {money['measured_rs']:,.0f} over {days} usable reporting days"
     run = money["measured_rs"] / days * 30
     assert money["run_rate_rs_30d"] == pytest.approx(run)
-    assert money["annual_rs_yr"] == pytest.approx(run * 365 / 30)
+    assert money["unweighted_annual_rs_yr"] == pytest.approx(run * 365 / 30)
+    # Finding 5: retained sample mix, production-only %, and calendar-weighted annualised figure.
+    mix = money["sample_mix"]
+    prod_only, idle_only, cal = money["production_only"], money["idle_only"], money["calendar_mix"]
+    assert mix["retained_production_days"] + mix["retained_idle_days"] == days
+    assert prod_only["days"] == mix["retained_production_days"]
+    assert idle_only["days"] == mix["retained_idle_days"]
+    assert prod_only["avoided_rs"] + idle_only["avoided_rs"] == pytest.approx(money["measured_rs"])
+    assert prod_only["avoided_kwh"] + idle_only["avoided_kwh"] == pytest.approx(money["measured_kwh"])
+    expected_cal_rs = (
+        (prod_only["avoided_rs"] / prod_only["days"]) * cal["production_days_per_year"]
+        + (idle_only["avoided_rs"] / idle_only["days"]) * cal["idle_days_per_year"]
+    )
+    assert money["annual_rs_yr"] == pytest.approx(expected_cal_rs)
     # Conservative sensitivity: the usable-day sum treated as a month.
     assert money["conservative_rs_month"] == pytest.approx(money["measured_rs"])
     assert money["conservative_rs_yr"] == pytest.approx(money["measured_rs"] * 365 / 30)
     assert money["conservative_change"] == pytest.approx(days / 30 - 1)
-    # The ladder rung annualises the 30-day equivalent; the low end is the conservative case.
+    # The ladder rung annualises with the calendar mix; the low end is the conservative case.
     impact = ok(client.get("/api/impact"))
     rung = next(r for r in impact["ladder"] if r["key"] == "twin_estimated")
-    assert rung["value_rs_yr"] == pytest.approx(run * 365 / 30)
+    assert rung["value_rs_yr"] == pytest.approx(expected_cal_rs)
     assert rung["low_rs_yr"] == pytest.approx(money["conservative_rs_yr"]) and rung["high_rs_yr"] is None
     # Pro and Zero cash flows use the run-rate; the conservative case sits beside them.
     com = mv["commercials"]
@@ -245,9 +258,13 @@ def test_uncounted_days_phase_statistics_and_payback_scenarios(client):
             h0 = u["missing_heats"][0]
             assert {"date", "heat_id", "heat_no", "start", "start_time", "prompt_example"} <= h0.keys()
             if u["can_count_with_weights"]:
+                assert not u["needs_reconciliation"]
                 assert "real weight" in u["prompt"] and u["short_date"] in u["prompt"] and "This demo does not save entries" in u["prompt"]
                 assert "1450" not in u["prompt"] and "day counts" not in u["prompt"]
                 assert "1450" not in u["prompt"] and "and the day counts" not in u["prompt"]
+            if u["needs_reconciliation"]:
+                assert "pour log" in u["prompt"] and "day count" not in u["prompt"] and "day counts" not in u["prompt"]
+    # Add the explicit 9 Nov split-heat and peak-question checks in test_platform.py (2026-11-28 clock).
 
     # Phase statistics match the exact eligible M&V day sets and separate calendar vs production days.
     ps = mv["phase_statistics"]

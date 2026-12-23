@@ -245,11 +245,29 @@ _add("finding.furnace_holding",
      "ಹೋಲ್ಡ್ {max_hold_min} ನಿಮಿಷ; ಗುರಿ {target_hold_min}. ಮುಂದಿನ ಹೀಟ್‌ಗೆ ಮೊದಲು ಕಾರಣ ಪರಿಶೀಲಿಸಿ (ಉದಾ: ಮೋಲ್ಡ್ ಸಿದ್ಧವಿರಲಿಲ್ಲ).",
      "హోల్డ్ {max_hold_min} నిమి; లక్ష్యం {target_hold_min}. తర్వాతి హీట్‌కు ముందే కారణం చూడండి (ఉదా: మోల్డ్‌లు సిద్ధంగా లేవు).")
 _add("finding.peak_melting",
-     "Ran in peak hours: heat {heat_list}. Running at {move_to} would have cost {to_confirm_text} less, if the moulds were ready. Were they?",
-     "பீக் நேரத்தில் ஓடியது: ஹீட் {heat_list}. மோல்டுகள் தயாராக இருந்திருந்தால், {move_to} நேரத்தில் ஓட்டியிருந்தால் {to_confirm_text} குறைந்திருக்கும். தயாராக இருந்ததா?",
-     "पीक समय में चली: हीट {heat_list}. मोल्ड तैयार होते तो {move_to} पर चलाने से {to_confirm_text} कम लगते। क्या मोल्ड तैयार थे?",
-     "ಪೀಕ್ ಸಮಯದಲ್ಲಿ ನಡೆದದ್ದು: ಹೀಟ್ {heat_list}. ಮೋಲ್ಡ್ ಸಿದ್ಧವಿದ್ದರೆ {move_to}ಕ್ಕೆ ನಡೆಸಿದ್ದರೆ {to_confirm_text} ಕಡಿಮೆ ಆಗುತ್ತಿತ್ತು. ಮೋಲ್ಡ್ ಸಿದ್ಧವಿತ್ತೇ?",
-     "పీక్ సమయంలో నడిచింది: హీట్ {heat_list}. మోల్డ్‌లు సిద్ధంగా ఉంటే {move_to}కి నడిపితే {to_confirm_text} తక్కువ అయ్యేది. మోల్డ్‌లు సిద్ధంగా ఉన్నాయా?")
+     "Ran in peak hours: heat {heat_list}. Could the sequence move out of peak hours? A simplified whole-day plan costs about {to_confirm_text} less. Check moulds and furnace availability.",
+     "பீக் நேரத்தில் ஓடியது: ஹீட் {heat_list}. வரிசையைப் பீக் நேரத்திலிருந்து மாற்ற முடிந்திருக்குமா? எளிமையாக்கிய முழு நாள் திட்டம் சுமார் {to_confirm_text} குறைவாகும். மோல்டு மற்றும் ஃபர்னஸ் இருப்பைச் சரிபாருங்கள்.",
+     "पीक समय में चली: हीट {heat_list}. क्या क्रम पीक समय से बाहर खिसकाया जा सकता था? पूरे दिन की एक सरल योजना में लगभग {to_confirm_text} कम लगते। मोल्ड और फर्नेस की उपलब्धता जाँचें।",
+     "ಪೀಕ್ ಸಮಯದಲ್ಲಿ ನಡೆದದ್ದು: ಹೀಟ್ {heat_list}. ಕ್ರಮವನ್ನು ಪೀಕ್ ಸಮಯದಿಂದ ಹೊರಗೆ ನಡೆಸಬಹುದಿತ್ತೇ? ಸರಳೀಕೃತ ಪೂರ್ಣ ದಿನದ ಯೋಜನೆಯು ಸುಮಾರು {to_confirm_text} ಕಡಿಮೆಯಾಗುತ್ತದೆ. ಮೋಲ್ಡ್ ಮತ್ತು ಫರ್ನೇಸ್ ಲಭ್ಯತೆ ಪರಿಶೀಲಿಸಿ.",
+     "పీక్ సమయంలో నడిచింది: హీట్ {heat_list}. క్రమాన్ని పీక్ సమయం నుంచి బయటకు మార్చగలిగేవారా? సరళీకృత పూర్తి రోజు ప్రణాళిక సుమారు {to_confirm_text} తక్కువ అవుతుంది. మోల్డ్, ఫర్నేస్ లభ్యతను పరిశీలించండి.")
+_add("finding.peak_melting.earlier",
+     "Ran in peak hours: heat {heat_list}. Could the sequence move earlier? A simplified whole-day plan costs about {to_confirm_text} less. Check moulds and furnace availability.",
+     "பீக் நேரத்தில் ஓடியது: ஹீட் {heat_list}. வரிசையை முன்னதாக மாற்ற முடிந்திருக்குமா? எளிமையாக்கிய முழு நாள் திட்டம் சுமார் {to_confirm_text} குறைவாகும். மோல்டு மற்றும் ஃபர்னஸ் இருப்பைச் சரிபாருங்கள்.",
+     "पीक समय में चली: हीट {heat_list}. क्या क्रम पहले खिसकाया जा सकता था? पूरे दिन की एक सरल योजना में लगभग {to_confirm_text} कम लगते। मोल्ड और फर्नेस की उपलब्धता जाँचें।",
+     "ಪೀಕ್ ಸಮಯದಲ್ಲಿ ನಡೆದದ್ದು: ಹೀಟ್ {heat_list}. ಕ್ರಮವನ್ನು ಮುಂಚಿತವಾಗಿ ನಡೆಸಬಹುದಿತ್ತೇ? ಸರಳೀಕೃತ ಪೂರ್ಣ ದಿನದ ಯೋಜನೆಯು ಸುಮಾರು {to_confirm_text} ಕಡಿಮೆಯಾಗುತ್ತದೆ. ಮೋಲ್ಡ್ ಮತ್ತು ಫರ್ನೇಸ್ ಲಭ್ಯತೆ ಪರಿಶೀಲಿಸಿ.",
+     "పీక్ సమయంలో నడిచింది: హీట్ {heat_list}. క్రమాన్ని ముందుగా మార్చగలిగేవారా? సరళీకృత పూర్తి రోజు ప్రణాళిక సుమారు {to_confirm_text} తక్కువ అవుతుంది. మోల్డ్, ఫర్నేస్ లభ్యతను పరిశీలించండి.")
+_add("finding.peak_melting.later",
+     "Ran in peak hours: heat {heat_list}. Could the sequence move later? A simplified whole-day plan costs about {to_confirm_text} less. Check moulds and furnace availability.",
+     "பீக் நேரத்தில் ஓடியது: ஹீட் {heat_list}. வரிசையைத் தள்ளி மாற்ற முடிந்திருக்குமா? எளிமையாக்கிய முழு நாள் திட்டம் சுமார் {to_confirm_text} குறைவாகும். மோல்டு மற்றும் ஃபர்னஸ் இருப்பைச் சரிபாருங்கள்.",
+     "पीक समय में चली: हीट {heat_list}. क्या क्रम बाद में खिसकाया जा सकता था? पूरे दिन की एक सरल योजना में लगभग {to_confirm_text} कम लगते। मोल्ड और फर्नेस की उपलब्धता जाँचें।",
+     "ಪೀಕ್ ಸಮಯದಲ್ಲಿ ನಡೆದದ್ದು: ಹೀಟ್ {heat_list}. ಕ್ರಮವನ್ನು ನಂತರಕ್ಕೆ ನಡೆಸಬಹುದಿತ್ತೇ? ಸರಳೀಕೃತ ಪೂರ್ಣ ದಿನದ ಯೋಜನೆಯು ಸುಮಾರು {to_confirm_text} ಕಡಿಮೆಯಾಗುತ್ತದೆ. ಮೋಲ್ಡ್ ಮತ್ತು ಫರ್ನೇಸ್ ಲಭ್ಯತೆ ಪರಿಶೀಲಿಸಿ.",
+     "పీక్ సమయంలో నడిచింది: హీట్ {heat_list}. క్రమాన్ని తర్వాతకు మార్చగలిగేవారా? సరళీకృత పూర్తి రోజు ప్రణాళిక సుమారు {to_confirm_text} తక్కువ అవుతుంది. మోల్డ్, ఫర్నేస్ లభ్యతను పరిశీలించండి.")
+_add("finding.peak_melting.both",
+     "Ran in peak hours: heat {heat_list}. Could the sequence move out of peak hours? A simplified whole-day plan costs about {to_confirm_text} less. Check moulds and furnace availability.",
+     "பீக் நேரத்தில் ஓடியது: ஹீட் {heat_list}. வரிசையைப் பீக் நேரத்திலிருந்து மாற்ற முடிந்திருக்குமா? எளிமையாக்கிய முழு நாள் திட்டம் சுமார் {to_confirm_text} குறைவாகும். மோல்டு மற்றும் ஃபர்னஸ் இருப்பைச் சரிபாருங்கள்.",
+     "पीक समय में चली: हीट {heat_list}. क्या क्रम पीक समय से बाहर खिसकाया जा सकता था? पूरे दिन की एक सरल योजना में लगभग {to_confirm_text} कम लगते। मोल्ड और फर्नेस की उपलब्धता जाँचें।",
+     "ಪೀಕ್ ಸಮಯದಲ್ಲಿ ನಡೆದದ್ದು: ಹೀಟ್ {heat_list}. ಕ್ರಮವನ್ನು ಪೀಕ್ ಸಮಯದಿಂದ ಹೊರಗೆ ನಡೆಸಬಹುದಿತ್ತೇ? ಸರಳೀಕೃತ ಪೂರ್ಣ ದಿನದ ಯೋಜನೆಯು ಸುಮಾರು {to_confirm_text} ಕಡಿಮೆಯಾಗುತ್ತದೆ. ಮೋಲ್ಡ್ ಮತ್ತು ಫರ್ನೇಸ್ ಲಭ್ಯತೆ ಪರಿಶೀಲಿಸಿ.",
+     "పీక్ సమయంలో నడిచింది: హీట్ {heat_list}. క్రమాన్ని పీక్ సమయం నుంచి బయటకు మార్చగలిగేవారా? సరళీకృత పూర్తి రోజు ప్రణాళిక సుమారు {to_confirm_text} తక్కువ అవుతుంది. మోల్డ్, ఫర్నేస్ లభ్యతను పరిశీలించండి.")
 # TN HT (D1/D4): information only while PF stays at or above 0.90.
 _add("finding.apfc_stage",
      "PF fell to {min_pf}. No PF charge on a TN HT bill until it is below 0.90, but it raises kVA and losses. Check the APFC stages.",

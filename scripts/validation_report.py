@@ -211,9 +211,10 @@ def build(api) -> str:
         "",
         *table(["Quantity", "Value", "Basis"], [
             ["Avoided electricity on the twin", f"{num(money.get('measured_kwh'))} kWh over {money.get('days', '—')} usable reporting days ({pct(verified.get('avoided_pct'))} of the adjusted baseline)",
+             (g(money, 'sample_mix', 'summary') + " " if g(money, 'sample_mix', 'summary') else "") +
              f"90% regression-only range {num(g(money, 'kwh_range_90', 'low'))}–{num(g(money, 'kwh_range_90', 'high'))} kWh (±{num(g(money, 'kwh_band_90', 'absolute_kwh'))} kWh, ±{pct(g(money, 'kwh_band_90', 'relative'))}); simulated"],
             ["Value of that electricity", f"{rs(money.get('measured_rs'))} over {money.get('days', '—')} usable days", "each day's TN energy rate; no rupee band; simulated"],
-            ["30-day equivalent (run-rate)", f"{rs(money.get('run_rate_rs_30d'))} per 30 days; {lakh(money.get('annual_rs_yr'), 1)}/yr", "per usable day × 30; annualised × 365/30"],
+            ["30-day equivalent (run-rate)", f"{rs(money.get('run_rate_rs_30d'))} per 30 days; {lakh(money.get('annual_rs_yr'), 1)}/yr", f"per usable day × 30 (unweighted); annualised: {money.get('annualisation', '—')}"],
             ["Conservative sensitivity", f"{rs(money.get('conservative_rs_month'))} per month ({pct(money.get('conservative_change'), 0)})", "excluded days earn nothing"],
             ["Site specific energy", f"{num(g(ov, 'kpis', 0, 'value'))} kWh/t good ({g(ov, 'kpis', 0, 'delta_label', default='—')})", g(ov, "kpis", 0, "context", default="—")],
             ["Lead heat", (lead or {}).get("text", "not visible at this clock"), (lead or {}).get("scenario_note", "")],
@@ -296,7 +297,8 @@ def build(api) -> str:
             ["R² / training CV(RMSE) / NMBE", f"{num(model.get('r2'), 4)} / {pct(model.get('cv_rmse'), 2)} / {pct(model.get('nmbe'), 2)}"],
             ["Chronological holdout on the baseline", f"out-of-sample CV {pct(g(m, 'holdout', 'out_of_sample_cv'), 2)}, bias {pct(g(m, 'holdout', 'out_of_sample_bias'), 2)} ({g(m, 'holdout', 'train_days', default='—')} train / {g(m, 'holdout', 'test_days', default='—')} test days)"],
             ["Usable reporting days", money.get("days", "—")],
-            ["Avoided electricity", f"{num(money.get('measured_kwh'))} kWh ({pct(verified.get('avoided_pct'), 2)} of the adjusted baseline)"],
+            ["Avoided electricity", f"{num(money.get('measured_kwh'))} kWh ({pct(verified.get('avoided_pct'), 2)} of the adjusted baseline)"
+             + (f"; production days only {pct(g(money, 'production_only', 'avoided_pct'), 2)} ({num(g(money, 'production_only', 'avoided_kwh'))} kWh, {rs(g(money, 'production_only', 'avoided_rs'))})" if money.get('production_only') else "")],
             ["90% regression-only band (kWh only)", f"±{num(g(money, 'kwh_band_90', 'absolute_kwh'))} kWh (±{pct(g(money, 'kwh_band_90', 'relative'), 2)}); range {num(g(money, 'kwh_range_90', 'low'))}–{num(g(money, 'kwh_range_90', 'high'))} kWh"],
             ["Data-quality exclusions", g(m, "exclusions", "text", default="—") + " — by phase " + ", ".join(f"{k} {v}" for k, v in (g(m, 'exclusions', 'by_phase', default={})).items())
              + "; by reason " + ", ".join(f"{k} {v}" for k, v in (g(m, 'exclusions', 'by_reason', default={})).items())],
@@ -307,7 +309,11 @@ def build(api) -> str:
         *table(["Quantity", "₹", "kWh", "Definition"], [
             ["Measured", rs(money.get("measured_rs")), num(money.get("measured_kwh")), money.get("measured_label", "—")],
             ["30-day equivalent (run-rate)", rs(money.get("run_rate_rs_30d")), num(money.get("run_rate_kwh_30d")), money.get("run_rate_formula", "—")],
-            ["Annualised", rs(money.get("annual_rs_yr")), num(money.get("annual_kwh_yr")), money.get("annualisation", "—")],
+            ["Annualised (calendar-weighted)", rs(money.get("annual_rs_yr")), num(money.get("annual_kwh_yr")), money.get("annualisation", "—")],
+            *(
+                [["Annualised (unweighted sample)", rs(money.get("unweighted_annual_rs_yr")), num(money.get("unweighted_annual_kwh_yr")), "Unweighted 30-day equivalent x 365/30"]]
+                if money.get("unweighted_annual_rs_yr") is not None else []
+            ),
             ["Conservative sensitivity, per month", rs(money.get("conservative_rs_month")), "—", money.get("conservative_label", "—")],
             ["Conservative sensitivity, annualised", rs(money.get("conservative_rs_yr")), "—", f"{pct(money.get('conservative_change'), 1)} against the run-rate"],
         ]),

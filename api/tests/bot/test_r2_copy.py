@@ -390,13 +390,21 @@ def test_brief_missing_weights_line_only_when_missing(data, lang, count, expecte
 
 
 @pytest.mark.parametrize("lang", ["en", "ta", "hi", "kn", "te"])
-def test_peak_question_shows_no_monthly_saving_and_no_done_button(data, lang):
+@pytest.mark.parametrize("direction, expected_word", [
+    ("earlier", {"en": "earlier", "ta": "முன்னதாக", "hi": "पहले", "kn": "ಮುಂಚಿತವಾಗಿ", "te": "ముందుగా"}),
+    ("later", {"en": "later", "ta": "தள்ளி", "hi": "बाद में", "kn": "ನಂತರಕ್ಕೆ", "te": "తర్వాతకు"}),
+    ("both", {"en": "out of peak", "ta": "பீக் நேரத்திலிருந்து", "hi": "पीक समय से बाहर", "kn": "ಪೀಕ್ ಸಮಯದಿಂದ ಹೊರಗೆ", "te": "పీక్ సమయం నుంచి బయటకు"}),
+])
+def test_peak_question_shows_no_monthly_saving_no_times_and_matches_direction(data, lang, direction, expected_word):
+    import re
     question = {"id": "peak_melting:peak_melting:2026-11-24", "key": "finding.peak_melting", "kind": "question", "severity": "info",
                 "title": "Heat 10 ran in peak hours", "rs_per_month": 0.0, "to_confirm_rs": 576.1, "provenance": "simulated",
-                "params": {"heat_list": "10", "move_to": "16:50", "to_confirm_text": "\u20b9576", "rs_per_occurrence": 0.0, "hours": 1.0},
+                "params": {"heat_list": "10", "direction": direction, "to_confirm_text": "\u20b9576", "rs_per_occurrence": 0.0, "hours": 1.0},
                 "evidence": [{"start": "2026-11-24T18:05:00+05:30", "end": "2026-11-24T19:05:00+05:30"}]}
     data.actions = lambda k=3: [question]
     reply = send(data, "actions", lang=lang)[0]
-    assert "\u20b9576" in reply["text"] and "16:50" in reply["text"] and "?" in reply["text"]
+    assert "\u20b9576" in reply["text"] and "?" in reply["text"]
+    assert expected_word[lang] in reply["text"]
+    assert not re.search(r"\b\d{2}:\d{2}\b", reply["text"])
     assert "\u20b90" not in reply["text"]
     assert [b["id"].split(":")[0] for b in reply["buttons"]] == ["assign", "later"]

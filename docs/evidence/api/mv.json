@@ -407,7 +407,11 @@
    "missing_weight_count": 0,
    "heats_detected": 11,
    "heats_matched": 11,
+   "heats_logged": 13,
    "can_count_with_weights": false,
+   "needs_reconciliation": false,
+   "reconciliation_reasons": [],
+   "suspect_heats": [],
    "missing_heats": [],
    "prompt": "37 incomer minutes missing on 26 Nov; this day cannot be counted until a cumulative register reconciles it."
   },
@@ -424,7 +428,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-25",
@@ -439,7 +449,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 25 Nov has no weight (20261125-02). Enter its real weight in the plant log for 25 Nov. This demo does not save entries."
+   "prompt": "12 heat signatures detected on 25 Nov vs 11 log entries (20261125-02). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -454,7 +464,11 @@
    "missing_weight_count": 1,
    "heats_detected": 10,
    "heats_matched": 9,
+   "heats_logged": 10,
    "can_count_with_weights": true,
+   "needs_reconciliation": false,
+   "reconciliation_reasons": [],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-24",
@@ -484,7 +498,13 @@
    "missing_weight_count": 1,
    "heats_detected": 13,
    "heats_matched": 12,
-   "can_count_with_weights": true,
+   "heats_logged": 12,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "13 detected heat signatures vs 12 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-23",
@@ -499,7 +519,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 23 Nov has no weight (20261123-04). Enter its real weight in the plant log for 23 Nov. This demo does not save entries."
+   "prompt": "13 heat signatures detected on 23 Nov vs 12 log entries (20261123-04). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -514,7 +534,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-21",
@@ -529,7 +555,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 21 Nov has no weight (20261121-05). Enter its real weight in the plant log for 21 Nov. This demo does not save entries."
+   "prompt": "12 heat signatures detected on 21 Nov vs 11 log entries (20261121-05). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -544,7 +570,13 @@
    "missing_weight_count": 2,
    "heats_detected": 13,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 12,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "13 detected heat signatures vs 12 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-16",
@@ -571,7 +603,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "2 heats on 16 Nov have no weight (20261116-02, 20261116-12). Enter their real weights in the plant log for 16 Nov. This demo does not save entries."
+   "prompt": "13 heat signatures detected on 16 Nov vs 12 log entries (20261116-02, 20261116-12). Check the two signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -586,7 +618,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-10",
@@ -601,7 +639,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 10 Nov has no weight (20261110-08). Enter its real weight in the plant log for 10 Nov. This demo does not save entries."
+   "prompt": "12 heat signatures detected on 10 Nov vs 11 log entries (20261110-08). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -616,7 +654,24 @@
    "missing_weight_count": 1,
    "heats_detected": 14,
    "heats_matched": 13,
-   "can_count_with_weights": true,
+   "heats_logged": 13,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "14 detected heat signatures vs 13 pour-log entries",
+    "20261109-08 shows 83 kWh/t (implausibly low)"
+   ],
+   "suspect_heats": [
+    {
+     "heat_id": "20261109-08",
+     "start_time": "14:02",
+     "kwh": 123.47729928509224,
+     "tonnes": 1.4857086188562514,
+     "sec_kwh_per_t": 83.11003767357104,
+     "flag": "possible_split",
+     "provenance": "simulated"
+    }
+   ],
    "missing_heats": [
     {
      "date": "2026-11-09",
@@ -631,7 +686,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 9 Nov has no weight (20261109-07). Enter its real weight in the plant log for 9 Nov. This demo does not save entries."
+   "prompt": "On 9 Nov: 14 detected heat signatures vs 13 pour-log entries; 20261109-08 shows 83 kWh/t (implausibly low). Check the two signatures (20261109-07, 20261109-08) against the pour log before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -646,7 +701,13 @@
    "missing_weight_count": 3,
    "heats_detected": 12,
    "heats_matched": 9,
-   "can_count_with_weights": true,
+   "heats_logged": 10,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 10 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-07",
@@ -685,7 +746,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "3 heats on 7 Nov have no weight (20261107-01, 20261107-07, 20261107-11). Enter their real weights in the plant log for 7 Nov. This demo does not save entries."
+   "prompt": "12 heat signatures detected on 7 Nov vs 10 log entries (20261107-01, 20261107-07, 20261107-11). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -700,7 +761,11 @@
    "missing_weight_count": 1,
    "heats_detected": 11,
    "heats_matched": 10,
+   "heats_logged": 11,
    "can_count_with_weights": true,
+   "needs_reconciliation": false,
+   "reconciliation_reasons": [],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-04",
@@ -730,7 +795,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-02",
@@ -745,7 +816,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 2 Nov has no weight (20261102-03). Enter its real weight in the plant log for 2 Nov. This demo does not save entries."
+   "prompt": "12 heat signatures detected on 2 Nov vs 11 log entries (20261102-03). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -760,7 +831,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-10-31",
@@ -775,7 +852,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 31 Oct has no weight (20261031-12). Enter its real weight in the plant log for 31 Oct. This demo does not save entries."
+   "prompt": "12 heat signatures detected on 31 Oct vs 11 log entries (20261031-12). Check the signatures against the pour log first before entering any weight."
   },
   {
    "provenance": "simulated",
@@ -790,7 +867,13 @@
    "missing_weight_count": 1,
    "heats_detected": 13,
    "heats_matched": 12,
-   "can_count_with_weights": true,
+   "heats_logged": 12,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "13 detected heat signatures vs 12 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-10-30",
@@ -805,7 +888,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 30 Oct has no weight (20261030-05). Enter its real weight in the plant log for 30 Oct. This demo does not save entries."
+   "prompt": "13 heat signatures detected on 30 Oct vs 12 log entries (20261030-05). Check the signatures against the pour log first before entering any weight."
   }
  ],
  "model": {
@@ -2829,11 +2912,54 @@
   "kwh_range_label": "17,546 kWh avoided over 16 usable days; 90% regression-only range 17,007-18,086 kWh",
   "run_rate_rs_30d": 270675.997635129,
   "run_rate_kwh_30d": 32899.51655891247,
-  "run_rate_label": "30-day equivalent (value per usable day x 30)",
+  "run_rate_label": "Unweighted 30-day equivalent (12 prod + 4 idle usable days)",
   "run_rate_formula": "Rs 144,361 / 16 usable days x 30 = Rs 270,676",
-  "annual_rs_yr": 3293224.63789407,
-  "annual_kwh_yr": 400277.4514667684,
-  "annualisation": "30-day equivalent x 365/30",
+  "annual_rs_yr": 3181750.20757861,
+  "annual_kwh_yr": 385356.8297172579,
+  "annualisation": "Calendar-weighted: 300 production + 65 idle days/yr (17.8% idle, plant calendar mix)",
+  "unweighted_annual_rs_yr": 3293224.63789407,
+  "unweighted_annual_kwh_yr": 400277.4514667684,
+  "calendar_weighted_rs_30d": 261513.71569139263,
+  "sample_mix": {
+   "retained_production_days": 12,
+   "total_production_days": 25,
+   "retained_idle_days": 4,
+   "total_idle_days": 4,
+   "retained_idle_share": 0.25,
+   "reporting_idle_share": 0.13793103448275862,
+   "idle_share_of_avoided_kwh": 0.34718307208118204,
+   "summary": "Counts 12 of 25 production days and 4 of 4 idle days (25.0% idle vs 13.8% in the reporting period). On production days alone: 5.9%.",
+   "provenance": "simulated"
+  },
+  "production_only": {
+   "days": 12,
+   "baseline_kwh": 195375.71056708612,
+   "actual_kwh": 183921.1178577509,
+   "avoided_kwh": 11454.592709335213,
+   "avoided_pct": 0.05862854024222244,
+   "avoided_rs": 95530.46416085628,
+   "provenance": "simulated"
+  },
+  "idle_only": {
+   "days": 4,
+   "baseline_kwh": 6581.463268209352,
+   "actual_kwh": 489.64714612457726,
+   "avoided_kwh": 6091.816122084774,
+   "avoided_pct": 0.9256020847993279,
+   "avoided_rs": 48830.06791121252,
+   "provenance": "simulated"
+  },
+  "calendar_mix": {
+   "production_days_per_year": 300,
+   "idle_days_per_year": 65,
+   "idle_share": 0.1780821917808219,
+   "method": "plant_calendar",
+   "label": "300 production + 65 idle days/yr (17.8% idle)",
+   "annual_rs_yr": 3181750.20757861,
+   "annual_kwh_yr": 385356.8297172579,
+   "rs_per_30d": 261513.71569139263,
+   "provenance": "simulated"
+  },
   "conservative_rs_month": 144360.5320720688,
   "conservative_rs_yr": 1756386.4735435038,
   "conservative_change": -0.4666666666666667,
@@ -2841,7 +2967,7 @@
   "rupee_band": null,
   "band_note": "The 90% band is on avoided kWh only (absolute, relative and range); rupees carry no relative band because daily rates vary.",
   "invoice_rule": "Zero invoices its share of the estimated saving on usable days only: days excluded by the meter or heat-data checks are not invoiced.",
-  "basis": "Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. Run-rate: that value per usable day x 30 (the 30-day equivalent); it is used for annualisation (x 365/30), the savings ladder and the Pro and Zero cash flows. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). The 90% band applies to avoided kWh only.",
+  "basis": "Measured: the estimated value of avoided electricity summed over the usable reporting days, at each day's energy rate. Run-rate: that value per usable day x 30 (unweighted 30-day equivalent of the retained sample). Annualised: mean avoided value per retained production day and per retained idle day, weighted by the plant calendar (production and idle days per year) instead of the retained sample mix. Conservative sensitivity: excluded days earn nothing (the usable-day sum treated as a month). The 90% band applies to avoided kWh only.",
   "scope": "Energy only; ToD and PF bill effects are excluded (they need agreed bill-based terms).",
   "provenance": "simulated"
  },

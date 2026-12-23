@@ -53,6 +53,11 @@ def __getattr__(name: str):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
+def _normalised_bytes(path: Path) -> bytes:
+    """Normalise line endings so Windows CRLF checkouts and Linux LF archives hash identically."""
+    return path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
 def _overview_source_hash() -> str:
     global _OVERVIEW_SOURCE_HASH
     if _OVERVIEW_SOURCE_HASH is None:
@@ -65,7 +70,7 @@ def _overview_source_hash() -> str:
             api_dir / "schemas.py",
             api_dir / "bot_data.py",
         ):
-            digest.update(path.read_bytes())
+            digest.update(_normalised_bytes(path))
         _OVERVIEW_SOURCE_HASH = digest.hexdigest()[:16]
     return _OVERVIEW_SOURCE_HASH
 
@@ -152,8 +157,9 @@ class DemoState:
         path = Path(settings.db_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self.store = DemoStore(path)
-        # Include source hashes so a deployment cannot reuse obsolete calculations.
-        source = b"".join((_ENGINE_DIR / f"{name}.py").read_bytes() for name in _ENGINE_MODULES)
+        # Include source hashes (LF-normalised) so a deployment cannot reuse obsolete calculations
+        # and Windows CRLF checkouts match Linux LF archives and Docker images.
+        source = b"".join(_normalised_bytes(_ENGINE_DIR / f"{name}.py") for name in _ENGINE_MODULES)
         key = sha256((str(self.today) + json.dumps(asdict(cfg), sort_keys=True) + str(CACHE_VERSION)).encode() + source).hexdigest()
         cache_path = path.with_name(path.name + f".{key[:16]}.cache")
         self.cache_path = cache_path

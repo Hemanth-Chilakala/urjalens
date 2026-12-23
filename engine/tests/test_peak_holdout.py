@@ -101,9 +101,10 @@ def test_word_for_word_checks_the_named_time_against_the_moulds():
 
 
 def test_a_peak_question_never_reaches_a_total():
+    import re
     row = ph.run_case({"id": "avoidable_evening:0", "group": "avoidable_evening", "base": 0, "seed": "t"})
     assert "error" not in row, row
     assert row["reported"] and row["reported_rs"] >= ph.CUTOFF_RS
-    assert row["counted_rs"] == 0 and row["question"].endswith("?")
+    assert row["counted_rs"] == 0 and "?" in row["question"] and not re.search(r"\b\d{2}:\d{2}\b", row["question"])
     summary = ph.summarise_questions([row])
     assert summary["asked_when_avoidable"]["k"] == 1 and summary["counted_rs"] == 0

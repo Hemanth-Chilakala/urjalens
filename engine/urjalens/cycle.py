@@ -121,9 +121,11 @@ def furnace_sec_physics(cfg: PlantConfig = DEFAULT) -> dict:
             "Otto Junker 15 t holding losses scaled by surface area."
         ),
         "note": (
-            "Avoided holding uses capped-lognormal mean hold minutes x mean hold kW "
+            "Gross shorter-hold scenario assuming removed hold time becomes no extra empty wait "
+            "(no extra standby or lining loss). Avoided holding uses capped-lognormal mean hold minutes x mean hold kW "
             "(in-heat sampling dips reduce twin holding by ~0.2 kWh/heat). "
-            "Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid."
+            "Melt-phase lid_open_penalty (2-4%) is held unchanged: scrap charging requires opening the lid. "
+            "In the annual pricing profile the slot shape keeps total heat energy but approximates the ToD price."
         ),
         "provenance": "modelled",
     }
@@ -277,7 +279,8 @@ def heat_cycle(cfg: PlantConfig = DEFAULT, slot_minutes: int | None = None,
              f"(melt {cfg.twin.melt_kw_range[0]:g}-{cfg.twin.melt_kw_range[1]:g} kW with charging/sampling pauses, "
              f"hold median {cfg.twin.hold_median_min_after:g} min, tap {cfg.twin.tap_off_min_range[0]}-"
              f"{cfg.twin.tap_off_min_range[1]} min): {sampled:.0f} min; planning cycle {rule}. "
-             f"Melt slots at {melt_kw:g} kW, hold at {hold_kw:g} kW, tap at 0 kW; profile energy {energy:.1f} kWh/heat.")
+             f"Melt slots at {melt_kw:g} kW, hold at {hold_kw:g} kW, tap at 0 kW; profile energy {energy:.1f} kWh/heat "
+             f"(keeps total heat energy by adjusting melt slots, so it approximates the ToD price).")
     used_melt = full + (1 if rest > 1e-9 else 0)
     return HeatCycle(slots * slot, slots, slot, q, sampled, melt_kw, hold_kw, energy,
                      tuple(float(v) for v in profile), used_melt, hold_slots,

@@ -127,16 +127,21 @@ def match_heat_log(detected: pd.DataFrame, heat_log: pd.DataFrame) -> pd.DataFra
     return result.loc[:, HEAT_COLUMNS + ("log_flag",)]
 
 
-FLAG_ORDER = ("possible_merged", "implausible_tonnage", "missing_log", "long_hold", "high_sec")
+FLAG_ORDER = ("possible_merged", "possible_split", "implausible_tonnage", "missing_log", "long_hold", "high_sec")
+# Assumption: a matched heat below this share of the grade melt benchmark is
+# likely a split fragment receiving another cycle's full tapped weight.
+SPLIT_SEC_RATIO = 0.70
 
 
 def heat_flags(heat, cfg) -> list[str]:
     """Quality and practice flags for one matched heat, most important first.
 
     ``possible_merged``: SEC above ``merged_sec_ratio`` x the grade melt benchmark
-    (two furnace cycles detected as one). ``long_hold``: holding above
-    ``long_hold_min``. ``high_sec``: SEC above ``high_sec_ratio`` x the grade
-    practice target. Log problems come from ``match_heat_log``.
+    (two furnace cycles detected as one). ``possible_split``: SEC below
+    ``SPLIT_SEC_RATIO`` x the grade melt benchmark (a split fragment carrying a
+    full heat's weight). ``long_hold``: holding above ``long_hold_min``.
+    ``high_sec``: SEC above ``high_sec_ratio`` x the grade practice target. Log
+    problems come from ``match_heat_log``.
     """
     get = heat.get if hasattr(heat, "get") else lambda k, d=None: getattr(heat, k, d)
     targets = cfg.heat_targets
@@ -152,10 +157,13 @@ def heat_flags(heat, cfg) -> list[str]:
     merged = bool(melt and sec is not None and sec > targets.merged_sec_ratio * melt)
     if merged:
         flags.add("possible_merged")
+    split = bool(melt and sec is not None and sec < SPLIT_SEC_RATIO * melt)
+    if split:
+        flags.add("possible_split")
     hold = get("hold_min")
     if hold is not None and pd.notna(hold) and float(hold) > targets.long_hold_min:
         flags.add("long_hold")
-    if not merged and target and sec is not None and sec > targets.high_sec_ratio * target:
+    if not merged and not split and target and sec is not None and sec > targets.high_sec_ratio * target:
         flags.add("high_sec")
     return [f for f in FLAG_ORDER if f in flags]
 

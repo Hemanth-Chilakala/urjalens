@@ -161,13 +161,17 @@ def _home_message(key: str, lang: str, **params: object) -> dict:
 
 def _finding(finding: dict, lang: str) -> str:
     key = finding.get("key")
+    params = finding.get("params") if isinstance(finding.get("params"), dict) else {}
+    if key == "finding.peak_melting":
+        direction = params.get("direction")
+        if direction in ("earlier", "later", "both"):
+            key = f"finding.peak_melting.{direction}"
     if not isinstance(key, str) or key not in TEMPLATES or not key.startswith("finding."):
         return str(finding.get("title") or finding.get("body") or "—")[:450]
     # Tolerate missing/new params, None and non-finite numeric values. Do not
     # translate the engine's English 'action' or 'basis' fields verbatim.
     values = {}
-    params = finding.get("params")
-    for name, value in (params if isinstance(params, dict) else {}).items():
+    for name, value in params.items():
         if isinstance(value, (float, int)):
             values[name] = _num(value, 3 if name in ("min_pf", "pf_target") else 1)
         elif isinstance(value, str):

@@ -35,7 +35,7 @@
   "Heats are filtered to grade FG260. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. Matched heats explain 95.2% of furnace kWh; 12,803 kWh is unmatched and excluded. Unallocated auxiliary energy (months with no matched heat): 0 kWh.",
   "Direct emissions inventory: LPG ladle preheat is the only configured source; induction melting is electric; carbon additions and other fuels are not modelled (see direct_inventory).",
   "Grid EF 0.675 t/MWh: CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh). Missing minutes are not filled. CN 7307 11 90: classification to be confirmed by a customs broker; the heading screen needs current Annex-I verification (7204 scrap excluded).",
-  "Pinned to data revision reec46b4ffb0e7f4 and the exact period above (end exclusive)."
+  "Pinned to data revision r502ded340c05e57 and the exact period above (end exclusive)."
  ],
  "heats": [
   {
@@ -1275,15 +1275,15 @@
    "basis": "Not metered; assumed none here; confirm with fuel purchase records"
   }
  ],
- "data_revision": "reec46b4ffb0e7f4",
- "passport_id": "7ac267bf84c4",
+ "data_revision": "r502ded340c05e57",
+ "passport_id": "876887be75a5",
  "period": "last_30d",
  "period_label": "Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive)",
  "share": {
-  "pdf_url": "/api/carbon/passport.pdf?period=last_30d&product=grey_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=reec46b4ffb0e7f4",
-  "json_url": "/api/carbon/passport?period=last_30d&product=grey_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=reec46b4ffb0e7f4",
+  "pdf_url": "/api/carbon/passport.pdf?period=last_30d&product=grey_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r502ded340c05e57",
+  "json_url": "/api/carbon/passport?period=last_30d&product=grey_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r502ded340c05e57",
   "at": "2026-11-28T20:05:00+05:30",
-  "data_revision": "reec46b4ffb0e7f4",
+  "data_revision": "r502ded340c05e57",
   "period": "last_30d",
   "product": "grey_fitting",
   "note": "Pinned: the PDF and JSON at this link use the same full-day period, clock and data revision as this page."

@@ -9,7 +9,7 @@ All plants here are simulated. Nothing below measures a real foundry.
 - **First run: failed.** The detector claimed savings on 40 of 63 days when the foundry had no choice, and its amounts were off by 29% at the median. It had assumed when moulds were ready. No meter shows that.
 - **What we changed.** It no longer claims a saving. It asks: "Heat 5 ran in peak hours. If the moulds were ready earlier, running it at 16:10 would have cost ₹2,050 less. Were they?" The amount is in no total.
 - **Second run, new days: passed.** It asked on 208 of 210 days when a cheaper time was possible, and on none of the 88 days without peak melting. The amount was within 0.2% at the median. On 42 of those 208 days it was off by more than 20%. All 42 were busy days with 7 or more heats, where the real moulds allowed only part of the move.
-- **What it still cannot do.** On 60 of the 268 days with a question, the honest answer was "no". A meter alone cannot tell those days apart. Only the supervisor, or a logged mould-ready time, can.
+- **What it still cannot do.** On 60 of the 268 days with a question, the honest answer was "no". A "no" day means less than ₹500 was available that day (the question threshold), not that nothing could move (43 of the 60 had a smaller positive saving). On an independent full-constraint check of those 268 saved questions, only **52 of 268** named single-heat moves fit every rule (observed heat shapes, order, 8-minute gaps, lunch and shift bounds, and mould windows), compared with 189 of 268 passing mould windows alone. That is why the question no longer names an exact time or a per-heat rupee amount; it asks whether the sequence could move against a simplified whole-day plan. A meter alone cannot tell those days apart. Only the supervisor, or a logged mould-ready time, can.
 
 ## Protocol (written 23 Dec 2026, before the script existed and before any run)
 
@@ -223,3 +223,10 @@ Run 2026-12-23T10:24:49+05:30 · seed 73120586 · 360 simulated days · 8 s. All
 - On avoidable days: ₹7,43,493 asked about, ₹6,70,967 truly avoidable.
 - An earlier start helps (evening days): asked on 90 of 90 (100.0%, 95% interval 96% to 100%). A later start helps (morning days): 60 of 60 (100.0%, 95% interval 94% to 100%).
 <!-- PEAK_HOLDOUT_2_RESULTS:END -->
+
+### Post-review clarification (23 Dec 2026)
+
+The spent holdout runs above were not re-run or re-scored. Two clarifications apply to the second run:
+
+- **What a "no" day means.** The 60 "no" days are days where the answer key found less than the **₹500** threshold avoidable, not 60 days where nothing could move. In fact, 43 of those 60 days had a strictly positive saving below ₹500.
+- **Why the question no longer names a time or per-heat amount.** The published secondary check above (`word_for_word_yes`, 189 of 268) tests mould windows only. An independent check holding each named heat at its detector start while enforcing the full answer-key constraints (observed heat shapes, order, 8-minute gaps, lunch and shift bounds, and mould windows) found only **52 of 268** named single-heat moves were feasible (verified read-only against `docs/peak_holdout_2.json`). The question copy in the engine, API and bot now omits exact times and per-heat amounts and asks whether the sequence could move earlier, later or off peak against a simplified whole-day plan. Its rupees remain in `to_confirm_rs` and enter no total.

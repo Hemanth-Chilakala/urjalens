@@ -18,7 +18,7 @@ SAMPLE_PARAMS = {
     "heading": "அடுத்த உற்பத்தி நாள்", "n_heats": "13", "initial": "4", "first": "06:00", "minutes": "80",
     "moved": "3", "time": "14:30", "state": "Melting", "furnace_kw": "1,150",
     "kw": "40", "hours": "8", "hours_after_last_heat": "3.5", "heats": "7", "leak_pct": "24.5", "max_hold_min": "45",
-    "target_hold_min": "7", "heat_list": "1, 2, 11, 12", "move_to": "09:00 to 16:00", "to_confirm_text": "₹12,345",
+    "target_hold_min": "7", "heat_list": "1, 2, 11, 12", "to_confirm_text": "₹12,345",
     "min_pf": "0.92", "pf_target": "0.99", "max_kva": "1,420", "channel": "Sand plant",
     "month": "செப்டம்பர் 2026", "days": "30", "energy": "₹31,23,456", "md": "1,652", "billable": "1,710",
     "floor": "1,710", "demand": "₹10,39,680", "pf": "0.95", "pf_penalty": "₹0", "total": "₹41,63,136",

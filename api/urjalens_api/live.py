@@ -102,6 +102,7 @@ class Reply:
     option: str | None      # quick-reply id, or None for free text
     text: str
     status: str             # counted | reading | unclear
+    note: dict | None = None  # sender-only feedback when unclear (e.g. allowed range)
 
 
 @dataclass
@@ -310,25 +311,48 @@ class Hub:
         room.bump()
         room.tick(self.clock())
 
-    def settle(self, room, advisory_id, option=None):
+    def settle(self, room, advisory_id, option=None, summary=None, decision_kind=None, minutes=None, start_clock=None):
         """The lab screen answered, or skipped, the advisory itself."""
         self.limits.take("host", room.code, 30, 5.0)
         r = self._round(room, advisory_id)
         if not r.decision:
-            r.decision = {"by": "lab", "option": option, "text": None, "label": None, "tie": False, "phone": None}
+            r.decision = {
+                "by": "lab",
+                "option": option,
+                "text": None,
+                "label": None,
+                "tie": False,
+                "phone": None,
+                "summary": summary,
+                "kind": decision_kind,
+                "minutes": minutes,
+                "start_clock": start_clock,
+            }
             room.bump()
         return r.decision
 
-    def read_text(self, room, advisory_id, label, understood):
-        """The lab parsed a free-text reply: use it, or ask that phone again."""
+    def read_text(self, room, advisory_id, label, understood, summary=None, decision_kind=None, minutes=None, start_clock=None, note=None):
+        """The lab validated a free-text reply: publish only the normalised decision."""
         self.limits.take("host", room.code, 30, 5.0)
         r = self._round(room, advisory_id)
         reply = next((x for x in r.replies.values() if x.label == label and x.status == "reading"), None)
         if not reply:
             raise LiveError(409, "reply_gone", "That reply is no longer waiting.")
         reply.status = "counted" if understood else "unclear"
+        reply.note = None if understood else note
         if understood and not r.decision:
-            r.decision = {"by": "phone", "option": None, "text": reply.text, "label": reply.label, "tie": False, "phone": reply.phone}
+            r.decision = {
+                "by": "phone",
+                "option": None,
+                "text": None,
+                "label": reply.label,
+                "tie": False,
+                "phone": reply.phone,
+                "summary": summary,
+                "kind": decision_kind,
+                "minutes": minutes,
+                "start_clock": start_clock,
+            }
         room.bump()
         return r.decision
 
@@ -393,7 +417,12 @@ class Hub:
                 decision["yours"] = r.decision["phone"] == phone.token
             out["round"] = {
                 "advisory": r.advisory, **self._vote(r, now), "decision": decision,
-                "mine": {"option": mine.option, "text": mine.text, "status": mine.status} if mine else None,
+                "mine": {
+                    "option": mine.option,
+                    "text": mine.text,
+                    "status": mine.status,
+                    **({"note": mine.note} if mine.status == "unclear" and mine.note else {}),
+                } if mine else None,
                 "present": room.present(now),
             }
         return out
@@ -407,7 +436,9 @@ class Hub:
 
     @staticmethod
     def _decision(r):
-        return {k: v for k, v in r.decision.items() if k != "phone"} if r.decision else None
+        if not r.decision:
+            return None
+        return {**{k: v for k, v in r.decision.items() if k != "phone"}, "text": None}
 
     # ---- waiting ----
     async def wait(self, room, since, role, phone=None, gone=None, hold=HOLD_S):

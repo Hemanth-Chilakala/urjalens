@@ -991,8 +991,8 @@
     "grade_sec_kwh_per_t": {
      "FG260": {
       "value": 584.8369333150071,
-      "reference": 589.2324590374379,
-      "trend_pct": -0.7459748109619357,
+      "reference": 589.2399562305144,
+      "trend_pct": -0.7472376692976401,
       "provenance": "simulated"
      },
      "SG500-7": {
@@ -1127,7 +1127,7 @@
  ],
  "schedule": {
   "provenance": "modelled",
-  "plan_id": "56addcb0969e085d",
+  "plan_id": "2eaac2642aff4f4a",
   "day": "2026-11-28",
   "day_label": "Sat 28 Nov",
   "is_today": true,
@@ -1209,7 +1209,11 @@
    "missing_weight_count": 0,
    "heats_detected": 11,
    "heats_matched": 11,
+   "heats_logged": 13,
    "can_count_with_weights": false,
+   "needs_reconciliation": false,
+   "reconciliation_reasons": [],
+   "suspect_heats": [],
    "missing_heats": [],
    "prompt": "37 incomer minutes missing on 26 Nov; this day cannot be counted until a cumulative register reconciles it.",
    "provenance": "simulated"
@@ -1226,7 +1230,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-25",
@@ -1241,7 +1251,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 25 Nov has no weight (20261125-02). Enter its real weight in the plant log for 25 Nov. This demo does not save entries.",
+   "prompt": "12 heat signatures detected on 25 Nov vs 11 log entries (20261125-02). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1256,7 +1266,11 @@
    "missing_weight_count": 1,
    "heats_detected": 10,
    "heats_matched": 9,
+   "heats_logged": 10,
    "can_count_with_weights": true,
+   "needs_reconciliation": false,
+   "reconciliation_reasons": [],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-24",
@@ -1286,7 +1300,13 @@
    "missing_weight_count": 1,
    "heats_detected": 13,
    "heats_matched": 12,
-   "can_count_with_weights": true,
+   "heats_logged": 12,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "13 detected heat signatures vs 12 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-23",
@@ -1301,7 +1321,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 23 Nov has no weight (20261123-04). Enter its real weight in the plant log for 23 Nov. This demo does not save entries.",
+   "prompt": "13 heat signatures detected on 23 Nov vs 12 log entries (20261123-04). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1316,7 +1336,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-21",
@@ -1331,7 +1357,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 21 Nov has no weight (20261121-05). Enter its real weight in the plant log for 21 Nov. This demo does not save entries.",
+   "prompt": "12 heat signatures detected on 21 Nov vs 11 log entries (20261121-05). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1346,7 +1372,13 @@
    "missing_weight_count": 2,
    "heats_detected": 13,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 12,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "13 detected heat signatures vs 12 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-16",
@@ -1373,7 +1405,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "2 heats on 16 Nov have no weight (20261116-02, 20261116-12). Enter their real weights in the plant log for 16 Nov. This demo does not save entries.",
+   "prompt": "13 heat signatures detected on 16 Nov vs 12 log entries (20261116-02, 20261116-12). Check the two signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1388,7 +1420,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-10",
@@ -1403,7 +1441,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 10 Nov has no weight (20261110-08). Enter its real weight in the plant log for 10 Nov. This demo does not save entries.",
+   "prompt": "12 heat signatures detected on 10 Nov vs 11 log entries (20261110-08). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1418,7 +1456,24 @@
    "missing_weight_count": 1,
    "heats_detected": 14,
    "heats_matched": 13,
-   "can_count_with_weights": true,
+   "heats_logged": 13,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "14 detected heat signatures vs 13 pour-log entries",
+    "20261109-08 shows 83 kWh/t (implausibly low)"
+   ],
+   "suspect_heats": [
+    {
+     "heat_id": "20261109-08",
+     "start_time": "14:02",
+     "kwh": 123.47729928509224,
+     "tonnes": 1.4857086188562514,
+     "sec_kwh_per_t": 83.11003767357104,
+     "flag": "possible_split",
+     "provenance": "simulated"
+    }
+   ],
    "missing_heats": [
     {
      "date": "2026-11-09",
@@ -1433,7 +1488,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 9 Nov has no weight (20261109-07). Enter its real weight in the plant log for 9 Nov. This demo does not save entries.",
+   "prompt": "On 9 Nov: 14 detected heat signatures vs 13 pour-log entries; 20261109-08 shows 83 kWh/t (implausibly low). Check the two signatures (20261109-07, 20261109-08) against the pour log before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1448,7 +1503,13 @@
    "missing_weight_count": 3,
    "heats_detected": 12,
    "heats_matched": 9,
-   "can_count_with_weights": true,
+   "heats_logged": 10,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 10 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-07",
@@ -1487,7 +1548,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "3 heats on 7 Nov have no weight (20261107-01, 20261107-07, 20261107-11). Enter their real weights in the plant log for 7 Nov. This demo does not save entries.",
+   "prompt": "12 heat signatures detected on 7 Nov vs 10 log entries (20261107-01, 20261107-07, 20261107-11). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1502,7 +1563,11 @@
    "missing_weight_count": 1,
    "heats_detected": 11,
    "heats_matched": 10,
+   "heats_logged": 11,
    "can_count_with_weights": true,
+   "needs_reconciliation": false,
+   "reconciliation_reasons": [],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-04",
@@ -1532,7 +1597,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-11-02",
@@ -1547,7 +1618,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 2 Nov has no weight (20261102-03). Enter its real weight in the plant log for 2 Nov. This demo does not save entries.",
+   "prompt": "12 heat signatures detected on 2 Nov vs 11 log entries (20261102-03). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1562,7 +1633,13 @@
    "missing_weight_count": 1,
    "heats_detected": 12,
    "heats_matched": 11,
-   "can_count_with_weights": true,
+   "heats_logged": 11,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "12 detected heat signatures vs 11 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-10-31",
@@ -1577,7 +1654,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 31 Oct has no weight (20261031-12). Enter its real weight in the plant log for 31 Oct. This demo does not save entries.",
+   "prompt": "12 heat signatures detected on 31 Oct vs 11 log entries (20261031-12). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   },
   {
@@ -1592,7 +1669,13 @@
    "missing_weight_count": 1,
    "heats_detected": 13,
    "heats_matched": 12,
-   "can_count_with_weights": true,
+   "heats_logged": 12,
+   "can_count_with_weights": false,
+   "needs_reconciliation": true,
+   "reconciliation_reasons": [
+    "13 detected heat signatures vs 12 pour-log entries"
+   ],
+   "suspect_heats": [],
    "missing_heats": [
     {
      "date": "2026-10-30",
@@ -1607,7 +1690,7 @@
      "provenance": "simulated"
     }
    ],
-   "prompt": "1 heat on 30 Oct has no weight (20261030-05). Enter its real weight in the plant log for 30 Oct. This demo does not save entries.",
+   "prompt": "13 heat signatures detected on 30 Oct vs 12 log entries (20261030-05). Check the signatures against the pour log first before entering any weight.",
    "provenance": "simulated"
   }
  ],

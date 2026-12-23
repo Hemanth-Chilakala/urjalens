@@ -132,6 +132,10 @@ def test_heat_flags_match_the_inbox_rules():
     assert heat_flags({**base, "grade": "SG500-7", "sec_kwh_per_t": 660.0}, DEFAULT) == ["high_sec"]
     # possible_merged: above 1.6 x the melt benchmark (560 / 585), replaces high_sec.
     assert heat_flags({**base, "sec_kwh_per_t": 1200.0, "hold_min": 20.0}, DEFAULT) == ["possible_merged", "long_hold"]
+    # possible_split: below 0.70 x the melt benchmark (a fragment receiving a full heat weight).
+    assert heat_flags({**base, "sec_kwh_per_t": 83.1, "hold_min": 5.0}, DEFAULT) == ["possible_split"]
+    assert heat_flags({**base, "sec_kwh_per_t": 391.9}, DEFAULT) == ["possible_split"]
+    assert heat_flags({**base, "sec_kwh_per_t": 509.8}, DEFAULT) == []
     assert heat_flags({"grade": None, "sec_kwh_per_t": None, "hold_min": 5.0, "log_flag": "missing_log"}, DEFAULT) == ["missing_log"]
     assert DEFAULT.heat_targets.practice_sec_kwh_per_t == {"FG260": 600.0, "SG500-7": 625.0}
     assert DEFAULT.twin.melt_kwh_per_t == {"FG260": 560.0, "SG500-7": 585.0}

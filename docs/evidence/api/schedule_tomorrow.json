@@ -1,6 +1,6 @@
 {
  "provenance": "modelled",
- "plan_id": "a938f7ac99b7feff",
+ "plan_id": "da7f6e002323992e",
  "day": "2026-11-30",
  "rolled_from": "2026-11-29",
  "inputs": {
@@ -58,7 +58,7 @@
   "tap_slots": 1,
   "rounding": "up",
   "rounding_policy": "p75 71.0 min rounded up to 15 x 5 min = 75 min",
-  "basis": "p75 of 600 seeded after-practice heats from the twin physics (melt 1120-1200 kW with charging/sampling pauses, hold median 7 min, tap 4-8 min): 71 min; planning cycle p75 71.0 min rounded up to 15 x 5 min = 75 min. Melt slots at 1160 kW, hold at 100 kW, tap at 0 kW; profile energy 905.2 kWh/heat."
+  "basis": "p75 of 600 seeded after-practice heats from the twin physics (melt 1120-1200 kW with charging/sampling pauses, hold median 7 min, tap 4-8 min): 71 min; planning cycle p75 71.0 min rounded up to 15 x 5 min = 75 min. Melt slots at 1160 kW, hold at 100 kW, tap at 0 kW; profile energy 905.2 kWh/heat (keeps total heat energy by adjusting melt slots, so it approximates the ToD price)."
  },
  "reference": {
   "provenance": "modelled",
@@ -137,7 +137,7 @@
   "saving_rs": 1087.5,
   "heats_moved_out_of_peak": 0,
   "binding_constraints": [],
-  "solve_ms": 671.6539929998362,
+  "solve_ms": 662.5687449995894,
   "reference_feasible": true,
   "reference_status": "optimal",
   "reference_violations": [],
@@ -1965,7 +1965,7 @@
   }
  ],
  "annual_saving_rs": 326250.0,
- "data_revision": "reec46b4ffb0e7f4",
+ "data_revision": "r502ded340c05e57",
  "expires_at": "2026-11-30T06:00:00+05:30",
  "input_key": "0356599be5653b21",
  "day_label": "Mon 30 Nov",

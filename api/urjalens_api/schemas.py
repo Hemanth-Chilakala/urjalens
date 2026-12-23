@@ -199,7 +199,11 @@ class UncountedDay(Numeric):
     missing_weight_count: int
     heats_detected: int
     heats_matched: int
+    heats_logged: int | None = None
     can_count_with_weights: bool
+    needs_reconciliation: bool = False
+    reconciliation_reasons: list[str] = Field(default_factory=list)
+    suspect_heats: list[dict[str, Any]] = Field(default_factory=list)
     missing_heats: list[MissingWeightHeat]
     prompt: str | None
 

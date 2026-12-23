@@ -201,3 +201,105 @@ def test_plans_supersede_scope_purge_and_idempotent_approval(tmp_path):
         assert store.plan_count() == 3 and store.get_plan("c4", ("public",)) and store.get_plan("c0", ("public",)) is None
         store.save_plan("public", "fresh", "2026-12-02", "r1", "k", None, {}, ttl_s=0)
         assert store.plan_count() <= 1
+
+
+def test_action_states_filters_in_sql_without_reading_other_sessions(tmp_path):
+    with Store(tmp_path / "sql_filter.db") as store:
+        target = "demo-" + "1" * 24
+        other = "demo-" + "2" * 24
+        prefix = f"{target}|"
+        upper = prefix[:-1] + "}"
+        # Confirm SQLite uses the PRIMARY KEY index range search (never a full table scan).
+        plan = store._conn.execute(
+            "EXPLAIN QUERY PLAN SELECT action_id, status, assignee, note, updated_at "
+            "FROM actions WHERE action_id >= ? AND action_id < ? ORDER BY action_id",
+            (prefix, upper),
+        ).fetchall()
+        details = " ".join(str(row[3]) for row in plan)
+        assert "SEARCH" in details and "SCAN" not in details
+
+        for i in range(50):
+            sid = f"demo-{i:024x}"
+            store.upsert_action("a:1", "done", f"u{i}", session=sid)
+        store.upsert_action("a:2", "assigned", "Ravi", session=target)
+        store.upsert_action("a:2", "open", "Mani", session=other)
+        store.upsert_action("a:9", "done")  # unscoped plant row
+
+        # Capture the exact SQL statements executed by action_states(target).
+        statements = []
+        store._conn.set_trace_callback(statements.append)
+        try:
+            got = store.action_states(target)
+        finally:
+            store._conn.set_trace_callback(None)
+        assert list(got.keys()) == ["a:2"] and got["a:2"]["assignee"] == "Ravi"
+        assert len(statements) == 1
+        assert "action_id >= " in statements[0] and "action_id < " in statements[0]
+        assert f"demo-{'2' * 24}" not in statements[0]
+        # Session isolation: target never sees other or unscoped rows; reset only removes target.
+        store.reset_session(target)
+        assert store.action_states(target) == {}
+        assert store.action_states(other)["a:2"]["assignee"] == "Mani"
+        assert "a:9" in store.action_states()
+
+
+def test_demo_storage_bounds_1000_sessions_and_expires_by_wall_clock(tmp_path):
+    from urjalens.store import DEMO_ACTION_CAP, DEMO_MESSAGE_CAP, DEMO_META_CAP
+    with Store(tmp_path / "bounded.db") as store:
+        # Non-demo / system rows must survive all demo pruning.
+        store.set_meta("demo_key", "keep-system")
+        store.set_meta("engine.overview|v2", {"ok": True})
+        store.upsert_action("plant:1", "open", session="whatsapp")
+        store.log_message("in", "whatsapp|+9199", "ta", "hi")
+
+        # Write actions, messages and bot state across 1,000 demo sessions using tight caps
+        # on the final writes to confirm exact bounds, plus a full run under default caps.
+        for i in range(1000):
+            sid = f"demo-{i:024x}"
+            store.upsert_action("f:1", "done", session=sid, cap=250)
+            store.upsert_action("f:2", "assigned", "production", session=sid, cap=250)
+            store.log_message("in", f"{sid}|p", "en", f"m{i}", cap=300)
+            store.set_meta(f"{sid}|bot.lang.p", "ta", cap=200)
+        assert store._conn.execute("SELECT COUNT(*) FROM actions WHERE action_id >= 'demo-' AND action_id < 'demo.'").fetchone()[0] == 250
+        assert store._conn.execute("SELECT COUNT(*) FROM messages WHERE phone >= 'demo-' AND phone < 'demo.'").fetchone()[0] == 300
+        assert store._conn.execute("SELECT COUNT(*) FROM meta WHERE key >= 'demo-' AND key < 'demo.'").fetchone()[0] == 200
+        # Default caps also hold under 1,000 sessions x 3 writes each (3,000 > 2,000).
+        assert DEMO_ACTION_CAP == 2000 and DEMO_MESSAGE_CAP == 2000 and DEMO_META_CAP == 2000
+        for i in range(1000):
+            sid = f"demo-{i:024x}"
+            for j in range(3):
+                store.upsert_action(f"d:{j}", "done", session=sid)
+                store.log_message("in", f"{sid}|p", "en", f"x{j}")
+                store.set_meta(f"{sid}|bot.k.{j}", j)
+        assert store._conn.execute("SELECT COUNT(*) FROM actions WHERE action_id >= 'demo-' AND action_id < 'demo.'").fetchone()[0] <= DEMO_ACTION_CAP
+        assert store._conn.execute("SELECT COUNT(*) FROM messages WHERE phone >= 'demo-' AND phone < 'demo.'").fetchone()[0] <= DEMO_MESSAGE_CAP
+        assert store._conn.execute("SELECT COUNT(*) FROM meta WHERE key >= 'demo-' AND key < 'demo.'").fetchone()[0] <= DEMO_META_CAP
+
+        # Wall-clock TTL expiry drops aged demo rows even if the simulated clock is frozen.
+        old = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=25)).isoformat()
+        with store._conn:
+            store._conn.execute("INSERT INTO actions VALUES (?, 'open', NULL, NULL, ?)", ("demo-old00000000000000000000|a", old))
+            store._conn.execute("INSERT INTO messages (direction, phone, lang, text, payload, created_at) VALUES ('in', ?, 'en', 'old', 'null', ?)", ("demo-old00000000000000000000|p", old))
+            store._conn.execute("INSERT INTO meta (key, value, updated_at) VALUES (?, '\"ta\"', ?)", ("demo-old00000000000000000000|bot.lang.p", old))
+        store.prune_demo()
+        assert store.action_states("demo-old00000000000000000000") == {}
+        assert store.messages("demo-old00000000000000000000|p") == []
+        assert store.get_meta("demo-old00000000000000000000|bot.lang.p") is None
+        # Non-demo / system rows stayed untouched.
+        assert store.get_meta("demo_key") == "keep-system"
+        assert store.get_meta("engine.overview|v2") == {"ok": True}
+        assert "plant:1" in store.action_states("whatsapp")
+        assert len(store.messages("whatsapp|+9199")) == 1
+
+
+def test_meta_migration_adds_updated_at(tmp_path):
+    import sqlite3
+    path = tmp_path / "old_meta.db"
+    with sqlite3.connect(path) as conn:
+        conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        conn.execute("INSERT INTO meta VALUES ('demo_key', '\"v1\"')")
+    conn.close()
+    with Store(path) as store:
+        assert store.get_meta("demo_key") == "v1"
+        store.set_meta("demo-" + "a" * 24 + "|bot.lang.p", "hi")
+        assert store.get_meta("demo-" + "a" * 24 + "|bot.lang.p") == "hi"

@@ -7,7 +7,7 @@ import pandas as pd
 
 from .aggregate import apparent_kva, interpolate_short_gaps
 from .config import CHANNELS, CHANNEL_LABELS, PlantConfig
-from .heats import HOLD_CEILING_SHARE, MELT_ON_SHARE, OFF_KW
+from .heats import HOLD_CEILING_SHARE, MELT_ON_SHARE, OFF_KW, SPLIT_SEC_RATIO
 from .model import Evidence, Finding
 from .tariff import _step_hours, band_mask, rate_rs_per_unit
 
@@ -108,30 +108,29 @@ _PLAN_CACHE = {}
 def peak_question(plan: dict) -> tuple[str, str, dict]:
     """(title, question, template params) for heats that ran in peak hours.
 
-    The meter shows when a heat ran, never why. So the finding asks; only a yes
-    from the plant would make the amount a saving.
+    The meter shows when a heat ran, never why, and a simplified whole-day plan
+    often differs from what a single heat can do under the full constraints. So
+    the question omits exact times and per-heat amounts, asks whether the
+    sequence could move, and puts the whole-day plan difference in no total.
     """
     moved = plan["moved_heats"]
     numbers = [str(m["heat_no"]) for m in moved]
-    one = len(moved) == 1
-    if one:
+    if len(moved) == 1:
         who = f"Heat {numbers[0]}"
     elif len(moved) <= 3:
         who = f"Heats {', '.join(numbers[:-1])} and {numbers[-1]}"
     else:
         who = f"{len(moved)} heats"
-    first, last = min(m["could_run_at"] for m in moved), max(m["could_run_at"] for m in moved)
-    when = f"at {first}" if first == last else f"from {first} to {last}"
-    it, amount = ("it" if one else "them"), rupees(plan["avoidable_rs"])
+    amount = rupees(plan["avoidable_rs"])
     directions = {m["earlier"] for m in moved}
-    if directions == {True}:
-        text = f"If the moulds were ready earlier, running {it} {when} would have cost {amount} less. Were they?"
-    elif directions == {False}:
-        text = f"If the pour could wait, running {it} {when} would have cost {amount} less. Could it?"
+    direction = {frozenset({True}): "earlier", frozenset({False}): "later"}.get(frozenset(directions), "both")
+    if direction == "earlier":
+        text = f"Move sequence earlier? Simplified whole-day plan: about {amount} less. Check moulds and furnace."
+    elif direction == "later":
+        text = f"Move sequence later? Simplified whole-day plan: about {amount} less. Check moulds and furnace."
     else:
-        text = f"If moulds allowed, running {it} {when} would have cost {amount} less. Did they?"
-    params = {"question": text, "heat_list": ", ".join(numbers), "move_to": plan["move_to"],
-              "direction": {frozenset({True}): "earlier", frozenset({False}): "later"}.get(frozenset(directions), "both")}
+        text = f"Move sequence off peak? Simplified whole-day plan: about {amount} less. Check moulds and furnace."
+    params = {"question": text, "heat_list": ", ".join(numbers), "direction": direction}
     return f"{who} ran in peak hours", f"{who} ran in peak hours. {text}", params
 
 
@@ -193,16 +192,15 @@ def _peak_plan(cfg, day, heats, frame):
     span_min = heat_span.total_seconds() / 60
     gains = [p for p in pairs if p[3] > 0]
     changed = [p for p in gains if p[3] >= MIN_PEAK_CUT_MIN and peak_min(p[2], p[2] + heat_span) <= span_min / 2] or gains
-    destinations = [b.strftime("%H:%M") for _, _, b, _ in changed]
-    move_to = " to ".join(sorted({min(destinations), max(destinations)})) if destinations else ""
     return {"avoidable_rs": max(0, actual - optimum), "actual_furnace_cost_rs": actual,
             "moved_heats": [{"heat_no": n, "ran_at": a.strftime("%H:%M"), "could_run_at": b.strftime("%H:%M"),
                              "earlier": bool(b < a), "peak_min_avoided": cut} for n, a, b, cut in changed],
-            "optimal_furnace_cost_rs": optimum, "heats_to_move": len(changed), "move_to": move_to,
+            "optimal_furnace_cost_rs": optimum, "heats_to_move": len(changed),
             "n_heats": len(heats), "mean_heat_kwh": energy, "cycle_min": cycle_min,
             "heat_slots": heat_slots, "slot_minutes": inp.slot_minutes,
             "optimal_starts": result.starts, "peak_required": peak_required,
-            "basis": "A question, not a saving: the meter cannot see when moulds were ready. The amount is the observed furnace energy cost minus the proven MILP optimum for the same heat count and mean detected kWh, measured base load and PF. " +
+            "plan_times_note": "Diagnostic starts from the simplified averaged-cycle whole-day plan; not verified single-heat feasible moves.",
+            "basis": "A question, not a saving: the meter cannot see when moulds were ready. The amount is the observed furnace energy cost minus the proven MILP optimum of a simplified whole-day plan for the same heat count, mean detected kWh, measured base load and PF. Exact single-heat times are omitted from the question because other heats share the single supply. " +
                      ("The optimum still occupies peak hours; only the remaining difference is counted." if peak_required else "The feasible optimum finishes before peak.") +
                      " Occupied duration includes detected charging/sample pauses plus configured tap time, rounded up to slots; constant occupied power conserves heat energy."}
 
@@ -762,7 +760,11 @@ def machine_health(readings: pd.DataFrame, cfg: PlantConfig, start: pd.Timestamp
             status = "warning" if value < normal * .85 else "ok"
             grade_trends = {}
             if heats is not None and len(heats):
-                valid = heats.loc[heats.tonnes.between(.5, 3) & heats.sec_kwh_per_t.notna()]
+                valid = heats.loc[heats.tonnes.between(.5, 3) & heats.sec_kwh_per_t.notna()].copy()
+                if len(valid):
+                    bench = valid.grade.map(cfg.twin.melt_kwh_per_t)
+                    suspect = (valid.sec_kwh_per_t > cfg.heat_targets.merged_sec_ratio * bench) | (valid.sec_kwh_per_t < SPLIT_SEC_RATIO * bench)
+                    valid = valid.loc[~suspect.fillna(False)]
                 current = valid.loc[(valid.start >= start) & (valid.start < end)].groupby("grade").sec_kwh_per_t.median()
                 past = valid.loc[(valid.start >= pd.Timestamp(start) - pd.Timedelta(days=28)) & (valid.start < start)].groupby("grade").sec_kwh_per_t.median()
                 for grade, sec in current.items():

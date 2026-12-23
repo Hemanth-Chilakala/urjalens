@@ -376,7 +376,7 @@ MEASURE_META = {
     "Switch off idle loads after shift": ("idle_switch_off", "Switch off idle loads"),
     "Compressed-air leak index + repair": ("air_leaks", "Fix compressed-air leaks"),
     "Cooling-pump interlock + VFD": ("cooling_interlock", "Cooling-pump interlock and VFD"),
-    "Furnace holding-time & lid alerts": ("furnace_holding_lid", "Shorter furnace holds and lid repair"),
+    "Furnace holding-time & lid alerts": ("furnace_holding_lid", "Shorter holds and lid repair (no extra empty wait)"),
     "ToD-aware heat scheduling": ("tod_scheduling", "ToD-aware heat scheduling"),
     "Power-factor (APFC) tuning": ("apfc_pf", "Power-factor tuning (APFC)"),
 }
@@ -411,10 +411,12 @@ def measure_basis(name: str, cfg: PlantConfig, after: Practices, physics: dict) 
         )
     if name == "Furnace holding-time & lid alerts":
         return (
-            f"{'' if share == 1 else f'{share:.0%} of the derived cut: '}{physics['avoided_hold_min_per_heat']:.2f} fewer hold min/heat x "
+            f"{'' if share == 1 else f'{share:.0%} of the derived cut: '}gross shorter-hold scenario with no extra "
+            f"empty wait (no extra standby or lining loss): {physics['avoided_hold_min_per_heat']:.2f} fewer hold min/heat x "
             f"{physics['hold_kw_mean']:.0f} kW ({physics['avoided_hold_kwh_per_heat']:.2f} kWh/heat) plus "
             f"closed-lid turnaround loss ({physics['lid_turnaround_kwh_per_heat']:.2f} kWh/heat), x "
-            f"{physics['heats_per_year']:,} heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed)."
+            f"{physics['heats_per_year']:,} heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed). "
+            f"The slot shape keeps total heat energy but approximates the ToD price."
         )
     if name == "ToD-aware heat scheduling":
         return (
@@ -454,7 +456,7 @@ def measure_parts(name: str, cfg: PlantConfig, after: Practices, physics: dict, 
         share = round((b.furnace_sec_kwh_per_t - after.furnace_sec_kwh_per_t) / physics["total_reduction_kwh_per_t_liquid"], 2)
         hold, lid = share * physics["avoided_hold_kwh_per_yr"], share * physics["lid_turnaround_kwh_per_yr"]
         heats = physics["heats_per_year"]
-        rows = [("Shorter holds", f"{share * physics['avoided_hold_kwh_per_heat']:.2f} kWh x {heats:,} heats", hold),
+        rows = [("Shorter holds (no extra empty wait)", f"{share * physics['avoided_hold_kwh_per_heat']:.2f} kWh x {heats:,} heats", hold),
                 ("Lid shut between heats", f"{share * physics['lid_turnaround_kwh_per_heat']:.2f} kWh x {heats:,} heats", lid),
                 ("Rounding (kWh/t used to one decimal)", "", kwh_saved - hold - lid)]
     elif name.startswith("ToD"):
@@ -659,10 +661,12 @@ def payback_scenarios(cfg: PlantConfig = DEFAULT, results: dict | None = None) -
             "furnace_sec_after_kwh_per_t_liquid": after_sec,
             "furnace_sec_delta_kwh_per_t_liquid": round(base_sec - after_sec, 4),
             "furnace_sec_input_note": (
-                f"Derived from twin + GPG 50 / Otto Junker physics ({base_sec:.1f} to {after_sec:.1f} kWh/t liquid): "
+                f"Gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss), derived from twin + "
+                f"GPG 50 / Otto Junker physics ({base_sec:.1f} to {after_sec:.1f} kWh/t liquid): "
                 f"{physics['avoided_hold_min_per_heat']:.2f} avoided hold min/heat x {physics['hold_kw_mean']:.0f} kW "
                 f"({physics['avoided_hold_kwh_per_yr']:,.0f} kWh/yr) plus closed-lid turnaround "
-                f"({physics['lid_turnaround_kwh_per_yr']:,.0f} kWh/yr); no melt-phase lid saving claimed."
+                f"({physics['lid_turnaround_kwh_per_yr']:,.0f} kWh/yr); no melt-phase lid saving claimed. "
+                f"The slot shape keeps total heat energy but approximates the ToD price."
             ),
             "avoided_hold_min_per_heat": physics["avoided_hold_min_per_heat"],
             "hold_kw_mean": physics["hold_kw_mean"],
@@ -703,7 +707,9 @@ def tn_results(cfg: PlantConfig = DEFAULT) -> dict:
         "Same representative-day annual model as Round 1, re-rated on the TN HT tariff. Heats are placed by "
         f"the live MILP scheduler with the {cycle_min}-minute planning cycle on {cfg.scheduler.slot_minutes}-minute "
         "slots; the furnace is priced with the scheduler's slot profile at the exact starts, averaged into "
-        "15-minute blocks. The before-plan is the tariff-blind feasible reference solved on the same inputs.",
+        "15-minute blocks. That slot shape keeps total heat energy but approximates the ToD price because the "
+        "reduction lands in melt slots rather than separate hold, standby and restart minutes. "
+        "The before-plan is the tariff-blind feasible reference solved on the same inputs.",
         "Cooling runs from the first heat to power-off plus the after-run under each plan; the after-run wraps "
         "past midnight. The ToD measure therefore includes the cooling-window change (see annual.scheduler_bridge).",
         f"Demand billed on max(MD, {cfg.tariff.demand_floor_share:.0%} of {cfg.plant.contract_demand_kva:,.0f} kVA); "

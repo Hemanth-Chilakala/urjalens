@@ -110,6 +110,7 @@ def refresh_definitions(numbers, get):
     mv, impact = get("/api/mv"), get("/api/impact")
     base, rep = (mv["phase_statistics"]["phases"][k] for k in ("baseline", "reporting"))
     model, hold, full = mv["model"], mv["holdout"], impact["tn"]["summary"]
+    cal = (mv.get("money") or {}).get("calendar_mix") or {}
     sec = [impact["payback_scenarios"]["inputs"][f"furnace_sec_{k}_kwh_per_t_liquid"] for k in ("baseline", "after")]
     gross = full["bill_saved_rs"]
     kwh = [impact["tn"][k]["annual_kwh"] for k in ("baseline", "urjalens")]
@@ -137,6 +138,12 @@ def refresh_definitions(numbers, get):
             for old, new in swaps:
                 n[field] = re.sub(old, new, n[field])
         n["definition"] = norm.get(n["key"], n["definition"])
+        if n["key"] == "mv_annual_rs_yr" and cal.get("label"):
+            n["label"] = "Twin savings annualised (calendar-weighted)"
+            n["definition"] = (
+                f"Mean retained production-day and idle-day value weighted by {cal['label']} "
+                "(separate extrapolation from the bottom-up annual model)."
+            )
         if n["key"] == "lead_heat_sec_kwh_per_t":
             n["definition"] = re.sub(r"^[\d.]+ kWh / [\d.]+ t", f"{lead['kwh']:.0f} kWh / {lead['tonnes']:.3f} t", n["definition"])
         if n["key"] == "actions_risk_24h_rs_month":
@@ -162,6 +169,13 @@ def studies(get):
                "kWh/t liquid", "GET /api/impact", "payback_scenarios.inputs." + field, impact["payback_scenarios"]["inputs"][field])
     lead = get("/api/overview")["lead_heat"]
     yield ("lead_heat_excess_kwh", "Holding energy above practice on the lead heat", "kWh", "GET /api/overview", "lead_heat.excess_kwh", round(lead["excess_kwh"], 1))
+    mv_money = get("/api/mv").get("money") or {}
+    if mv_money.get("production_only"):
+        yield ("mv_avoided_pct_production_only", "Avoided electricity share on retained production days only", "%",
+               "GET /api/mv", "money.production_only.avoided_pct", round(mv_money["production_only"]["avoided_pct"] * 100, 2))
+    if mv_money.get("unweighted_annual_rs_yr") is not None:
+        yield ("mv_unweighted_annual_rs_yr", "Twin savings annualised (unweighted 16-day sample)", "INR/yr",
+               "GET /api/mv", "money.unweighted_annual_rs_yr", round(mv_money["unweighted_annual_rs_yr"]))
     yield from study_files()
 
 
