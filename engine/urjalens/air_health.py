@@ -26,6 +26,28 @@ DEFAULT_NOMINAL_STEP_S = 10.0
 DEFAULT_PERSISTENCE_HOURS = 2
 DEFAULT_CUT_IN_BAR = 8.2
 CLIP_Z = 10.0
+SATURATION_DUTY = 0.98
+
+
+@dataclass(frozen=True)
+class RollingDutyRule:
+    """Locked simple power-only leak rule (one sentence, no saturating averaging).
+
+    Alert when loaded duty exceeds its trailing ``window_days`` median by more
+    than ``delta_pp`` percentage points for ``persistence_hours`` consecutive
+    valid calendar hours.
+    """
+
+    window_days: int = 28
+    min_valid_hours: int = 168
+    delta_pp: float = 20.0
+    persistence_hours: int = 3
+    max_gap_s: float = DEFAULT_MAX_GAP_S
+    min_obs_s: float = DEFAULT_MIN_OBS_S
+    nominal_step_s: float | None = None
+
+
+DEFAULT_ROLLING_RULE = RollingDutyRule()
 
 POWER_FEATURE_SPECS: tuple[tuple[str, float, float, float], ...] = (
     # (column, direction (+1 higher = leak), relative_floor, absolute_floor)
@@ -785,4 +807,173 @@ def evaluate_detector(
         "healthy_alarm_share": round(fa_hours / healthy_valid_h, 4) if healthy_valid_h > 0 else 0.0,
         "alarm_hours_total": int(alarm.sum()),
         "episodes_sample": episodes[:20],
+    }
+
+
+def detect_rolling_duty_leaks(
+    timestamps: Sequence | pd.DatetimeIndex | pd.Series,
+    signal: Sequence[float] | np.ndarray | pd.Series,
+    *,
+    rule: RollingDutyRule = DEFAULT_ROLLING_RULE,
+    thresholds: StateThresholds | None = None,
+    calibration_end: pd.Timestamp | None = None,
+    episode_gap_h: float = 6.0,
+    clear_valid_hours: int = 2,
+) -> dict:
+    """Run the locked simple power-only air-leak rule on a single current/power stream.
+
+    Designed for direct integration by ``urjalens.detectives``: uses only a
+    clip-on motor current or power series, never interpolates gaps, never
+    averages ``starts_per_h`` into duty (preventing continuous-load saturation),
+    and returns plain-English alarm episodes.
+    """
+    ts_arr = pd.DatetimeIndex(pd.to_datetime(timestamps))
+    sig_arr = np.asarray(signal, dtype=float)
+    if thresholds is None:
+        if calibration_end is not None and len(ts_arr):
+            cal_mask = ts_arr < pd.Timestamp(calibration_end)
+            fit_sig = sig_arr[cal_mask] if np.any(cal_mask) else sig_arr
+        else:
+            fit_sig = sig_arr
+        thresholds = fit_state_thresholds(fit_sig)
+
+    hourly = reindex_hourly(
+        extract_hourly_features(
+            ts_arr,
+            sig_arr,
+            thresholds,
+            max_gap_s=rule.max_gap_s,
+            nominal_step_s=rule.nominal_step_s,
+            min_obs_s=rule.min_obs_s,
+        )
+    )
+    if hourly.empty:
+        return {
+            "rule": rule,
+            "thresholds": thresholds,
+            "hourly": hourly,
+            "episodes": [],
+        }
+
+    valid = hourly["valid"].to_numpy(dtype=bool)
+    duty = hourly["duty"].to_numpy(dtype=float)
+    s_duty = pd.Series(np.where(valid, duty, np.nan), index=hourly.index)
+    ref_med = s_duty.shift(1).rolling(f"{rule.window_days}D", min_periods=rule.min_valid_hours).median()
+    ref_arr = ref_med.to_numpy(dtype=float)
+    delta_pp = np.where(valid & np.isfinite(ref_arr), (duty - ref_arr) * 100.0, np.nan)
+    alarm = apply_persistence(
+        hourly.index,
+        valid,
+        delta_pp,
+        rule.delta_pp,
+        persistence=rule.persistence_hours,
+    )
+
+    hourly = hourly.copy()
+    hourly["ref_median_duty"] = ref_arr
+    hourly["delta_pp"] = delta_pp
+    hourly["alarm"] = alarm
+    hourly["saturated_98"] = valid & np.isfinite(duty) & (duty >= SATURATION_DUTY)
+
+    raw_eps = _count_episodes(
+        hourly.index,
+        alarm,
+        valid,
+        episode_gap_h=episode_gap_h,
+        clear_valid_hours=clear_valid_hours,
+    )
+    episodes = []
+    for ep in raw_eps:
+        a, b = pd.Timestamp(ep["start"]), pd.Timestamp(ep["end"])
+        sub = hourly.loc[(hourly.index >= a) & (hourly.index <= b) & hourly["valid"]]
+        peak_duty = float(sub["duty"].max() * 100.0) if len(sub) else 0.0
+        max_delta = float(np.nanmax(sub["delta_pp"].to_numpy(dtype=float))) if len(sub) else 0.0
+        ref_pct = float(np.nanmedian(sub["ref_median_duty"].to_numpy(dtype=float)) * 100.0) if len(sub) else 0.0
+        has_98 = bool((sub["duty"] >= SATURATION_DUTY).any()) if len(sub) else False
+        has_95 = bool((sub["duty"] >= 0.95).any()) if len(sub) else False
+        hours_98 = int((sub["duty"] >= SATURATION_DUTY).sum()) if len(sub) else 0
+        episodes.append(
+            {
+                **ep,
+                "peak_duty_pct": round(peak_duty, 1),
+                "ref_duty_pct": round(ref_pct, 1),
+                "max_delta_pp": round(max_delta, 1),
+                "has_98pct_hour": has_98,
+                "has_95pct_hour": has_95,
+                "hours_98pct": hours_98,
+                "reason": (
+                    f"Loaded duty hit {peak_duty:.0f}% vs {ref_pct:.0f}% usual "
+                    f"({rule.window_days}-day median, +{max_delta:.0f} pp) for {ep['hours']} h"
+                ),
+            }
+        )
+
+    return {
+        "rule": rule,
+        "thresholds": thresholds,
+        "hourly": hourly,
+        "episodes": episodes,
+    }
+
+
+def summarize_supervisor_alarms(
+    hours: pd.DatetimeIndex,
+    valid: np.ndarray,
+    duty: np.ndarray,
+    alarm: np.ndarray,
+    in_buffer: np.ndarray,
+    *,
+    episode_gap_h: float = 6.0,
+    clear_valid_hours: int = 2,
+) -> dict:
+    """Summarize unexplained alarms the way a plant supervisor receives them."""
+    valid = np.asarray(valid, dtype=bool)
+    duty = np.asarray(duty, dtype=float)
+    alarm = np.asarray(alarm, dtype=bool)
+    healthy_grid = ~np.asarray(in_buffer, dtype=bool)
+    healthy_valid = healthy_grid & valid
+
+    eps = _count_episodes(
+        hours[healthy_grid],
+        alarm[healthy_grid],
+        valid[healthy_grid],
+        episode_gap_h=episode_gap_h,
+        clear_valid_hours=clear_valid_hours,
+    )
+    ep_98 = 0
+    ep_95 = 0
+    hrs_98 = 0
+    hrs_tot = 0
+    by_month: dict[str, int] = {}
+    for ep in eps:
+        a, b = pd.Timestamp(ep["start"]), pd.Timestamp(ep["end"])
+        mo = a.strftime("%Y-%m")
+        by_month[mo] = by_month.get(mo, 0) + 1
+        m = (hours >= a) & (hours <= b) & healthy_valid
+        d_ep = duty[m]
+        d_ep = d_ep[np.isfinite(d_ep)]
+        if d_ep.size == 0:
+            continue
+        hrs_tot += int(d_ep.size)
+        hrs_98 += int((d_ep >= SATURATION_DUTY).sum())
+        if float(d_ep.max()) >= SATURATION_DUTY:
+            ep_98 += 1
+        if float(d_ep.max()) >= 0.95:
+            ep_95 += 1
+
+    cal_months = max(1e-9, float(healthy_grid.sum()) / (30.4375 * 24.0))
+    obs_months = max(1e-9, float(healthy_valid.sum()) / (30.4375 * 24.0))
+    n_eps = len(eps)
+    return {
+        "episodes": n_eps,
+        "episodes_per_cal_month": round(n_eps / cal_months, 2),
+        "episodes_per_obs_month": round(n_eps / obs_months, 2),
+        "episodes_with_98pct_hour": ep_98,
+        "share_episodes_with_98pct_hour": round(ep_98 / n_eps, 4) if n_eps else 0.0,
+        "episodes_with_95pct_hour": ep_95,
+        "share_episodes_with_95pct_hour": round(ep_95 / n_eps, 4) if n_eps else 0.0,
+        "alarm_hours_98pct": hrs_98,
+        "alarm_hours_in_episodes": hrs_tot,
+        "share_hours_98pct": round(hrs_98 / hrs_tot, 4) if hrs_tot else 0.0,
+        "episodes_by_month": dict(sorted(by_month.items())),
     }

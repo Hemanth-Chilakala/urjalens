@@ -96,6 +96,24 @@
   color: #5c4314;
 }
 
+.air-both {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 4px 24px;
+  margin-bottom: 10px;
+}
+.air-both p {
+  display: grid;
+  gap: 2px;
+}
+.air-both strong {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.air-both small {
+  font-size: 13px;
+}
+
 .air-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -125,6 +143,53 @@
 }
 .air-kpi-value.warn {
   color: #9e4b06;
+}
+.air-kpi-value.air-kpi-compact {
+  font-size: 16px;
+}
+.air-learned {
+  margin-top: 6px !important;
+  color: #2f2003 !important;
+}
+.air-dataset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.air-dataset-bar button {
+  appearance: none;
+  border: 1px solid #c4cfc8;
+  background: #ffffff;
+  color: #244034;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.air-dataset-bar button[aria-pressed="true"] {
+  background: #0b3d2e;
+  border-color: #0b3d2e;
+  color: #ffffff;
+}
+.air-rule-plain {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #1f332a;
+  line-height: 1.45;
+}
+.air-failure-chip.neutral {
+  border-color: #cfcec7;
+  background: #f4f4f1;
+}
+.air-failure-chip .chip-state.neutral {
+  color: #5e5d58;
+}
+.air-swatch.oil {
+  height: 10px;
+  background: #f0f0ec;
+  border: 1px dashed #9c9b94;
 }
 .air-kpi-note {
   display: block;

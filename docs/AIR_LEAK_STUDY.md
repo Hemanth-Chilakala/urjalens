@@ -200,3 +200,121 @@ python scripts/metropt_study.py /path/to/metropt+3+dataset.zip
 ```
 
 The script verifies the SHA-256 digest, runs the locked February-trained study, updates the results block above, writes `docs/air_leak_study.json`, and writes the compact browser extract `web/src/airleak.json`. Raw data are never committed.
+
+## 6. One-shot holdout protocol: MetroPT 2022 (LOCKED BEFORE READING HOLDOUT SENSOR VALUES)
+
+All of MetroPT-3 (2020) above is now treated strictly as **development data**. No MetroPT 2022 sensor value has been read or inspected before locking this rule.
+
+- **Lock timestamp (UTC)**: `2026-12-23T01:04:43Z`
+- **Locked rule file**: `engine/urjalens/air_health.py` (`RollingDutyRule` / `DEFAULT_ROLLING_RULE` / `detect_rolling_duty_leaks`)
+- **Rule file SHA-256**: `bbbe3a0cbcbaa9414c6af1c2aa723e349844db194e0b9b8d6466e9be264937ac`
+
+### 6.1 Plain rule (one sentence for a foundry electrician)
+
+> **Alert when the compressor spends more than 20 percentage points more time loaded than its usual 28-day median, for 3 valid hours in a row.**
+
+Exact frozen parameters: `window_days = 28`, `min_valid_hours = 168` (7 valid days warm-up), `delta_pp = 20.0` (strictly `>`), `persistence_hours = 3` (consecutive valid calendar hours), `max_gap_s = 60.0`, `min_obs_s = 1800.0` (≥50% coverage per hour), `nominal_step_s = None` (inferred from median in-segment timestamp spacing). No averaging with `starts_per_h` or completed-cycle length, so continuous 98–100% duty never saturates or lowers the score. Unsupervised 1D 3-means (`fit_state_thresholds`) separates OFF / UNLOADED / LOADED strictly on the first calendar month (`ts < 2022-02-01`) from `Motor_Current` alone.
+
+### 6.2 MetroPT-3 development plateau (why 28 d / +20 pp / 3 h was chosen)
+
+Over the MetroPT-3 development period (Mar–Aug 2020, 4.52 healthy observed months / 6.05 calendar months), the simple rolling-duty rule produces a wide, flat plateau:
+
+| Window `W` (days) | Delta `D` (pp) | Persistence `P` (h) | Caught | Healthy alarms | FA / obs wk | Unexplained alarms with ≥98% duty | Leads (F1, F2, F3, F4 h) |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 14 | 15–40 | 3 | 4/4 | 7–8 | 0.36–0.41 | — | F4: +12.5 to −0.5 |
+| 21 | 15–40 | 3 | 4/4 | 7–8 | 0.36–0.41 | — | F4: +12.5 to −0.5 |
+| 28 | 10 | 2 | 4/4 | 43 | 2.19 | 9/43 (21%) | −1.0, −0.5, +47.0, +13.5 |
+| 28 | 10 | 3 | 4/4 | 24 | 1.22 | — | −2.0, −1.5, −1.0, +12.5 |
+| 28 | 15 | 3 | 4/4 | 8 | 0.41 | 8/8 (100%) | −2.0, −1.5, −2.0, +12.5 |
+| **28** | **20** | **3** | **4/4** | **7** | **0.36** | **7/7 (100%)** | **−2.0, −1.5, −2.0, +12.5** |
+| 28 | 25 | 3 | 4/4 | 7 | 0.36 | 7/7 (100%) | −2.0, −1.5, −2.0, +6.5 |
+| 28 | 30 | 3 | 4/4 | 7 | 0.36 | 7/7 (100%) | −2.0, −1.5, −2.0, +1.5 |
+| 28 | 40 | 3 | 4/4 | 7 | 0.36 | 7/7 (100%) | −3.0, −2.5, −3.0, −0.5 |
+| 28 | 20 | 4 | 4/4 | 7 | 0.36 | — | −3.0, −2.5, −3.0, +11.5 |
+| 35 | 15–40 | 3 | 4/4 | 7–8 | 0.36–0.41 | — | F4: +12.5 to −0.5 |
+
+`(28 d, +20 pp, 3 h)` sits cleanly inside the flat 7-episode plateau (matching `detectives.py`'s `REFERENCE_DAYS = 28`), is not an isolated single best point, keeps +12.5 h early warning on F4, and avoids delaying short leaks as `P = 4` would. On MetroPT-3, all 7 of its unexplained alarms (1.2 per calendar month, 1.5 per observed month) contained sustained 98–100% duty runs (125 of 132 alarm hours ≥ 98% duty).
+
+### 6.3 Holdout dataset verification (metadata only, verified 23 Dec 2026)
+
+- **Dataset**: MetroPT: A Benchmark dataset for predictive maintenance (Zenodo record `6854240`; identical `dataset_train.csv` also listed in concept-latest record `7766691`)
+- **URL**: https://zenodo.org/records/6854240 (`https://doi.org/10.5281/zenodo.6854240`)
+- **File**: `dataset_train.csv`, `1,646,201,046` bytes, published MD5 `83c713c0f8a6c2f24418cca999b2a8eb`
+- **Licence**: **Creative Commons Attribution 4.0 International (CC BY 4.0)** (`cc-by-4.0` in Zenodo API metadata and in the *Scientific Data* article)
+- **Paper**: Veloso, B., Ribeiro, R. P., Gama, J., & Pereira, P. M. (2022). *The MetroPT dataset for predictive maintenance.* *Scientific Data* 9(1), 764. DOI: `10.1038/s41597-022-01877-3` (Nature Table 3 lists the three published failures).
+- **Motor-current column & units (from paper)**: `Motor_Current` (amperes, single phase of three-phase motor; ~0 A off, ~4 A offloaded, ~7 A loaded; 1 Hz acquisition, 10,979,547 rows reported).
+
+### 6.4 Pre-specified failure windows and scope (locked before holdout run)
+
+| ID | Source Nr. | Type & component | Start | End | Paper # rows | Expected visibility to power-only air-leak rule |
+|---|---|---|---|---|---:|---|
+| H1 | Failure 1 | Air Leak — Clients (ruptured pipe) | `2022-02-28 21:53` | `2022-03-01 02:00` | 14,820 | **In-scope (expected to detect)** — pipe rupture forces sustained compressor load. |
+| H2 | Failure 2 | Air Leak — Air Dryer (drain valve) | `2022-03-23 14:54` | `2022-03-23 15:24` | 1,800 | **In-scope (expected to detect, hard test)** — official window is 30 min; paper notes pressure drops 12:00–14:00 (inside −48 h warning zone). |
+| H3 | Failure 3 | Oil Leak — Compressor | `2022-05-30 12:00` | `2022-06-02 06:18` | 281,800 | **Out-of-scope (NOT an air leak)** — lubrication/thermal fault; reported separately and excluded from the air-leak recall denominator (`x of 2`). |
+
+### 6.5 Scoring protocol, applicability check and comparators
+
+- **Calibration month**: `2022-01-01 00:00` to `2022-02-01 00:00` (zero published failures).
+- **Evaluation period**: `2022-02-01 00:00` to end of file (strictly chronological; warning zone `[start − 48 h, end]`, post-fault buffer `(end, end + 24 h]` around all three failures H1–H3 when counting healthy unexplained alarms).
+- **Applicability check (before scoring)**: Verify `dataset_train.csv` MD5, presence of `timestamp` and `Motor_Current`, finite ampere-range readings, non-degenerate trimodal `fit_state_thresholds` on January 2022, and ≥168 valid January hours. If any check fails, stop and report the rule as inapplicable instead of adapting it.
+- **Comparators run alongside (once, no retuning)**:
+  1. **Locked rolling rule** (`28 d, +20 pp, 3 h`) — primary holdout test.
+  2. **Fixed-duty baseline** (`duty > Jan 2022 p99`, `P = 2`).
+  3. **Old Study 1 composite (`power_only`)** (fit on Jan 2022, threshold = `Jan 2022 p99`, `P = 2`).
+  4. **Rolling 28 d +10 pp, P = 2** (`detectives.py:machine_health` analogy, reference row).
+  5. **Always normal**.
+- **Supervisor alarm summary**: Report separate alarm episodes per calendar month and per observed month, plus the share of unexplained episodes containing at least one hour at ≥98% (and ≥95%) loaded duty.
+- **One-shot commitment**: Whatever comes out is the published result. No second attempt, no threshold change, no feature change.
+
+### 6.6 MetroPT 2022 holdout results
+
+<!-- AIR_LEAK_HOLDOUT:BEGIN -->
+One-shot run completed on `dataset_train.csv` (10,773,588 rows, `2022-01-01T06:00:00` to `2022-06-02T15:49:53`, median step `1.0 s`, MD5 `83c713c0f8a6c2f24418cca999b2a8eb`, `air_health.py` SHA-256 verified `bbbe3a0cbcbaa941…`).
+
+Calibration (`2022-01-01 to 2022-02-01`): `618` valid hours; OFF/UNLOADED/LOADED thresholds `1.92 A` / `4.82 A` (centroids `[0.0034, 3.8272, 5.8099]`); median duty `8.83%`, p99 `24.75%` (vs healthy evaluation median `12.81%`).
+
+### Holdout model comparison (Feb–Jun 2022, one shot, no retuning)
+
+| Model | Air leaks caught (H1, H2) | Oil leak (H3, out of scope) | Unexplained alarms | Alarms / obs wk | Alarms / cal mo | Share with >=98% duty | Healthy alarm share |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Locked rule (28 d, +20 pp, 3 h) | 0/2 | Missed | 2 | 0.16 | 0.55 | 0/2 (0%) | 0.09% |
+| Rolling 28 d +10 pp, 2 h | 1/2 | Missed | 6 | 0.47 | 1.66 | 0/6 (0%) | 1.11% |
+| Fixed duty (Jan p99, 2 h) | 1/2 | Missed | 3 | 0.23 | 0.83 | 0/3 (0%) | 0.42% |
+| Old Study 1 composite (Jan p99, 2 h) | 1/2 | Missed | 1 | 0.08 | 0.28 | 0/1 (0%) | 0.28% |
+| Always normal (baseline) | 0/2 | Missed | 0 | 0.00 | 0.00 | 0/0 | 0.00% |
+
+### Per-failure holdout results (Locked rule: 28 d, +20 pp, 3 h)
+
+| Failure | Scope | Reported window | Mean duty | Result | First alarm | Lead time (h, + = before) | Alarm h in zone |
+|---|---|---|---:|---|---|---:|---:|
+| H1 (Failure 1) | In-scope air leak | `2022-02-28 21:53` – `2022-03-01 02:00` | 55.5% | Missed | — | — | 0 |
+| H2 (Failure 2) | In-scope air leak | `2022-03-23 14:54` – `2022-03-23 15:24` | 19.3% | Missed | — | — | 0 |
+| H3 (Failure 3) | Out-of-scope oil leak | `2022-05-30 12:00` – `2022-06-02 06:18` | 10.6% | Missed | — | — | 0 |
+
+### Supervisor alarm breakdown by month (unexplained alarms outside `[−48 h, +24 h]`)
+
+Locked rule total: **2** separate alarms (**0.55 / calendar month**, **0.68 / observed month**); **0 of 2** (0%) contained at least one hour at ≥98% loaded duty (**0 of 2** alarm hours ≥98%).
+
+Monthly unexplained alarm counts (locked rule): `2022-02`: 2.
+<!-- AIR_LEAK_HOLDOUT:END -->
+
+### 6.7 Post-hoc explanation of the holdout misses (read-only; does NOT alter the locked 0/2 result)
+
+No threshold or code was modified after running the holdout. Inspecting the compact hourly series around `H1`–`H3` explains why each failure was missed:
+
+- **H1 (`2022-02-28 21:53` – `2022-03-01 02:00`, Air Leak — Clients)**: Duty spiked to **61.9% (+52.5 pp)** at `22:00`, dropped to **0.0% (−9.4 pp)** for one hour at `23:00`, then surged to **60.4% (+51.0 pp)** at `00:00` and **99.7% (+90.3 pp)** at `01:00` before logging stopped at `02:00`. Three of four valid hours were massive (+51 to +90 pp), but the single quiet hour at `23:00` broke the 3-consecutive-hour requirement. Every 2-hour comparator (`rolling_10pp_2h`, `fixed_duty`, `power_only_old`) caught `H1` at `01:00` (3.1 h after start).
+- **H2 (`2022-03-23 14:54` – `15:24`, Air Leak — Air Dryer)**: Official window is 30 minutes. Hourly duty rose modestly to **19.3% (+9.3 pp)** at `15:00` and **16.4% (+6.0 pp)** at `16:00`, then returned to **5.7%**. No detector caught `H2`.
+- **H3 (`2022-05-30 12:00` – `2022-06-02 06:18`, Oil Leak — Compressor)**: Pre-specified out-of-scope. Duty ranged `0.4%–23.2%` (mean **10.6%**, below the 12.8% healthy median), confirming that a current-only air-leak rule does not detect an oil leak that does not raise duty.
+
+### 6.8 Supervisor alarm experience across both datasets
+
+| Dataset & rule | Separate alarms (unexplained) | Alarms / cal month | Alarms / obs month | Containing ≥98% duty hour | Alarm hours ≥98% duty |
+|---|---:|---:|---:|---:|---:|
+| MetroPT-3 (2020 dev) · Locked `28 d, +20 pp, 3 h` | 7 | 1.26 | 1.55 | 7/7 (100%) | 125/132 (95%) |
+| MetroPT-3 (2020 dev) · Rolling `28 d, +10 pp, 2 h` | 43 | 7.77 | 9.51 | 9/43 (21%) | 135/217 (62%) |
+| MetroPT 2022 (holdout) · Locked `28 d, +20 pp, 3 h` | 2 | 0.55 | 0.68 | 0/2 (0%) | 0/2 (0%) |
+| MetroPT 2022 (holdout) · Rolling `28 d, +10 pp, 2 h` | 6 | 1.66 | 2.04 | 0/6 (0%) | 0/6 (0%) |
+
+On MetroPT-3 (2020), monthly unexplained alarms for the locked rule were `2020-03`: 3, `2020-04`: 1, `2020-05`: 2, `2020-06`: 1, `2020-07`: 0, `2020-08`: 0 — and every single one (7/7) hit 98–100% loaded duty. On MetroPT 2022, healthy duty still drifted upward (`8.8%` Jan → `13.3%` May), but monthly p95 stayed at `17.5%–21.6%` with zero unlabelled 98–100% runs.
+
+**Untested next hypothesis (not evaluated here):** A future study on a *third* independent compressor dataset should compare `3 consecutive hours` against `2 consecutive hours` or `2 of 4 valid hours` so a 1-hour dip during an active pipe rupture (like H1) does not reset the alert.

@@ -7,15 +7,19 @@ import pandas as pd
 import pytest
 
 from urjalens.air_health import (
+    DEFAULT_ROLLING_RULE,
     FailureWindow,
     NumpyIsolationForest,
     RobustFeatureScorer,
+    RollingDutyRule,
     apply_persistence,
+    detect_rolling_duty_leaks,
     evaluate_detector,
     extract_hourly_features,
     fit_state_thresholds,
     reindex_hourly,
     rolling_duty_delta_score,
+    summarize_supervisor_alarms,
     translate_leak_to_foundry,
 )
 from urjalens.config import DEFAULT
@@ -229,3 +233,59 @@ def test_foundry_translation_matches_config_arithmetic():
     assert out["extra_rs_per_year_loaded"] == pytest.approx(144_000.0)
     assert out["extra_rs_per_year_vs_unload"] == pytest.approx(144_000.0 * 32.0 / 40.0)
     assert "not Porto" in out["label"]
+
+
+def test_locked_rolling_rule_defaults_and_saturation_detection():
+    assert DEFAULT_ROLLING_RULE.window_days == 28
+    assert DEFAULT_ROLLING_RULE.delta_pp == 20.0
+    assert DEFAULT_ROLLING_RULE.persistence_hours == 3
+
+    # 8 days healthy (6% duty), then a 2-hour spike (must NOT alarm), then 5 hours at 100% continuous duty (MUST alarm).
+    ts, sig = _make_cycle_signal("2020-02-01 00:00:00", 240, period_s=1800, loaded_s=110)
+    sig = sig.copy()
+    t0 = ts[0]
+    spike = (ts >= t0 + pd.Timedelta(hours=195)) & (ts < t0 + pd.Timedelta(hours=197))
+    leak = (ts >= t0 + pd.Timedelta(hours=210)) & (ts < t0 + pd.Timedelta(hours=215))
+    sig[spike] = 5.8
+    sig[leak] = 5.8
+
+    res = detect_rolling_duty_leaks(ts, sig, calibration_end=t0 + pd.Timedelta(days=7))
+    assert len(res["episodes"]) == 1
+    ep = res["episodes"][0]
+    assert ep["has_98pct_hour"] is True
+    assert ep["peak_duty_pct"] >= 99.0
+    assert "28-day median" in ep["reason"]
+    assert "pp" in ep["reason"]
+
+    # Supervisor summary counts the saturated episode accurately.
+    h = res["hourly"]
+    sup = summarize_supervisor_alarms(
+        h.index,
+        h["valid"].to_numpy(bool),
+        h["duty"].to_numpy(float),
+        h["alarm"].to_numpy(bool),
+        np.zeros(len(h), dtype=bool),
+    )
+    assert sup["episodes"] == 1
+    assert sup["episodes_with_98pct_hour"] == 1
+    assert sup["share_episodes_with_98pct_hour"] == 1.0
+
+
+def test_detect_rolling_duty_leaks_handles_empty_short_and_gaps():
+    empty = detect_rolling_duty_leaks([], [])
+    assert empty["episodes"] == []
+    assert empty["hourly"].empty
+
+    ts_short = pd.date_range("2020-02-01 00:00:00", periods=10, freq="10s")
+    short = detect_rolling_duty_leaks(ts_short, np.full(10, 5.8))
+    assert short["episodes"] == []
+
+    # Gap inside elevated run prevents 3-hour persistence from chaining.
+    ts, sig = _make_cycle_signal("2020-02-01 00:00:00", 220, period_s=1800, loaded_s=110)
+    sig = sig.copy()
+    t0 = ts[0]
+    sig[(ts >= t0 + pd.Timedelta(hours=200)) & (ts < t0 + pd.Timedelta(hours=202))] = 5.8
+    sig[(ts >= t0 + pd.Timedelta(hours=203)) & (ts < t0 + pd.Timedelta(hours=205))] = 5.8
+    keep = ~((ts >= t0 + pd.Timedelta(hours=202)) & (ts < t0 + pd.Timedelta(hours=203)))
+    res = detect_rolling_duty_leaks(ts[keep], sig[keep], rule=RollingDutyRule(persistence_hours=3))
+    assert res["episodes"] == []
