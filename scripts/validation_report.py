@@ -229,7 +229,7 @@ def build(api) -> str:
             ["Zero (twin run-rate)", f"{lakh(zero_run.get('financed_capex_rs'), 1)} principal, {rs(zero_run.get('invoice_rs_month'))}/month, recovery {months(zero_run.get('recovery_months'))}",
              f"20% shortfall: {months(g(lender, 'downside', 'recovery_months'))}; conservative + 20% shortfall: {months(g(lender_cons, 'downside', 'recovery_months'))}"],
             ["Carbon worksheet, SG500-7", f"{num(sg.get('total_t_co2_per_t'), 3)} t CO₂/t good (CBAM embedded {num(sg.get('cbam_embedded_t_co2_per_t'), 3)})", sg.get("period_label", "—")],
-            ["Tests", tests_text, "engine + API + bot suites"],
+            ["Tests", tests_text, "engine, API, bot, gateway and web suites"],
         ]),
         "",
         "## 1. Real meter data: UCI steel plant (measured)",
