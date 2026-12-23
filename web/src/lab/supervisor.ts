@@ -73,6 +73,7 @@ const CANNOT_WAIT_PHRASES = [
   "इंतजार नहीं", "रोक नहीं सकते",
 ];
 
+/** Friendly, but built on "no". One missing comma turns it into a refusal, so it always asks again. */
 const NO_PROBLEM_PHRASES = [
   "no problem", "no issue", "no issues", "no worries",
   "பிரச்சனை இல்லை", "பிரச்சினை இல்லை",
@@ -142,7 +143,7 @@ const ACCEPT_PHRASES = [
   "accept", "accepted", "approve", "approved", "adopt", "adopted",
   "go ahead", "will do", "doing it", "will delay", "please delay",
   "agree", "agreed", "fine", "alright", "all right", "sounds good", "good",
-  "noted", "confirmed", "confirm",
+  "confirmed", "confirm",
   // Tamil
   "ஆம்", "ஆமாம்", "மிகவும் சரி", "சரிதான்", "சரி",
   "செய்கிறேன்", "செய்கிறோம்", "ஓகே", "ஒப்புக்கொள்கிறேன்",
@@ -151,12 +152,22 @@ const ACCEPT_PHRASES = [
   "aamaa", "aama", "aam", "sari pa", "seri pa", "sari", "seri",
   "delay pannunga", "delay pannalam", "wait pannunga", "wait pannalam",
   "pannunga", "pannalam", "thamadhi", "thamadhikkiren", "thamathikkiren",
-  "thamadhikkalam", "thamadhippom", "pudhusa thittam", "puthiya thittam", "podhum",
+  "thamadhikkalam", "thamadhippom", "pudhusa thittam", "puthiya thittam",
   // Hindi (nukta-stripped)
   "जी हां", "जी हाँ", "हाँ", "हां", "ठीक है", "ठीक",
   "मंजूर", "स्वीकार", "करते हैं", "करेंगे", "कर दो", "करो",
-  "ओके", "नया प्लान", "अच्छा", "सही है", "बढ़िया",
+  "ओके", "नया प्लान", "अच्छा", "सही है", "बढिया",
 ];
+
+/** "I have read it" is not "I agree". Only a message that asks for nothing takes it as an answer. */
+const NOTED_PHRASES = ["noted"];
+
+/** Praise and "done" are not permission to keep people late. */
+const NOT_OVERTIME_APPROVAL = /(?<=\s)(?:good|fine|done|alright|all right|sounds good|अच्छा|बढिया|सही है)(?=\s)/;
+
+/** "OK, start the furnace" means now; "start later" means wait. Without a word for later, ask. */
+const START_WORDS = /(?<=\s)(?:start|on|power-on|go ahead|शुरू)(?=\s)/;
+const LATER_WORDS = /(?<=\s)(?:later|late|delay|hold|wait|back|தாமதிக்கிறேன்|தாமதிக்கலாம்|देर|देरी)(?=\s)/;
 
 const NEUTRAL_WORDS = new Set([
   "please", "pls", "plz", "sir", "ji", "thanks", "thank", "you",
@@ -193,13 +204,15 @@ const MINUTE_UNITS = new Set(["minutes", "minute", "mins", "min", "m", "nimisham
  * Reads a free-text reply strictly. Accepts only an unambiguous yes, an
  * unambiguous no, or a single integer duration inside 0..maxMinutes on a
  * pre-start hold advisory. Mixed, negated, questioned, non-duration or
- * out-of-range replies return unclear.
+ * out-of-range replies return unclear. So does a reply that names a heat other
+ * than `heat`, the one the warning is about.
  */
 export function parseReply(
   text: string,
   kind: Advisory["kind"],
   allowOvertime = false,
   maxMinutes: number = PREDICTION.maxDelayMin,
+  heat?: number,
 ): Parsed {
   const s = normaliseReply(text);
   if (!s) return { decision: "unclear" };
@@ -229,15 +242,22 @@ export function parseReply(
   let work = ` ${s.replace(/[,;!।"()[\]{}]+/g, " ")} `;
 
   // Strip heat references (e.g. "heat 3", "ஹீட் 3", "हीट 3") so the heat index is never read as minutes.
-  work = work.replace(/(?<=\s)(?:heat|ஹீட்|हीट)\s*#?\s*\d+(?=\s)/g, " ");
+  let otherHeat = false;
+  work = work.replace(/(?<=\s)(?:heat|ஹீட்|हीट)\s*#?\s*(\d+)(?=[\s.:-])/g, (_m, n: string) => {
+    if (Number(n) !== heat) otherHeat = true;
+    return " ";
+  });
+  if (otherHeat) return { decision: "unclear" };
 
   // Detect explicit safety refusals before stripping durations so "furnace cannot wait 45 minutes" still rejects safely.
   const cw = matchPhrases(work, CANNOT_WAIT_PHRASES);
   work = cw.text;
 
-  // Detect "no problem" idiom separately so it is not treated as a refusal.
-  const np = matchPhrases(work, NO_PROBLEM_PHRASES);
-  work = np.text;
+  if (matchPhrases(work, NO_PROBLEM_PHRASES).hit) return { decision: "unclear" };
+
+  const noted = matchPhrases(work, NOTED_PHRASES);
+  if (noted.hit && kind !== "solar_dip") return { decision: "unclear" };
+  work = noted.text;
 
   // Detect hesitation words early.
   const hes = matchPhrases(work, HESITATION_PHRASES);
@@ -291,6 +311,8 @@ export function parseReply(
   // Strip leftover trailing periods/colons on plain words.
   work = ` ${work.replace(/[.:-]+/g, " ").replace(/\s+/g, " ").trim()} `;
 
+  const said = work;
+
   const ot = matchPhrases(work, OVERTIME_PHRASES);
   work = ot.text;
   const rej = matchPhrases(work, REJECT_PHRASES);
@@ -298,7 +320,7 @@ export function parseReply(
   const acc = matchPhrases(work, ACCEPT_PHRASES);
   work = acc.text;
 
-  const hasAccept = acc.hit || np.hit;
+  const hasAccept = acc.hit || noted.hit;
   const hasReject = rej.hit || cw.hit;
   const hasHazard = hasLongDigits || hasClock || hasRange || hasOtherUnit || hasDecimal || hasCorrection || fusedHazard;
 
@@ -337,6 +359,7 @@ export function parseReply(
     if (
       allowOvertime &&
       hasAccept &&
+      !NOT_OVERTIME_APPROVAL.test(said) &&
       !hasReject &&
       durations.length === 0 &&
       remaining.every((t) => ACCEPT_WORDS.has(t))
@@ -367,6 +390,7 @@ export function parseReply(
 
   // Unambiguous yes.
   if (hasAccept) {
+    if (kind === "prestart_hold" && START_WORDS.test(said) && !LATER_WORDS.test(said)) return { decision: "unclear" };
     if (!remaining.every((t) => ACCEPT_WORDS.has(t))) return { decision: "unclear" };
     return { decision: "accept" };
   }
@@ -439,7 +463,7 @@ export function validateReply(
   lang: Lang = "en",
 ): { ok: true; decision: ValidatedDecision } | { ok: false; parsed: Extract<Parsed, { decision: "unclear" }>; message: string } {
   const maxMinutes = a.kind === "prestart_hold" ? a.prediction?.capMin : undefined;
-  const parsed = parseReply(text, a.kind, !!a.replan?.overtime, maxMinutes);
+  const parsed = parseReply(text, a.kind, !!a.replan?.overtime, maxMinutes, a.heatIndex === undefined ? undefined : a.heatIndex + 1);
   if (parsed.decision === "unclear") {
     return { ok: false, parsed, message: unclearMessage(a, lang, parsed) };
   }

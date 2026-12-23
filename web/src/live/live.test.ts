@@ -201,7 +201,7 @@ test("a tapped reply means the same thing in every language", () => {
 test("typed Hindi replies", () => {
   assert.deepEqual(parseReply("हाँ", "prestart_hold"), { decision: "accept" });
   assert.deepEqual(parseReply("जी नहीं", "prestart_hold"), { decision: "reject" });
-  assert.deepEqual(parseReply("कोई दिक्कत नहीं", "air_leak"), { decision: "accept" });
+  assert.deepEqual(parseReply("कोई दिक्कत नहीं", "air_leak"), { decision: "unclear" });
   assert.deepEqual(parseReply("सिर्फ १५ मिनट", "prestart_hold"), { decision: "modify", minutes: 15 });
   assert.deepEqual(parseReply("ओवरटाइम मंज़ूर", "replan", true), { decision: "overtime" });
   assert.deepEqual(parseReply("पता", "replan"), { decision: "unclear" });

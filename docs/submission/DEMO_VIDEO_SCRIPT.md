@@ -41,7 +41,7 @@ On screen: the real result page of a warning that lost, and "161 of 173 warnings
 >
 > UrjaLens looks for 8 kinds of waste. Air leaks, machines left running, melting in the costly hours. Each one gets a price, an owner, and a place in tomorrow's plan.
 >
-> It is strict about savings. If the meter shows a heat that the log does not, that day does not count, and UrjaLens asks for the missing entry. On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
+> It is strict about savings. If the meter shows a heat that the log does not, that day does not count, and UrjaLens asks the team to check the pour log. On the days that do count, the simulated plant used 5.7 percent less electricity for each tonne of good castings.
 
 ### 2:59 What it is worth
 
@@ -62,7 +62,7 @@ The voice rounds some numbers. These are the exact ones.
 | the same 12 heats, ₹913 lower | 27.9 kWh and ₹913 less; ₹703 of it is timing | Simulated | [paired_holds.json](../paired_holds.json), `guided` |
 | 120 times, 35 warnings, 15 late | Seeds 101 to 130, each with no delay, 30, 60 and 90 minutes, all at 07:25 | Simulated | same, `summary` |
 | one cost ₹25 more | Breakdown at 18:15, 15-minute delay: 2.7 kWh and ₹25 more. The forecast said ₹71 less. In the lab, press **See a warning that lost** | Simulated | same, `wide.losses` |
-| 161 of 173 warnings | 540 shifts with the breakdown at any time of day; worst loss ₹65; median saving ₹147 | Simulated | same, `wide` |
+| 161 of 173 warnings | 540 shifts: the breakdown at 60 start times from 06:00 to 20:45, three repair lengths, three seeds; worst loss ₹65; median saving ₹147 | Simulated | same, `wide` |
 | 4 of 4 and 0 of 2 air leaks | Built on 2020 data; tested once on 2022 data. Not switched on in the product | Measured | [AIR_LEAK_STUDY.md](../AIR_LEAK_STUDY.md) |
 | 5.7 percent less electricity | 1,469 to 1,385 kWh per tonne of good castings, 12 production days against 33 before | Simulated | [VALIDATION.md](../VALIDATION.md), headline table |
 | ₹25,000 study | Planned price | Assumption | [ENERGY_XRAY_SAMPLE.md](ENERGY_XRAY_SAMPLE.md) |

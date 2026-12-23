@@ -28,7 +28,7 @@ Files named `api/…` are in [docs/evidence/api](../evidence/api/).
 | Cooling pumps, if every fix is kept up | ₹10.5 lakh a year | Modelled | same, `measures` |
 | Machines left on after the shift | ₹9.6 lakh a year | Modelled | same |
 | Air-leak repairs | ₹5.1 lakh a year | Modelled | same |
-| Shorter holds and lid repair | ₹4.9 lakh a year | Modelled | same |
+| Shorter holds and lid repair (assumes no extra waiting while empty) | ₹4.9 lakh a year | Modelled | same |
 | Planning heats away from peak hours | ₹3.6 lakh a year | Modelled | same |
 | Power-factor tuning | ₹0 | Modelled | same |
 
@@ -39,7 +39,7 @@ Files named `api/…` are in [docs/evidence/api](../evidence/api/).
 | Guided shift, with and without the later start | 27.9 kWh and ₹913 less, same 12 heats. A good case, not a usual one | Simulated | [paired_holds.json](../paired_holds.json), `guided` |
 | Where the ₹913 comes from | ₹703 from melting outside peak hours, ₹209 from less electricity | Simulated | same, `guided.parts` |
 | 120 repeats, breakdown at 07:25 | 35 warnings, all 35 paid off; 15 shifts ran late either way and get no credit | Simulated | same, `summary` |
-| 540 more shifts, breakdown at any time of day | 173 warnings: 161 cost less, 12 cost more by at most ₹65 and got no credit | Simulated | same, `wide` |
+| 540 more shifts, breakdown every 15 minutes from 06:00 to 20:45 | 173 warnings: 161 cost less, 12 cost more by at most ₹65 and got no credit | Simulated | same, `wide` |
 | Median saving across all 173 warnings | ₹147 | Simulated | same, `wide.medianRs` |
 | 60-minute repair at 07:25 | 28 of 30 shifts warned; median 24.7 kWh and ₹571 less | Simulated | same, `summary` |
 | Possible outcomes tried for each warning | 400 | Assumption | [WORKBENCH.md](../WORKBENCH.md) |

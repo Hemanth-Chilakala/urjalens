@@ -52,9 +52,9 @@ Each forecast also states its break-even. In the walkthrough it expects 33.0 kWh
 
 That is 120 shifts, 35 warnings, and all 35 paid off. The breakdown always came at 07:25, so this does not show what happens at other hours.
 
-### The breakdown at any time of day
+### The breakdown at other times of day
 
-We then moved the breakdown through the whole shift: every 15 minutes, three repair lengths, three seeds (`wide` in the same file). That is 540 more shifts.
+We then moved the breakdown through the shift: 60 start times from 06:00 to 20:45, three repair lengths, three seeds (`wide` in the same file). That is 540 more shifts.
 
 | Result | Shifts |
 |---|---:|
