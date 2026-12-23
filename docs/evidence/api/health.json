@@ -13,9 +13,9 @@
   "demo_at": "2026-11-28T20:05:00+05:30",
   "demo_today": "2026-11-28"
  },
- "data_revision": "rc5ebbfe8bff09a4",
+ "data_revision": "reec46b4ffb0e7f4",
  "public_demo": true,
  "heat_log_mode": "preview",
  "warm_start": false,
- "startup_ms": 21089.7
+ "startup_ms": 20441.2
 }

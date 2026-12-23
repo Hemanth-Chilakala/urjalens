@@ -128,7 +128,11 @@ export default function Actions() {
                   label="Open cards"
                   value={num(d.totals.open_cards)}
                   provenance={d.provenance}
-                  note={`${num(d.totals.information_items)} ₹0 information item${d.totals.information_items === 1 ? "" : "s"}`}
+                  note={
+                    d.totals.questions
+                      ? `${num(d.totals.questions)} question${d.totals.questions === 1 ? "" : "s"}: ${rs(d.totals.to_confirm_rs ?? null, false)} to confirm, not counted`
+                      : `${num(d.totals.information_items)} ₹0 information item${d.totals.information_items === 1 ? "" : "s"}`
+                  }
                 />
               </div>
               <p className="totals-note">

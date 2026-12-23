@@ -10,11 +10,15 @@ try{
  const v=page.locator("video");
  await expect(v).toBeVisible();
  await page.waitForFunction(()=>document.querySelector("video").readyState>=1,null,{timeout:30000});
- const test=await v.evaluate(async v=>{
- v.muted=true;v.currentTime=163;await v.play();
- return [v.duration,v.videoWidth,v.videoHeight]});
- console.log("Video",test);
- await page.waitForFunction(()=>document.querySelector("video").currentTime>163.4);
+ const [seconds,width,height,from]=await v.evaluate(async v=>{
+ const from=v.duration*0.6;
+ v.muted=true;v.currentTime=from;await v.play();
+ return [v.duration,v.videoWidth,v.videoHeight,from]});
+ console.log("Video",{seconds,width,height});
+ expect(seconds).toBeGreaterThan(120);
+ expect(seconds).toBeLessThanOrEqual(235);
+ expect([width,height]).toEqual([1920,1080]);
+ await page.waitForFunction(t=>document.querySelector("video").currentTime>t+0.4,from);
  await v.evaluate(v=>v.pause());
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'../work/watch-mobile.png'});
@@ -30,8 +34,21 @@ try{
  await page.getByLabel('Simulated delay').selectOption('90');
  await expect(page.locator('.pair-grid .excluded')).toHaveCount(study.summary.find(r=>r.durationMin===90).lateBoth);
  await page.goto(root+'/');
- await expect(page.getByRole('link',{name:'Watch demo (4:17)'})).toBeVisible({timeout:30000});
+ await expect(page.locator('main a[href="/demo.html"]').first()).toBeVisible({timeout:30000});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ // Energy X-Ray promises that a meter file never leaves the browser.
+ await page.goto(root+'/xray');
+ const picker=page.getByLabel('Upload load survey CSV file');
+ await picker.waitFor({state:'attached',timeout:30000});
+ await page.waitForTimeout(2000);
+ const rows=['timestamp,kwh,kvah'];
+ for(let i=0;i<7*96;i++)rows.push(`${new Date(Date.UTC(2026,9,1)+i*9e5).toISOString().slice(0,16).replace('T',' ')},${(150+(i%96)).toFixed(1)},${(160+(i%96)).toFixed(1)}`);
+ const sent=[];
+ page.on('request',q=>{if(q.method()!=='GET'||q.postData())sent.push(q.method()+' '+q.url())});
+ await picker.setInputFiles({name:'private-meter.csv',mimeType:'text/csv',buffer:Buffer.from(rows.join('\n'))});
+ await expect(page.locator('.xray-banner').first()).toContainText('Loaded',{timeout:30000});
+ await page.waitForTimeout(3000);
+ expect(sent).toEqual([]);
  expect(errors).toEqual([]);
- console.log('Passed mobile player, seek, lab decision, meter check, delay test, homepage');
+ console.log('Passed mobile player, seek, lab decision, meter check, delay test, homepage, meter file stays in the browser');
 }finally{await browser.close()}

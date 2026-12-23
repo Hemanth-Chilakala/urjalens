@@ -136,10 +136,11 @@ class DemoBotData:
         row = row.iloc[0].to_dict() if len(row) else {}
         actions = self.actions()
         # Waste on the brief's own day, once per root cause. Risks (a demand
-        # spike) are possible future charges, not energy wasted, so excluded.
+        # spike) are possible future charges and questions (heats in peak hours)
+        # are not confirmed, so neither counts as waste.
         by_root = {}
         for f in services.findings(s, now, "7d", self.session):
-            if f["id"].endswith(f":{day}") and f.get("kind", "opportunity") != "risk":
+            if f["id"].endswith(f":{day}") and f.get("kind", "opportunity") not in ("risk", "question"):
                 by_root[f["root_cause"]] = max(by_root.get(f["root_cause"], 0), f["params"].get("rs_per_occurrence", 0))
         # Same baseline as the Overview tile (complete, gated production days).
         baseline = services.baseline_site_sec(s, now)

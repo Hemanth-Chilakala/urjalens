@@ -1,44 +1,47 @@
 {
-  "passed": 1572,
-  "total": 1572,
+  "passed": 1688,
+  "total": 1688,
   "failed": 0,
-  "run_at": "2026-12-19 12:38 UTC",
+  "run_at": "2026-12-23 05:24 UTC",
   "python": "3.12.3",
-  "base_commit": "b289945",
+  "base_commit": "5f69a02",
   "branch": "prototype-round",
   "dirty": true,
   "label": "Recorded internal test run",
   "suites": {
     "engine": {
-      "total": 266,
-      "passed": 266,
+      "total": 294,
+      "passed": 294,
       "failed": 0,
       "skipped": 0,
-      "seconds": 52.8,
-      "command": "pytest  (cwd engine/)"
+      "seconds": 98.4,
+      "files": 17,
+      "command": "pytest  (cwd engine/, one process per file)"
     },
     "api": {
-      "total": 1181,
-      "passed": 1181,
+      "total": 1245,
+      "passed": 1245,
       "failed": 0,
       "skipped": 0,
-      "seconds": 126.9,
-      "command": "pytest  (cwd api/)"
+      "seconds": 290.1,
+      "files": 11,
+      "command": "pytest  (cwd api/, one process per file)"
     },
     "gateway": {
       "total": 22,
       "passed": 22,
       "failed": 0,
       "skipped": 0,
-      "seconds": 25.5,
-      "command": "pytest gateway/tests  (cwd ./)"
+      "seconds": 25.8,
+      "files": 6,
+      "command": "pytest gateway/tests  (cwd ./, one process per file)"
     },
     "web": {
-      "total": 103,
-      "passed": 103,
+      "total": 127,
+      "passed": 127,
       "failed": 0,
       "skipped": 0,
-      "seconds": 1.2,
+      "seconds": 2.4,
       "command": "node --test tests/*.ts src/*/*.test.mjs src/lab/lab.test.ts (cwd web/)"
     }
   }

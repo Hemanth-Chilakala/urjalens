@@ -96,7 +96,10 @@ class Finding:
     # "opportunity" (avoidable cost) or "risk" (a possible future charge, e.g. a
     # demand spike that already set this month's MD). Risks are never summed
     # into open-opportunity totals.
+    # "question" (heats in peak hours): the meter cannot say whether it was avoidable, so
+    # rs_per_month stays 0 and the amount to confirm is carried here only.
     kind: str = "opportunity"
+    to_confirm_rs: float = 0.0
 
     def to_dict(self) -> dict:
         return asdict(self)

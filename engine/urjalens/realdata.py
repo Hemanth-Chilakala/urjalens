@@ -110,7 +110,7 @@ def analyse_uci(df: pd.DataFrame | None = None, cfg: PlantConfig = DEFAULT) -> d
                if billing_pf is not None and cfg.tariff.pf_penalty_below and billing_pf < cfg.tariff.pf_penalty_below else 0.0)
     rule_text = (f"PF {billing_pf:.3f}: {deficit:g} points below {cfg.tariff.pf_penalty_below:.2f} x "
                  f"{(share_at_pf / deficit if deficit else 0):.1%} = {share_at_pf:.2%} of consumption charges "
-                 "(T.O. 6 of 2025 para 3.1.1.6 tiers)" if billing_pf is not None and cfg.tariff.pf_penalty_below
+                 "(T.O. 7 of 2026 para 3.1.1.6 tiers)" if billing_pf is not None and cfg.tariff.pf_penalty_below
                  else "No PF rule in this tariff")
     month = df.index.strftime("%Y-%m")
     monthly = pd.DataFrame({"kw": kw, "kva": kva, "kwh": p}, index=month).groupby(level=0).agg(

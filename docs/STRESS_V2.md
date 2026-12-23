@@ -13,6 +13,10 @@
 
 H1: baseline heat precision and recall at least 0.97. H2: baseline median kWh error at most 1.5%. H3: zero heats detected on clean shifts. H4: precision and recall at least 0.95 at noise up to 5%. L1: label accuracy at least 0.98 at jitter sd up to 5 minutes. L2: no SEC from a x10 typo. D1: positive-class recall at least 0.90 per detective under standard conditions. D2: clean-day false-alarm day rate at most 5% per detective. D3: no critical false alarm on a clean day. D4: median kWh error at most 10% per energy detective. E1: no harness errors.
 
+## Peak melting: what changed on 23 Dec 2026
+
+The first run of this test (19 Dec) found 13 of 18 injected peak-melting cases, below the 90% target. All five misses came from a limit on mould floor space that the detector assumed. That limit is gone, and the finding is now a question that adds ₹0 to every total. The results below use the changed detector on the same seed, so for this rule they are a re-run on cases we had already seen, not a fresh test. The fresh test is the [second holdout](PEAK_HOLDOUT.md). This test cannot show whether a peak-hour heat was avoidable; the holdout does.
+
 ## Reproduce (Linux, repo root)
 
 ```
@@ -24,7 +28,7 @@ python3 scripts/stress_v2.py --scale smoke --no-md --json /tmp/stress_smoke.json
 ## Results
 
 <!-- STRESS_V2_RESULTS:BEGIN -->
-Generated 2026-12-19T12:18:08+00:00 by `scripts/stress_v2.py --scale full` (seed 20261219, commit `unknown`, Python 3.12.3, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1). Runtime 43 s. Full numbers: `docs/stress_v2.json`.
+Generated 2026-12-23T04:58:00+00:00 by `scripts/stress_v2.py --scale full` (seed 20261219, commit `unknown`, Python 3.12.3, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1). Runtime 39 s. Full numbers: `docs/stress_v2.json`.
 
 ### Acceptance targets (declared before the first run)
 
@@ -40,7 +44,7 @@ Generated 2026-12-19T12:18:08+00:00 by `scripts/stress_v2.py --scale full` (seed
 | D1.compressor_leak | compressor_leak: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
 | D1.cooling_after_run | cooling_after_run: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
 | D1.furnace_holding | furnace_holding: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
-| D1.peak_melting | peak_melting: positive-class recall >= 0.90 (standard conditions) | `0.7222222222222222` | FAIL |
+| D1.peak_melting | peak_melting: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
 | D1.power_factor | power_factor: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
 | D1.max_demand | max_demand: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
 | D1.anomaly | anomaly: positive-class recall >= 0.90 (standard conditions) | `1.0` | pass |
@@ -136,7 +140,7 @@ Detections come from a 1%-noise signal, so this isolates matching. Label accurac
 | compressor_leak | 6/6 = 1.000 [0.610, 1.000] | 5/9 | 0/3 | 1.000 [0.871, 1.000] | 26 | 0 | 0 | 0 |
 | cooling_after_run | 12/12 = 1.000 [0.758, 1.000] | 3/3 | 0/9 | 0.482 [0.357, 0.610] | 27 | 29 | 0 | 0 |
 | furnace_holding | 12/12 = 1.000 [0.758, 1.000] | 3/3 | 0/6 | 1.000 [0.875, 1.000] | 27 | 0 | 0 | 0 |
-| peak_melting | 13/18 = 0.722 [0.491, 0.875] | 0/0 | 0/0 | 1.000 [0.851, 1.000] | 22 | 0 | 0 | 56 |
+| peak_melting | 18/18 = 1.000 [0.824, 1.000] | 0/0 | 0/0 | 1.000 [0.875, 1.000] | 27 | 0 | 0 | 67 |
 | power_factor | 27/27 = 1.000 [0.875, 1.000] | 9/18 | 0/27 | 1.000 [0.930, 1.000] | 51 | 0 | 0 | 0 |
 | max_demand | 9/9 = 1.000 [0.701, 1.000] | 3/3 | 0/6 | 1.000 [0.862, 1.000] | 24 | 0 | 0 | 0 |
 | anomaly | 18/18 = 1.000 [0.824, 1.000] | 6/9 | 0/33 | 1.000 [0.910, 1.000] | 39 | 0 | 21 | 0 |
@@ -150,7 +154,7 @@ Detections come from a 1%-noise signal, so this isolates matching. Label accurac
 | long_gap_in_fault | 6/6 | 3/3 | 0/3 | 0/3 | 0/3 | 3/3 | 0/3 | 3/3 |
 | noise_5pct | 6/6 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
 | short_dropouts | 6/6 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
-| standard | 36/36 | 6/6 | 12/12 | 12/12 | 13/18 | 27/27 | 9/9 | 18/18 |
+| standard | 36/36 | 6/6 | 12/12 | 12/12 | 18/18 | 27/27 | 9/9 | 18/18 |
 
 #### Clean days (placebo: nothing injected)
 
@@ -282,10 +286,10 @@ Detections come from a 1%-noise signal, so this isolates matching. Label accurac
 | offshift_compressor | start1320 / dur45 | positive | 3/3 |
 | offshift_compressor | start1320 / dur90 | positive | 3/3 |
 | offshift_compressor_sunday | dur1440 | positive | 3/3 |
-| peak_melting | n4 / k1 | positive | 1/3 |
+| peak_melting | n4 / k1 | positive | 3/3 |
 | peak_melting | n4 / k2 | positive | 3/3 |
 | peak_melting | n4 / k3 | positive | 3/3 |
-| peak_melting | n5 / k1 | positive | 0/3 |
+| peak_melting | n5 / k1 | positive | 3/3 |
 | peak_melting | n5 / k2 | positive | 3/3 |
 | peak_melting | n5 / k3 | positive | 3/3 |
 
@@ -297,7 +301,7 @@ Detections come from a 1%-noise signal, so this isolates matching. Label accurac
 | compressor_leak | n/a | n/a | n/a | n/a |
 | cooling_after_run | 0.20 / 0.75 | -0.04 / 0.69 | 0.20 / 0.75 | -0.04 / 0.69 |
 | furnace_holding | 0.20 / 0.74 | 0.01 / 0.65 | 0.20 / 0.74 | 0.01 / 0.65 |
-| peak_melting | n/a | n/a | 48.14 / 53.03 | -48.14 / -28.40 |
+| peak_melting | n/a | n/a | 0.20 / 0.61 | -0.11 / 0.52 |
 | power_factor | n/a | n/a | n/a | n/a |
 | max_demand | n/a | n/a | n/a | n/a |
 | anomaly | 0.13 / 37.39 | -0.03 / 0.55 | 0.13 / 37.39 | -0.03 / 0.55 |
@@ -316,15 +320,14 @@ Leak share estimate error (percentage points, median / p95): -2.45 / 6.25. Deman
 |---|---|---|---|
 | peak_melting | cooling_after_run | cooling | 29 |
 
-Test-day heat detection inside the detective runs: 2751 matched of 2880 true, 2 false, 91 merges, 2 splits. `run_detectives` seconds per call (median / p95): 0.15 / 0.80.
+Test-day heat detection inside the detective runs: 2751 matched of 2880 true, 2 false, 91 merges, 2 splits. `run_detectives` seconds per call (median / p95): 0.15 / 0.72.
 
 ### Measured gaps
 
-- D1.peak_melting: peak_melting: positive-class recall >= 0.90 (standard conditions) (measured `0.7222222222222222`).
+- No declared target failed in this run.
 - Overlay `long_gap_in_fault`: cooling_after_run positive recall 0/3.
 - Overlay `long_gap_in_fault`: furnace_holding positive recall 0/3.
 - Overlay `long_gap_in_fault`: peak_melting positive recall 0/3.
 - Overlay `long_gap_in_fault`: max_demand positive recall 0/3.
-- Overlay `standard`: peak_melting positive recall 13/18.
 
 <!-- STRESS_V2_RESULTS:END -->

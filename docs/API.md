@@ -26,7 +26,7 @@ The TypeScript types in `web/src/api/types.ts` and the pydantic models in `api/u
   - The token is `"<session_id>.<mac>"` with `session_id = "demo-" + 24 hex` (random) and `mac` = the first 32 hex of HMAC-SHA256(`SESSION_SECRET`, `session_id`). Clients treat it as opaque. Without `SESSION_SECRET` a random per-process secret is used, so tokens stop verifying when the process restarts (Cloud Run scale-to-zero); session data in the instance's SQLite is lost then anyway. The old `X-Demo-Session` header is ignored.
 - **Public demo (`PUBLIC_DEMO=1`):** ingest and both WhatsApp webhook routes return 403 `{"detail": "… is disabled on the public demo"}`; bot heat logs are always previews.
 - **Body size:** request bodies above 2 MiB are rejected with 413 `{"detail", "error": "payload_too_large"}`; the WhatsApp webhook limit is 128 KiB.
-- **Tariff:** the live product uses "TNERC HT Tariff I (T.O. 6 of 2025)" (symbol `TN_HT_2025_26`, kWh billing, tiered PF rule). The proposed peak bands are a named scenario only (`impact.proposed_bands`, the sensitivity row `proposed_bands`); the live preset is unchanged. The Round-1 illustrative kVAh tariff (`ROUND1_TARIFF`) is used only for the legacy reproduction (`impact.round1`, the `round1` scenario and ladder rung).
+- **Tariff:** the live product uses "TNERC HT Tariff I (T.O. 7 of 2026)" (same rates as T.O. 6 of 2025; symbol `TN_HT_2025_26`, kWh billing, tiered PF rule). The proposed peak bands are a named scenario only (`impact.proposed_bands`, the sensitivity row `proposed_bands`); the live preset is unchanged. The Round-1 illustrative kVAh tariff (`ROUND1_TARIFF`) is used only for the legacy reproduction (`impact.round1`, the `round1` scenario and ladder rung).
 
 ## Types
 
@@ -56,7 +56,8 @@ interface Finding {           // = engine model.Finding (+ live status)
   evidence: { start: string; end: string; channel: string; kwh: number | null; detail: string;
               heat_id: string | null; meta: Record<string, unknown> }[];   // heat_id/meta: holding evidence (heat's own SEC vs target)
   status: ActionStatus; assignee: string | null;
-  kind: "opportunity" | "risk";       // risks (a demand spike) are never added to open totals
+  kind: "opportunity" | "risk" | "question";  // risks and questions are never added to open totals
+  to_confirm_rs: number;              // questions only (else 0): that day's amount, in no total until the plant confirms it
   provenance: Provenance;
 }
 
@@ -94,7 +95,7 @@ No body, no token needed. → `{ token, session_id, header: "X-UrjaLens-Session"
 ```
 { name, city, state, description, timezone,
   channels: [{ id, label, rated_kw | null }],
-  tariff: { name: "TNERC HT Tariff I (T.O. 6 of 2025)", billing_unit: "kWh" | "kVAh", energy_rs_per_unit,
+  tariff: { name: "TNERC HT Tariff I (T.O. 7 of 2026)", billing_unit: "kWh" | "kVAh", energy_rs_per_unit,
             energy_rs_per_kvah,              // alias of energy_rs_per_unit, for older clients
             demand_rs_per_kva_month,         // 608
             demand_floor_share,              // 0.90: billable kVA = max(recorded MD, 90% of sanctioned)
@@ -103,7 +104,7 @@ No body, no token needed. → `{ token, session_id, header: "X-UrjaLens-Session"
             pf_penalty_tiers: [{ pf_at_or_above, rs_share_per_point }],   // NEW: [0.85, 0.01], [0.75, 0.015], [0, 0.02]
             pf_rule: string | null,          // NEW: plain text of the tiered rule (whole deficit from 0.90)
             green_energy_premium_share,      // NEW: 0.10 (para 3.1.1.12 green energy certificate)
-            status,                          // NEW: "In force: T.O. 6 of 2025 rates"
+            status,                          // NEW: "In force: T.O. 7 of 2026"
             md_interval_min, source, note,   // source cites the order's paras; note: CPI clause, "confirm the billed rate"
             bands: [{ band, start_hour, end_hour, multiplier, label }],   // covers 0-24
             provenance },
@@ -174,7 +175,9 @@ The savings tile is `id: "savings_month"`. **Changed in N3:** label "Estimated s
 `{ heat, trace: SeriesPoint[] /* ts, furnace_kw, 1-min */, phases: [{ name: "ramp"|"melt"|"hold"|"tap", start, end }], benchmark_sec_kwh_per_t /* practice target */, melt_benchmark_kwh_per_t, waste_kwh, waste_rs, waste_basis, provenance }`
 
 ### `GET /api/actions?status=open,assigned&window=today|24h|7d|30d` (default `24h`)
-`{ actions: ActionCard[], totals: { open_rs_per_month, risk_rs_per_month, done_rs_per_month, open_root_causes, opportunity_root_causes, risk_root_causes, information_items, open_cards, text, count_by_severity, basis }, window, provenance }`
+`{ actions: ActionCard[], totals: { open_rs_per_month, risk_rs_per_month, done_rs_per_month, open_root_causes, opportunity_root_causes, risk_root_causes, information_items, questions, to_confirm_rs, open_cards, text, count_by_severity, basis }, window, provenance }`
+
+**Peak melting is a question (23 Dec 2026).** `peak_melting` findings have `kind: "question"`, `rs_per_month: 0` and `params.rs_per_occurrence: 0`. `title` is "Heat 10 ran in peak hours"; `body` and `params.question` ask whether the moulds were ready earlier (or whether the pour could wait). `to_confirm_rs` is that day's amount. `params.moved_heats` lists `{ heat_no, ran_at, could_run_at, earlier, peak_min_avoided }`. The amount is never in open, done, wasted, monthly or annual figures. `totals.questions` counts the open question cards and `totals.to_confirm_rs` adds their latest day's amounts.
 
 **Changed in N3 (R2-D12):** `open_root_causes` now counts opportunity root causes with a positive estimate only (it equals `opportunity_root_causes`); `risk_root_causes` and `information_items` (₹0 cards) are separate; `open_cards` is the number of open cards of every kind; `text` is the display sentence ("4 opportunity root causes, 1 risk, 1 Rs 0 information item"). Cards are grouped by `root_cause`. A card's `rs_per_month` is the **latest occurrence's trailing 28-day estimate** (`price_basis`), so the 24 h and 30 d views show the same price; the price, reason text and params come from one occurrence. Holding evidence carries `heat_id` and `meta` (the heat's own SEC vs its grade practice target). `open_rs_per_month` adds distinct opportunity root causes only; `risk_rs_per_month` carries the risks. A daily occurrence is priced once over its full-day evidence, even when the window starts mid-day.
 
@@ -371,7 +374,7 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
 { scenarios: [{ key: "tn_ht" | "round1", label, bill_rs, bill_saved_rs, bill_saved_pct, kwh_saved, kwh_saved_pct,
                  t_co2_saved, payback_months /* all-in */, conservative_bill_saved_rs, grid_ef_t_per_mwh, tariff, provenance,
                  payback_months_all_in?, payback_months_savings_bundle? }],   // NEW on tn_ht
-                 // labels: "TNERC HT Tariff I (T.O. 6 of 2025) (primary)", "Legacy Round-1 reproduction (illustrative tariff)"
+                 // labels: "TNERC HT Tariff I (T.O. 7 of 2026), if every fix is kept up", "Legacy Round-1 reproduction (illustrative tariff)"
   tn: { summary, conservative, measures, baseline, urjalens, notes, tariff, grid_ef_t_per_mwh, capex },   // primary
        // summary: payback_months_all_capex (Rs 32 L, meters+repairs+compliance), payback_months_savings_bundle (Rs 15 L), payback_basis;
        // REMOVED from TN: payback_months_kit_only (kept only inside round1, the legacy reproduction)
@@ -408,12 +411,12 @@ interface Reconciliation { // one convention: per 30 days (annual model x 30/365
                                       including_current_month: <same shape, incl. the incomplete month>, current_month_note },
                    green_tariff: <as in /api/renewables> },
   round1: { summary, conservative, measures, tod_sensitivity, baseline, urjalens },                // legacy, reproducible
-  measures: <tn measures, each carrying key, label, basis (one sentence), and breakdown on the furnace line>, scenarios_measures: { tn_ht: [...], round1: [...] },
+  measures: <tn measures, each carrying key, label, basis (one sentence), parts: [{ label, how, kwh }] that add up to kwh_saved, and breakdown on the furnace line>, scenarios_measures: { tn_ht: [...], round1: [...] },
   monte_carlo: { label: "5,000 of 5,000 assumed draws", tariff, basis, draws,
                  p10/p50/p90 per metric, histogram, prob_payback_under_12_months, inputs, plan_buckets,
                  peak_multiplier_note },                                                     // NEW note: the 1.15 low end is a policy scenario
   tornado: [...],
-  ladder: [{ key: "round1_modelled" | "tn_modelled" | "monte_carlo" | "twin_estimated",
+  ladder: [{ key: "round1_modelled" | "monte_carlo" | "tn_modelled" | "twin_estimated",
              label, value_rs_yr, low_rs_yr: number | null, high_rs_yr: number | null, basis, provenance }],
              // twin_estimated (CHANGED): value = money.annual_rs_yr (30-day equivalent x 365/30, ₹40.6 L);
              //   low = money.conservative_rs_yr (excluded days earn nothing, ₹35.2 L); high = null (no rupee band);
@@ -428,7 +431,7 @@ Scale-up: 1,000 similar hypothetical adopters × an average 2 GWh/yr cluster pla
 
 ### `GET /api/validation`
 ```
-{ real_data: <analyse_uci output, PF re-priced on the T.O. 6 tiers: power_factor.pf_penalty_share_at_billing_pf, pf_penalty_rule_text, pf_penalty_rs_yr>
+{ real_data: <analyse_uci output, PF re-priced on the T.O. 7 of 2026 tiers: power_factor.pf_penalty_share_at_billing_pf, pf_penalty_rule_text, pf_penalty_rs_yr>
              + { mv: <realdata.uci_mv>: { features, r2, cv_rmse, nmbe, ashrae, verified,
                       holdout: { out_of_sample_cv, out_of_sample_bias, train_days, test_days, ... },   // NEW chronological holdout
                       wording, cv_rmse_label: "Training CV(RMSE) 37.9% (in-sample, first 270 days)", note } },

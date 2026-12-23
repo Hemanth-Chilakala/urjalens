@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import type { LeadHeat } from "../api/types";
 import source from "../industrial.json";
 import pairs from "../../../docs/paired_holds.json";
+import { summary as peak1 } from "../../../docs/peak_holdout.json";
+import { summary as peak2 } from "../../../docs/peak_holdout_2.json";
 import { parseLoadSurveyCsv } from "../xray/csv";
 import AirLeakEvidence from "../evidence/AirLeakEvidence";
 import "../evidence/evidence.css";
@@ -70,12 +72,22 @@ export function PairedSimulationSection() {
           </p>
           <p>With a 90-minute delay, {long.n - long.pass} of {long.n} runs failed these checks. No savings credit is given for those runs.</p>
           <div className="sim-miss-callout" role="note">
-            <strong>Independent detector stress test: 27 of 28 targets passed</strong>
+            <strong>Heats in peak hours: two tests on simulated days</strong>
             <p>
-              The peak-melting rule flagged <strong>13 of 18</strong> standard cases against a 90% target. All five
-              misses involved a single heat moved into peak hours. On 144 clean simulated days, no scored false alerts
-              occurred (32 peak findings left unscored because the optimum was unknown). Field accuracy remains
-              untested.
+              <strong>First test: {peak1.passed ? "passed" : "failed"}.</strong> The rule claimed a saving on{" "}
+              {peak1.hits.k} of {peak1.hits.n} days when a cheaper time was possible. It also claimed one on{" "}
+              {peak1.false_alarms_unavoidable.k} of {peak1.false_alarms_unavoidable.n} days when the plant had no
+              choice.
+            </p>
+            <p>
+              <strong>Second test, new days: {peak2.passed ? "passed" : "failed"}.</strong> We changed the rule: it now
+              asks if the moulds were ready and claims no saving. It asked on {peak2.asked_when_avoidable.k} of{" "}
+              {peak2.asked_when_avoidable.n} days when a cheaper time was possible, and on {peak2.asked_no_peak.k} of{" "}
+              {peak2.asked_no_peak.n} days without peak melting.
+            </p>
+            <p>
+              The honest answer was “no” for {peak2.answer_no.k} of {peak2.answer_no.n} questions. A meter cannot see
+              moulds, so only the plant can answer. Field accuracy is untested.
             </p>
           </div>
         </div>
@@ -154,7 +166,7 @@ export default function PublicEvidence({
             <output>{n(choices[size])} kWh/t in the cluster study</output>
             {site != null && (
               <p>
-                The twin used {n(site)} kWh/t of good castings over seven production days,{" "}
+                The twin used {n(site)} kWh/t of good castings over its counted production days,{" "}
                 {n(Math.abs(site / choices[size] - 1) * 100, 1)}% {site >= choices[size] ? "above" : "below"} this
                 reference. Its assumed 65% yield, grades and scope limit comparability. This gap is not a savings target.
               </p>

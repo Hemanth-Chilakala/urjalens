@@ -204,7 +204,7 @@ def green_tariff_option(t: Tariff, grid_ef_t_per_mwh: float, annual_kwh: float |
     out = dict(premium_share=t.green_energy_premium_share, extra_rs_per_kwh=extra, rs_per_t_co2=per_t,
                grid_ef_t_per_mwh=grid_ef_t_per_mwh, in_headline=False,
                scope="Market-based Scope 2 only; not CBAM embedded emissions for iron and steel.",
-               source="TNERC T.O. 6 of 2025, para 3.1.1.12 (certificate at 110% of the category tariff)",
+               source="TNERC T.O. 7 of 2026, para 3.1.1.12 (certificate at 110% of the category tariff)",
                provenance="modelled")
     if annual_kwh is not None:
         out.update(annual_kwh=float(annual_kwh), annual_extra_rs=float(annual_kwh * extra),

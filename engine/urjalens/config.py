@@ -7,7 +7,8 @@ model reproduce the Round-1 results. Twin-only parameters (stochastic
 behaviour, adoption dates) live in ``TwinConfig``.
 
 The live tariff is ``TN_HT_2025_26``: TNERC HT Tariff I under Tariff Order
-T.O. No. 6 of 2025 (30 Jun 2025), with clause numbers in its source and note.
+T.O. No. 7 of 2026 (same rates as T.O. No. 6 of 2025), with clause numbers in its
+source and note.
 ``TN_HT_PROPOSED`` is a scenario only (proposed peak bands, not ordered). Each
 block notes its provenance.
 """
@@ -149,11 +150,10 @@ TN_HT_PROPOSED_BANDS = (
     ("normal", 8.0, 17.0, 1.00),
     ("peak", 17.0, 24.0, 1.25),
 )
-# TNERC T.O. 6 of 2025 para 3.1.1.6 (HT low power factor compensation). Each tier is
+# TNERC T.O. 7 of 2026 para 3.1.1.6 (HT low power factor compensation). Each tier is
 # (lowest PF in the tier, share of consumption charges per 0.01 of the WHOLE deficit
 # from 0.90): 0.85 <= PF < 0.90 -> 1%; 0.75 <= PF < 0.85 -> 1.5%; PF < 0.75 -> 2%.
 TN_PF_TIERS = ((0.85, 0.010), (0.75, 0.015), (0.0, 0.020))
-TN_ORDER = "TNERC T.O. No. 6 of 2025 (30 Jun 2025)"
 TN_ORDER_URL = "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2025/TO062025/TO62025.pdf"
 TN_ORDER_2026 = "TNERC Suo-motu T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026)"
 TN_ORDER_2026_URL = "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf"
@@ -172,7 +172,7 @@ class Tariff:
     ``pf_penalty_below`` (in 0.01 steps) times the rate of the tier the PF falls
     in. ``pf_penalty_tiers=None`` uses the flat ``pf_penalty_share_per_point``.
     """
-    name: str = "TNERC HT Tariff I (T.O. 6 of 2025)"
+    name: str = "TNERC HT Tariff I (T.O. 7 of 2026)"
     billing_unit: str = "kWh"                   # "kWh" | "kVAh"
     energy_rs_per_unit: float = 7.50
     bands: tuple = TN_HT_BANDS
@@ -184,14 +184,14 @@ class Tariff:
     md_interval_min: int = 15                   # DISCOM maximum-demand integration
     # Para 3.1.1.12: Green Energy Consumption certificate at 110% of the category tariff.
     green_energy_premium_share: float = 0.10
-    status: str = "In force: T.O. 7 of 2026 (same HT Tariff I rates as T.O. 6 of 2025)"
-    source: str = (f"{TN_ORDER_2026}, TNPDCL copy {TN_ORDER_2026_URL} (supersedes {TN_ORDER}, {TN_ORDER_URL}, "
-                   "keeping HT Tariff I rates and provisions unchanged for FY2026-27). HT Tariff I (para 3.1.2): "
+    status: str = "In force: T.O. 7 of 2026"
+    source: str = (f"{TN_ORDER_2026}, TNPDCL copy {TN_ORDER_2026_URL} (same rates as "
+                   f"T.O. 6 of 2025, {TN_ORDER_URL}). HT Tariff I (para 3.1.2): "
                    "energy 750 paise/kWh (Rs 7.50/kWh), demand Rs 608/kVA/month. Billable demand = max(recorded kVA, "
                    "90% of contracted demand) (para 3.1.1.7); 15-minute MD integration (para 3.1.1.8); peak +25% on "
                    "energy charges 06-10 and 18-22 (para 3.1.1.9); night -5% 22-05 (para 3.1.1.10); low-PF compensation "
-                   "below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (T.O. 7 of 2026 para "
-                   "3.1.1.13; T.O. 6 of 2025 para 3.1.1.14; not modelled).")
+                   "below 0.90 in three tiers (para 3.1.1.6); electricity tax levied in addition (para "
+                   "3.1.1.13, was 3.1.1.14; not modelled).")
     note: str = ("FY2026-27: T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains Rs 7.50/kWh, Rs 608/kVA-month, "
                  "the 06-10/18-22 peak and 22-05 night bands, and the 90% billable-demand floor (following GoTN's no-increase "
                  "announcement, The Hindu, 25 Jun 2026): confirm the billed rate on the plant's own bill. "
@@ -279,7 +279,7 @@ TN_HT_PROPOSED = replace(
     TN_HT_2025_26, name="TNERC HT Tariff I, proposed peak bands (scenario)", bands=TN_HT_PROPOSED_BANDS,
     status="Proposed, not ordered (The Hindu, 28 Nov 2026)",
     note=("Scenario only: peak +25% 06-08 and 17-24, night rebate -5% 00-05 only, normal otherwise, as reported "
-          "under consideration (The Hindu, 28 Nov 2026). Proposed, not ordered; rates and other rules as T.O. 6 of 2025; "
+          "under consideration (The Hindu, 28 Nov 2026). Proposed, not ordered; rates and other rules as T.O. 7 of 2026; "
           "confirm the billed rate on the plant's own bill."))
 ROUND1_TARIFF = Tariff(
     name="Round-1 illustrative tariff",
@@ -601,7 +601,7 @@ class Uncertainty:
     leak_share_after: tuple[float, float, float] = (0.20, 0.10, 0.08)
     cooling_kw_after: tuple[float, float, float] = (28, 24, 22)
     power_factor_after: tuple[float, float, float] = (0.96, 0.985, 0.99)
-    # TN peak surcharge: 25% under T.O. 6 of 2025 (para 3.1.1.9). The 1.15 low end is
+    # TN peak surcharge: 25% under T.O. 7 of 2026 (para 3.1.1.9). The 1.15 low end is
     # a POLICY SCENARIO, not a current HT rate: the Nov 2022 15% peak rate applied
     # to LT-IIIB, not to HT consumers.
     peak_multiplier: tuple[float, float, float] = (1.15, 1.25, 1.25)

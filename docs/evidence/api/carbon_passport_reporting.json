@@ -6,24 +6,24 @@
  "installation": "Sri Murugan Castings, Coimbatore, Tamil Nadu",
  "period_start": "2026-10-30T00:00:00+05:30",
  "period_end": "2026-11-28T00:00:00+05:30",
- "good_t": 109.14852304945649,
- "electricity_kwh_per_t": 1429.5134249544456,
- "direct_t_co2_per_t": 0.01359591251401833,
- "precursor_t_co2_per_t": 1.0031720856463124,
- "cbam_embedded_t_co2_per_t": 1.0167679981603308,
- "indirect_t_co2_per_t": 0.9649215618442509,
- "total_t_co2_per_t": 2.1720146987833284,
+ "good_t": 97.13952297005982,
+ "electricity_kwh_per_t": 1426.8118999890826,
+ "direct_t_co2_per_t": 0.014045159003796659,
+ "precursor_t_co2_per_t": 1.0031720856463129,
+ "cbam_embedded_t_co2_per_t": 1.0172172446501095,
+ "indirect_t_co2_per_t": 0.9630980324926309,
+ "total_t_co2_per_t": 2.1706404159214876,
  "grid_ef_t_per_mwh": 0.675,
  "method": "Metered furnace energy per matched heat + auxiliary energy and LPG allocated by tonnes within each month; assumed charge-mix precursor mass balance; good-casting yield basis.",
  "data_quality": {
-  "share_minutes_with_data": 0.9959291187739464,
+  "share_minutes_with_data": 0.9959770114942529,
   "expected_minutes": 41760,
-  "minutes_with_data": 41590,
-  "missing_minutes": 170,
+  "minutes_with_data": 41592,
+  "missing_minutes": 168,
   "gaps_filled": 0,
-  "heats_matched": 116,
-  "heats_detected": 302,
-  "heats_matched_all_grades": 293,
+  "heats_matched": 103,
+  "heats_detected": 298,
+  "heats_matched_all_grades": 283,
   "meter_accuracy_class": "Class 0.5S incomer, Class 1 CTs (assumed kit spec)",
   "provenance": "simulated"
  },
@@ -32,727 +32,649 @@
   "For iron and steel, CBAM embedded = direct + precursor emissions. Only CBAM goods count as precursors (pig iron here). FeSi/FeSiMg are other upstream emissions, in the total footprint only. Indirect electricity is reported separately for buyers' Scope 3.",
   "Without actual values the EU importer declares default values. Actual values need determination under the CBAM methodology and third-party verification; this worksheet is neither. Default reference for CN 7307 19 10: 3.859 t CO2e/t (EU CBAM default value for India, European Commission default-values file v2 (per Implementing Regulation (EU) 2026/1740 correcting 2025/2621; informational copy), before the yearly mark-up); with the 10% 2026 mark-up 4.245.",
   "Grade SG500-7 charge mix (assumption; replace with the logged charge sheet): steel scrap 40%, foundry returns 32%, pig iron 25%, ferroalloys 3%. Pig-iron EF 2.53 t/t: EU CBAM default for CN 7201 pig iron from India (2.530 t CO2e/t, Commission default-values file v2); replace with the pig-iron supplier's verified actual. Ferroalloys: assumption (FeSi / FeSiMg, about 4 t CO2/t); not CBAM goods, reported as other upstream. Lever: +10 pp pig iron adds 0.40 t CO2 per t good (0.10 x EF 2.53 / ((1 - 3% melt loss) x 0.65 yield) = 0.401 t CO2 per t good). Melt loss 3% and casting yield 65% are assumptions; returns carry zero.",
-  "Heats are filtered to grade SG500-7. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. Matched heats explain 97.7% of furnace kWh; 6,178 kWh is unmatched and excluded. Unallocated auxiliary energy (months with no matched heat): 0 kWh.",
+  "Heats are filtered to grade SG500-7. Auxiliary energy and LPG are allocated within each month by matched tonnes across all grades. Matched heats explain 95.1% of furnace kWh; 12,822 kWh is unmatched and excluded. Unallocated auxiliary energy (months with no matched heat): 0 kWh.",
   "Direct emissions inventory: LPG ladle preheat is the only configured source; induction melting is electric; carbon additions and other fuels are not modelled (see direct_inventory).",
   "Grid EF 0.675 t/MWh: CEA CO2 Baseline Database v22.0, Table S (FY2025-26 weighted average 0.675 t CO2/MWh). Missing minutes are not filled. CN 7307 19 10: classification to be confirmed by a customs broker; the heading screen needs current Annex-I verification (7204 scrap excluded).",
-  "Pinned to data revision rc5ebbfe8bff09a4 and the exact period above (end exclusive)."
+  "Pinned to data revision reec46b4ffb0e7f4 and the exact period above (end exclusive)."
  ],
  "heats": [
   {
    "heat_id": "20261030-02",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.166449244210794,
+   "t_co2_per_t_good": 2.1524326543078414,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261030-04",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1630365201775206,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261030-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1568333334981276,
+   "t_co2_per_t_good": 2.1550394105959,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261030-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.17029570799794,
+   "t_co2_per_t_good": 2.1674511884125907,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261030-13",
+   "heat_id": "20261030-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.157101308763354,
+   "t_co2_per_t_good": 2.1574636624821584,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261031-05",
+   "heat_id": "20261030-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.177761772812402,
+   "t_co2_per_t_good": 2.1568291218526756,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261031-11",
+   "heat_id": "20261031-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1970322257644987,
+   "t_co2_per_t_good": 2.213539241419842,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261031-03",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1548064261918194,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261031-06",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1590884369152437,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261031-07",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.165326707584832,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261031-09",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1505018013744923,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261031-10",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.150325584786534,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261102-04",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.166025080886917,
+   "t_co2_per_t_good": 2.161926761741217,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261103-04",
+   "heat_id": "20261102-06",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.15188036276886,
+   "t_co2_per_t_good": 2.1657018778562653,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261103-08",
+   "heat_id": "20261102-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.169051488156603,
+   "t_co2_per_t_good": 2.1611774605848235,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261103-11",
+   "heat_id": "20261102-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.16573650725713,
+   "t_co2_per_t_good": 2.1619192848411553,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261103-12",
+   "heat_id": "20261102-12",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1743247247977613,
+   "t_co2_per_t_good": 2.1688480446735126,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261104-02",
+   "heat_id": "20261103-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1717531953457385,
+   "t_co2_per_t_good": 2.211801122607299,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261103-05",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.165003331315322,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261103-06",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.167420511490688,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261104-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1638669567978104,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261104-05",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1607559610544844,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261104-06",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1560872174557053,
+   "t_co2_per_t_good": 2.1682202604438965,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261104-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1687993856626635,
+   "t_co2_per_t_good": 2.1707116318928246,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261105-02",
+   "heat_id": "20261104-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.178736637810053,
+   "t_co2_per_t_good": 2.172201066205899,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261105-05",
+   "heat_id": "20261105-04",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.157778406300265,
+   "t_co2_per_t_good": 2.161734457706961,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261105-06",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1599674003503537,
+   "t_co2_per_t_good": 2.16792265584281,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261105-09",
+   "heat_id": "20261105-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1625612205308786,
+   "t_co2_per_t_good": 2.168832868145101,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261105-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1646250112165415,
+   "t_co2_per_t_good": 2.1615777987655824,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261105-12",
+   "heat_id": "20261105-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1672954485527898,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261105-13",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1657368078909998,
+   "t_co2_per_t_good": 2.1622271534034723,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261106-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2302885223828692,
+   "t_co2_per_t_good": 2.220947375569807,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261106-08",
+   "heat_id": "20261106-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1568384498268425,
+   "t_co2_per_t_good": 2.163076009317757,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261106-07",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1583971065571204,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261106-11",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1589392636375995,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261106-12",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1657454705045294,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261107-01",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2288454534289577,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261107-02",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.169233133915723,
+   "t_co2_per_t_good": 2.1675005655048096,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261107-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1676054048597724,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261107-05",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.174908378776646,
+   "t_co2_per_t_good": 2.165274819674587,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261107-06",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1697911194620954,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261107-08",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.176616046384699,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261107-11",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1663182271910304,
+   "t_co2_per_t_good": 2.1814133790334447,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261109-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.211659246241181,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261109-02",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1594456849811934,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261109-03",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1845804101234503,
+   "t_co2_per_t_good": 2.21419375274885,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261109-06",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1565555955235878,
+   "t_co2_per_t_good": 2.1641196626108417,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261109-08",
+   "heat_id": "20261109-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2208719609529646,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261109-12",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1598006944662522,
+   "t_co2_per_t_good": 2.1768918237906747,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261110-02",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.156168424366475,
+   "t_co2_per_t_good": 2.1622799121970386,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261110-04",
+   "heat_id": "20261110-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.174836785417652,
+   "t_co2_per_t_good": 2.1731519885125685,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261110-08",
+   "heat_id": "20261110-05",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1605203984741643,
+   "t_co2_per_t_good": 2.1702316116139517,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261110-10",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.173507782115524,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261110-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1686478112609975,
+   "t_co2_per_t_good": 2.170934408408201,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261110-12",
+   "heat_id": "20261111-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1928286074329746,
+   "t_co2_per_t_good": 2.1747074128563457,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261111-01",
+   "heat_id": "20261111-12",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2171704237464804,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261111-02",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1564445058649113,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261111-05",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1759598225680805,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261111-06",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1695617540370162,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261111-08",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.168432890967166,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261111-10",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1645539772451996,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261111-11",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.189365046119477,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261112-02",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.158446812217786,
+   "t_co2_per_t_good": 2.161890562070344,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261112-04",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1525299259428294,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261112-06",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.198890862130191,
+   "t_co2_per_t_good": 2.157999584260162,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261112-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1655334356871716,
+   "t_co2_per_t_good": 2.168021360818073,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261112-12",
+   "heat_id": "20261112-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.154257791786944,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261112-13",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1571016381977812,
+   "t_co2_per_t_good": 2.1716455015721965,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261113-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.222466992752203,
+   "t_co2_per_t_good": 2.2222982463545535,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261113-04",
+   "heat_id": "20261113-02",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1962909659462015,
+   "t_co2_per_t_good": 2.1666735194048377,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261113-05",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1713829003301646,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261113-06",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.158481807162655,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261113-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1650919516336193,
+   "t_co2_per_t_good": 2.1612453514343795,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261113-10",
+   "heat_id": "20261113-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1735027333377204,
+   "t_co2_per_t_good": 2.159662287949504,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261113-11",
+   "heat_id": "20261113-12",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.155491372712595,
+   "t_co2_per_t_good": 2.1614851663877985,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261114-02",
+   "heat_id": "20261114-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1637762837255745,
+   "t_co2_per_t_good": 2.2316114200423867,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261114-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.158583082166258,
+   "t_co2_per_t_good": 2.170552196951692,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261114-06",
+   "heat_id": "20261114-04",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.16318515691918,
+   "t_co2_per_t_good": 2.1654496632314255,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261116-02",
+   "heat_id": "20261114-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1603800118402208,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261116-07",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1767753002304437,
+   "t_co2_per_t_good": 2.177681116582142,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261116-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.157526554719214,
+   "t_co2_per_t_good": 2.171636173769612,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261116-12",
+   "heat_id": "20261116-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1655728251641966,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261117-03",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1750490326513745,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261117-04",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1688997292241603,
+   "t_co2_per_t_good": 2.1642824027070398,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261117-05",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.164251974440301,
+   "t_co2_per_t_good": 2.1630611188229056,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261117-06",
+   "heat_id": "20261117-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1678272721863787,
+   "t_co2_per_t_good": 2.1586761759475435,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261117-07",
+   "heat_id": "20261118-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1545480785799884,
+   "t_co2_per_t_good": 2.15570544988877,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261117-09",
+   "heat_id": "20261118-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1669495031376,
+   "t_co2_per_t_good": 2.1713263334825936,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261118-01",
+   "heat_id": "20261118-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2140669819328993,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261118-02",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1866095708377653,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261118-03",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1566385162749957,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261118-07",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1604479687857747,
+   "t_co2_per_t_good": 2.1738237014807718,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261119-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.204325202496466,
+   "t_co2_per_t_good": 2.2229848966332524,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261119-07",
+   "heat_id": "20261119-02",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.169078795800384,
+   "t_co2_per_t_good": 2.1724218533847686,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261119-03",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1668663921606823,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261119-05",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.16340240808034,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261119-08",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1653392491544037,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261119-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.16064592514493,
+   "t_co2_per_t_good": 2.1599847663697846,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261119-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1631063246077593,
+   "t_co2_per_t_good": 2.1818062811509624,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261120-02",
+   "heat_id": "20261119-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1552582119739614,
+   "t_co2_per_t_good": 2.169885444612097,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261120-01",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.2144854882952414,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261120-05",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1762716483706233,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261120-06",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1644343900905025,
+   "t_co2_per_t_good": 2.157585948400334,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261120-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.159969450235885,
+   "t_co2_per_t_good": 2.168550057947854,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261120-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2265223586082614,
+   "t_co2_per_t_good": 2.163390824539169,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261120-11",
+   "heat_id": "20261120-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.156725976240792,
+   "t_co2_per_t_good": 2.1713428807404935,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261121-01",
+   "heat_id": "20261120-10",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.221785044421616,
+   "t_co2_per_t_good": 2.1677871853835984,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261120-13",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1631926089872042,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261121-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.173824813650692,
+   "t_co2_per_t_good": 2.163150475995637,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261121-07",
+   "heat_id": "20261121-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.170269393192131,
+   "t_co2_per_t_good": 2.1613002800664782,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261121-12",
+   "heat_id": "20261121-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.157594955082134,
+   "t_co2_per_t_good": 2.1578140589053674,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261123-01",
+   "heat_id": "20261121-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.208207602449266,
+   "t_co2_per_t_good": 2.1752863418658976,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261123-04",
+   "heat_id": "20261123-06",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1703616230903413,
+   "t_co2_per_t_good": 2.176697435174356,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261123-08",
+   "heat_id": "20261123-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1618883279589927,
+   "t_co2_per_t_good": 2.1665915727250025,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261123-10",
+   "heat_id": "20261123-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1576670895135703,
+   "t_co2_per_t_good": 2.163025920987366,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261123-12",
+   "heat_id": "20261123-11",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1629111547257995,
+   "t_co2_per_t_good": 2.169371184961349,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261124-03",
+   "heat_id": "20261124-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1672486119523042,
+   "t_co2_per_t_good": 2.226880415445062,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261124-04",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.204628180709564,
+   "t_co2_per_t_good": 2.170467543663572,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261124-06",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1634751669969736,
+   "t_co2_per_t_good": 2.1746044778222715,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261124-09",
+   "heat_id": "20261124-07",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.159819254852162,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261125-03",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2015216309254964,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261125-06",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.2158766178382376,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261125-07",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.15654229558051,
+   "t_co2_per_t_good": 2.166276635747033,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261125-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1660188641434863,
+   "t_co2_per_t_good": 2.160017415018773,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261125-09",
+   "heat_id": "20261126-01",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1620517928208463,
+   "t_co2_per_t_good": 2.213861658733835,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261125-10",
+   "heat_id": "20261126-03",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1579870007686903,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261126-04",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1814288811047513,
+   "t_co2_per_t_good": 2.1612546767692624,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261126-05",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1587929839040845,
+   "t_co2_per_t_good": 2.1706611638056077,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261126-08",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1611424808240582,
+   "t_co2_per_t_good": 2.167228526575607,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261126-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.1587245431593436,
+   "t_co2_per_t_good": 2.1658403587753035,
+   "provenance": "simulated"
+  },
+  {
+   "heat_id": "20261126-11",
+   "grade": "SG500-7",
+   "t_co2_per_t_good": 2.1696997103364857,
    "provenance": "simulated"
   },
   {
    "heat_id": "20261127-02",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.160407100004258,
+   "t_co2_per_t_good": 2.1673581671608066,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261127-10",
+   "heat_id": "20261127-04",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.15561738253161,
+   "t_co2_per_t_good": 2.161020541339447,
    "provenance": "simulated"
   },
   {
-   "heat_id": "20261127-11",
+   "heat_id": "20261127-09",
    "grade": "SG500-7",
-   "t_co2_per_t_good": 2.155541138252884,
-   "provenance": "simulated"
-  },
-  {
-   "heat_id": "20261127-12",
-   "grade": "SG500-7",
-   "t_co2_per_t_good": 2.168094846480789,
+   "t_co2_per_t_good": 2.160684912826384,
    "provenance": "simulated"
   }
  ],
  "monthly": [
   {
    "month": "2026-10",
-   "t_co2_per_t_good": 2.1709186329288293,
-   "cbam_embedded_t_co2_per_t": 1.0170222886415488,
+   "t_co2_per_t_good": 2.1621041740816818,
+   "cbam_embedded_t_co2_per_t": 1.0170322867203694,
    "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1427.5128970496796,
-   "heats": 6,
+   "kwh_per_t": 1414.4396275297263,
+   "heats": 12,
    "basis": "Auxiliary energy and LPG allocated within this month",
    "provenance": "simulated"
   },
   {
    "month": "2026-11",
-   "t_co2_per_t_good": 2.1720745663065366,
-   "cbam_embedded_t_co2_per_t": 1.0167541087199987,
-   "other_upstream_t_co2_per_t": 0.19032513877874704,
-   "kwh_per_t": 1429.6226945300612,
-   "heats": 110,
+   "t_co2_per_t_good": 2.171762780482469,
+   "cbam_embedded_t_co2_per_t": 1.0172415633408758,
+   "other_upstream_t_co2_per_t": 0.19032513877874702,
+   "kwh_per_t": 1428.438634611624,
+   "heats": 91,
    "basis": "Auxiliary energy and LPG allocated within this month",
    "provenance": "simulated"
   }
@@ -762,19 +684,19 @@
   "cn_code": "7307 19 10",
   "note": "Direct + CBAM precursors (pig iron) only; FeSi/FeSiMg and electricity reported separately. Illustrative, unverified worksheet."
  },
- "buyer_scope3_t_co2_per_t": 2.1720146987833284,
- "other_upstream_t_co2_per_t": 0.19032513877874704,
+ "buyer_scope3_t_co2_per_t": 2.1706404159214876,
+ "other_upstream_t_co2_per_t": 0.19032513877874696,
  "product_key": "sg_fitting",
  "grade": "SG500-7",
  "title": "Illustrative supplier emissions worksheet",
  "coverage": {
-  "heats_matched": 293,
-  "heats_detected": 302,
-  "furnace_kwh": 265887.92830310314,
-  "furnace_kwh_matched": 259709.79327346745,
-  "furnace_kwh_unmatched": 6178.135029635683,
-  "share_furnace_kwh_matched": 0.9767641386765298,
-  "aux_kwh_total": 127080.72583650562,
+  "heats_matched": 283,
+  "heats_detected": 298,
+  "furnace_kwh": 259199.49757904123,
+  "furnace_kwh_matched": 246377.97818917243,
+  "furnace_kwh_unmatched": 12821.519389868801,
+  "share_furnace_kwh_matched": 0.9505341657309387,
+  "aux_kwh_total": 126961.03181018512,
   "aux_kwh_unallocated": 0.0,
   "unallocated_months": [],
   "lpg_days_unallocated": 0,
@@ -821,21 +743,21 @@
   "certificate_sales_from": "2027-02-01",
   "first_declaration_by": "2027-09-30",
   "caveat": "Actual values need verification; this worksheet is not one.",
-  "worksheet_cbam_embedded_t_co2_per_t": 1.0167679981603308,
+  "worksheet_cbam_embedded_t_co2_per_t": 1.0172172446501095,
   "provenance": "assumption",
   "default_t_co2e_per_t": 3.859,
   "default_with_markup_t_co2e_per_t": 4.2449,
   "source": "EU CBAM default value for India, European Commission default-values file v2 (per Implementing Regulation (EU) 2026/1740 correcting 2025/2621; informational copy), before the yearly mark-up",
   "jurisdiction": "EU, country of origin India",
-  "ratio_default_to_worksheet": 3.7953594202238916,
-  "difference_t_co2e_per_t": 3.2281320018396693
+  "ratio_default_to_worksheet": 3.7936832277429327,
+  "difference_t_co2e_per_t": 3.227682755349891
  },
  "direct_inventory": [
   {
    "source": "LPG ladle preheat",
    "included": true,
    "t_co2": 3.75,
-   "t_co2_per_t_good": 0.013603094688984877,
+   "t_co2_per_t_good": 0.014052503277641827,
    "scope": "plant total for the period, allocated to products by matched tonnes",
    "basis": "0.15 t CO2 per production day (configured assumption)",
    "provenance": "simulated"
@@ -861,15 +783,15 @@
    "basis": "Not metered; assumed none here; confirm with fuel purchase records"
   }
  ],
- "data_revision": "rc5ebbfe8bff09a4",
- "passport_id": "e27ce4a58ce8",
+ "data_revision": "reec46b4ffb0e7f4",
+ "passport_id": "2c468b6ac33e",
  "period": "reporting",
  "period_label": "Reporting phase (full days): 30 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive)",
  "share": {
-  "pdf_url": "/api/carbon/passport.pdf?period=reporting&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=rc5ebbfe8bff09a4",
-  "json_url": "/api/carbon/passport?period=reporting&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=rc5ebbfe8bff09a4",
+  "pdf_url": "/api/carbon/passport.pdf?period=reporting&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=reec46b4ffb0e7f4",
+  "json_url": "/api/carbon/passport?period=reporting&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=reec46b4ffb0e7f4",
   "at": "2026-11-28T20:05:00+05:30",
-  "data_revision": "rc5ebbfe8bff09a4",
+  "data_revision": "reec46b4ffb0e7f4",
   "period": "reporting",
   "product": "sg_fitting",
   "note": "Pinned: the PDF and JSON at this link use the same full-day period, clock and data revision as this page."
@@ -878,120 +800,120 @@
   {
    "week_start": "2026-08-03",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.2770605371463177,
-   "cbam_embedded_t_co2_per_t": 1.0172051843634184,
-   "other_upstream_t_co2_per_t": 0.190325138778747,
-   "kwh_per_t": 1584.4892059320775,
-   "heats": 26,
+   "t_co2_per_t_good": 2.2302267575681536,
+   "cbam_embedded_t_co2_per_t": 1.0168409802058125,
+   "other_upstream_t_co2_per_t": 0.19032513877874702,
+   "kwh_per_t": 1515.6453904942136,
+   "heats": 33,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-08-10",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.266403286271602,
-   "cbam_embedded_t_co2_per_t": 1.0165816497043698,
-   "other_upstream_t_co2_per_t": 0.190325138778747,
-   "kwh_per_t": 1569.624441168126,
-   "heats": 26,
+   "t_co2_per_t_good": 2.2800084107760514,
+   "cbam_embedded_t_co2_per_t": 1.0183592275998883,
+   "other_upstream_t_co2_per_t": 0.19032513877874702,
+   "kwh_per_t": 1587.1467324406167,
+   "heats": 33,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-08-17",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.2785315612620165,
-   "cbam_embedded_t_co2_per_t": 1.0172544053870862,
-   "other_upstream_t_co2_per_t": 0.19032513877874704,
-   "kwh_per_t": 1586.5955808832337,
-   "heats": 32,
+   "t_co2_per_t_good": 2.2531482572726578,
+   "cbam_embedded_t_co2_per_t": 1.0174230082661013,
+   "other_upstream_t_co2_per_t": 0.19032513877874707,
+   "kwh_per_t": 1548.7409040411987,
+   "heats": 27,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-08-24",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.2423511033687213,
-   "cbam_embedded_t_co2_per_t": 1.0162710854292325,
-   "other_upstream_t_co2_per_t": 0.190325138778747,
-   "kwh_per_t": 1534.451672830729,
-   "heats": 26,
+   "t_co2_per_t_good": 2.217228867850268,
+   "cbam_embedded_t_co2_per_t": 1.0162231811684148,
+   "other_upstream_t_co2_per_t": 0.19032513877874702,
+   "kwh_per_t": 1497.304515412009,
+   "heats": 30,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-08-31",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.2522375674489923,
-   "cbam_embedded_t_co2_per_t": 1.0173700421220448,
+   "t_co2_per_t_good": 2.2538441072312705,
+   "cbam_embedded_t_co2_per_t": 1.017355900194334,
    "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1547.4702022936306,
-   "heats": 20,
+   "kwh_per_t": 1549.8712122343545,
+   "heats": 24,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-09-07",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.262745104252426,
-   "cbam_embedded_t_co2_per_t": 1.016617230681832,
-   "other_upstream_t_co2_per_t": 0.19032513877874704,
-   "kwh_per_t": 1564.1521996916254,
-   "heats": 25,
+   "t_co2_per_t_good": 2.22881771319466,
+   "cbam_embedded_t_co2_per_t": 1.0168319115214839,
+   "other_upstream_t_co2_per_t": 0.190325138778747,
+   "kwh_per_t": 1513.5713524361915,
+   "heats": 24,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-09-14",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.2720566223125305,
-   "cbam_embedded_t_co2_per_t": 1.0170456437842552,
-   "other_upstream_t_co2_per_t": 0.19032513877874704,
-   "kwh_per_t": 1577.312355184486,
-   "heats": 25,
+   "t_co2_per_t_good": 2.260132667487056,
+   "cbam_embedded_t_co2_per_t": 1.0178497170920142,
+   "other_upstream_t_co2_per_t": 0.190325138778747,
+   "kwh_per_t": 1558.4560172093247,
+   "heats": 29,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-09-21",
    "phase": "baseline",
-   "t_co2_per_t_good": 2.253687403510156,
-   "cbam_embedded_t_co2_per_t": 1.016596795695536,
-   "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1550.7636578309236,
-   "heats": 38,
+   "t_co2_per_t_good": 2.2514661750078537,
+   "cbam_embedded_t_co2_per_t": 1.0174283713054122,
+   "other_upstream_t_co2_per_t": 0.19032513877874704,
+   "kwh_per_t": 1546.2409850721406,
+   "heats": 31,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-09-28",
    "phase": "adoption",
-   "t_co2_per_t_good": 2.2445082877547566,
-   "cbam_embedded_t_co2_per_t": 1.0169269679150894,
+   "t_co2_per_t_good": 2.2182364005719557,
+   "cbam_embedded_t_co2_per_t": 1.0168496563448266,
    "other_upstream_t_co2_per_t": 0.190325138778747,
-   "kwh_per_t": 1536.6758237939564,
-   "heats": 26,
+   "kwh_per_t": 1497.8690451087132,
+   "heats": 34,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-10-05",
    "phase": "adoption",
-   "t_co2_per_t_good": 2.2192640314926595,
-   "cbam_embedded_t_co2_per_t": 1.0169729923341866,
+   "t_co2_per_t_good": 2.1798394058388006,
+   "cbam_embedded_t_co2_per_t": 1.0162768712673655,
    "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1499.2087413032975,
-   "heats": 31,
+   "kwh_per_t": 1441.8331789521303,
+   "heats": 24,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-10-12",
    "phase": "adoption",
-   "t_co2_per_t_good": 2.181507052982042,
-   "cbam_embedded_t_co2_per_t": 1.016628829584194,
+   "t_co2_per_t_good": 2.1695753158341273,
+   "cbam_embedded_t_co2_per_t": 1.0170013140542504,
    "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1443.782347583853,
+   "kwh_per_t": 1425.5538711127845,
    "heats": 29,
    "partial": false,
    "provenance": "simulated"
@@ -999,66 +921,66 @@
   {
    "week_start": "2026-10-19",
    "phase": "adoption",
-   "t_co2_per_t_good": 2.1683293408515127,
-   "cbam_embedded_t_co2_per_t": 1.0166081770281126,
+   "t_co2_per_t_good": 2.180869620120519,
+   "cbam_embedded_t_co2_per_t": 1.0177830291331842,
    "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1424.29040747356,
-   "heats": 30,
+   "kwh_per_t": 1441.1280773460553,
+   "heats": 27,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-10-26",
    "phase": "adoption",
-   "t_co2_per_t_good": 2.1842128541992927,
-   "cbam_embedded_t_co2_per_t": 1.0172191361004412,
-   "other_upstream_t_co2_per_t": 0.19032513877874704,
-   "kwh_per_t": 1446.9164138075623,
-   "heats": 24,
+   "t_co2_per_t_good": 2.165135973958282,
+   "cbam_embedded_t_co2_per_t": 1.017209291816264,
+   "other_upstream_t_co2_per_t": 0.19032513877874702,
+   "kwh_per_t": 1418.668953130772,
+   "heats": 35,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-11-02",
    "phase": "reporting",
-   "t_co2_per_t_good": 2.1738585172515172,
-   "cbam_embedded_t_co2_per_t": 1.0170014347298537,
-   "other_upstream_t_co2_per_t": 0.190325138778747,
-   "kwh_per_t": 1431.8991759154314,
-   "heats": 27,
+   "t_co2_per_t_good": 2.1821036821532402,
+   "cbam_embedded_t_co2_per_t": 1.0178734406486778,
+   "other_upstream_t_co2_per_t": 0.19032513877874702,
+   "kwh_per_t": 1442.8223744086154,
+   "heats": 23,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-11-09",
    "phase": "reporting",
-   "t_co2_per_t_good": 2.180181635687878,
-   "cbam_embedded_t_co2_per_t": 1.01707305519265,
-   "other_upstream_t_co2_per_t": 0.19032513877874702,
-   "kwh_per_t": 1441.1606543947858,
-   "heats": 32,
+   "t_co2_per_t_good": 2.16334559991212,
+   "cbam_embedded_t_co2_per_t": 1.016830428973928,
+   "other_upstream_t_co2_per_t": 0.190325138778747,
+   "kwh_per_t": 1416.5778254214,
+   "heats": 24,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-11-16",
    "phase": "reporting",
-   "t_co2_per_t_good": 2.1671812066305858,
-   "cbam_embedded_t_co2_per_t": 1.016459911775916,
-   "other_upstream_t_co2_per_t": 0.190325138778747,
-   "kwh_per_t": 1422.8091201124778,
-   "heats": 28,
+   "t_co2_per_t_good": 2.1603280231774518,
+   "cbam_embedded_t_co2_per_t": 1.016787037874779,
+   "other_upstream_t_co2_per_t": 0.19032513877874707,
+   "kwh_per_t": 1412.1716244798902,
+   "heats": 26,
    "partial": false,
    "provenance": "simulated"
   },
   {
    "week_start": "2026-11-23",
    "phase": "reporting",
-   "t_co2_per_t_good": 2.170320570445346,
-   "cbam_embedded_t_co2_per_t": 1.0166585788014693,
+   "t_co2_per_t_good": 2.1786383761724255,
+   "cbam_embedded_t_co2_per_t": 1.0173951875890408,
    "other_upstream_t_co2_per_t": 0.19032513877874696,
-   "kwh_per_t": 1427.1657079483398,
-   "heats": 25,
+   "kwh_per_t": 1438.3971108216856,
+   "heats": 23,
    "partial": true,
    "provenance": "simulated"
   }

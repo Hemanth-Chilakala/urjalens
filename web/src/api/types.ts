@@ -75,7 +75,7 @@ export interface EvidenceMeta {
   practice_target_kwh_per_t?: N;
   comparison?: string;
 }
-export type FindingKind = "opportunity" | "risk";
+export type FindingKind = "opportunity" | "risk" | "question";
 export interface Finding {
   id: string;
   detective: string;
@@ -94,8 +94,10 @@ export interface Finding {
   status: ActionStatus;
   assignee: string | null;
   provenance: Provenance;
-  /** A demand spike is a risk, never added to savings. */
+  /** A demand spike is a risk and a peak-hour heat is a question: never added to savings. */
   kind?: FindingKind;
+  /** Questions only: that day's amount, counted nowhere until the plant confirms it. */
+  to_confirm_rs?: N;
   /** Grouped by root cause: number of merged findings in the window. */
   occurrences?: number;
   first_seen?: string;
@@ -208,6 +210,9 @@ export interface ActionTotals {
   opportunity_root_causes: number;
   risk_root_causes: number;
   information_items: number;
+  questions?: number;
+  /** Amounts the open questions ask about. In no other total. */
+  to_confirm_rs?: N;
   open_cards: number;
   /** "4 opportunity root causes, 1 risk, 1 Rs 0 information item" */
   text: string;

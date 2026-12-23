@@ -9,7 +9,7 @@ from .aggregate import apparent_kva, interpolate_short_gaps
 from .config import CHANNELS, CHANNEL_LABELS, PlantConfig
 from .heats import HOLD_CEILING_SHARE, MELT_ON_SHARE, OFF_KW
 from .model import Evidence, Finding
-from .tariff import _step_hours, band_mask, rate_rs_per_unit, tod_band
+from .tariff import _step_hours, band_mask, rate_rs_per_unit
 
 rate_rs_per_kvah = rate_rs_per_unit  # older name; the unit follows the tariff
 
@@ -34,6 +34,8 @@ HOLD_ALERT_MULTIPLE = 2.5
 # its own 10-minute grid (independent of the planner's slot size) and plans the
 # day's moulds for the heats actually poured.
 PEAK_PLAN_SLOT_MIN = 10
+PEAK_QUESTION_MIN_RS = 500.0
+MIN_PEAK_CUT_MIN = 15
 LEAK_PROXY_LABEL = "electrical proxy (no airflow measured)"
 
 
@@ -103,6 +105,36 @@ def rupees(value: float) -> str:
 _PLAN_CACHE = {}
 
 
+def peak_question(plan: dict) -> tuple[str, str, dict]:
+    """(title, question, template params) for heats that ran in peak hours.
+
+    The meter shows when a heat ran, never why. So the finding asks; only a yes
+    from the plant would make the amount a saving.
+    """
+    moved = plan["moved_heats"]
+    numbers = [str(m["heat_no"]) for m in moved]
+    one = len(moved) == 1
+    if one:
+        who = f"Heat {numbers[0]}"
+    elif len(moved) <= 3:
+        who = f"Heats {', '.join(numbers[:-1])} and {numbers[-1]}"
+    else:
+        who = f"{len(moved)} heats"
+    first, last = min(m["could_run_at"] for m in moved), max(m["could_run_at"] for m in moved)
+    when = f"at {first}" if first == last else f"from {first} to {last}"
+    it, amount = ("it" if one else "them"), rupees(plan["avoidable_rs"])
+    directions = {m["earlier"] for m in moved}
+    if directions == {True}:
+        text = f"If the moulds were ready earlier, running {it} {when} would have cost {amount} less. Were they?"
+    elif directions == {False}:
+        text = f"If the pour could wait, running {it} {when} would have cost {amount} less. Could it?"
+    else:
+        text = f"If moulds allowed, running {it} {when} would have cost {amount} less. Did they?"
+    params = {"question": text, "heat_list": ", ".join(numbers), "move_to": plan["move_to"],
+              "direction": {frozenset({True}): "earlier", frozenset({False}): "later"}.get(frozenset(directions), "both")}
+    return f"{who} ran in peak hours", f"{who} ran in peak hours. {text}", params
+
+
 def _peak_plan(cfg, day, heats, frame):
     from .scheduler import inputs_from_config, optimise
     # Suppress pricing when a long outage or omitted partial heat prevents an
@@ -126,6 +158,10 @@ def _peak_plan(cfg, day, heats, frame):
             return None
         inp.base_load_kw = base.to_numpy()
         inp.power_factor = float(frame.incomer_kw.sum() / apparent_kva(frame).sum())
+        # No floor limit: the meter does not show mould stock, so do not invent one.
+        # The plan still paces moulds (opening sets, then an even supply), which can
+        # only make the amount in the question smaller.
+        inp.buffer_max = float(inp.mould_stock0 + len(heats) + 1)
         inp.baseline_starts = []          # the observed day is the comparator, not a reference plan
         result = optimise(inp, time_limit_s=.5)
         # A time-limit incumbent is not an optimum; suppress unsupported savings.
@@ -144,24 +180,30 @@ def _peak_plan(cfg, day, heats, frame):
                       * cfg.tariff.unit_factor(inp.power_factor))
     optimum = result.cost_rs - base_cost
     optimal_starts = pd.DatetimeIndex(result.starts)
-    in_peak = lambda ts: tod_band(ts.hour + ts.minute / 60, cfg.tariff) == "peak"
-    # Match sorted starts: which peak heats can actually move to a cheaper band?
-    actual_starts = pd.DatetimeIndex(heats.sort_values("start").start)
-    moved = [(a, b) for a, b in zip(actual_starts, optimal_starts) if in_peak(a) and not in_peak(b)]
-    # A partial-peak heat can save money without moving its start out of peak.
-    changed = moved or [(a, b) for a, b in zip(actual_starts, optimal_starts) if abs((a-b).total_seconds()) >= 900]
-    destinations = [b.strftime("%H:%M") for _, b in changed]
-    move_to = (f"{min(destinations)}\u2013{max(destinations)}" if destinations else "the solver's start slots")
     heat_span = pd.Timedelta(minutes=inp.heat_slots * inp.slot_minutes)
     peak_required = any(band_mask(pd.date_range(b, b + heat_span, freq="5min", inclusive="left"), cfg.tariff).any()
                         for b in optimal_starts)
+    # Match heats to planned starts in order: which heats spend less time in peak hours?
+    def peak_min(a, b):
+        return int(band_mask(pd.date_range(a, b, freq="1min", inclusive="left"), cfg.tariff).sum())
+    ordered = heats.sort_values("start")
+    pairs = [(n, pd.Timestamp(h.start), b, peak_min(h.start, h.end) - peak_min(b, b + heat_span))
+             for n, (h, b) in enumerate(zip(ordered.itertuples(index=False), optimal_starts), 1)]
+    # Name heats whose planned start is mostly outside peak hours; failing that, any that gain.
+    span_min = heat_span.total_seconds() / 60
+    gains = [p for p in pairs if p[3] > 0]
+    changed = [p for p in gains if p[3] >= MIN_PEAK_CUT_MIN and peak_min(p[2], p[2] + heat_span) <= span_min / 2] or gains
+    destinations = [b.strftime("%H:%M") for _, _, b, _ in changed]
+    move_to = " to ".join(sorted({min(destinations), max(destinations)})) if destinations else ""
     return {"avoidable_rs": max(0, actual - optimum), "actual_furnace_cost_rs": actual,
+            "moved_heats": [{"heat_no": n, "ran_at": a.strftime("%H:%M"), "could_run_at": b.strftime("%H:%M"),
+                             "earlier": bool(b < a), "peak_min_avoided": cut} for n, a, b, cut in changed],
             "optimal_furnace_cost_rs": optimum, "heats_to_move": len(changed), "move_to": move_to,
             "n_heats": len(heats), "mean_heat_kwh": energy, "cycle_min": cycle_min,
             "heat_slots": heat_slots, "slot_minutes": inp.slot_minutes,
             "optimal_starts": result.starts, "peak_required": peak_required,
-            "basis": "Observed furnace energy cost minus the proven MILP optimum for the same heat count and mean detected kWh, measured base load and PF. " +
-                     ("The optimum still occupies peak hours; only the remaining difference is avoidable." if peak_required else "The feasible optimum finishes before peak.") +
+            "basis": "A question, not a saving: the meter cannot see when moulds were ready. The amount is the observed furnace energy cost minus the proven MILP optimum for the same heat count and mean detected kWh, measured base load and PF. " +
+                     ("The optimum still occupies peak hours; only the remaining difference is counted." if peak_required else "The feasible optimum finishes before peak.") +
                      " Occupied duration includes detected charging/sample pauses plus configured tap time, rounded up to slots; constant occupied power conserves heat energy."}
 
 
@@ -191,8 +233,10 @@ def run_detectives(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig
     if not visible:
         return []
     occurrences = (visible if lo <= source.index[0].normalize() else
-                   _rules(source, heats, cfg, lo, end, _history_types={f.detective for f in visible}))
+                   _rules(source, heats, cfg, lo, end, _history_types={f.detective for f in visible if f.kind != "question"}))
     for finding in visible:
+        if finding.kind == "question":
+            continue                      # nothing to project until the plant answers
         day = pd.Timestamp(finding.evidence[0].start).normalize()
         history = [f for f in occurrences if f.detective == finding.detective and f.root_cause == finding.root_cause
                    and day - pd.Timedelta(days=27) <= pd.Timestamp(f.evidence[0].start).normalize() <= day]
@@ -336,14 +380,17 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
                     text = (f"{rupees(monthly)}/month at {pf_text}; no TN charge until PF < {tariff.pf_penalty_below:.2f}; "
                             f"raises kVA and losses \u00b7 {action}"
                             if tariff.pf_penalty_below else f"{rupees(monthly)}/month \u00b7 {action}")
-            kind = "risk" if detective == "max_demand" else "opportunity"
+            kind = {"max_demand": "risk", "peak_melting": "question"}.get(detective, "opportunity")
+            if kind == "question":
+                text = action
             values["kind"] = kind
             findings.append(Finding(id=f"{detective}:{root}:{first.date()}", detective=detective,
                 severity="critical" if monthly >= CRITICAL_RS else ("warning" if monthly >= WARNING_RS else "info"),
                 title=fact_title.format(start=first.strftime("%H:%M"), end=last.strftime("%H:%M")), body=text,
                 key=f"finding.{root}", params=values, root_cause=root, channel=channel,
                 rs_per_month=monthly, kwh_per_month=0.0 if billing_only else energy,
-                confidence=confidence, owner_role=owner, evidence=evidence, provenance="simulated", kind=kind))
+                confidence=confidence, owner_role=owner, evidence=evidence, provenance="simulated", kind=kind,
+                to_confirm_rs=float(values.get("to_confirm_rs", 0.0))))
 
     # A learned floor cannot legitimise a continuously running motor: cap it by
     # the configured safe standby (zero for isolated motors; night lighting after).
@@ -460,16 +507,17 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
             continue
         daily = day_labels == day
         plan = _peak_plan(cfg, day, daily_heats, frame.loc[daily])
-        if plan is None or plan["avoidable_rs"] < 500:
+        if plan is None or plan["avoidable_rs"] < PEAK_QUESTION_MIN_RS or not plan["moved_heats"]:
             continue
         peak_mask = daily & band_mask(idx, tariff, "peak") & (furnace > cfg.plant.furnace_power_kw * MELT_ON_SHARE)
         if not peak_mask.any():
             continue
-        detail = f"Move {plan['heats_to_move']} heats to {plan['move_to']}; follow the mould-ready plan."
-        emit("peak_melting", "peak_melting", "furnace", np.maximum(0, furnace), peak_mask,
-             f"{plan['heats_to_move']} heats have a cheaper feasible start", detail,
+        title, detail, question = peak_question(plan)
+        # Rs 0 everywhere a total could read it; the amount waits in to_confirm_rs.
+        emit("peak_melting", "peak_melting", "furnace", np.maximum(0, furnace), peak_mask, title, detail,
              owner="production", minimum=1, billing_only=True,
-             params={**plan, "cost_override": plan["avoidable_rs"]})
+             params={**plan, **question, "cost_override": 0.0, "to_confirm_rs": plan["avoidable_rs"],
+                     "to_confirm_text": rupees(plan["avoidable_rs"])})
 
     pf_target = cfg.urjalens.power_factor
     penalty_kw = kw * np.maximum(0, 1 / pf - 1 / pf_target) * pf
@@ -480,7 +528,7 @@ def _rules(readings: pd.DataFrame, heats: pd.DataFrame, cfg: PlantConfig,
                  "pf_penalty_below": tariff.pf_penalty_below}
     if tariff.billing_unit == "kWh":
         # kWh billing: PF compensation is a MONTHLY charge on the month's average PF
-        # and consumption charges (T.O. 6 of 2025 para 3.1.1.6). Each finding is
+        # and consumption charges (T.O. 7 of 2026 para 3.1.1.6). Each finding is
         # priced as the month's projected PF charge if the month-to-date PF holds;
         # a dip that leaves the monthly PF at or above the threshold is Rs 0
         # information. Low PF still raises kVA, losses and heating.
@@ -646,15 +694,19 @@ def group_totals(cards: list[dict], statuses=("open", "assigned")) -> dict:
     opportunities = [c for c in selected if c.get("kind", "opportunity") == "opportunity" and c["rs_per_month"] > 0]
     information = [c for c in selected if c.get("kind", "opportunity") == "opportunity" and not c["rs_per_month"] > 0]
     risks = [c for c in selected if c.get("kind") == "risk"]
+    questions = [c for c in selected if c.get("kind") == "question"]
     n = len(opportunities)
     return {"opportunity_rs_per_month": sum(c["rs_per_month"] for c in opportunities),
             "risk_rs_per_month": sum(c["rs_per_month"] for c in risks),
             "root_causes": len(selected), "opportunity_root_causes": n,
             "risk_root_causes": len(risks), "information_items": len(information),
+            # Asked, not claimed: the latest day's amount per question, in no other total.
+            "questions": len(questions), "to_confirm_rs": sum(float(c.get("to_confirm_rs") or 0) for c in questions),
             "text": (f"{n} opportunity root cause{'s' if n != 1 else ''}"
                      + (f", {len(risks)} risk{'s' if len(risks) != 1 else ''}" if risks else "")
                      + (f", {len(information)} Rs 0 information item{'s' if len(information) != 1 else ''}"
-                        if information else ""))}
+                        if information else "")
+                     + (f", {len(questions)} question{'s' if len(questions) != 1 else ''} to confirm" if questions else ""))}
 
 
 def machine_health(readings: pd.DataFrame, cfg: PlantConfig, start: pd.Timestamp,

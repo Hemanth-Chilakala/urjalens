@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -26,8 +27,24 @@ SUITES = {
 }
 
 
-def run(name: str) -> dict:
+def parts(name: str) -> list[tuple[str, list[str]]]:
+    """One pytest process per test file (each has its own temporary directory), so files run in parallel."""
     cwd, extra = SUITES[name]
+    folder = ROOT / cwd / (extra[0] if extra else "tests")
+    files = sorted(p for p in folder.rglob("test_*.py"))
+    return [(name, [str(p.relative_to(ROOT / cwd))]) for p in files]
+
+
+def merge(name: str, results: list[dict]) -> dict:
+    cwd, extra = SUITES[name]
+    out = {k: sum(r[k] for r in results) for k in ("total", "passed", "failed", "skipped")}
+    # Added test time over the files, not wall time.
+    return dict(**out, seconds=round(sum(r["seconds"] for r in results), 1), files=len(results),
+                command=" ".join(["pytest", *extra]) + f"  (cwd {cwd}/, one process per file)")
+
+
+def run(name: str, extra: list[str]) -> dict:
+    cwd = SUITES[name][0]
     with tempfile.TemporaryDirectory() as tmp:
         xml = Path(tmp) / "junit.xml"
         cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--basetemp={tmp}/bt", f"--junitxml={xml}", *extra]
@@ -39,7 +56,7 @@ def run(name: str) -> dict:
         total, failures, errors, skipped = (sum(int(n.get(k, 0)) for n in nodes) for k in ("tests", "failures", "errors", "skipped"))
         seconds = sum(float(n.get("time", 0)) for n in nodes)
         return dict(total=total, passed=total - failures - errors - skipped, failed=failures + errors, skipped=skipped,
-                    seconds=round(seconds, 1), command=" ".join(["pytest", *extra]) + f"  (cwd {cwd}/)")
+                    seconds=seconds)
 
 
 def run_web() -> dict:
@@ -50,7 +67,8 @@ def run_web() -> dict:
                           cwd=web, capture_output=True, text=True, encoding="utf-8")
     stats = dict(re.findall(r"^# (tests|pass|fail|skipped|duration_ms) ([0-9.]+)", proc.stdout, re.M))
     if proc.returncode or not stats.get("tests") or int(stats["tests"]) == 0:
-        raise SystemExit(f"Web tests failed\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}")
+        failing = "\n".join(re.findall(r"^\s*not ok .*(?:\n(?!\s*(?:not )?ok ).*){0,20}", proc.stdout, re.M))
+        raise SystemExit(f"Web tests failed\n{failing}\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}")
     return dict(total=int(stats["tests"]), passed=int(stats["pass"]), failed=int(stats["fail"]),
                 skipped=int(stats["skipped"]), seconds=round(float(stats["duration_ms"]) / 1000, 1),
                 command="node --test tests/*.ts src/*/*.test.mjs src/lab/lab.test.ts (cwd web/)")
@@ -82,10 +100,12 @@ def source_revision() -> dict:
 def main() -> None:
     from concurrent.futures import ThreadPoolExecutor
     # Suites use isolated temporary directories. Limit concurrency on small machines.
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        pending = {name: pool.submit(run, name) for name in SUITES}
-        suites = {name: task.result() for name, task in pending.items()}
-    suites["web"] = run_web()
+    workers = max(2, min(12, (os.cpu_count() or 4) * 3 // 4))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        web = pool.submit(run_web)
+        pending = {name: [pool.submit(run, *part) for part in parts(name)] for name in SUITES}
+        suites = {name: merge(name, [t.result() for t in tasks]) for name, tasks in pending.items()}
+        suites["web"] = web.result()
     rev = source_revision()
     report = dict(passed=sum(s["passed"] for s in suites.values()), total=sum(s["total"] for s in suites.values()),
                   failed=sum(s["failed"] for s in suites.values()), run_at=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),

@@ -245,7 +245,8 @@ def test_uncounted_days_phase_statistics_and_payback_scenarios(client):
             h0 = u["missing_heats"][0]
             assert {"date", "heat_id", "heat_no", "start", "start_time", "prompt_example"} <= h0.keys()
             if u["can_count_with_weights"]:
-                assert "real weight" in u["prompt"] and "no date" in u["prompt"] and "previews only" in u["prompt"]
+                assert "real weight" in u["prompt"] and u["short_date"] in u["prompt"] and "This demo does not save entries" in u["prompt"]
+                assert "1450" not in u["prompt"] and "day counts" not in u["prompt"]
                 assert "1450" not in u["prompt"] and "and the day counts" not in u["prompt"]
 
     # Phase statistics match the exact eligible M&V day sets and separate calendar vs production days.

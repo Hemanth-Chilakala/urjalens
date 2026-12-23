@@ -182,6 +182,11 @@ def _is_risk(finding: dict) -> bool:
     return finding.get("kind") == "risk"
 
 
+def _is_question(finding: dict) -> bool:
+    """A question to confirm: its rupees are inside the question, never a saving."""
+    return finding.get("kind") == "question"
+
+
 def _remember(data: BotData, phone: str, finding: dict) -> None:
     data.store().set_meta(f"bot.action.{phone}.{finding['id']}", finding)
 
@@ -196,12 +201,15 @@ def _actions(data: BotData, phone: str, lang: str, findings: list[dict] | None =
         _remember(data, phone, finding)
         action_id = str(finding["id"])
         risk = _is_risk(finding)
-        text = tr("risk_body" if risk else "action_body", lang, n=n, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
+        question = _is_question(finding)
+        text = tr("question_body" if question else "risk_body" if risk else "action_body", lang, n=n, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
         if n == 1 and header:
             text = header + "\n" + text
         if labelled and n == 1:
             text = _source(text, finding, lang)
-        if risk:
+        if question:
+            buttons = _buttons(lang, ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))
+        elif risk:
             buttons = _buttons(lang, ("noted", f"noted:{action_id}"), ("assign", f"assign:{action_id}"))
         else:
             buttons = _buttons(lang, ("done", f"done:{action_id}"), ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))
@@ -447,7 +455,9 @@ def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = Non
         return []
     lang = lang if lang in LANGUAGES else "en"
     risk = _is_risk(finding)
-    text = tr("risk_alert_body" if risk else "alert_body", lang, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month")))
+    question = _is_question(finding)
+    text = (_finding(finding, lang) if question else
+            tr("risk_alert_body" if risk else "alert_body", lang, finding=_finding(finding, lang), saving=rupees(finding.get("rs_per_month"))))
     params = finding.get("params") or {}
     hourly = params.get("rs_per_hour")
     if hourly is None:
@@ -456,13 +466,15 @@ def render_alert(finding: dict, lang: str, *, phone: str = "", now: object = Non
         except (KeyError, TypeError, ValueError, ZeroDivisionError):
             hourly = None
     # A demand spike is a monthly charge risk, not an hourly waste rate.
-    if hourly is not None and not risk:
+    if hourly is not None and not risk and not question:
         text += "\n" + tr("hourly", lang, saving=rupees(hourly))
     if finding.get("severity") == "critical":
         text = "⚠️ " + text
     action_id = str(finding.get("id", ""))
     if not action_id:
         buttons = _buttons(lang, ("menu", "menu"))
+    elif question:
+        buttons = _buttons(lang, ("assign", f"assign:{action_id}"), ("later", f"later:{action_id}"))
     elif risk:
         buttons = _buttons(lang, ("noted", f"noted:{action_id}"), ("assign", f"assign:{action_id}"))
     else:

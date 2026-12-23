@@ -884,7 +884,7 @@ def classify(findings, faults, scorable):
         rows.append({"id": f.id, "detective": f.detective, "channel": f.channel, "root_cause": f.root_cause,
                      "severity": f.severity, "kind": f.kind, "cls": cls,
                      "matched_faults": [faults[k]["kind"] for k in (same or cross)],
-                     "rs_per_occurrence": f.params.get("rs_per_occurrence"), "rs_per_month": f.rs_per_month,
+                     "rs_per_occurrence": f.to_confirm_rs if f.kind == "question" else f.params.get("rs_per_occurrence"), "rs_per_month": f.rs_per_month,
                      "kwh": f.params.get("kwh"), "start": ev[0][0].isoformat() if ev else None,
                      "end": ev[-1][1].isoformat() if ev else None,
                      "evidence_minutes": float(sum((e - s) / pd.Timedelta(minutes=1) for s, e, _ in ev)),

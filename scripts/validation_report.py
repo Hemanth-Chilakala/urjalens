@@ -218,8 +218,10 @@ def build(api) -> str:
             ["Site specific energy", f"{num(g(ov, 'kpis', 0, 'value'))} kWh/t good ({g(ov, 'kpis', 0, 'delta_label', default='—')})", g(ov, "kpis", 0, "context", default="—")],
             ["Lead heat", (lead or {}).get("text", "not visible at this clock"), (lead or {}).get("scenario_note", "")],
             ["Next-day scheduler saving", f"{rs(res.get('saving_rs'))}/day", expl.get("napkin", "—")],
-            ["TN annual model", f"{lakh(tn['bill_saved_rs'], 1)}/yr ({pct(tn['bill_saved_pct'])} of the bill), {num(tn['kwh_saved'])} kWh, {num(tn['t_co2_saved'])} t CO₂",
-             f"payback all-in {months(pay.get('all_in_months'))} (headline); Full kit + savings bundle {months(pay.get('savings_bundle_months'))}"],
+            ["Yearly bill saving, middle estimate", f"{lakh(g(impact, 'monte_carlo', 'bill_saved_rs', 'p50'), 1)}/yr ({pct(g(impact, 'monte_carlo', 'bill_saved_pct', 'p50'))} of the bill); P10 to P90 {lakh(g(impact, 'monte_carlo', 'bill_saved_rs', 'p10'), 1)} to {lakh(g(impact, 'monte_carlo', 'bill_saved_rs', 'p90'), 1)}",
+             f"payback all-in {months(g(impact, 'monte_carlo', 'payback_months_all_capex', 'p50'))} (P10 to P90 {months(g(impact, 'monte_carlo', 'payback_months_all_capex', 'p10'))} to {months(g(impact, 'monte_carlo', 'payback_months_all_capex', 'p90'))}); lets fixes slip and leaks come back; modelled"],
+            ["The same if every fix is kept up", f"{lakh(tn['bill_saved_rs'], 1)}/yr ({pct(tn['bill_saved_pct'])} of the bill), {num(tn['kwh_saved'])} kWh, {num(tn['t_co2_saved'])} t CO₂",
+             f"payback all-in {months(pay.get('all_in_months'))}; Full kit + savings bundle {months(pay.get('savings_bundle_months'))}"],
             ["Open actions (24 h)", f"{rs(a24.get('open_rs_per_month'))}/month: {a24.get('text', '—')}", f"risk {rs(a24.get('risk_rs_per_month'))} reported separately, never added"],
             ["Pro (twin run-rate)", f"payback {months(pro_run.get('payback_months_all_in'))} all-in, {months(pro_run.get('payback_months_savings_bundle'))} on kit + savings bundle",
              f"conservative: {months(pro_cons.get('payback_months_all_in'))} / {months(pro_cons.get('payback_months_savings_bundle'))}"],
@@ -328,7 +330,10 @@ def build(api) -> str:
                     [[u["date"], u["reason"], u["unresolved_minutes"],
                       ", ".join(f"{mh['heat_id']} ({mh['start_time']})" for mh in u.get("missing_heats") or []) or "—",
                       u.get("prompt") or "—"]
-                     for u in m.get("uncounted_days") or []]), ""]
+                     for u in m.get("uncounted_days") or []]),
+             "",
+             "The count of left-out days changed from the 19 Dec 2026 figures because the simulated heat log was drawn again, "
+             "not because detection got worse. The rule for leaving a day out did not change.", ""]
             if m.get("uncounted_days") else []
         ),
         "Sub-meter engineering estimates (per 30 days, not additive to the whole-facility estimate):",
@@ -442,7 +447,7 @@ def build(api) -> str:
         *table(["Group", "Line", "Qty", "Unit MRP", "Amount", "Label"], kit_rows),
         "",
         *table(["Capex basis", "₹", "Payback (TN annual model)"], [
-            ["All-in: Full kit + savings bundle + compliance (headline)", rs(g(capex, "payback_basis", "all_in_rs")), months(pay.get("all_in_months"))],
+            ["All-in: Full kit + savings bundle + compliance", rs(g(capex, "payback_basis", "all_in_rs")), months(pay.get("all_in_months"))],
             ["Full kit + savings bundle", rs(g(capex, "payback_basis", "savings_bundle_plus_full_kit_rs")), months(pay.get("savings_bundle_months"))],
             ["All-in, conservative scenario", rs(g(capex, "payback_basis", "all_in_rs")), months(pay.get("conservative_all_in_months"))],
             ["Zero plan principal (kit + savings bundle)", rs(capex.get("zero_financed_rs")), "—"],
@@ -574,7 +579,7 @@ def build(api) -> str:
         "- **Output and quality are assumed, not measured.** The twin draws its own job list; good tonnes use an assumed 65% casting yield. A pilot must log good tonnes, rejects and tap temperature.",
         "- **The twin is less noisy than a real plant**, so its M&V band is optimistic (compare section 1).",
         "- **Detective accuracy** is shown on injected events only; false alarms per clean shift are not yet scored.",
-        "- **Tariff:** T.O. No. 7 of 2026 (07 Dec 2026, effective 01 Jul 2026) retains the T.O. 6 of 2025 HT Tariff I rates; the billed rate must still be confirmed on the plant's own bill. Electricity tax is not included.",
+        "- **Tariff:** the model uses TNERC HT Tariff I (T.O. 7 of 2026); the billed rate must still be confirmed on the plant's own bill. Electricity tax is not included.",
         "- **Capex:** Schneider lines are MRP from the price list; every other line is a planning assumption with no quote.",
         "- **Carbon precursors** come from an assumed charge mix; CN classification needs a customs broker.",
         "- **WhatsApp copy** in Tamil, Hindi, Kannada and Telugu awaits native-speaker review (`docs/TRANSLATIONS.md`).",

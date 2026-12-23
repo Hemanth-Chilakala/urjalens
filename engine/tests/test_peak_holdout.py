@@ -91,3 +91,19 @@ def test_moulds_always_fit_the_observed_day():
             ready = ph.mould_ready(side, group, dd["heats"], plan.get("move_last_k", 0))
             assert ph.observed_problems(dd["heats"], ready) == []
             assert ph.truth(dd, ready)["avoidable_rs"] >= -1e-6
+
+
+def test_word_for_word_checks_the_named_time_against_the_moulds():
+    heats = [{"start_min": 600, "end_min": 660}, {"start_min": 1090, "end_min": 1150}]
+    ask = [{"heat_no": 2, "could_run_at": "12:00"}]
+    assert ph.word_for_word(ask, heats, [360, 780])
+    assert not ph.word_for_word(ask, heats, [360, 781])
+
+
+def test_a_peak_question_never_reaches_a_total():
+    row = ph.run_case({"id": "avoidable_evening:0", "group": "avoidable_evening", "base": 0, "seed": "t"})
+    assert "error" not in row, row
+    assert row["reported"] and row["reported_rs"] >= ph.CUTOFF_RS
+    assert row["counted_rs"] == 0 and row["question"].endswith("?")
+    summary = ph.summarise_questions([row])
+    assert summary["asked_when_avoidable"]["k"] == 1 and summary["counted_rs"] == 0

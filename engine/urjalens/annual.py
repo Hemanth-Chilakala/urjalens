@@ -388,6 +388,10 @@ def measure_basis(name: str, cfg: PlantConfig, after: Practices, physics: dict) 
     b_leak = f.compressor_prod_air_kw * b.compressor_leak_share / (1 - b.compressor_leak_share)
     a_leak = f.compressor_prod_air_kw * after.compressor_leak_share / (1 - after.compressor_leak_share)
     shift_h = p.shift_end_hour - p.shift_start_hour
+    share = round((b.furnace_sec_kwh_per_t - after.furnace_sec_kwh_per_t) / physics["total_reduction_kwh_per_t_liquid"], 2)
+    peaks = [(lo, hi, m) for band, lo, hi, m in t.bands if band == "peak"]
+    peak_text = (f"+{max(m for *_, m in peaks) - 1:.0%}, " + " and ".join(f"{lo:02g}-{hi:02g}" for lo, hi, _ in peaks)
+                 if peaks else "none on this tariff")
     if name == "Switch off idle loads after shift":
         return (
             f"Stops the compressor idling at {b_leak + f.compressor_unload_kw:.1f} kW overnight and on "
@@ -396,9 +400,9 @@ def measure_basis(name: str, cfg: PlantConfig, after: Practices, physics: dict) 
         )
     if name == "Compressed-air leak index + repair":
         return (
-            f"Cuts shift air-leak load from {b.compressor_leak_share:.0%} to {after.compressor_leak_share:.0%} "
-            f"({b_leak:.1f} to {a_leak:.1f} kW across {shift_h} h x {p.production_days_per_year} production days; "
-            "electrical proxy, no airflow measured)."
+            f"Repairing the leaks an inspection finds cuts leakage from an assumed {b.compressor_leak_share:.0%} to "
+            f"{after.compressor_leak_share:.0%} of compressor load ({b_leak:.1f} to {a_leak:.1f} kW over {shift_h} h x "
+            f"{p.production_days_per_year} production days); the alert only asks for the inspection and saves nothing itself."
         )
     if name == "Cooling-pump interlock + VFD":
         return (
@@ -407,14 +411,14 @@ def measure_basis(name: str, cfg: PlantConfig, after: Practices, physics: dict) 
         )
     if name == "Furnace holding-time & lid alerts":
         return (
-            f"Derived from {physics['avoided_hold_min_per_heat']:.2f} fewer hold min/heat x "
+            f"{'' if share == 1 else f'{share:.0%} of the derived cut: '}{physics['avoided_hold_min_per_heat']:.2f} fewer hold min/heat x "
             f"{physics['hold_kw_mean']:.0f} kW ({physics['avoided_hold_kwh_per_heat']:.2f} kWh/heat) plus "
             f"closed-lid turnaround loss ({physics['lid_turnaround_kwh_per_heat']:.2f} kWh/heat), x "
             f"{physics['heats_per_year']:,} heats/yr (GPG 50 and Otto Junker; no melt-phase lid saving claimed)."
         )
     if name == "ToD-aware heat scheduling":
         return (
-            "Moves heats out of peak tariff bands (+25%, 06-10 and 18-22) under mould, buffer and demand limits "
+            f"Moves heats out of peak tariff hours ({peak_text}) under mould, buffer and demand limits "
             "using the live MILP scheduler, including the cooling window that shifts with the plan."
         )
     if name == "Power-factor (APFC) tuning":
@@ -425,6 +429,39 @@ def measure_basis(name: str, cfg: PlantConfig, after: Practices, physics: dict) 
             )
         return f"Raises PF from {b.power_factor:.3f} to {after.power_factor:.3f}, lowering billed kVAh and demand."
     return "Incremental change in the annual representative-day model."
+
+
+def measure_parts(name: str, cfg: PlantConfig, after: Practices, physics: dict, kwh_saved: float) -> list[dict]:
+    """The kWh parts of one annual line; they add up to ``kwh_saved``."""
+    b, f, p = cfg.baseline, cfg.loads, cfg.plant
+    nd, ni = p.production_days_per_year, p.non_production_days_per_year
+    shift_h = p.shift_end_hour - p.shift_start_hour
+    b_leak = f.compressor_prod_air_kw * b.compressor_leak_share / (1 - b.compressor_leak_share)
+    rows: list[tuple[str, str, float]] = []
+    if name.startswith("Switch off idle"):
+        off_h = (24 - shift_h) * nd + 24 * ni
+        lights = (b.night_lighting_kw - after.night_lighting_kw) * off_h
+        rows = [("Compressor off outside the shift", f"{b_leak + f.compressor_unload_kw:.1f} kW x {off_h:,} h", kwh_saved - lights),
+                ("Off-shift lighting", f"{b.night_lighting_kw - after.night_lighting_kw:g} kW x {off_h:,} h", lights)]
+    elif name.startswith("Compressed-air"):
+        rows = [("Less leakage during the shift, after repair", f"{kwh_saved / (shift_h * nd):.1f} kW x {shift_h * nd:,} h", kwh_saved)]
+    elif name.startswith("Cooling-pump"):
+        hours = (b.cooling_kw * 24 * (nd + ni) - kwh_saved) / after.cooling_kw
+        slower = (b.cooling_kw - after.cooling_kw) * hours
+        rows = [("Pumps off when the furnace has cooled", f"{b.cooling_kw:g} kW x {24 * (nd + ni) - hours:,.0f} h", kwh_saved - slower),
+                ("Slower pumps while they run", f"{b.cooling_kw - after.cooling_kw:g} kW x {hours:,.0f} h", slower)]
+    elif name.startswith("Furnace"):
+        share = round((b.furnace_sec_kwh_per_t - after.furnace_sec_kwh_per_t) / physics["total_reduction_kwh_per_t_liquid"], 2)
+        hold, lid = share * physics["avoided_hold_kwh_per_yr"], share * physics["lid_turnaround_kwh_per_yr"]
+        heats = physics["heats_per_year"]
+        rows = [("Shorter holds", f"{share * physics['avoided_hold_kwh_per_heat']:.2f} kWh x {heats:,} heats", hold),
+                ("Lid shut between heats", f"{share * physics['lid_turnaround_kwh_per_heat']:.2f} kWh x {heats:,} heats", lid),
+                ("Rounding (kWh/t used to one decimal)", "", kwh_saved - hold - lid)]
+    elif name.startswith("ToD"):
+        rows = [("Shorter cooling window under the new plan", f"{after.cooling_kw:g} kW; the rest of this line is price, not energy", kwh_saved)]
+    else:
+        rows = [("Energy", "Power factor changes kVA, not kWh", kwh_saved)]
+    return [{"label": label, "how": how, "kwh": float(kwh)} for label, how, kwh in rows]
 
 
 def largest_measure(steps: list[dict], bill_saved_rs: float | None = None) -> dict | None:
@@ -465,6 +502,7 @@ def run_scenario(cfg: PlantConfig, after: Practices, *, include_basis: bool = Fa
             step["key"] = key
             step["label"] = label
             step["basis"] = measure_basis(name, cfg, after, physics)
+            step["parts"] = measure_parts(name, cfg, after, physics, step["kwh_saved"])
             if name == "Furnace holding-time & lid alerts":
                 step["breakdown"] = {
                     "avoided_hold_min_per_heat": physics["avoided_hold_min_per_heat"],
