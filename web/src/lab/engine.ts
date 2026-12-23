@@ -18,7 +18,6 @@ import {
   SHIFT_END,
   TEMP,
   hhmm,
-  nominalMeltMin,
   rejectPct,
   type ActionRec,
   type Advisory,
@@ -45,6 +44,16 @@ import {
 import { evaluatePlan, guardrails, planRemaining, type PlanInput } from "./planner.ts";
 import { predictHold } from "./predict.ts";
 import { clamp, normal, unit } from "./rng.ts";
+import {
+  SIMULATED_FURNACE,
+  THERMAL,
+  meltKwAt,
+  meltPlan,
+  readiness,
+  reheatPlan,
+  restartKwh,
+  type MeltPlan,
+} from "./thermal.ts";
 
 export const extraHeats = (d: Disruption[]) =>
   d.reduce((s, e) => s + (e.kind === "urgent_order" ? Math.max(0, Math.round(e.magnitude ?? 1)) : 0), 0);
@@ -72,10 +81,11 @@ export function heatDraws(seed: number, k: number) {
   const n = (name: string) => normal(unit(seed, name, "a", k), unit(seed, name, "b", k));
   const tonnes = Math.min(FURNACE.crucibleT, FURNACE.tonnesNominal + clamp(n("t") * 0.02, -0.04, 0.04));
   const kwh = tonnes * FURNACE.secMeltKwhPerT * (1 + clamp(n("e") * 0.015, -0.03, 0.03));
-  const meltMin = Math.round((kwh / FURNACE.meltKw) * 60) + FURNACE.pauseMin;
   return {
     tonnes,
-    meltMin,
+    /** Melt energy with a fully hot lining, and its minutes. */
+    kwh,
+    meltMin: meltPlan(kwh).minutes,
     chem: 5 + Math.min(4, Math.floor(unit(seed, "chem", k) * 5)),
     t0: TEMP.meltEnd + clamp(n("temp") * 4, -9, 9),
     dipNoise: clamp(n("dip") * 2.5, -5, 5),
@@ -104,6 +114,9 @@ const c1Kw = (demand: number) => {
 export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): BranchResult {
   const act = mode === "act";
   const seed = sc.seed;
+  const th = sc.thermal ?? THERMAL.base;
+  const believed = sc.forecastThermal ?? th;
+  const furnaceState = sc.furnace ?? SIMULATED_FURNACE;
   const dis = [...sc.disruptions].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   const resp = new Map<string, SupervisorResponse>(sc.responses.map((r) => [r.advisoryId, r]));
   const plan: number[] = Array.from({ length: PLAN.heats }, (_, k) => k * PLAN.cadenceMin);
@@ -120,7 +133,11 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
   let phaseEnd = 0;
   let cur: HeatRec | null = null;
   let temp = NaN;
+  let melt: MeltPlan | null = null;
+  /** When the furnace was last emptied; it starts the day ready to charge. */
+  let lastTapEnd = 0;
   let reheatStep = 0;
+  let reheatLeft = 0;
   let unavailableUntil = 0;
   let c2On = false;
   let c2OffAt = Infinity;
@@ -168,7 +185,7 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
   const estimateFree = (t: number) => {
     if (!cur) return t;
     const a50 = forecast(cur.index, t);
-    const nom = nominalMeltMin(cur.tonnes);
+    const nom = meltPlan(cur.tonnes * FURNACE.secMeltKwhPerT).minutes;
     switch (phase) {
       case "charging":
       case "waiting":
@@ -191,6 +208,9 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
     const input: PlanInput = {
       from: t,
       freeAt,
+      prevTapEnd: cur ? freeAt : lastTapEnd,
+      thermal: believed,
+      mayWait: readiness(furnaceState) === "ready",
       unavailableUntil,
       firstHeat,
       heatCount: target,
@@ -263,13 +283,14 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
     const k = heats.length;
     const d = heatDraws(seed, k);
     const mould = sh.mouldReady[k] ?? sh.mouldReady[sh.mouldReady.length - 1];
+    const atOnce = meltPlan(d.kwh + restartKwh(t + FURNACE.chargeMin - lastTapEnd, th));
     cur = {
       index: k,
       plannedStart: plan[k],
       decisionAt: t,
       powerOn: -1,
       delay: 0,
-      meltMin: d.meltMin,
+      meltMin: atOnce.minutes,
       meltEnd: -1,
       chemMin: d.chem,
       mouldReady: mould,
@@ -277,12 +298,14 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
       tapEnd: -1,
       holdMin: 0,
       mouldWait: 0,
-      waitIfNoDelay: Math.max(0, mould - (t + FURNACE.chargeMin + d.meltMin + d.chem)),
+      waitIfNoDelay: Math.max(0, mould - (t + FURNACE.chargeMin + atOnce.minutes + d.chem)),
       tonnes: d.tonnes,
       tempMeltEnd: d.t0,
       tapTemp: NaN,
       dipReading: NaN,
       reheatKwh: 0,
+      emptyMin: 0,
+      kwhRestart: 0,
       kwhMelt: 0,
       kwhHold: 0,
       kwhStandby: 0,
@@ -308,6 +331,11 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
       remainingAfter,
       lastSetP50: forecast(Math.max(k, target - 1), t),
       meterOffline: !sh.furnaceMeterOk[t],
+      furnace: furnaceState,
+      thermal: believed,
+      prevTapEnd: lastTapEnd,
+      laterStarts: plan.slice(k + 1, target),
+      unavailableUntil,
     });
     cur.prediction = pred;
     if (!pred.advise) return;
@@ -390,6 +418,10 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
         // falls through to start the melt when there is no delay
         case "waiting":
           h.powerOn = t;
+          h.emptyMin = t - lastTapEnd;
+          h.kwhRestart = restartKwh(h.emptyMin, th);
+          melt = meltPlan(heatDraws(seed, h.index).kwh + h.kwhRestart);
+          h.meltMin = melt.minutes;
           phase = "melting";
           phaseEnd = t + h.meltMin;
           break;
@@ -401,11 +433,11 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
           break;
         case "holding":
           if (temp < TEMP.reheatBelow) {
-            const kwh = (TEMP.reheatTo - temp) * TEMP.kwhPerDeg;
-            const r = Math.max(1, Math.ceil((kwh / FURNACE.meltKw) * 60));
-            reheatStep = (TEMP.reheatTo - temp) / r;
+            const r = reheatPlan(temp);
+            reheatStep = (TEMP.reheatTo - temp) / r.minutes;
+            reheatLeft = r.kwh;
             phase = "reheat";
-            phaseEnd = t + r;
+            phaseEnd = t + r.minutes;
           } else startTap(t);
           break;
         case "reheat":
@@ -414,6 +446,7 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
           break;
         case "tapping":
           h.tapEnd = t;
+          lastTapEnd = t;
           h.kwh = h.kwhMelt + h.kwhHold + h.reheatKwh + h.kwhStandby;
           cur = null;
           temp = NaN;
@@ -584,25 +617,29 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
     const ph = phase as Phase;
     let fkw = 0;
     const h = cur as HeatRec | null;
+    // The shop stays on past 22:00 while a heat is running or still to start.
+    const shopOpen =
+      t < SHIFT_END ||
+      h !== null ||
+      (heats.length < target && Number.isFinite(plan[heats.length]) && t <= HORIZON - 90);
     switch (ph) {
       case "melting": {
         const e = t - h!.powerOn;
-        const p1 = Math.floor(h!.meltMin * 0.3);
-        const p2 = Math.floor(h!.meltMin * 0.6);
-        const pause = (e >= p1 && e < p1 + 3) || (e >= p2 && e < p2 + 3);
-        fkw = pause ? FURNACE.pauseKw : FURNACE.meltKw;
+        fkw = meltKwAt(melt!, e);
         h!.kwhMelt += fkw / 60;
         series.temp[t] = 1150 + ((h!.tempMeltEnd - 1150) * (e + 1)) / h!.meltMin;
         break;
       }
       case "holding":
-        fkw = FURNACE.holdKw;
+        fkw = th.holdKw;
         h!.kwhHold += fkw / 60;
         series.temp[t] = temp;
         temp -= TEMP.driftPerMin;
         break;
       case "reheat":
-        fkw = FURNACE.meltKw;
+        // Only the energy still needed, so a part-used minute has a lower mean power.
+        fkw = Math.min(FURNACE.meltKw, reheatLeft * 60);
+        reheatLeft -= fkw / 60;
         h!.reheatKwh += fkw / 60;
         temp += reheatStep;
         series.temp[t] = temp;
@@ -615,12 +652,12 @@ export function runBranch(mode: "none" | "act", sc: Scenario, sh: Shared): Branc
         if (ph === "tapping") series.temp[t] = temp;
         break;
       case "idle":
-        fkw = t < SHIFT_END ? FURNACE.standbyKw : 0;
+        fkw = shopOpen ? FURNACE.standbyKw : 0;
         break;
     }
     if (h) h.costRs += (fkw / 60) * sh.price[t];
 
-    const auxOn = t < SHIFT_END || h !== null;
+    const auxOn = shopOpen;
     const lineRun = auxOn && !inStops(t, sh.lineStops);
     let leakM3 = 0;
     for (const l of leaks.values())

@@ -13,6 +13,7 @@ import {
   type SimResult,
   type SupervisorResponse,
 } from "./model.ts";
+import { applyShift, compare } from "./outcome.ts";
 
 export interface Totals {
   kwh: number;
@@ -159,7 +160,9 @@ export function verificationRows(
     if (response.decision === "reject" || response.decision === "noreply") {
       row.status = "declined";
       row.evidence =
-        response.decision === "noreply"
+        response.reason === "cannot_wait"
+          ? "Supervisor: the furnace can't wait. It started as planned, so no saving is credited."
+          : response.decision === "noreply"
           ? "No reply before the deadline: the plan was followed. Nothing to verify."
           : "Supervisor declined: no action taken, nothing to verify.";
       continue;
@@ -172,18 +175,35 @@ export function verificationRows(
       const k = action.heatIndex ?? 0;
       const a = act.heats[k];
       const n = none.heats[k];
-      if (!a || !n || a.tapEnd < 0 || n.tapEnd < 0 || Math.max(a.tapEnd, n.tapEnd) > cursor) {
-        row.evidence = `Waiting for heat ${k + 1} to be tapped in both branches.`;
+      // A delay also moves the heats after it, so the action owns every heat up to
+      // the next accepted delay. Adjacent rows then never count a minute twice.
+      const next = actions.find((x) => x.kind === "prestart_hold" && (x.heatIndex ?? 0) > k);
+      let to = (next?.heatIndex ?? Math.max(act.heats.length, act.targetHeats)) - 1;
+      const tapped = (i: number) =>
+        [act.heats[i], none.heats[i]].every((h) => h && h.tapEnd >= 0 && h.tapEnd <= cursor);
+      if (cursor >= HORIZON - 1) while (to > k && !tapped(to)) to--;
+      if (!a || !n || !tapped(to)) {
+        row.status = "tracking";
+        row.evidence = `The delay also moves later heats. Result once heat ${to + 1} is tapped in both branches.`;
         continue;
       }
-      row.kwh = n.kwh - a.kwh;
-      row.rs = n.costRs - a.costRs;
+      const span = (b: BranchResult) => [k ? b.heats[k - 1].tapEnd : 0, b.heats[to].tapEnd];
+      const used = (b: BranchResult, price?: Float64Array) => {
+        const [from, end] = span(b);
+        let s = 0;
+        for (let m = from; m < end; m++) s += (b.series.furnace[m] / 60) * (price ? price[m] : 1);
+        return s;
+      };
+      row.kwh = used(none) - used(act);
+      row.rs = used(none, shared.price) - used(act, shared.price);
       row.co2 = row.kwh * GRID_EF_KG_PER_KWH;
       const qaOk = a.dipReading >= TEMP.qaMin && a.dipReading <= TEMP.qaMax;
       const base =
-        `Metal waited ${Math.round(a.mouldWait)} min for moulds vs ${Math.round(n.mouldWait)} min in the twin; ` +
+        `Furnace energy for heat${to > k ? `s ${k + 1}-${to + 1}` : ` ${k + 1}`}, lining reheat included. ` +
+        `Heat ${k + 1}: metal waited ${Math.round(a.mouldWait)} min for moulds vs ${Math.round(n.mouldWait)} min in the twin; ` +
         `hold ${Math.round(a.holdMin)} vs ${Math.round(n.holdMin)} min; tap dip ${a.dipReading} °C (${qaOk ? "inside" : "outside"} QA window); tapped ${hhmm(a.tapStart)} vs ${hhmm(n.tapStart)}.`;
-      const cov = coverage(shared.furnaceMeterOk, a.decisionAt, a.tapEnd);
+      const end = act.heats[to].tapEnd;
+      const cov = coverage(shared.furnaceMeterOk, a.decisionAt, end);
       if (!qaOk || a.rejectPct > n.rejectPct + 1e-9) {
         row.status = "withheld";
         row.evidence = `${base} Not credited: quality is worse than the twin (${
@@ -191,11 +211,11 @@ export function verificationRows(
         }).`;
       } else if (cov.share >= 1) {
         row.status = "verified";
-        row.evidence = `${base} Furnace meter covered the whole heat.`;
+        row.evidence = `${base} Furnace meter covered every minute.`;
       } else if (cov.gaps.every((m) => inManual(actions, m))) {
         row.status = "estimated";
         row.evidence = `${base} Furnace meter gap ${hhmm(cov.gaps[0])}-${hhmm(cov.gaps[cov.gaps.length - 1] + 1)} bridged by manual panel readings.`;
-      } else if (coverage(shared.incomerMeterOk, a.decisionAt, a.tapEnd).share >= 1) {
+      } else if (coverage(shared.incomerMeterOk, a.decisionAt, end).share >= 1) {
         row.status = "estimated";
         row.evidence = `${base} Furnace meter gap ${hhmm(cov.gaps[0])}-${hhmm(cov.gaps[cov.gaps.length - 1] + 1)}: estimated as incomer minus sub-meters (about ±8%).`;
       } else {
@@ -270,6 +290,8 @@ export function verificationRows(
     row.status = "info";
     row.evidence = "Acknowledged. Solar is identical in both branches, so it does not change the comparison.";
   }
+  const shift = compare(sim, cursor);
+  for (const row of rows) applyShift(row, shift, cursor >= HORIZON - 1);
   return rows.sort((x, y) => y.advisory.at - x.advisory.at);
 }
 

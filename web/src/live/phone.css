@@ -1,0 +1,524 @@
+/* Phone page only. Loaded without the dashboard styles, so it sets its own base. */
+.ph,
+.ph body {
+  margin: 0;
+  background: #f6f6f3;
+  color: #14271f;
+  font: 17px/1.5 "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.ph *,
+.ph *::before {
+  box-sizing: border-box;
+}
+.ph [hidden] {
+  display: none !important;
+}
+.ph #root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.ph button,
+.ph input {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ph button {
+  cursor: pointer;
+}
+.ph :focus-visible {
+  outline: 3px solid #1c7c33;
+  outline-offset: 2px;
+}
+.ph h1:focus {
+  outline: none;
+}
+.ph h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #0b3d2e;
+  overflow-wrap: anywhere;
+}
+.ph p {
+  margin: 0;
+}
+
+.ph-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  background: #0b3d2e;
+  color: #fff;
+}
+.ph-brand {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.2;
+}
+.ph-brand strong {
+  display: block;
+  font-size: 17px;
+}
+.ph-tagline {
+  display: block;
+  font-size: 12px;
+  color: #c3dace;
+}
+.ph-langs {
+  display: flex;
+  flex-shrink: 0;
+  border: 1px solid #4b7767;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ph-langs button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 7px;
+  border: 0;
+  background: transparent;
+  color: #e4f1ea;
+  font-size: 13px;
+}
+.ph-langs button[aria-pressed="true"] {
+  background: #f6f6f3;
+  color: #0b3d2e;
+  font-weight: 700;
+}
+.ph .ph-head :focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+}
+.ph-notice {
+  background: #fdf1c2;
+  color: #5c4005;
+  padding: 9px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ph main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px 14px;
+}
+.ph-foot {
+  padding: 10px 16px 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5b655e;
+}
+.ph-lead {
+  color: #36483f;
+}
+.ph-hero {
+  display: block;
+  margin: 14px 0 20px;
+}
+.ph-room {
+  margin: 20px 0 14px !important;
+  color: #4b5a52;
+}
+.ph-room b {
+  margin-left: 6px;
+  font-size: 23px;
+  letter-spacing: 4px;
+  color: #0b3d2e;
+}
+.ph-error,
+.ph-hint {
+  margin: 12px 0 0 !important;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.ph-error {
+  background: #fce9e9;
+  color: #8a1c1c;
+}
+.ph-hint {
+  background: #fdf1c2;
+  color: #5c4005;
+}
+
+/* Actions sit at the bottom, within reach of a thumb. */
+.ph-dock {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.ph-dock > * + * {
+  margin-top: 8px;
+}
+.ph-dock h2 {
+  margin: 0 0 2px;
+  font-size: 20px;
+  line-height: 1.35;
+  color: #0b3d2e;
+}
+.ph-main,
+.ph-option {
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.ph .ph-main,
+.ph .ph-option.first {
+  background: #0b3d2e;
+  border: 2px solid #0b3d2e;
+  color: #fff;
+}
+.ph .ph-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  line-height: 1.3;
+  background: #fff;
+  border: 2px solid #0b3d2e;
+  color: #0b3d2e;
+}
+.ph .ph-option small {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 14px;
+  background: #dff3e3;
+  color: #0b3d2e;
+  font-size: 15px;
+  text-align: center;
+}
+.ph-main:active,
+.ph-option:active {
+  transform: scale(0.985);
+}
+.ph button:disabled {
+  opacity: 0.6;
+}
+.ph .ph-link {
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: #0b5e2a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ph-textform {
+  display: flex;
+  gap: 8px;
+}
+.ph-textform input {
+  flex: 1;
+  min-width: 0;
+}
+.ph-textform button {
+  min-height: 54px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #0b3d2e;
+  color: #fff !important;
+  font-weight: 700;
+}
+.ph input {
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 2px solid #7d9187;
+  border-radius: 10px;
+  background: #fff;
+}
+.ph-codeform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+.ph-codeform input {
+  min-height: 68px;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 8px;
+}
+
+/* Warning */
+.ph-flag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  margin: -20px -16px 12px;
+  padding: 4px 10px 4px 16px;
+  background: #a32020;
+  color: #fff;
+  font-weight: 700;
+}
+.ph-flag i {
+  display: inline-block;
+  width: 24px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #fff;
+  color: #a32020;
+  font-style: normal;
+  text-align: center;
+  line-height: 24px;
+}
+.ph-body {
+  font-size: 17px;
+}
+.ph .ph-listen {
+  align-self: flex-start;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 0 18px 0 14px;
+  border: 2px solid #a9bfb3;
+  border-radius: 24px;
+  background: #fff;
+  color: #0b3d2e;
+  font-weight: 600;
+}
+.ph-listen span {
+  margin-right: 8px;
+  color: #1c7c33;
+}
+.ph .ph-flag .ph-listen {
+  flex-shrink: 0;
+  align-self: center;
+  min-height: 44px;
+  margin: 0 0 0 8px;
+  padding: 0 12px 0 10px;
+  font-size: 16px;
+  border-color: #fff;
+}
+.ph-vote {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+}
+/* With the countdown above them, all four replies must still fit on a 780 px screen. */
+.ph-vote ~ .ph-option {
+  min-height: 48px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.ph-count {
+  color: #7a3d00;
+  font-weight: 600;
+}
+.ph-count b {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.ph-vote .ph-count {
+  white-space: nowrap;
+}
+.ph-vote .ph-count b {
+  font-size: 22px;
+}
+
+/* Sent and result */
+.ph-icon {
+  width: 60px;
+  height: 60px;
+  margin: 8px 0 16px;
+  border-radius: 50%;
+  background: #e4e6e0;
+  color: #46544c;
+  font-size: 34px;
+  line-height: 60px;
+  text-align: center;
+}
+.ph-icon.ok {
+  background: #7fdcab;
+  color: #08281d;
+}
+.ph-said {
+  margin: 8px 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #d5d9d1;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 19px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.ph-said.chosen {
+  border-color: #9fd3aa;
+  background: #e8f5e7;
+}
+.ph-said small {
+  display: block;
+  color: #4b5a52;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ph-tally {
+  list-style: none;
+  margin: 14px 0;
+  padding: 0;
+}
+.ph-tally li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 11px 14px;
+  border: 1px solid #d5d9d1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+.ph-tally i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #d3eed8;
+  transition: width 0.3s;
+}
+.ph-tally span,
+.ph-tally b {
+  position: relative;
+}
+.ph-tally .won {
+  border: 2px solid #1c7c33;
+}
+.ph-kicker {
+  color: #4b5a52;
+  font-size: 15px;
+}
+.ph .ph-verdict {
+  font-size: 29px;
+}
+.ph .ph-verdict.long {
+  font-size: 23px;
+  line-height: 1.35;
+}
+.ph .ph-verdict.good {
+  color: #0b6b25;
+}
+.ph-listen + .ph-said {
+  margin-top: 16px;
+}
+.ph-table {
+  width: 100%;
+  margin: 8px 0 4px;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.ph-table th,
+.ph-table td {
+  padding: 9px 4px;
+  border-bottom: 1px solid #dcdfd7;
+  text-align: right;
+  vertical-align: bottom;
+}
+.ph-table thead th {
+  font-size: 13px;
+  color: #4b5a52;
+}
+.ph-table th[scope="row"] {
+  text-align: left;
+  font-weight: 500;
+}
+.ph-table td {
+  white-space: nowrap;
+}
+.ph-table td:last-child {
+  font-weight: 700;
+}
+.ph .ph-sub {
+  margin: 18px 0 6px;
+  font-size: 16px;
+}
+.ph-checks {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.ph-checks li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+}
+.ph-checks span {
+  flex: 1;
+}
+.ph-checks i {
+  font-style: normal;
+  font-weight: 700;
+}
+.ph-checks .ok i,
+.ph-checks .ok b {
+  color: #176b22;
+}
+.ph-checks .bad i,
+.ph-checks .bad b {
+  color: #a32020;
+}
+
+.ph-pulse {
+  width: 84px;
+  height: 84px;
+  margin: 14px 0 26px;
+  border-radius: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ph-pulse {
+    animation: ph-pulse 2.2s ease-out infinite;
+  }
+  .ph-flag i {
+    animation: ph-blink 0.5s ease-in-out 5 alternate;
+  }
+}
+@keyframes ph-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgba(127, 220, 171, 0.6);
+  }
+  to {
+    box-shadow: 0 0 0 24px rgba(127, 220, 171, 0);
+  }
+}
+@keyframes ph-blink {
+  to {
+    transform: scale(1.25);
+  }
+}
+@media (max-width: 359px) {
+  .ph-brand strong {
+    font-size: 15px;
+  }
+  .ph-langs button {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 640px) {
+  .ph-hero,
+  .ph-pulse,
+  .ph-pulse img {
+    width: 56px;
+    height: 56px;
+  }
+}

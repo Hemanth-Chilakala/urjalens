@@ -20,6 +20,8 @@ export interface ChatLine {
   from: "urjalens" | "supervisor" | "system";
   text: string;
   advisoryId?: string;
+  /** Set when the reply came from a phone or a vote. */
+  via?: string;
 }
 
 /** A scripted incident day the judge can load; events fire at their own times. */
@@ -45,6 +47,10 @@ export function useLab() {
   const resumeAfterReply = useRef(false);
   const counter = useRef(0);
   const exact = useRef(0);
+  /** Goes up whenever a new shift starts, so phones can tell runs apart. */
+  const [run, setRun] = useState(0);
+  const glideTimer = useRef(0);
+  const glideDone = useRef<((arrived: boolean) => void) | null>(null);
 
   const sim = useMemo(
     () => simulate({ seed, disruptions, responses }),
@@ -85,19 +91,56 @@ export function useLab() {
     return () => window.clearInterval(id);
   }, [playing, speed, nextUnanswered]);
 
+  const stopGlide = useCallback((arrived = false) => {
+    window.clearInterval(glideTimer.current);
+    glideDone.current?.(arrived);
+    glideDone.current = null;
+  }, []);
+  useEffect(() => () => stopGlide(), [stopGlide]);
+
+  /**
+   * Move the clock to `to` for the staged story, passing over any advisory on
+   * the way. Resolves false when something else took over the clock.
+   */
+  const glide = useCallback(
+    (to: number, minPerSec: number) => {
+      stopGlide();
+      setPlaying(false);
+      const from = exact.current;
+      const started = performance.now();
+      return new Promise<boolean>((resolve) => {
+        glideDone.current = resolve;
+        const step = () => {
+          const at = Math.min(to, from + ((performance.now() - started) / 1000) * minPerSec);
+          exact.current = at;
+          setCursor(Math.floor(at));
+          setLiveEdge((e) => Math.max(e, Math.floor(at)));
+          if (at >= to) stopGlide(true);
+        };
+        glideTimer.current = window.setInterval(step, 60);
+        step();
+      });
+    },
+    [stopGlide],
+  );
+
   const play = useCallback(() => {
+    stopGlide();
     if (cursor >= HORIZON - 1) return;
     if (pending) return;
     exact.current = cursor;
     setPlaying(true);
-  }, [cursor, pending]);
+  }, [cursor, pending, stopGlide]);
 
   const pause = useCallback(() => {
+    stopGlide();
     resumeAfterReply.current = false;
     setPlaying(false);
-  }, []);
+  }, [stopGlide]);
 
   const reset = useCallback(() => {
+    stopGlide();
+    setRun((r) => r + 1);
     setPlaying(false);
     resumeAfterReply.current = false;
     setDisruptions([]);
@@ -106,22 +149,24 @@ export function useLab() {
     setCursor(0);
     setLiveEdge(0);
     exact.current = 0;
-  }, []);
+  }, [stopGlide]);
 
   const scrub = useCallback(
     (t: number) => {
+      stopGlide();
       setPlaying(false);
       resumeAfterReply.current = false;
       const clamped = Math.max(0, Math.min(liveEdge, Math.round(t)));
       exact.current = clamped;
       setCursor(clamped);
     },
-    [liveEdge],
+    [liveEdge, stopGlide],
   );
 
   /** Advance to the next minute with something new, or by `step`. */
   const stepBy = useCallback(
     (step: number) => {
+      stopGlide();
       setPlaying(false);
       const target = Math.max(0, Math.min(HORIZON - 1, cursor + step));
       if (step < 0) return scrub(target);
@@ -131,7 +176,7 @@ export function useLab() {
       setCursor(t);
       setLiveEdge((e) => Math.max(e, t));
     },
-    [cursor, nextUnanswered, scrub],
+    [cursor, nextUnanswered, scrub, stopGlide],
   );
 
   const atLiveEdge = cursor === liveEdge;
@@ -155,28 +200,27 @@ export function useLab() {
     );
   }, [reset]);
 
-  const replayDelay = useCallback(() => {
-    reset();
-    const scenario = {
-      seed: 7, responses: [],
-      disruptions: [{ id:"mould-test", kind:"mould_delay" as const, at:85, durationMin:60 }],
-    };
-    const event = simulate(scenario).act.advisories.find(a=>a.kind==="prestart_hold");
-    setSeed(scenario.seed);
-    setDisruptions(scenario.disruptions);
-    exact.current = event?.at ?? 85;
-    setCursor(exact.current);
-    setLiveEdge(exact.current);
-  },[reset]);
+  /** Start a prepared shift with the clock already at `from`. */
+  const begin = useCallback(
+    (nextSeed: number, events: Disruption[], from: number) => {
+      reset();
+      setSeed(nextSeed);
+      setDisruptions(events);
+      exact.current = from;
+      setCursor(from);
+      setLiveEdge(from);
+    },
+    [reset],
+  );
 
   const respond = useCallback(
-    (adv: Advisory, text: string, replyLang: Lang = lang) => {
+    (adv: Advisory, text: string, replyLang: Lang = lang, via?: string) => {
       const parsed = parseReply(text, adv.kind, !!adv.replan?.overtime);
       const at = adv.at + LATENCY.replyMin;
       if (parsed.decision === "unclear") {
         setChatExtra((c) => [
           ...c,
-          { id: `u-${c.length}`, at: adv.at, from: "supervisor", text, advisoryId: adv.id },
+          { id: `u-${c.length}`, at: adv.at, from: "supervisor", text, advisoryId: adv.id, via },
           { id: `q-${c.length}`, at: adv.at, from: "urjalens", text: unclearMessage(adv, replyLang), advisoryId: adv.id },
         ]);
         return false;
@@ -190,6 +234,8 @@ export function useLab() {
           minutes: "minutes" in parsed ? parsed.minutes : undefined,
           text,
           lang: replyLang,
+          reason: "reason" in parsed ? parsed.reason : undefined,
+          via,
         },
       ]);
       if (resumeAfterReply.current) {
@@ -222,12 +268,12 @@ export function useLab() {
       const r = responses.find((x) => x.advisoryId === a.id);
       if (r) {
         if (r.decision !== "noreply")
-          lines.push({ id: `r-${a.id}`, at: r.at, from: "supervisor", text: r.text, advisoryId: a.id });
+          lines.push({ id: `r-${a.id}`, at: r.at, from: "supervisor", text: r.text, advisoryId: a.id, via: r.via });
         lines.push({
           id: `k-${a.id}`,
           at: r.at,
           from: r.decision === "noreply" ? "system" : "urjalens",
-          text: ackMessage(a, r.decision, r.lang, r.at, r.minutes),
+          text: ackMessage(a, r.decision, r.lang, r.at, r.minutes, r.reason),
           advisoryId: a.id,
         });
       }
@@ -261,7 +307,9 @@ export function useLab() {
     stepBy,
     inject,
     loadScript,
-    replayDelay,
+    begin,
+    glide,
+    run,
     respond,
     skip,
   };

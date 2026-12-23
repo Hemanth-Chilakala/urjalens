@@ -1,7 +1,7 @@
 import { HORIZON, SHIFT_END, hhmm, type Disruption, type HeatRec, type SimResult } from "../model.ts";
 
 const W = 1000;
-const L = 46;
+const L = 62;
 const R = 12;
 const x = (m: number) => L + (Math.max(0, Math.min(HORIZON, m)) / HORIZON) * (W - L - R);
 
@@ -78,10 +78,6 @@ export function Timeline({
   }
   const shown = disruptions.filter((d) => d.at <= cursor);
   const ticks = Array.from({ length: 10 }, (_, i) => i * 120);
-  const rows: [string, HeatRec[]][] = [
-    ["No intervention", sim.none.heats],
-    ["With UrjaLens", sim.act.heats],
-  ];
   return (
     <div className="lab-timeline">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Incomer load from 06:00 to ${hhmm(cursor)} for both branches, with tariff bands and ${shown.length} injected events.`}>
@@ -128,10 +124,24 @@ export function Timeline({
         <span><i className="lg-night" />Night ×0.95</span>
         <span><i className="lg-gap" />Meter gap</span>
       </div>
+      <HeatLanes sim={sim} cursor={cursor} />
+    </div>
+  );
+}
+
+/** Both branches heat by heat, up to the clock. */
+export function HeatLanes({ sim, cursor }: { sim: SimResult; cursor: number }) {
+  const rows: [string, HeatRec[]][] = [
+    ["No intervention", sim.none.heats],
+    ["With UrjaLens", sim.act.heats],
+  ];
+  return (
+    <>
+      <div className="lab-lanes">
       <svg viewBox={`0 0 ${W} 84`} className="lab-gantt" role="img" aria-label="Heat timeline for both branches: charging, delayed power-on, melt, sampling hold, mould wait and tap.">
         {rows.map(([label, heats], r) => (
           <g key={label} transform={`translate(0 ${6 + r * 38})`}>
-            <text x={0} y={18} className="lab-axis lab-gantt-label">{r === 0 ? "None" : "UrjaLens"}</text>
+            <text x={0} y={18} className="lab-axis lab-gantt-label">{r === 0 ? "Without" : "With"}</text>
             <rect x={L} y={4} width={W - L - R} height={22} fill="#f3f3ee" rx={3} />
             {heats.flatMap((h) =>
               heatSegments(h, cursor).map((s, i) => (
@@ -149,6 +159,7 @@ export function Timeline({
         ))}
         <line x1={x(cursor)} x2={x(cursor)} y1={4} y2={82} stroke="#0b3d2e" strokeWidth={2} />
       </svg>
+      </div>
       <div className="lab-legend" aria-hidden="true">
         <span><i className="seg-melt" />Melt</span>
         <span><i className="seg-chem" />Sampling hold</span>
@@ -156,6 +167,6 @@ export function Timeline({
         <span><i className="seg-wait" />Delayed power-on (20 kW)</span>
         <span><i className="seg-tap" />Tap</span>
       </div>
-    </div>
+    </>
   );
 }

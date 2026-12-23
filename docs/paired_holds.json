@@ -1,1006 +1,3173 @@
 {
+ "thermal": {
+  "low": {
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 70
+  },
+  "base": {
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 100
+  },
+  "high": {
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 170
+  }
+ },
+ "before": {
+  "commit": "5bc6b56",
   "summary": [
-    {
-      "durationMin": 0,
-      "n": 30,
-      "advised": 0,
-      "pass": 30,
-      "lowerKwh": 0,
-      "higherKwh": 0,
-      "medianKwh": 0,
-      "medianRs": 0
-    },
-    {
-      "durationMin": 30,
-      "n": 30,
-      "advised": 2,
-      "pass": 30,
-      "lowerKwh": 2,
-      "higherKwh": 0,
-      "medianKwh": 0,
-      "medianRs": 0
-    },
-    {
-      "durationMin": 60,
-      "n": 30,
-      "advised": 29,
-      "pass": 30,
-      "lowerKwh": 29,
-      "higherKwh": 0,
-      "medianKwh": 68.33333333333121,
-      "medianRs": 1148.8281250000218
-    },
-    {
-      "durationMin": 90,
-      "n": 30,
-      "advised": 6,
-      "pass": 15,
-      "lowerKwh": 6,
-      "higherKwh": 0,
-      "medianKwh": 0,
-      "medianRs": 0
-    }
+   {
+    "durationMin": 0,
+    "advised": 0,
+    "pass": 30,
+    "lowerKwh": 0,
+    "medianKwh": 0
+   },
+   {
+    "durationMin": 30,
+    "advised": 2,
+    "pass": 30,
+    "lowerKwh": 2,
+    "medianKwh": 0
+   },
+   {
+    "durationMin": 60,
+    "advised": 29,
+    "pass": 30,
+    "lowerKwh": 29,
+    "medianKwh": 68.33
+   },
+   {
+    "durationMin": 90,
+    "advised": 6,
+    "pass": 15,
+    "lowerKwh": 6,
+    "medianKwh": 0
+   }
   ],
-  "cases": [
-    {
-      "seed": 101,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 102,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 103,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 104,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 105,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 106,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 107,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 108,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 109,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 110,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 111,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 112,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 113,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 114,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 115,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 116,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 117,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 118,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 119,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 120,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 121,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 122,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 123,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 124,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 125,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 126,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 127,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 128,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 129,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 130,
-      "durationMin": 0,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 101,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 102,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 103,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 104,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 105,
-      "durationMin": 30,
-      "advised": true,
-      "pass": true,
-      "delta": 57.39999999999418,
-      "rs": 1198.875
-    },
-    {
-      "seed": 106,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 107,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 108,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 109,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 110,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 111,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 112,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 113,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 114,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 115,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 116,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 117,
-      "durationMin": 30,
-      "advised": true,
-      "pass": true,
-      "delta": 8.19999999999709,
-      "rs": 133.625
-    },
-    {
-      "seed": 118,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 119,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 120,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 121,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 122,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 123,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 124,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 125,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 126,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 127,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 128,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 129,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 130,
-      "durationMin": 30,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 101,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 68.33333333333212,
-      "rs": 1166.5625
-    },
-    {
-      "seed": 102,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 41,
-      "rs": 307.50000000001455
-    },
-    {
-      "seed": 103,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 40.99999999999454,
-      "rs": 307.5000000000291
-    },
-    {
-      "seed": 104,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 68.33333333333576,
-      "rs": 1162.0312500000146
-    },
-    {
-      "seed": 105,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 27.33333333333394,
-      "rs": 530.1562500000146
-    },
-    {
-      "seed": 106,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 27.33333333333394,
-      "rs": 205
-    },
-    {
-      "seed": 107,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666666242,
-      "rs": 1422.812500000029
-    },
-    {
-      "seed": 108,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 101.13333333333503,
-      "rs": 1579.0937500000146
-    },
-    {
-      "seed": 109,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 41.00000000000182,
-      "rs": 307.5
-    },
-    {
-      "seed": 110,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 81.99999999999454,
-      "rs": 1263.7500000000437
-    },
-    {
-      "seed": 111,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666665878,
-      "rs": 1413.750000000029
-    },
-    {
-      "seed": 112,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 40.99999999999636,
-      "rs": 307.5000000000291
-    },
-    {
-      "seed": 113,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 24.600000000000364,
-      "rs": 184.5
-    },
-    {
-      "seed": 114,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 54.6666666666697,
-      "rs": 1064.8437499999854
-    },
-    {
-      "seed": 115,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666666606,
-      "rs": 1388.125000000029
-    },
-    {
-      "seed": 116,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666666424,
-      "rs": 1404.0937500000582
-    },
-    {
-      "seed": 117,
-      "durationMin": 60,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 118,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666666788,
-      "rs": 1440.1562500000582
-    },
-    {
-      "seed": 119,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 81.99999999999636,
-      "rs": 1373.9062500000437
-    },
-    {
-      "seed": 120,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 41.00000000000182,
-      "rs": 777.5
-    },
-    {
-      "seed": 121,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 41.00000000000546,
-      "rs": 307.5
-    },
-    {
-      "seed": 122,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 81.99999999999818,
-      "rs": 1281.093750000029
-    },
-    {
-      "seed": 123,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 41.00000000000182,
-      "rs": 307.5
-    },
-    {
-      "seed": 124,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 68.33333333333394,
-      "rs": 1214.8437500000146
-    },
-    {
-      "seed": 125,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666666424,
-      "rs": 1502.0312500000437
-    },
-    {
-      "seed": 126,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 95.66666666666606,
-      "rs": 1422.812500000029
-    },
-    {
-      "seed": 127,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 40.99999999999636,
-      "rs": 307.50000000001455
-    },
-    {
-      "seed": 128,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 68.3333333333303,
-      "rs": 1135.625000000029
-    },
-    {
-      "seed": 129,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 41.00000000000182,
-      "rs": 817.5
-    },
-    {
-      "seed": 130,
-      "durationMin": 60,
-      "advised": true,
-      "pass": true,
-      "delta": 68.33333333333394,
-      "rs": 1162.0312500000437
-    },
-    {
-      "seed": 101,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 102,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 103,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 104,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 105,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 106,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 107,
-      "durationMin": 90,
-      "advised": true,
-      "pass": true,
-      "delta": 27.33333333333576,
-      "rs": 459.21875000001455
-    },
-    {
-      "seed": 108,
-      "durationMin": 90,
-      "advised": true,
-      "pass": true,
-      "delta": 54.66666666666606,
-      "rs": 1024.84375
-    },
-    {
-      "seed": 109,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 110,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 111,
-      "durationMin": 90,
-      "advised": true,
-      "pass": true,
-      "delta": 27.33333333333394,
-      "rs": 459.21875
-    },
-    {
-      "seed": 112,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 113,
-      "durationMin": 90,
-      "advised": true,
-      "pass": true,
-      "delta": 27.333333333337578,
-      "rs": 205.00000000001455
-    },
-    {
-      "seed": 114,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 115,
-      "durationMin": 90,
-      "advised": true,
-      "pass": true,
-      "delta": 27.33333333333576,
-      "rs": 459.21875000001455
-    },
-    {
-      "seed": 116,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 117,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 118,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 119,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 120,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 121,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 122,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 123,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 124,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 125,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 126,
-      "durationMin": 90,
-      "advised": true,
-      "pass": true,
-      "delta": 27.33333333333394,
-      "rs": 459.21875000001455
-    },
-    {
-      "seed": 127,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 128,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 129,
-      "durationMin": 90,
-      "advised": false,
-      "pass": false,
-      "delta": 0,
-      "rs": 0
-    },
-    {
-      "seed": 130,
-      "durationMin": 90,
-      "advised": false,
-      "pass": true,
-      "delta": 0,
-      "rs": 0
-    }
-  ]
+  "guided": {
+   "seed": 7,
+   "durationMin": 60,
+   "kwh": 90.2,
+   "rs": 1404
+  }
+ },
+ "summary": [
+  {
+   "durationMin": 0,
+   "n": 30,
+   "advised": 0,
+   "pass": 30,
+   "lowerKwh": 0,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 0,
+   "advisedLowerKwh": 0,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": null,
+   "advisedMedianRs": null,
+   "advisedMinKwh": null,
+   "notAdvisedOnTime": 30,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0
+  },
+  {
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 23.1188,
+   "advisedMedianRs": 883.2094,
+   "advisedMinKwh": 23.1188,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0
+  },
+  {
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 22.3567,
+   "medianRs": 441.8761,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 24.6822,
+   "advisedMedianRs": 570.6229,
+   "advisedMinKwh": 7.7288,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0
+  },
+  {
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 8.5621,
+   "advisedMedianRs": 117.7796,
+   "advisedMinKwh": 7.7288,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15
+  }
+ ],
+ "guided": {
+  "seed": 7,
+  "durationMin": 60,
+  "advised": true,
+  "pass": true,
+  "delta": 27.9057,
+  "rs": 912.7618,
+  "lateBoth": false,
+  "group": "advised",
+  "delayMin": 45,
+  "lastPour": [
+   924,
+   924
+  ],
+  "forecast": {
+   "kwh": 32.9619,
+   "rs": 943.7282,
+   "p10": 25.8154,
+   "p90": 40.6694,
+   "restartKwh": 25.5918,
+   "breakEvenKwh": 32.9619,
+   "breakEvenRsKwh": 100.6643
+  },
+  "parts": {
+   "holding": 48.3333,
+   "restart": -17.5276,
+   "reheat": 0,
+   "standby": -9.6667,
+   "cooling": 6.7667,
+   "other": 0,
+   "flatRs": 209.2928,
+   "timingRs": 703.469
+  }
+ },
+ "breakdown": [
+  {
+   "durationMin": 30,
+   "n": 1,
+   "meanKwh": 23.1188,
+   "meanRs": 883.2094,
+   "holding": 31.6667,
+   "restart": -6.7479,
+   "reheat": 0,
+   "standby": -6,
+   "cooling": 4.2,
+   "other": 0,
+   "flatRs": 173.3907,
+   "timingRs": 709.8187
+  },
+  {
+   "durationMin": 60,
+   "n": 28,
+   "meanKwh": 24.3013,
+   "meanRs": 521.0424,
+   "holding": 46.0714,
+   "restart": -19.113,
+   "reheat": 0,
+   "standby": -8.8571,
+   "cooling": 6.2,
+   "other": 0,
+   "flatRs": 182.26,
+   "timingRs": 338.7824
+  },
+  {
+   "durationMin": 90,
+   "n": 6,
+   "meanKwh": 10.665,
+   "meanRs": 164.7268,
+   "holding": 21.6667,
+   "restart": -9.7517,
+   "reheat": 0,
+   "standby": -4.1667,
+   "cooling": 2.9167,
+   "other": 0,
+   "flatRs": 79.9872,
+   "timingRs": 84.7396
+  }
+ ],
+ "sensitivity": [
+  {
+   "restart": "low",
+   "holding": "low",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 70,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 14.9395,
+   "advisedMedianRs": 806.8739,
+   "advisedMinKwh": 14.9395,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "low",
+   "holding": "low",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 70,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 14.887,
+   "medianRs": 428.4664,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 14.887,
+   "advisedMedianRs": 549.6318,
+   "advisedMinKwh": 5.1079,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 18.6309,
+    "rs": 830.0754,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "low",
+   "holding": "low",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 70,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 5.6913,
+   "advisedMedianRs": 78.4586,
+   "advisedMinKwh": 5.1079,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "low",
+   "holding": "base",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 100,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 24.4395,
+   "advisedMedianRs": 892.1864,
+   "advisedMinKwh": 24.4395,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "low",
+   "holding": "base",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 100,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 27.887,
+   "medianRs": 475.3414,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 29.854,
+   "advisedMedianRs": 608.2255,
+   "advisedMinKwh": 10.1079,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 33.1309,
+    "rs": 951.9504,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "low",
+   "holding": "base",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 100,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 10.9413,
+   "advisedMedianRs": 147.8336,
+   "advisedMinKwh": 10.1079,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "low",
+   "holding": "high",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 170,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 46.6061,
+   "advisedMedianRs": 1091.2489,
+   "advisedMinKwh": 46.6061,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "low",
+   "holding": "high",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 170,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 58.2203,
+   "medianRs": 655.1415,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 61.856,
+   "advisedMedianRs": 744.9443,
+   "advisedMinKwh": 21.7746,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 66.9642,
+    "rs": 1236.3254,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "low",
+   "holding": "high",
+   "emptyKw": 35,
+   "coldKwh": 60,
+   "holdKw": 170,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 23.1913,
+   "advisedMedianRs": 309.7086,
+   "advisedMinKwh": 21.7746,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "base",
+   "holding": "low",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 70,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 13.6188,
+   "advisedMedianRs": 797.8969,
+   "advisedMinKwh": 13.6188,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "base",
+   "holding": "low",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 70,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 5.5423,
+   "medianRs": 393.1261,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 5.5423,
+   "advisedMedianRs": 510.1542,
+   "advisedMinKwh": 2.4914,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 13.4057,
+    "rs": 790.8868,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "base",
+   "holding": "low",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 70,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 3.3121,
+   "advisedMedianRs": 35.3918,
+   "advisedMinKwh": 2.7288,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "base",
+   "holding": "base",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 100,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 23.1188,
+   "advisedMedianRs": 883.2094,
+   "advisedMinKwh": 23.1188,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "base",
+   "holding": "base",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 100,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 22.3567,
+   "medianRs": 441.8761,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 24.6822,
+   "advisedMedianRs": 570.6229,
+   "advisedMinKwh": 7.7288,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 27.9057,
+    "rs": 912.7618,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "base",
+   "holding": "base",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 100,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 8.5621,
+   "advisedMedianRs": 117.7796,
+   "advisedMinKwh": 7.7288,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "base",
+   "holding": "high",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 170,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 45.2854,
+   "advisedMedianRs": 1082.2719,
+   "advisedMinKwh": 45.2854,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "base",
+   "holding": "high",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 170,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 52.69,
+   "medianRs": 608.4398,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 56.7195,
+   "advisedMedianRs": 711.7167,
+   "advisedMinKwh": 19.3955,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 61.739,
+    "rs": 1197.1368,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "base",
+   "holding": "high",
+   "emptyKw": 50,
+   "coldKwh": 85,
+   "holdKw": 170,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 20.8121,
+   "advisedMedianRs": 279.6546,
+   "advisedMinKwh": 19.3955,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "high",
+   "holding": "low",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 70,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 8.7121,
+   "advisedMedianRs": 762.9634,
+   "advisedMinKwh": 8.7121,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "high",
+   "holding": "low",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 70,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 0,
+   "pass": 30,
+   "lowerKwh": 0,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 0,
+   "advisedLowerKwh": 0,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": null,
+   "advisedMedianRs": null,
+   "advisedMinKwh": null,
+   "notAdvisedOnTime": 30,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": false,
+    "kwh": 0,
+    "rs": 0,
+    "delayMin": 0
+   }
+  },
+  {
+   "restart": "high",
+   "holding": "low",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 70,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 0,
+   "pass": 15,
+   "lowerKwh": 0,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 0,
+   "advisedLowerKwh": 0,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": null,
+   "advisedMedianRs": null,
+   "advisedMinKwh": null,
+   "notAdvisedOnTime": 15,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "high",
+   "holding": "base",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 100,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 18.2121,
+   "advisedMedianRs": 848.2759,
+   "advisedMinKwh": 18.2121,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "high",
+   "holding": "base",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 100,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 12.2311,
+   "medianRs": 396.3886,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 12.2311,
+   "advisedMedianRs": 516.2928,
+   "advisedMinKwh": 2.6043,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 17.1837,
+    "rs": 832.3467,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "high",
+   "holding": "base",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 100,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 4.5095,
+   "advisedMedianRs": 175.2185,
+   "advisedMinKwh": 2.8428,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  },
+  {
+   "restart": "high",
+   "holding": "high",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 170,
+   "durationMin": 30,
+   "n": 30,
+   "advised": 1,
+   "pass": 30,
+   "lowerKwh": 1,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 1,
+   "advisedLowerKwh": 1,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 40.3788,
+   "advisedMedianRs": 1047.3384,
+   "advisedMinKwh": 40.3788,
+   "notAdvisedOnTime": 29,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": null
+  },
+  {
+   "restart": "high",
+   "holding": "high",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 170,
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 43.7311,
+   "medianRs": 529.7515,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 46.552,
+   "advisedMedianRs": 657.3866,
+   "advisedMinKwh": 14.5095,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0,
+   "guided": {
+    "advised": true,
+    "kwh": 52.1837,
+    "rs": 1125.4717,
+    "delayMin": 45
+   }
+  },
+  {
+   "restart": "high",
+   "holding": "high",
+   "emptyKw": 80,
+   "coldKwh": 170,
+   "holdKw": 170,
+   "durationMin": 90,
+   "n": 30,
+   "advised": 6,
+   "pass": 15,
+   "lowerKwh": 6,
+   "higherKwh": 0,
+   "medianKwh": 0,
+   "medianRs": 0,
+   "advisedPass": 6,
+   "advisedLowerKwh": 6,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 17.3428,
+   "advisedMedianRs": 315.2185,
+   "advisedMinKwh": 14.5095,
+   "notAdvisedOnTime": 9,
+   "lateBoth": 15,
+   "lateBothUnadvised": 15,
+   "guided": null
+  }
+ ],
+ "wrongValue": [
+  {
+   "forecast": "base",
+   "actual": "low",
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 27.887,
+   "medianRs": 475.3414,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 29.854,
+   "advisedMedianRs": 608.2255,
+   "advisedMinKwh": 10.1079,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0
+  },
+  {
+   "forecast": "base",
+   "actual": "high",
+   "durationMin": 60,
+   "n": 30,
+   "advised": 28,
+   "pass": 30,
+   "lowerKwh": 28,
+   "higherKwh": 0,
+   "medianKwh": 12.2311,
+   "medianRs": 396.3886,
+   "advisedPass": 28,
+   "advisedLowerKwh": 28,
+   "advisedMoreKwh": 0,
+   "advisedMedianKwh": 13.461,
+   "advisedMedianRs": 516.2928,
+   "advisedMinKwh": 2.8428,
+   "notAdvisedOnTime": 2,
+   "lateBoth": 0,
+   "lateBothUnadvised": 0
+  }
+ ],
+ "forecastCheck": {
+  "seeds": [
+   1001,
+   1200
+  ],
+  "durationMin": 60,
+  "advised": 182,
+  "meanForecastKwh": 18.9953,
+  "meanSimulatedKwh": 20.4741,
+  "biasKwh": -1.4788,
+  "sdKwh": 1.4153,
+  "biasRs": -11.1752,
+  "sdRs": 14.354,
+  "insideP10P90": 0.989,
+  "simulatedLoss": 0
+ },
+ "cases": [
+  {
+   "seed": 101,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 102,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 103,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 104,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 105,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 106,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 107,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 108,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 109,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 110,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 111,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 112,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 113,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 114,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 115,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 116,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 117,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 118,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 119,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 120,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 121,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 122,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 123,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 124,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 125,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 126,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 127,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 128,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 129,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 130,
+   "durationMin": 0,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 101,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 102,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 103,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 104,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 105,
+   "durationMin": 30,
+   "advised": true,
+   "pass": true,
+   "delta": 23.1188,
+   "rs": 883.2094,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 50,
+   "lastPour": [
+    924,
+    924
+   ],
+   "forecast": {
+    "kwh": 21.0615,
+    "rs": 879.7631,
+    "p10": 15.9229,
+    "p90": 26.7126,
+    "restartKwh": 7.0433,
+    "breakEvenKwh": 21.0615,
+    "breakEvenRsKwh": 93.8414
+   },
+   "parts": {
+    "holding": 31.6667,
+    "restart": -6.7479,
+    "reheat": 0,
+    "standby": -6,
+    "cooling": 4.2,
+    "other": 0,
+    "flatRs": 173.3907,
+    "timingRs": 709.8187
+   }
+  },
+  {
+   "seed": 106,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 107,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 108,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 109,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 110,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 111,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 112,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 113,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 114,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 115,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 116,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 117,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 118,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 119,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 120,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 121,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 122,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 123,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 124,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 125,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 126,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 127,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 128,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 129,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 130,
+   "durationMin": 30,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 101,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 742.5725,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    928,
+    928
+   ],
+   "forecast": {
+    "kwh": 20.7108,
+    "rs": 747.7693,
+    "p10": 16.426,
+    "p90": 24.8546,
+    "restartKwh": 20.2226,
+    "breakEvenKwh": 20.7108,
+    "breakEvenRsKwh": 79.7621
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 574.8973
+   }
+  },
+  {
+   "seed": 102,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 13.5423,
+   "rs": 101.5675,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 15,
+   "lastPour": [
+    945,
+    945
+   ],
+   "forecast": {
+    "kwh": 11.778,
+    "rs": 88.3354,
+    "p10": 8.8309,
+    "p90": 14.4464,
+    "restartKwh": 12.8178,
+    "breakEvenKwh": 11.778,
+    "breakEvenRsKwh": 11.778
+   },
+   "parts": {
+    "holding": 26.6667,
+    "restart": -11.6243,
+    "reheat": 0,
+    "standby": -5,
+    "cooling": 3.5,
+    "other": 0,
+    "flatRs": 101.5675,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 103,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 30.296,
+   "rs": 230.2546,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    927,
+    927
+   ],
+   "forecast": {
+    "kwh": 29.8441,
+    "rs": 223.6826,
+    "p10": 23.8885,
+    "p90": 35.1752,
+    "restartKwh": 27.0027,
+    "breakEvenKwh": 29.8441,
+    "breakEvenRsKwh": 29.8243
+   },
+   "parts": {
+    "holding": 56.6667,
+    "restart": -23.0706,
+    "reheat": 0,
+    "standby": -11,
+    "cooling": 7.7,
+    "other": 0,
+    "flatRs": 227.2202,
+    "timingRs": 3.0345
+   }
+  },
+  {
+   "seed": 104,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 781.2576,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    931,
+    931
+   ],
+   "forecast": {
+    "kwh": 20.5978,
+    "rs": 762.8231,
+    "p10": 16.1079,
+    "p90": 24.5915,
+    "restartKwh": 20.2938,
+    "breakEvenKwh": 20.5978,
+    "breakEvenRsKwh": 81.3678
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 613.5824
+   }
+  },
+  {
+   "seed": 105,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 7.7288,
+   "rs": 347.6535,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 10,
+   "lastPour": [
+    945,
+    945
+   ],
+   "forecast": {
+    "kwh": 7.6001,
+    "rs": 351.2105,
+    "p10": 5.4723,
+    "p90": 9.5569,
+    "restartKwh": 8.8749,
+    "breakEvenKwh": 7.6001,
+    "breakEvenRsKwh": 37.4625
+   },
+   "parts": {
+    "holding": 16.6667,
+    "restart": -7.9379,
+    "reheat": 0,
+    "standby": -3.3333,
+    "cooling": 2.3333,
+    "other": 0,
+    "flatRs": 57.966,
+    "timingRs": 289.6875
+   }
+  },
+  {
+   "seed": 106,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 16.1989,
+   "rs": 121.4917,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 20,
+   "lastPour": [
+    940,
+    940
+   ],
+   "forecast": {
+    "kwh": 16.0522,
+    "rs": 120.3913,
+    "p10": 12.2123,
+    "p90": 19.2472,
+    "restartKwh": 16.7228,
+    "breakEvenKwh": 16.0522,
+    "breakEvenRsKwh": 16.0522
+   },
+   "parts": {
+    "holding": 33.3333,
+    "restart": -15.1344,
+    "reheat": 0,
+    "standby": -6.6667,
+    "cooling": 4.6667,
+    "other": 0,
+    "flatRs": 121.4917,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 107,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 33.4776,
+   "rs": 876.2231,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    928,
+    928
+   ],
+   "forecast": {
+    "kwh": 30.0111,
+    "rs": 840.1292,
+    "p10": 23.836,
+    "p90": 35.5853,
+    "restartKwh": 27.0465,
+    "breakEvenKwh": 30.0111,
+    "breakEvenRsKwh": 89.6138
+   },
+   "parts": {
+    "holding": 61.6667,
+    "restart": -24.689,
+    "reheat": 0,
+    "standby": -11.6667,
+    "cooling": 8.1667,
+    "other": 0,
+    "flatRs": 251.0823,
+    "timingRs": 625.1409
+   }
+  },
+  {
+   "seed": 108,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 28.0822,
+   "rs": 213.4499,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 45,
+   "lastPour": [
+    925,
+    925
+   ],
+   "forecast": {
+    "kwh": 28.9534,
+    "rs": 217.6509,
+    "p10": 22.3558,
+    "p90": 35.9419,
+    "restartKwh": 20.5004,
+    "breakEvenKwh": 28.9534,
+    "breakEvenRsKwh": 29.0201
+   },
+   "parts": {
+    "holding": 46.6667,
+    "restart": -15.8844,
+    "reheat": 0,
+    "standby": -9,
+    "cooling": 6.3,
+    "other": 0,
+    "flatRs": 210.6166,
+    "timingRs": 2.8332
+   }
+  },
+  {
+   "seed": 109,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 27.0077,
+   "rs": 202.5579,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 30,
+   "lastPour": [
+    932,
+    932
+   ],
+   "forecast": {
+    "kwh": 25.4068,
+    "rs": 190.3138,
+    "p10": 20.4918,
+    "p90": 30.1331,
+    "restartKwh": 23.519,
+    "breakEvenKwh": 25.4068,
+    "breakEvenRsKwh": 25.3752
+   },
+   "parts": {
+    "holding": 51.6667,
+    "restart": -21.659,
+    "reheat": 0,
+    "standby": -10,
+    "cooling": 7,
+    "other": 0,
+    "flatRs": 202.5579,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 110,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 27.0077,
+   "rs": 835.6826,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 30,
+   "lastPour": [
+    924,
+    924
+   ],
+   "forecast": {
+    "kwh": 25.2185,
+    "rs": 814.4944,
+    "p10": 20.2486,
+    "p90": 29.6607,
+    "restartKwh": 23.8485,
+    "breakEvenKwh": 25.2185,
+    "breakEvenRsKwh": 86.8794
+   },
+   "parts": {
+    "holding": 51.6667,
+    "restart": -21.659,
+    "reheat": 0,
+    "standby": -10,
+    "cooling": 7,
+    "other": 0,
+    "flatRs": 202.5579,
+    "timingRs": 633.1248
+   }
+  },
+  {
+   "seed": 111,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 19.5053,
+   "rs": 146.2899,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 30,
+   "lastPour": [
+    924,
+    924
+   ],
+   "forecast": {
+    "kwh": 21.4939,
+    "rs": 161.1886,
+    "p10": 15.6382,
+    "p90": 26.8876,
+    "restartKwh": 18.5603,
+    "breakEvenKwh": 21.4939,
+    "breakEvenRsKwh": 21.4918
+   },
+   "parts": {
+    "holding": 35,
+    "restart": -13.4947,
+    "reheat": 0,
+    "standby": -6.6667,
+    "cooling": 4.6667,
+    "other": 0,
+    "flatRs": 146.2899,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 112,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 28.6744,
+   "rs": 215.0579,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 30,
+   "lastPour": [
+    933,
+    933
+   ],
+   "forecast": {
+    "kwh": 25.0783,
+    "rs": 188.0871,
+    "p10": 19.572,
+    "p90": 29.4227,
+    "restartKwh": 24.0051,
+    "breakEvenKwh": 25.0783,
+    "breakEvenRsKwh": 25.0783
+   },
+   "parts": {
+    "holding": 53.3333,
+    "restart": -21.659,
+    "reheat": 0,
+    "standby": -10,
+    "cooling": 7,
+    "other": 0,
+    "flatRs": 215.0579,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 113,
+   "durationMin": 60,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": []
+  },
+  {
+   "seed": 114,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 17.8656,
+   "rs": 759.5718,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 20,
+   "lastPour": [
+    933,
+    933
+   ],
+   "forecast": {
+    "kwh": 16.2897,
+    "rs": 728.8881,
+    "p10": 12.4917,
+    "p90": 19.6444,
+    "restartKwh": 16.4937,
+    "breakEvenKwh": 16.2897,
+    "breakEvenRsKwh": 77.7481
+   },
+   "parts": {
+    "holding": 35,
+    "restart": -15.1344,
+    "reheat": 0,
+    "standby": -6.6667,
+    "cooling": 4.6667,
+    "other": 0,
+    "flatRs": 133.9917,
+    "timingRs": 625.5801
+   }
+  },
+  {
+   "seed": 115,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 31.811,
+   "rs": 870.4538,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    927,
+    927
+   ],
+   "forecast": {
+    "kwh": 29.6252,
+    "rs": 856.6595,
+    "p10": 23.6364,
+    "p90": 34.502,
+    "restartKwh": 26.5261,
+    "breakEvenKwh": 29.6252,
+    "breakEvenRsKwh": 91.377
+   },
+   "parts": {
+    "holding": 60,
+    "restart": -24.689,
+    "reheat": 0,
+    "standby": -11.6667,
+    "cooling": 8.1667,
+    "other": 0,
+    "flatRs": 238.5823,
+    "timingRs": 631.8715
+   }
+  },
+  {
+   "seed": 116,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 33.4776,
+   "rs": 904.8357,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    927,
+    927
+   ],
+   "forecast": {
+    "kwh": 29.9979,
+    "rs": 898.3776,
+    "p10": 24.2089,
+    "p90": 35.4459,
+    "restartKwh": 27.0145,
+    "breakEvenKwh": 29.9979,
+    "breakEvenRsKwh": 95.8269
+   },
+   "parts": {
+    "holding": 61.6667,
+    "restart": -24.689,
+    "reheat": 0,
+    "standby": -11.6667,
+    "cooling": 8.1667,
+    "other": 0,
+    "flatRs": 251.0823,
+    "timingRs": 653.7534
+   }
+  },
+  {
+   "seed": 117,
+   "durationMin": 60,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 118,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 31.811,
+   "rs": 927.7013,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    926,
+    926
+   ],
+   "forecast": {
+    "kwh": 30.1594,
+    "rs": 917.6721,
+    "p10": 24.3214,
+    "p90": 35.4821,
+    "restartKwh": 26.6214,
+    "breakEvenKwh": 30.1594,
+    "breakEvenRsKwh": 97.885
+   },
+   "parts": {
+    "holding": 60,
+    "restart": -24.689,
+    "reheat": 0,
+    "standby": -11.6667,
+    "cooling": 8.1667,
+    "other": 0,
+    "flatRs": 238.5823,
+    "timingRs": 689.119
+   }
+  },
+  {
+   "seed": 119,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 27.0077,
+   "rs": 202.5579,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 30,
+   "lastPour": [
+    928,
+    928
+   ],
+   "forecast": {
+    "kwh": 25.0803,
+    "rs": 188.1026,
+    "p10": 19.9808,
+    "p90": 29.7991,
+    "restartKwh": 23.9785,
+    "breakEvenKwh": 25.0803,
+    "breakEvenRsKwh": 25.0803
+   },
+   "parts": {
+    "holding": 51.6667,
+    "restart": -21.659,
+    "reheat": 0,
+    "standby": -10,
+    "cooling": 7,
+    "other": 0,
+    "flatRs": 202.5579,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 120,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 13.5423,
+   "rs": 536.0988,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 15,
+   "lastPour": [
+    938,
+    938
+   ],
+   "forecast": {
+    "kwh": 11.9001,
+    "rs": 548.7972,
+    "p10": 9.4936,
+    "p90": 14.3077,
+    "restartKwh": 12.6832,
+    "breakEvenKwh": 11.9001,
+    "breakEvenRsKwh": 58.5384
+   },
+   "parts": {
+    "holding": 26.6667,
+    "restart": -11.6243,
+    "reheat": 0,
+    "standby": -5,
+    "cooling": 3.5,
+    "other": 0,
+    "flatRs": 101.5675,
+    "timingRs": 434.5313
+   }
+  },
+  {
+   "seed": 121,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 31.0655,
+   "rs": 234.5308,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    926,
+    926
+   ],
+   "forecast": {
+    "kwh": 29.1527,
+    "rs": 213.7883,
+    "p10": 22.9469,
+    "p90": 34.7351,
+    "restartKwh": 26.7447,
+    "breakEvenKwh": 29.1527,
+    "breakEvenRsKwh": 28.5051
+   },
+   "parts": {
+    "holding": 58.3333,
+    "restart": -23.8679,
+    "reheat": 0,
+    "standby": -11.3333,
+    "cooling": 7.9333,
+    "other": 0,
+    "flatRs": 232.9911,
+    "timingRs": 1.5397
+   }
+  },
+  {
+   "seed": 122,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 27.0077,
+   "rs": 850.7318,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 30,
+   "lastPour": [
+    927,
+    927
+   ],
+   "forecast": {
+    "kwh": 25.5201,
+    "rs": 833.9436,
+    "p10": 20.2304,
+    "p90": 29.9465,
+    "restartKwh": 23.5385,
+    "breakEvenKwh": 25.5201,
+    "breakEvenRsKwh": 88.954
+   },
+   "parts": {
+    "holding": 51.6667,
+    "restart": -21.659,
+    "reheat": 0,
+    "standby": -10,
+    "cooling": 7,
+    "other": 0,
+    "flatRs": 202.5579,
+    "timingRs": 648.174
+   }
+  },
+  {
+   "seed": 123,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 167.6752,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    934,
+    934
+   ],
+   "forecast": {
+    "kwh": 20.6671,
+    "rs": 148.1949,
+    "p10": 16.0617,
+    "p90": 24.7764,
+    "restartKwh": 20.1841,
+    "breakEvenKwh": 20.6671,
+    "breakEvenRsKwh": 19.7593
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 124,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 167.6752,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    934,
+    934
+   ],
+   "forecast": {
+    "kwh": 20.509,
+    "rs": 153.8171,
+    "p10": 15.8862,
+    "p90": 24.3972,
+    "restartKwh": 20.441,
+    "breakEvenKwh": 20.509,
+    "breakEvenRsKwh": 20.509
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 125,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 33.4776,
+   "rs": 999.4737,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    928,
+    928
+   ],
+   "forecast": {
+    "kwh": 30.393,
+    "rs": 958.5692,
+    "p10": 24.1014,
+    "p90": 35.8426,
+    "restartKwh": 26.652,
+    "breakEvenKwh": 30.393,
+    "breakEvenRsKwh": 102.2474
+   },
+   "parts": {
+    "holding": 61.6667,
+    "restart": -24.689,
+    "reheat": 0,
+    "standby": -11.6667,
+    "cooling": 8.1667,
+    "other": 0,
+    "flatRs": 251.0823,
+    "timingRs": 748.3914
+   }
+  },
+  {
+   "seed": 126,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 31.811,
+   "rs": 840.0212,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 35,
+   "lastPour": [
+    926,
+    926
+   ],
+   "forecast": {
+    "kwh": 29.3461,
+    "rs": 834.5091,
+    "p10": 23.0994,
+    "p90": 34.975,
+    "restartKwh": 26.9803,
+    "breakEvenKwh": 29.3461,
+    "breakEvenRsKwh": 89.0143
+   },
+   "parts": {
+    "holding": 60,
+    "restart": -24.689,
+    "reheat": 0,
+    "standby": -11.6667,
+    "cooling": 8.1667,
+    "other": 0,
+    "flatRs": 238.5823,
+    "timingRs": 601.439
+   }
+  },
+  {
+   "seed": 127,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 167.6752,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    931,
+    931
+   ],
+   "forecast": {
+    "kwh": 20.534,
+    "rs": 154.0052,
+    "p10": 16.5342,
+    "p90": 24.6357,
+    "restartKwh": 20.341,
+    "breakEvenKwh": 20.534,
+    "breakEvenRsKwh": 20.534
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 128,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 782.3355,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    933,
+    933
+   ],
+   "forecast": {
+    "kwh": 20.6536,
+    "rs": 776.0252,
+    "p10": 16.1486,
+    "p90": 24.6303,
+    "restartKwh": 20.1922,
+    "breakEvenKwh": 20.6536,
+    "breakEvenRsKwh": 82.776
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 614.6603
+   }
+  },
+  {
+   "seed": 129,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 13.5423,
+   "rs": 605.147,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 15,
+   "lastPour": [
+    942,
+    942
+   ],
+   "forecast": {
+    "kwh": 11.7798,
+    "rs": 602.0004,
+    "p10": 8.7296,
+    "p90": 14.4678,
+    "restartKwh": 12.7827,
+    "breakEvenKwh": 11.7798,
+    "breakEvenRsKwh": 64.2134
+   },
+   "parts": {
+    "holding": 26.6667,
+    "restart": -11.6243,
+    "reheat": 0,
+    "standby": -5,
+    "cooling": 3.5,
+    "other": 0,
+    "flatRs": 101.5675,
+    "timingRs": 503.5795
+   }
+  },
+  {
+   "seed": 130,
+   "durationMin": 60,
+   "advised": true,
+   "pass": true,
+   "delta": 22.3567,
+   "rs": 758.6441,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 25,
+   "lastPour": [
+    927,
+    927
+   ],
+   "forecast": {
+    "kwh": 20.4266,
+    "rs": 766.8786,
+    "p10": 15.9966,
+    "p90": 24.3623,
+    "restartKwh": 20.5651,
+    "breakEvenKwh": 20.4266,
+    "breakEvenRsKwh": 81.8004
+   },
+   "parts": {
+    "holding": 43.3333,
+    "restart": -18.4766,
+    "reheat": 0,
+    "standby": -8.3333,
+    "cooling": 5.8333,
+    "other": 0,
+    "flatRs": 167.6752,
+    "timingRs": 590.9689
+   }
+  },
+  {
+   "seed": 101,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 102,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 103,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 104,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 105,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 106,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 107,
+   "durationMin": 90,
+   "advised": true,
+   "pass": true,
+   "delta": 9.3955,
+   "rs": 324.6848,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 10,
+   "lastPour": [
+    946,
+    946
+   ],
+   "forecast": {
+    "kwh": 7.6475,
+    "rs": 319.6445,
+    "p10": 5.4565,
+    "p90": 9.6031,
+    "restartKwh": 8.8025,
+    "breakEvenKwh": 7.6475,
+    "breakEvenRsKwh": 34.0954
+   },
+   "parts": {
+    "holding": 18.3333,
+    "restart": -7.9379,
+    "reheat": 0,
+    "standby": -3.3333,
+    "cooling": 2.3333,
+    "other": 0,
+    "flatRs": 70.466,
+    "timingRs": 254.2188
+   }
+  },
+  {
+   "seed": 108,
+   "durationMin": 90,
+   "advised": true,
+   "pass": true,
+   "delta": 17.8656,
+   "rs": 133.9917,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 20,
+   "lastPour": [
+    944,
+    944
+   ],
+   "forecast": {
+    "kwh": 16.4292,
+    "rs": 123.2188,
+    "p10": 12.6496,
+    "p90": 20.0376,
+    "restartKwh": 16.35,
+    "breakEvenKwh": 16.4292,
+    "breakEvenRsKwh": 16.4292
+   },
+   "parts": {
+    "holding": 35,
+    "restart": -15.1344,
+    "reheat": 0,
+    "standby": -6.6667,
+    "cooling": 4.6667,
+    "other": 0,
+    "flatRs": 133.9917,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 109,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 110,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 111,
+   "durationMin": 90,
+   "advised": true,
+   "pass": true,
+   "delta": 7.7288,
+   "rs": 57.966,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 10,
+   "lastPour": [
+    948,
+    948
+   ],
+   "forecast": {
+    "kwh": 7.7565,
+    "rs": 58.1739,
+    "p10": 5.7787,
+    "p90": 9.5555,
+    "restartKwh": 8.6227,
+    "breakEvenKwh": 7.7565,
+    "breakEvenRsKwh": 7.7565
+   },
+   "parts": {
+    "holding": 16.6667,
+    "restart": -7.9379,
+    "reheat": 0,
+    "standby": -3.3333,
+    "cooling": 2.3333,
+    "other": 0,
+    "flatRs": 57.966,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 112,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 113,
+   "durationMin": 90,
+   "advised": true,
+   "pass": true,
+   "delta": 13.5423,
+   "rs": 101.5675,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 15,
+   "lastPour": [
+    941,
+    941
+   ],
+   "forecast": {
+    "kwh": 11.9053,
+    "rs": 86.9775,
+    "p10": 9.0276,
+    "p90": 14.4528,
+    "restartKwh": 12.653,
+    "breakEvenKwh": 11.9053,
+    "breakEvenRsKwh": 11.597
+   },
+   "parts": {
+    "holding": 26.6667,
+    "restart": -11.6243,
+    "reheat": 0,
+    "standby": -5,
+    "cooling": 3.5,
+    "other": 0,
+    "flatRs": 101.5675,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 114,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 115,
+   "durationMin": 90,
+   "advised": true,
+   "pass": true,
+   "delta": 7.7288,
+   "rs": 57.966,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 10,
+   "lastPour": [
+    946,
+    946
+   ],
+   "forecast": {
+    "kwh": 7.6588,
+    "rs": 57.4411,
+    "p10": 5.5203,
+    "p90": 9.6434,
+    "restartKwh": 8.737,
+    "breakEvenKwh": 7.6588,
+    "breakEvenRsKwh": 7.6588
+   },
+   "parts": {
+    "holding": 16.6667,
+    "restart": -7.9379,
+    "reheat": 0,
+    "standby": -3.3333,
+    "cooling": 2.3333,
+    "other": 0,
+    "flatRs": 57.966,
+    "timingRs": 0
+   }
+  },
+  {
+   "seed": 116,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 117,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 118,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 119,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 120,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 121,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 122,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 123,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 124,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 125,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 126,
+   "durationMin": 90,
+   "advised": true,
+   "pass": true,
+   "delta": 7.7288,
+   "rs": 312.1848,
+   "lateBoth": false,
+   "group": "advised",
+   "delayMin": 10,
+   "lastPour": [
+    947,
+    947
+   ],
+   "forecast": {
+    "kwh": 7.7253,
+    "rs": 313.0452,
+    "p10": 5.7352,
+    "p90": 9.6647,
+    "restartKwh": 8.6789,
+    "breakEvenKwh": 7.7253,
+    "breakEvenRsKwh": 33.3915
+   },
+   "parts": {
+    "holding": 16.6667,
+    "restart": -7.9379,
+    "reheat": 0,
+    "standby": -3.3333,
+    "cooling": 2.3333,
+    "other": 0,
+    "flatRs": 57.966,
+    "timingRs": 254.2187
+   }
+  },
+  {
+   "seed": 127,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 128,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 129,
+   "durationMin": 90,
+   "advised": false,
+   "pass": false,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": true,
+   "group": "late_both",
+   "quiet": [
+    "no_slack"
+   ]
+  },
+  {
+   "seed": 130,
+   "durationMin": 90,
+   "advised": false,
+   "pass": true,
+   "delta": 0,
+   "rs": 0,
+   "lateBoth": false,
+   "group": "not_advised",
+   "quiet": [
+    "no_slack"
+   ]
+  }
+ ]
 }

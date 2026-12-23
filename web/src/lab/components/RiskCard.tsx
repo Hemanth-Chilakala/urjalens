@@ -1,6 +1,7 @@
 import { Card } from "../../components/ui";
 import { num, rs } from "../../lib/format";
-import { PREDICTION, hhmm, type BranchResult } from "../model.ts";
+import { ECON, PREDICTION, hhmm, type BranchResult } from "../model.ts";
+import { QUIET } from "../outcome.ts";
 import { HIST_BINS } from "../predict.ts";
 
 export function RiskCard({ act, cursor }: { act: BranchResult; cursor: number }) {
@@ -30,8 +31,8 @@ export function RiskCard({ act, cursor }: { act: BranchResult; cursor: number })
                 {Math.round(p.pOver10 * 100)}% chance of waiting over 10 min
               </strong>
             </div>
-            <span className={`chip ${p.advise ? "warning" : "good"}`}>
-              {p.advise ? `Advise: delay ${p.recommendedDelay} min` : "No action needed"}
+            <span className={`chip ${p.advise ? "warning" : p.quiet === "low_risk" ? "good" : "neutral"}`}>
+              {p.advise ? `Advise: delay ${p.recommendedDelay} min` : QUIET[p.quiet ?? "low_risk"].label}
             </span>
           </div>
           <svg viewBox="0 0 300 92" className="lab-hist" role="img" aria-label={`Predicted mould wait if started as planned: P10 ${num(p.p10)} min, median ${num(p.p50)} min, P90 ${num(p.p90)} min.`}>
@@ -48,6 +49,7 @@ export function RiskCard({ act, cursor }: { act: BranchResult; cursor: number })
             })}
           </svg>
           <p className="small">Minutes of mould wait if power-on is not delayed</p>
+          {p.quiet && <p className="small"><b>No message sent:</b> {QUIET[p.quiet].why}</p>}
           <dl className="lab-dl">
             <div><dt>Moulds ready (P10-P90)</dt><dd>{hhmm(p.mouldReady.p10)}-{hhmm(p.mouldReady.p90)}</dd></div>
             <div><dt>Wait P10 / P50 / P90</dt><dd>{num(p.p10)} / {num(p.p50)} / {num(p.p90)} min</dd></div>
@@ -57,12 +59,13 @@ export function RiskCard({ act, cursor }: { act: BranchResult; cursor: number })
               <>
                 <div><dt>Expected saving</dt><dd>{num(p.savingKwh)} kWh · {rs(p.savingRs)}</dd></div>
                 <div><dt>Risk if moulds arrive early</dt><dd>{Math.round(p.pTapDelay * 100)}% chance tap is later; P90 {num(p.p90TapDelay)} min</dd></div>
+                <div><dt>Energy to reheat the furnace</dt><dd>{num(p.restartKwh)} kWh, already taken off</dd></div>
               </>
             )}
           </dl>
           <details className="lab-details">
             <summary>Expected cost by delay</summary>
-            <p className="small">This estimate covers one heat. Moving part of a melt outside peak hours can reduce cost even when kWh barely change. The whole-day comparison includes the later heats, auxiliaries and solar.</p>
+            <p className="small">Each row counts this heat and what the delay changes for the rest of the shift, including reheating and cooling. Moving part of a melt outside peak hours can reduce cost even when kWh barely change.</p>
             <table className="lab-mini-table">
               <thead><tr><th>Delay</th><th>Expected cost</th><th>Wait</th><th>Later tap</th></tr></thead>
               <tbody>
@@ -76,7 +79,7 @@ export function RiskCard({ act, cursor }: { act: BranchResult; cursor: number })
                 ))}
               </tbody>
             </table>
-            <p className="small">Cost = hold energy at the ToD price + standby + extra rejects at ₹25/kg + later tap (₹3/min while the shift has slack, ₹466/min once it does not). Advice is raised when the best delay is ≥ {PREDICTION.adviseMinDelay} min and P(wait &gt; 10 min) ≥ {PREDICTION.adviseMinPOver10 * 100}%.</p>
+            <p className="small">Cost = hold and reheating energy at the ToD price + standby + extra rejects at ₹25/kg + later tap (₹{ECON.idleRsPerMin}/min while the shift has slack, ₹{ECON.lostProductionRsPerMin}/min once it does not). Advice is raised when the best delay is ≥ {PREDICTION.adviseMinDelay} min and P(wait &gt; 10 min) ≥ {PREDICTION.adviseMinPOver10 * 100}%.</p>
           </details>
           {realised.length > 0 && (
             <p className="small lab-calib">

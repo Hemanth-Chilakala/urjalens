@@ -20,6 +20,11 @@ function bathColour(temp: number) {
   return `rgb(${r},${g},${b})`;
 }
 
+/** On a phone the drawing scrolls sideways: start at the furnace, in the middle. */
+const showFurnace = (el: HTMLElement | null) => {
+  if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+};
+
 export function FactoryFloor({
   branch,
   shared,
@@ -66,7 +71,7 @@ export function FactoryFloor({
   const summary = `${hhmm(m)}: furnace ${PHASE_LABEL[phase].toLowerCase()}${heat ? ` (heat ${heat.index + 1})` : ""}, ${Math.round(kw)} kW. ${buffer} mould set${buffer === 1 ? "" : "s"} ready, moulding line ${lineRun ? "running" : "stopped"}. Compressor C1 ${c1Kw.toFixed(0)} kW${c2 ? ", standby C2 running unloaded" : ""}${leak > 0 ? `, leak ${leak.toFixed(1)} m³/min` : ""}. Solar ${Math.round(solar)} kW. ${band} tariff ₹${price.toFixed(2)}/kWh.`;
 
   return (
-    <figure className="lab-floor">
+    <figure className="lab-floor" ref={showFurnace}>
       <svg viewBox="0 0 880 360" role="img" aria-label={summary}>
         <defs>
           <linearGradient id="lab-roof" x1="0" x2="0" y1="0" y2="1">

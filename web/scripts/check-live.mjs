@@ -1,0 +1,243 @@
+// One lab screen and two phones through the whole story, against a real server.
+//   BASE_URL=http://127.0.0.1:9100 CAPTURE_DIR=/tmp/shots node scripts/check-live.mjs
+// Asserts relationships, never the size of a saving: the figures belong to the simulation.
+import { chromium, expect } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+const base = process.env.BASE_URL || "http://127.0.0.1:7860";
+const out = process.env.CAPTURE_DIR || "screenshots/live";
+mkdirSync(out, { recursive: true });
+const errors = [];
+const watch = (page, name) => {
+  page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
+  page.on("console", (m) => /Content Security Policy/.test(m.text()) && errors.push(`${name}: ${m.text()}`));
+};
+/** Runs in the page: text drawn under 12 px, or under 4.5:1 on a plain background. */
+function legibility() {
+  const bad = new Set();
+  const rgb = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const lum = ([r, g, b]) => [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const e of document.querySelectorAll(".lab-page *")) {
+    if (![...e.childNodes].some((c) => c.nodeType === 3 && c.data.trim())) continue;
+    const r = e.getBoundingClientRect();
+    const st = getComputedStyle(e);
+    if (r.width < 2 || r.height < 2 || st.visibility === "hidden" || e.closest("option, title, .sr-only, :disabled")) continue;
+    const svg = e.closest("svg");
+    const size = parseFloat(st.fontSize) * (svg ? e.getScreenCTM().a : 1);
+    const name = `${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""} in ${e.parentElement.getAttribute("class") ?? ""} "${e.textContent.trim().slice(0, 24)}"`;
+    if (size < 11.9) bad.add(`${size.toFixed(1)} px ${name}`);
+    if (svg) continue;
+    let p = e, back;
+    for (; p && !back; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.backgroundImage !== "none") break;
+      const c = rgb(s.backgroundColor);
+      if (c.length === 3 || c[3] === 1) back = c;
+    }
+    if (!back) continue;
+    const [a, b] = [lum(rgb(st.color)), lum(back)].sort((x, y) => y - x);
+    const ratio = (a + 0.05) / (b + 0.05);
+    if (ratio < 4.5) bad.add(`contrast ${ratio.toFixed(1)} ${name}`);
+  }
+  return [...bad];
+}
+
+const browser = await chromium.launch();
+const timings = {};
+const timed = async (name, limit, act, seen) => {
+  const seenAt = seen().then(() => performance.now());
+  const from = performance.now();
+  await act();
+  timings[name] = Math.round((await seenAt) - from);
+  if (timings[name] > limit) errors.push(`${name} took ${timings[name]} ms, limit ${limit}`);
+};
+try {
+  const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  watch(desk, "lab");
+  const shot = (page, name, o = {}) => page.screenshot({ path: `${out}/${name}.png`, ...o });
+  const deskButton = (name) => desk.getByRole("button", { name, exact: true }).first();
+  const inView = async (page, selector) => {
+    await page.waitForTimeout(700);
+    const b = await page.locator(selector).first().boundingBox();
+    const { height } = page.viewportSize();
+    if (!b || b.y < 0 || b.y + Math.min(b.height, 60) > height) errors.push(`${selector} is off screen: ${JSON.stringify(b)}`);
+  };
+  await desk.goto(`${base}/lab`);
+  const label = await desk.locator(".live-panel .live-qr").first().getAttribute("aria-label", { timeout: 60000 });
+  const code = label.match(/room (\w{5})/)[1];
+  await shot(desk, "01-lab-opening");
+
+  const phones = [];
+  for (const [i, locale] of ["ta-IN", "ta-IN"].entries()) {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale });
+    // This machine has no Tamil voice, so the second phone gets a stand-in to test the button.
+    if (i) await ctx.addInitScript(() => {
+      window.spoken = [];
+      const fake = { getVoices: () => [{ lang: "ta_IN", name: "stand-in" }], speak: (u) => window.spoken.push(u.text), cancel() {}, addEventListener() {} };
+      Object.defineProperty(window, "speechSynthesis", { value: fake });
+      window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    });
+    const p = await ctx.newPage();
+    watch(p, `phone ${i + 1}`);
+    phones.push(p);
+  }
+  const [one, two] = phones;
+  const fits = async (page, where) => {
+    const bad = await page.evaluate(() => {
+      const small = [...document.querySelectorAll("button, input")].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).map((e) => e.textContent || e.id);
+      return { over: document.documentElement.scrollWidth - innerWidth, small };
+    });
+    if (bad.over > 0 || bad.small.length) errors.push(`${where}: ${JSON.stringify(bad)}`);
+  };
+  const bytes = [];
+  one.on("response", async (r) => /\.(js|css)$/.test(r.url()) && bytes.push(r.url().split("/").pop()));
+  await one.goto(`${base}/phone/${code}`);
+  await expect(one.locator("h1")).toHaveText("நீங்கள்தான் ஷிப்ட் மேற்பார்வையாளர்");
+  await fits(one, "invite");
+  await shot(one, "02-phone-invite");
+  await one.locator("#ph-join").tap();
+  await expect(one.locator("h1")).toHaveText("நீங்கள் சேர்ந்துவிட்டீர்கள்");
+  await shot(one, "03-phone-waiting");
+  if (bytes.some((b) => /dashboard|charts|react/.test(b))) errors.push(`phone loaded dashboard code: ${bytes}`);
+  // The second phone types the code instead of scanning.
+  await two.goto(`${base}/phone`);
+  await two.locator("#ph-code").fill(code.toLowerCase());
+  await shot(two, "04-phone-type-code");
+  await two.locator(".ph-main").tap();
+  await expect(desk.locator(".live-presence")).toHaveText("2 phones joined", { timeout: 6000 });
+  await desk.getByRole("button", { name: "Show the QR code large" }).click();
+  await shot(desk, "05-lab-qr-large");
+  await desk.keyboard.press("Escape");
+  await deskButton("தமிழ்").click();
+  await shot(desk, "06-lab-two-phones");
+
+  /* ----- signature story, first reply decides ----- */
+  await deskButton("Replay a mould delay").click();
+  await desk.waitForTimeout(1900);
+  await shot(desk, "07-lab-moulds-fail");
+  await inView(desk, ".lab-strip-line");
+  await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 12000 });
+  await expect(two.locator(".ph-flag")).toBeVisible();
+  await expect(one.locator("#ph-listen")).toHaveCount(0);
+  await two.locator("#ph-listen").tap();
+  expect((await two.evaluate(() => window.spoken))[0]).toMatch(/யூனிட்.*ரூபாய்/);
+  await fits(one, "alert");
+  await inView(one, "#ph-r3");
+  await shot(one, "08-phone-alert");
+  await shot(two, "08-phone-alert-listen");
+  await shot(one, "08-phone-alert-full", { fullPage: true });
+  await shot(desk, "09-lab-warning");
+  await inView(desk, ".lab-reply");
+  await inView(desk, ".lab-strip-line");
+  await timed("tap to lab chat (ms)", 1000, () => one.locator("#ph-r0").tap(), () => expect(desk.locator(".lab-bubble.via")).toBeVisible({ timeout: 5000 }));
+  await desk.waitForTimeout(600);
+  await shot(desk, "10-lab-reply-landed");
+  await inView(desk, ".lab-bubble.via");
+  await expect(one.locator("h1")).toHaveText("உங்கள் பதிலே முடிவானது");
+  await shot(one, "11-phone-sent");
+  await expect(two.locator("h1")).toHaveText("முதலில் முடிவு செய்தது: ஃபோன் 1");
+  await shot(two, "12-phone-other-decided");
+  await desk.waitForTimeout(4200);
+  await shot(desk, "13-lab-running-twice");
+  await expect(desk.locator(".lab-verdict.good")).toBeVisible({ timeout: 15000 });
+  await inView(desk, ".lab-verdict");
+  const [strip, card] = [await desk.locator(".lab-strip").boundingBox(), await desk.locator("#lab-compare").boundingBox()];
+  if (card.y < strip.y + strip.height - 1) errors.push("the strip covers the result card");
+  await expect(desk.locator("#lab-whence")).toContainText("In rupees");
+  await expect(desk.locator("#lab-break-even")).toBeVisible();
+  await shot(desk, "14-lab-result");
+  await expect(one.locator(".ph-verdict.good")).toBeVisible();
+  await fits(one, "result");
+  await shot(one, "15-phone-result");
+  await shot(one, "15-phone-result-full", { fullPage: true });
+  const digits = async (l) => (await l.innerText()).match(/\d[\d,]*/g).join(" ");
+  expect(await digits(one.locator(".ph-verdict"))).toBe(await digits(desk.locator(".lab-verdict")));
+  await expect(desk.locator(".lab-gate")).toContainText("Energy charge");
+  await desk.locator("#lab-history").scrollIntoViewIfNeeded();
+  await expect(desk.locator("#lab-history")).toContainText("Credited");
+  await shot(desk, "16-lab-history");
+
+  /* ----- vote, with a tie ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await desk.getByLabel("Let the room vote").check();
+  await desk.locator(".live-vote select").selectOption("10");
+  await deskButton("Decide again").click();
+  await expect(one.locator(".ph-vote")).toBeVisible({ timeout: 5000 });
+  await inView(one, "#ph-r3");
+  await shot(one, "17-phone-vote");
+  await one.locator("#ph-r3").tap();
+  await expect(desk.locator(".live-board")).toBeVisible();
+  await expect(one.locator(".ph-tally")).toBeVisible();
+  await desk.waitForTimeout(500);
+  await shot(desk, "18-lab-vote");
+  await shot(one, "19-phone-voted");
+  await two.locator("#ph-r0").tap();
+  await expect(desk.locator(".lab-bubble.via")).toContainText("Room vote (1 of 2, tie)");
+  await expect(two.locator(".ph-tally .won")).toHaveText(/உலை காத்திருக்க முடியாது/);
+  await expect(desk.locator(".lab-verdict.held")).toBeVisible({ timeout: 15000 });
+  await expect(one.locator(".ph-verdict:not(.good)")).toBeVisible();
+  await shot(two, "20-phone-no-saving");
+
+  /* ----- typed reply: first unclear, then understood ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await desk.getByLabel("Let the room vote").uncheck();
+  await deskButton("Decide again").click();
+  await one.locator("#ph-type").tap();
+  await one.locator("#ph-text").fill("hmm");
+  await one.locator(".ph-textform button").tap();
+  await expect(one.locator(".ph-error")).toContainText("புரியவில்லை");
+  await shot(one, "21-phone-unclear");
+  await one.locator("#ph-type").tap().catch(() => undefined);
+  await one.locator("#ph-text").fill("15 நிமிடம் மட்டும்");
+  await one.locator(".ph-textform button").tap();
+  await expect(desk.locator(".lab-bubble.out.via").last()).toContainText("15 நிமிடம் மட்டும்");
+
+  /* ----- a dropped connection, a reload, then the honest case ----- */
+  await one.context().setOffline(true);
+  await expect(one.locator(".ph-notice")).toBeVisible({ timeout: 30000 });
+  await shot(one, "22-phone-reconnecting");
+  await one.context().setOffline(false);
+  await expect(one.locator(".ph-notice")).toBeHidden({ timeout: 8000 });
+  await two.reload();
+  await expect(two.locator(".ph-tagline")).toContainText("2");
+  await expect(desk.locator(".lab-verdict")).not.toContainText("Finishing", { timeout: 15000 });
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Try a 90-minute repair").click();
+  await expect(desk.locator(".lab-strip-line")).toContainText("No message sent", { timeout: 12000 });
+  await expect(desk.locator(".lab-chat-empty")).toContainText("no message sent");
+  await shot(desk, "23-lab-no-warning");
+  await expect(desk.locator(".lab-verdict.held")).toContainText("No saving is credited", { timeout: 15000 });
+  await inView(desk, ".lab-verdict");
+  await shot(desk, "24-lab-honest-result");
+  await expect(one.locator(".ph-checks")).toBeVisible();
+  await shot(one, "25-phone-honest-result");
+
+  /* ----- the server forgets the room: the lab carries on and offers a new code ----- */
+  const gone = (r) => r.fulfill({ status: 404, contentType: "application/json", body: '{"error":"room_gone","detail":"gone"}' });
+  await desk.route(`**/api/live/rooms/${code}/**`, gone);
+  await two.route(`**/api/live/rooms/${code}/**`, gone);
+  await two.reload();
+  await desk.evaluate(() => scrollTo(0, 0));
+  await expect(desk.locator(".live-panel.off")).toContainText("lab keeps working", { timeout: 25000 });
+  await shot(desk, "26-lab-link-restarted");
+  await deskButton("Get a new code").click();
+  await expect(desk.locator(".live-code strong")).not.toHaveText(code);
+  await deskButton("English").click();
+
+  /* ----- small screens ----- */
+  for (const width of [1440, 1024, 390]) {
+    await desk.setViewportSize({ width, height: 844 });
+    await desk.waitForTimeout(250);
+    const over = await desk.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (over > 1) errors.push(`lab overflows at ${width}: ${over}`);
+    errors.push(...(await desk.evaluate(legibility)).map((e) => `${width}: ${e}`));
+    await shot(desk, `27-lab-${width}`, { fullPage: true });
+  }
+  console.log(timings);
+  if (errors.length) throw Error(errors.join("\n"));
+  console.log("Lab and two phones passed");
+} catch (e) {
+  if (errors.length) console.log("Collected:\n" + errors.join("\n"));
+  throw e;
+} finally {
+  await browser.close();
+}
