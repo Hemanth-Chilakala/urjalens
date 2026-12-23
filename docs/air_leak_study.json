@@ -1,0 +1,1764 @@
+{
+  "dataset": {
+    "name": "MetroPT-3 Dataset (UCI Machine Learning Repository, id 791)",
+    "url": "https://archive.ics.uci.edu/dataset/791/metropt+3+dataset",
+    "doi": "10.24432/C5VW3R",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "creators": "Narjes Davari, Bruno Veloso, Rita P. Ribeiro, and Jo\u00e3o Gama",
+    "archive": {
+      "bytes": 218381995,
+      "sha256": "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a",
+      "md5": "c6fb0621aaa9230f90b2924f6f4ef774"
+    },
+    "rows": 1516948,
+    "start": "2020-02-01T00:00:00",
+    "end": "2020-09-01T03:59:50",
+    "nominal_step_s": 10.0,
+    "gaps_over_60s": 331,
+    "gaps_over_600s": 230,
+    "gaps_over_3600s": 160
+  },
+  "split": {
+    "train_start": "2020-02-01T00:00:00",
+    "train_end": "2020-03-01T00:00:00",
+    "train_rows": 214850,
+    "train_valid_hours": 590,
+    "test_start": "2020-03-01T00:00:00",
+    "test_end": "2020-09-01T04:00:00",
+    "test_rows": 1302098,
+    "test_valid_hours": 3622,
+    "test_calendar_hours": 4420,
+    "persistence_hours": 2,
+    "pre_fault_warning_h": 48,
+    "post_fault_buffer_h": 24
+  },
+  "calibration": {
+    "off_threshold_a": 1.9132,
+    "load_threshold_a": 4.8788,
+    "centroids_a": [
+      0.0374,
+      3.789,
+      5.9685
+    ],
+    "feb_load_vs_dv_eletric_precision": 0.9942,
+    "feb_load_vs_dv_eletric_recall": 0.977,
+    "feb_median_duty": 0.06042,
+    "feb_p99_duty": 0.11479,
+    "power_only_medians": {
+      "duty": 0.0604,
+      "starts_per_h": 2.0006,
+      "mean_load_cycle_s": 109.0,
+      "mean_off_s": 1754.5
+    },
+    "power_only_scales": {
+      "duty": 0.01,
+      "starts_per_h": 0.2001,
+      "mean_load_cycle_s": 10.9,
+      "mean_off_s": 344.7045
+    },
+    "power_only_threshold": 3.7413,
+    "power_pressure_threshold": 2.5176,
+    "isolation_forest_threshold": 0.6489
+  },
+  "models": {
+    "always_normal": {
+      "threshold": null,
+      "persistence_hours": 2,
+      "detected_count": 0,
+      "detected_during_count": 0,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": false,
+          "detected_early": false,
+          "detected_during": false,
+          "first_alarm": null,
+          "lead_hours": null,
+          "alarm_hours_in_warning_zone": 0,
+          "alarm_hours_during": 0,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 0.0,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": false,
+          "detected_early": false,
+          "detected_during": false,
+          "first_alarm": null,
+          "lead_hours": null,
+          "alarm_hours_in_warning_zone": 0,
+          "alarm_hours_during": 0,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 0.0,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": false,
+          "detected_early": false,
+          "detected_during": false,
+          "first_alarm": null,
+          "lead_hours": null,
+          "alarm_hours_in_warning_zone": 0,
+          "alarm_hours_during": 0,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 0.0,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": false,
+          "detected_early": false,
+          "detected_during": false,
+          "first_alarm": null,
+          "lead_hours": null,
+          "alarm_hours_in_warning_zone": 0,
+          "alarm_hours_during": 0,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 0.0,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 0,
+      "false_alarm_hours": 0,
+      "fa_episodes_per_obs_week": 0.0,
+      "fa_episodes_per_cal_week": 0.0,
+      "fa_hours_per_obs_week": 0.0,
+      "healthy_alarm_share": 0.0,
+      "alarm_hours_total": 0,
+      "episodes_sample": []
+    },
+    "fixed_duty": {
+      "threshold": 0.1148,
+      "persistence_hours": 2,
+      "detected_count": 4,
+      "detected_during_count": 4,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-04-16T00:00:00",
+          "lead_hours": 48.0,
+          "alarm_hours_in_warning_zone": 24,
+          "alarm_hours_during": 23,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 1.0,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-05-28T08:00:00",
+          "lead_hours": 39.5,
+          "alarm_hours_in_warning_zone": 26,
+          "alarm_hours_during": 6,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 1.0,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-06-03T11:00:00",
+          "lead_hours": 47.0,
+          "alarm_hours_in_warning_zone": 50,
+          "alarm_hours_during": 45,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 1.0,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-07-14T22:00:00",
+          "lead_hours": 16.5,
+          "alarm_hours_in_warning_zone": 22,
+          "alarm_hours_during": 5,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 1.0,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 194,
+      "false_alarm_hours": 973,
+      "fa_episodes_per_obs_week": 9.87,
+      "fa_episodes_per_cal_week": 8.061,
+      "fa_hours_per_obs_week": 49.505,
+      "healthy_alarm_share": 0.2947,
+      "alarm_hours_total": 1113,
+      "episodes_sample": [
+        {
+          "start": "2020-03-01T22:00:00",
+          "end": "2020-03-01T23:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-02T08:00:00",
+          "end": "2020-03-02T20:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-03T05:00:00",
+          "end": "2020-03-03T16:00:00",
+          "hours": 9
+        },
+        {
+          "start": "2020-03-03T21:00:00",
+          "end": "2020-03-04T01:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-04T15:00:00",
+          "end": "2020-03-04T20:00:00",
+          "hours": 6
+        },
+        {
+          "start": "2020-03-05T01:00:00",
+          "end": "2020-03-05T02:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-05T05:00:00",
+          "end": "2020-03-05T18:00:00",
+          "hours": 14
+        },
+        {
+          "start": "2020-03-06T06:00:00",
+          "end": "2020-03-06T10:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-06T16:00:00",
+          "end": "2020-03-07T01:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-03-07T19:00:00",
+          "end": "2020-03-07T20:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-09T07:00:00",
+          "end": "2020-03-09T11:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-10T08:00:00",
+          "end": "2020-03-10T08:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T11:00:00",
+          "end": "2020-03-10T23:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-11T05:00:00",
+          "end": "2020-03-11T11:00:00",
+          "hours": 7
+        },
+        {
+          "start": "2020-03-12T01:00:00",
+          "end": "2020-03-12T12:00:00",
+          "hours": 12
+        },
+        {
+          "start": "2020-03-12T16:00:00",
+          "end": "2020-03-12T18:00:00",
+          "hours": 3
+        },
+        {
+          "start": "2020-03-13T22:00:00",
+          "end": "2020-03-13T22:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-22T08:00:00",
+          "end": "2020-03-22T08:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-27T00:00:00",
+          "end": "2020-03-27T03:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-27T08:00:00",
+          "end": "2020-03-27T12:00:00",
+          "hours": 5
+        }
+      ]
+    },
+    "power_only": {
+      "threshold": 3.7413,
+      "persistence_hours": 2,
+      "detected_count": 4,
+      "detected_during_count": 4,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-04-16T11:00:00",
+          "lead_hours": 37.0,
+          "alarm_hours_in_warning_zone": 25,
+          "alarm_hours_during": 23,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 5.497,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-05-28T08:00:00",
+          "lead_hours": 39.5,
+          "alarm_hours_in_warning_zone": 29,
+          "alarm_hours_during": 6,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 7.318,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-06-03T12:00:00",
+          "lead_hours": 46.0,
+          "alarm_hours_in_warning_zone": 53,
+          "alarm_hours_during": 45,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 7.033,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-07-14T22:00:00",
+          "lead_hours": 16.5,
+          "alarm_hours_in_warning_zone": 22,
+          "alarm_hours_during": 5,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 8.646,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 207,
+      "false_alarm_hours": 1093,
+      "fa_episodes_per_obs_week": 10.532,
+      "fa_episodes_per_cal_week": 8.602,
+      "fa_hours_per_obs_week": 55.61,
+      "healthy_alarm_share": 0.331,
+      "alarm_hours_total": 1243,
+      "episodes_sample": [
+        {
+          "start": "2020-03-02T00:00:00",
+          "end": "2020-03-02T01:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-02T08:00:00",
+          "end": "2020-03-02T20:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-03T07:00:00",
+          "end": "2020-03-03T18:00:00",
+          "hours": 9
+        },
+        {
+          "start": "2020-03-03T21:00:00",
+          "end": "2020-03-04T01:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-04T15:00:00",
+          "end": "2020-03-04T20:00:00",
+          "hours": 6
+        },
+        {
+          "start": "2020-03-05T01:00:00",
+          "end": "2020-03-05T02:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-05T05:00:00",
+          "end": "2020-03-05T18:00:00",
+          "hours": 14
+        },
+        {
+          "start": "2020-03-06T06:00:00",
+          "end": "2020-03-06T10:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-06T16:00:00",
+          "end": "2020-03-07T01:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-03-07T19:00:00",
+          "end": "2020-03-07T20:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-08T15:00:00",
+          "end": "2020-03-08T15:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-09T07:00:00",
+          "end": "2020-03-09T11:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-09T18:00:00",
+          "end": "2020-03-09T18:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T08:00:00",
+          "end": "2020-03-10T08:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T11:00:00",
+          "end": "2020-03-10T23:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-11T05:00:00",
+          "end": "2020-03-11T11:00:00",
+          "hours": 7
+        },
+        {
+          "start": "2020-03-12T02:00:00",
+          "end": "2020-03-12T12:00:00",
+          "hours": 11
+        },
+        {
+          "start": "2020-03-12T16:00:00",
+          "end": "2020-03-12T19:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-13T22:00:00",
+          "end": "2020-03-13T22:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-14T08:00:00",
+          "end": "2020-03-14T08:00:00",
+          "hours": 1
+        }
+      ]
+    },
+    "power_pressure": {
+      "threshold": 2.5176,
+      "persistence_hours": 2,
+      "detected_count": 4,
+      "detected_during_count": 4,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-04-16T22:00:00",
+          "lead_hours": 26.0,
+          "alarm_hours_in_warning_zone": 20,
+          "alarm_hours_during": 19,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 3.777,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-05-28T00:00:00",
+          "lead_hours": 47.5,
+          "alarm_hours_in_warning_zone": 36,
+          "alarm_hours_during": 7,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 4.879,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-06-03T12:00:00",
+          "lead_hours": 46.0,
+          "alarm_hours_in_warning_zone": 55,
+          "alarm_hours_during": 45,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 6.667,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-07-14T22:00:00",
+          "lead_hours": 16.5,
+          "alarm_hours_in_warning_zone": 20,
+          "alarm_hours_during": 3,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 7.51,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 208,
+      "false_alarm_hours": 1091,
+      "fa_episodes_per_obs_week": 10.583,
+      "fa_episodes_per_cal_week": 8.643,
+      "fa_hours_per_obs_week": 55.508,
+      "healthy_alarm_share": 0.3304,
+      "alarm_hours_total": 1241,
+      "episodes_sample": [
+        {
+          "start": "2020-03-02T00:00:00",
+          "end": "2020-03-02T01:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-02T08:00:00",
+          "end": "2020-03-02T20:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-03T07:00:00",
+          "end": "2020-03-03T18:00:00",
+          "hours": 9
+        },
+        {
+          "start": "2020-03-03T21:00:00",
+          "end": "2020-03-04T01:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-04T15:00:00",
+          "end": "2020-03-04T20:00:00",
+          "hours": 6
+        },
+        {
+          "start": "2020-03-05T01:00:00",
+          "end": "2020-03-05T02:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-05T05:00:00",
+          "end": "2020-03-05T18:00:00",
+          "hours": 14
+        },
+        {
+          "start": "2020-03-06T06:00:00",
+          "end": "2020-03-06T10:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-06T16:00:00",
+          "end": "2020-03-07T01:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-03-07T19:00:00",
+          "end": "2020-03-07T20:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-08T15:00:00",
+          "end": "2020-03-08T15:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-09T07:00:00",
+          "end": "2020-03-09T11:00:00",
+          "hours": 5
+        },
+        {
+          "start": "2020-03-09T18:00:00",
+          "end": "2020-03-09T18:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T08:00:00",
+          "end": "2020-03-10T08:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T11:00:00",
+          "end": "2020-03-10T23:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-11T05:00:00",
+          "end": "2020-03-11T11:00:00",
+          "hours": 7
+        },
+        {
+          "start": "2020-03-12T12:00:00",
+          "end": "2020-03-12T12:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-12T16:00:00",
+          "end": "2020-03-12T19:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-13T22:00:00",
+          "end": "2020-03-13T22:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-14T08:00:00",
+          "end": "2020-03-14T08:00:00",
+          "hours": 1
+        }
+      ]
+    },
+    "isolation_forest": {
+      "threshold": 0.6489,
+      "persistence_hours": 2,
+      "detected_count": 4,
+      "detected_during_count": 4,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-04-16T11:00:00",
+          "lead_hours": 37.0,
+          "alarm_hours_in_warning_zone": 25,
+          "alarm_hours_during": 23,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 0.752,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-05-28T08:00:00",
+          "lead_hours": 39.5,
+          "alarm_hours_in_warning_zone": 22,
+          "alarm_hours_during": 7,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 0.789,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-06-03T11:00:00",
+          "lead_hours": 47.0,
+          "alarm_hours_in_warning_zone": 50,
+          "alarm_hours_during": 45,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 0.789,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-07-14T22:00:00",
+          "lead_hours": 16.5,
+          "alarm_hours_in_warning_zone": 22,
+          "alarm_hours_during": 5,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 0.809,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 201,
+      "false_alarm_hours": 916,
+      "fa_episodes_per_obs_week": 10.227,
+      "fa_episodes_per_cal_week": 8.352,
+      "fa_hours_per_obs_week": 46.604,
+      "healthy_alarm_share": 0.2774,
+      "alarm_hours_total": 1052,
+      "episodes_sample": [
+        {
+          "start": "2020-03-02T01:00:00",
+          "end": "2020-03-02T01:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-02T08:00:00",
+          "end": "2020-03-02T20:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-03T07:00:00",
+          "end": "2020-03-03T18:00:00",
+          "hours": 9
+        },
+        {
+          "start": "2020-03-03T21:00:00",
+          "end": "2020-03-04T00:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-04T15:00:00",
+          "end": "2020-03-04T20:00:00",
+          "hours": 6
+        },
+        {
+          "start": "2020-03-05T01:00:00",
+          "end": "2020-03-05T02:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-05T05:00:00",
+          "end": "2020-03-05T18:00:00",
+          "hours": 14
+        },
+        {
+          "start": "2020-03-06T06:00:00",
+          "end": "2020-03-06T09:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-06T16:00:00",
+          "end": "2020-03-07T01:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-03-07T23:00:00",
+          "end": "2020-03-07T23:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-09T07:00:00",
+          "end": "2020-03-09T08:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-09T11:00:00",
+          "end": "2020-03-09T11:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-09T18:00:00",
+          "end": "2020-03-09T18:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T08:00:00",
+          "end": "2020-03-10T08:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T11:00:00",
+          "end": "2020-03-10T23:00:00",
+          "hours": 13
+        },
+        {
+          "start": "2020-03-11T05:00:00",
+          "end": "2020-03-11T11:00:00",
+          "hours": 7
+        },
+        {
+          "start": "2020-03-12T01:00:00",
+          "end": "2020-03-12T12:00:00",
+          "hours": 12
+        },
+        {
+          "start": "2020-03-12T16:00:00",
+          "end": "2020-03-12T19:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-15T10:00:00",
+          "end": "2020-03-15T11:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-17T08:00:00",
+          "end": "2020-03-17T08:00:00",
+          "hours": 1
+        }
+      ]
+    },
+    "rolling_delta_10pp": {
+      "threshold": 10.0,
+      "persistence_hours": 2,
+      "detected_count": 4,
+      "detected_during_count": 4,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": true,
+          "detected_early": false,
+          "detected_during": true,
+          "first_alarm": "2020-04-18T01:00:00",
+          "lead_hours": -1.0,
+          "alarm_hours_in_warning_zone": 23,
+          "alarm_hours_during": 23,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 91.245,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": true,
+          "detected_early": false,
+          "detected_during": true,
+          "first_alarm": "2020-05-30T00:00:00",
+          "lead_hours": -0.5,
+          "alarm_hours_in_warning_zone": 6,
+          "alarm_hours_during": 6,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 91.19,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-06-03T11:00:00",
+          "lead_hours": 47.0,
+          "alarm_hours_in_warning_zone": 46,
+          "alarm_hours_during": 45,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 88.744,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-07-15T01:00:00",
+          "lead_hours": 13.5,
+          "alarm_hours_in_warning_zone": 18,
+          "alarm_hours_during": 4,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 87.049,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 43,
+      "false_alarm_hours": 217,
+      "fa_episodes_per_obs_week": 2.188,
+      "fa_episodes_per_cal_week": 1.787,
+      "fa_hours_per_obs_week": 11.041,
+      "healthy_alarm_share": 0.0657,
+      "alarm_hours_total": 314,
+      "episodes_sample": [
+        {
+          "start": "2020-03-02T08:00:00",
+          "end": "2020-03-02T09:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-02T17:00:00",
+          "end": "2020-03-02T19:00:00",
+          "hours": 3
+        },
+        {
+          "start": "2020-03-03T07:00:00",
+          "end": "2020-03-03T08:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-03T13:00:00",
+          "end": "2020-03-03T14:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-04T00:00:00",
+          "end": "2020-03-04T00:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-05T08:00:00",
+          "end": "2020-03-05T13:00:00",
+          "hours": 6
+        },
+        {
+          "start": "2020-03-05T16:00:00",
+          "end": "2020-03-05T16:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-06T09:00:00",
+          "end": "2020-03-06T09:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-06T17:00:00",
+          "end": "2020-03-07T01:00:00",
+          "hours": 9
+        },
+        {
+          "start": "2020-03-09T07:00:00",
+          "end": "2020-03-09T07:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T08:00:00",
+          "end": "2020-03-10T08:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T12:00:00",
+          "end": "2020-03-10T13:00:00",
+          "hours": 2
+        },
+        {
+          "start": "2020-03-10T16:00:00",
+          "end": "2020-03-10T16:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-10T19:00:00",
+          "end": "2020-03-10T19:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-11T06:00:00",
+          "end": "2020-03-11T09:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-12T01:00:00",
+          "end": "2020-03-12T12:00:00",
+          "hours": 12
+        },
+        {
+          "start": "2020-03-12T16:00:00",
+          "end": "2020-03-12T16:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-27T02:00:00",
+          "end": "2020-03-27T02:00:00",
+          "hours": 1
+        },
+        {
+          "start": "2020-03-27T08:00:00",
+          "end": "2020-03-27T11:00:00",
+          "hours": 4
+        },
+        {
+          "start": "2020-03-28T00:00:00",
+          "end": "2020-03-28T00:00:00",
+          "hours": 1
+        }
+      ]
+    }
+  },
+  "failure_drivers": [
+    {
+      "id": "F1",
+      "duty": 10.0,
+      "starts_per_h": 0.0,
+      "mean_load_cycle_s": 0.0,
+      "mean_off_s": 0.0
+    },
+    {
+      "id": "F2",
+      "duty": 9.281,
+      "starts_per_h": 1.429,
+      "mean_load_cycle_s": 5.0,
+      "mean_off_s": 3.846
+    },
+    {
+      "id": "F3",
+      "duty": 10.0,
+      "starts_per_h": 0.141,
+      "mean_load_cycle_s": 5.0,
+      "mean_off_s": 5.062
+    },
+    {
+      "id": "F4",
+      "duty": 10.0,
+      "starts_per_h": 2.0,
+      "mean_load_cycle_s": 7.768,
+      "mean_off_s": 4.156
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2020-02",
+      "hours_total": 696,
+      "hours_valid": 590,
+      "duty_median_pct": 6.04,
+      "duty_p95_pct": 9.62
+    },
+    {
+      "month": "2020-03",
+      "hours_total": 744,
+      "hours_valid": 636,
+      "duty_median_pct": 10.18,
+      "duty_p95_pct": 100.0
+    },
+    {
+      "month": "2020-04",
+      "hours_total": 720,
+      "hours_valid": 556,
+      "duty_median_pct": 7.72,
+      "duty_p95_pct": 100.0
+    },
+    {
+      "month": "2020-05",
+      "hours_total": 744,
+      "hours_valid": 596,
+      "duty_median_pct": 9.63,
+      "duty_p95_pct": 99.22
+    },
+    {
+      "month": "2020-06",
+      "hours_total": 720,
+      "hours_valid": 610,
+      "duty_median_pct": 12.36,
+      "duty_p95_pct": 100.0
+    },
+    {
+      "month": "2020-07",
+      "hours_total": 744,
+      "hours_valid": 615,
+      "duty_median_pct": 11.59,
+      "duty_p95_pct": 26.74
+    },
+    {
+      "month": "2020-08",
+      "hours_total": 744,
+      "hours_valid": 608,
+      "duty_median_pct": 11.03,
+      "duty_p95_pct": 17.82
+    },
+    {
+      "month": "2020-09",
+      "hours_total": 4,
+      "hours_valid": 1,
+      "duty_median_pct": 6.61,
+      "duty_p95_pct": 6.61
+    }
+  ],
+  "post_hoc": {
+    "note": "Read-only error analysis computed after the locked evaluation; never used to tune thresholds.",
+    "monthly_healthy": [
+      {
+        "month": "2020-03",
+        "healthy_valid_hours": 636,
+        "duty_median_pct": 10.18,
+        "duty_p95_pct": 100.0,
+        "power_only_alarm_share": 0.2689,
+        "power_only_alarm_hours": 171
+      },
+      {
+        "month": "2020-04",
+        "healthy_valid_hours": 465,
+        "duty_median_pct": 7.7,
+        "duty_p95_pct": 17.87,
+        "power_only_alarm_share": 0.1204,
+        "power_only_alarm_hours": 56
+      },
+      {
+        "month": "2020-05",
+        "healthy_valid_hours": 525,
+        "duty_median_pct": 8.0,
+        "duty_p95_pct": 98.58,
+        "power_only_alarm_share": 0.32,
+        "power_only_alarm_hours": 168
+      },
+      {
+        "month": "2020-06",
+        "healthy_valid_hours": 515,
+        "duty_median_pct": 12.12,
+        "duty_p95_pct": 100.0,
+        "power_only_alarm_share": 0.534,
+        "power_only_alarm_hours": 275
+      },
+      {
+        "month": "2020-07",
+        "healthy_valid_hours": 552,
+        "duty_median_pct": 11.58,
+        "duty_p95_pct": 20.24,
+        "power_only_alarm_share": 0.413,
+        "power_only_alarm_hours": 228
+      },
+      {
+        "month": "2020-08",
+        "healthy_valid_hours": 608,
+        "duty_median_pct": 11.03,
+        "duty_p95_pct": 17.82,
+        "power_only_alarm_share": 0.3207,
+        "power_only_alarm_hours": 195
+      },
+      {
+        "month": "2020-09",
+        "healthy_valid_hours": 1,
+        "duty_median_pct": 6.61,
+        "duty_p95_pct": 6.61,
+        "power_only_alarm_share": 0.0,
+        "power_only_alarm_hours": 0
+      }
+    ],
+    "threshold_sweep": [
+      {
+        "label": "power_only > 3.74 (locked)",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 1093,
+        "fa_hours_per_obs_week": 55.61
+      },
+      {
+        "label": "power_only > 4.50",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 649,
+        "fa_hours_per_obs_week": 33.02
+      },
+      {
+        "label": "power_only > 5.00",
+        "detected_count": 2,
+        "detected_flags": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "healthy_alarm_hours": 402,
+        "fa_hours_per_obs_week": 20.45
+      },
+      {
+        "label": "power_only > 6.50",
+        "detected_count": 2,
+        "detected_flags": [
+          false,
+          true,
+          false,
+          true
+        ],
+        "healthy_alarm_hours": 123,
+        "fa_hours_per_obs_week": 6.26
+      },
+      {
+        "label": "fixed_duty > 11.5% (locked)",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 973,
+        "fa_hours_per_obs_week": 49.5
+      },
+      {
+        "label": "fixed_duty > 20.0%",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 184,
+        "fa_hours_per_obs_week": 9.36
+      },
+      {
+        "label": "fixed_duty > 30.0%",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 146,
+        "fa_hours_per_obs_week": 7.43
+      },
+      {
+        "label": "fixed_duty > 50.0%",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 139,
+        "fa_hours_per_obs_week": 7.07
+      },
+      {
+        "label": "fixed_duty > 70.0%",
+        "detected_count": 4,
+        "detected_flags": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "healthy_alarm_hours": 136,
+        "fa_hours_per_obs_week": 6.92
+      }
+    ]
+  },
+  "summary_notes": [
+    "Power-only explainable (clip-on CT equivalent, locked Feb p99): caught 4 of 4 failures (4 during the reported window), with 207 false-alarm episodes (10.53 per healthy observed week, 33.10% of healthy hours).",
+    "Fixed duty baseline: caught 4/4 with 194 false-alarm episodes (9.87/obs week).",
+    "Power + pressure (adding TP3 bar): caught 4/4 with 208 false-alarm episodes (10.58/obs week).",
+    "Isolation Forest (power-only, numpy, 100 trees): caught 4/4 with 201 false-alarm episodes (10.23/obs week).",
+    "Rolling 28-day duty delta >= +10 pp (detectives.py machine_health analogy): caught 4/4 with 43 false-alarm episodes (2.19/obs week).",
+    "Healthy test-period hourly duty median 11.01% (p95 35.51%) vs February training median 6.04% (p95 9.62%)."
+  ],
+  "foundry_config": {
+    "plant": "Sri Murugan Castings",
+    "shift_hours_per_day": 16,
+    "compressor_prod_air_kw": 40,
+    "compressor_unload_kw": 8,
+    "tariff_rs_per_kwh": 7.5,
+    "production_days_per_year": 300
+  }
+}

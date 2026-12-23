@@ -2,6 +2,22 @@
 
 The public industrial readings test meter analysis. The Coimbatore references provide engineering context. Neither supplies a baseline and follow-up from a foundry using UrjaLens. All intervention outcomes in Factory lab are paired simulations. No operator study or equipment installation has been completed.
 
+## Real compressor with documented air leaks (MetroPT-3, 2020)
+
+Narjes Davari, Bruno Veloso, Rita P. Ribeiro and João Gama (2021), [MetroPT-3 Dataset (UCI Machine Learning Repository, id 791)](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset), DOI [10.24432/C5VW3R](https://doi.org/10.24432/C5VW3R), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Accompanying papers: Davari et al. (2021, IEEE DSAA, DOI `10.1109/DSAA53316.2021.9564181`) and Veloso et al. (2022, *Scientific Data* 9:764, DOI [10.1038/s41597-022-01877-3](https://doi.org/10.1038/s41597-022-01877-3)).
+
+Download the ZIP from UCI (`https://archive.ics.uci.edu/static/public/791/metropt+3+dataset.zip`, 218,381,995 bytes, SHA-256 `aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a`). From the repository root run `python scripts/metropt_study.py path/to/metropt+3+dataset.zip`. The script verifies the checksum without extracting the raw CSV into the repo, runs the pre-registered February-2020-calibrated study ([`AIR_LEAK_STUDY.md`](AIR_LEAK_STUDY.md)), writes [`air_leak_study.json`](air_leak_study.json) and outputs the compact browser file [`web/src/airleak.json`](../web/src/airleak.json) (76.8 KB). Attribution is recorded in [`data/public/metropt3/README.md`](../data/public/metropt3/README.md).
+
+Under the locked chronological split (train Feb 2020, test Mar–Aug 2020, 3,622 valid hours, 4 published High-stress air leaks):
+
+- **Power-only explainable (clip-on CT equivalent, locked Feb p99)**: 4/4 detected (4 during the reported windows), **207 false-alarm episodes** (10.53 per healthy observed week, 33.1% of healthy hours).
+- **Fixed duty baseline (Feb p99 = 11.5%)**: 4/4 detected, 194 false-alarm episodes (9.87/obs week).
+- **Power + pressure (adding TP3 bar)**: 4/4 detected, 208 false-alarm episodes (10.58/obs week).
+- **Isolation Forest (power-only, numpy, 100 trees)**: 4/4 detected, 201 false-alarm episodes (10.23/obs week). Learning did not beat fixed-duty physics.
+- **Rolling 28-day duty delta >= +10 pp (`detectives.py` `machine_health` analogy)**: 4/4 detected, **43 false-alarm episodes** (2.19/obs week, 6.6% of healthy hours).
+
+Normal healthy hourly duty drifted from 6.04% median in February to 11.01% median in March–August (with unlabelled sustained high-duty runs outside the 4 published failure windows in March, May and June). This dataset is a metro train air production unit, not an Indian foundry compressor; any rupee figures shown alongside it are explicitly labelled illustrative translations to our configured 40 kW foundry compressor and Tamil Nadu tariff, never Porto train savings.
+
 ## Two asset streams recorded in 2025
 
 Christopher Flynn, Trevor Murphy, Joseph Walsh and Daniel Riordan (2026), [Industrial Asset-Level Electrical Energy Dataset from a Manufacturing Facility (15-Minute Aggregates)](https://doi.org/10.5281/zenodo.19180972), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [associated paper](https://doi.org/10.3390/data11050101). The authors have no role in the prototype.
