@@ -730,7 +730,7 @@ export function buildEnergySankey(balance: EnergyBalance): SankeyData {
       id: "src_solar",
       label: "Solar self-consumed",
       value: balance.solarSelfConsumedKwh,
-      color: "#3dcd58",
+      color: "#2f9d68",
       role: "supply",
     },
     {

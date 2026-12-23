@@ -158,7 +158,7 @@ export function WhatsApp({
         <div className="panel-title">
           <div>
             <h2>On the shop floor</h2>
-            <p>The same bot, without leaving your dashboard.</p>
+            <p>What the supervisor sees on WhatsApp.</p>
           </div>
           <button
             autoFocus
@@ -226,9 +226,8 @@ export function WhatsApp({
             ))}
           </div>
           <p className="preview-note">
-            A heat logged here is a demo preview: only this session’s bot sees
-            it. It is not written to the plant log, so the Heats page and
-            other visitors see no change.
+            Heats you log here stay in this chat. The Heats page does not
+            change.
           </p>
           {send.isError && (
             <p className="inline-error" role="alert">
@@ -261,9 +260,8 @@ export function WhatsApp({
           </form>
         </div>
         <p className="panel-footnote">
-          Simulator only. Its phone is this tab’s demo session
-          {phone ? ` (${phone})` : ""}, so other visitors do not see these
-          messages. Nothing is sent to a real WhatsApp number.
+          Simulator. Nothing goes to a real WhatsApp number, and other visitors
+          cannot see this chat{phone ? ` (${phone})` : ""}.
         </p>
       </aside>
     </div>

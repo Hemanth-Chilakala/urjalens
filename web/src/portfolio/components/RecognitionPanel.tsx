@@ -208,7 +208,7 @@ export function RecognitionPanel({
         </table>
       </div>
 
-      <p className="pf-cell-sub" style={{ fontSize: 11 }}>
+      <p className="pf-cell-sub" style={{ fontSize: 12 }}>
         Total verified actions shown: <strong>{totalVerified}</strong>. Actions
         with “Correlational only” describe an observed meter change alongside
         operational completion; they are intentionally excluded from causal

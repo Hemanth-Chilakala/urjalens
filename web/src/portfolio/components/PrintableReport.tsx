@@ -125,7 +125,7 @@ export function PrintableReport({
         <section className="pf-report-section">
           <h3>2. Site comparison &amp; QA gate (comparable kWh / good tonne)</h3>
           {benchmark.localEntriesOnly && benchmark.fictionalExcludedCount > 0 && (
-            <p className="pf-cell-sub" style={{ marginBottom: 8, fontSize: 11 }}>
+            <p className="pf-cell-sub" style={{ marginBottom: 8, fontSize: 12 }}>
               Note: {benchmark.fictionalExcludedCount} fictional demo{" "}
               {benchmark.fictionalExcludedCount === 1 ? "site is" : "sites are"}{" "}
               excluded from benchmark averages, rankings, and portfolio totals

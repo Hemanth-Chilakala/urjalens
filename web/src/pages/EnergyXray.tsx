@@ -425,11 +425,11 @@ export default function EnergyXray() {
     <div className="xray-page">
       <div className="xray-screen-only">
         <PageTitle
-          title="Energy X-Ray & Budget Optimiser"
-          description="Private browser-local audit of 15/30-min HT load-survey CSVs, bill reconciliation, and exact retrofit subset selection"
+          title="Energy X-Ray"
+          description="Drop in the meter file your utility already gives you. See where the money goes and what to fix first."
           badge={
             <span className="xray-privacy-badge">
-              <Lock size={12} /> 100% browser-local · no upload
+              <Lock size={12} /> Your file stays in this browser
             </span>
           }
         >
@@ -465,9 +465,9 @@ export default function EnergyXray() {
             >
               <Upload size={26} color="#0b3d2e" />
               <div>
-                <strong>Drop your 15- or 30-minute load-survey CSV here</strong>
+                <strong>Drop a 15- or 30-minute meter file here (CSV)</strong>
                 <p className="small">
-                  Parsed strictly in browser memory. Zero bytes leave your device. Supports ISO-8601 and DD/MM/YYYY timestamps.
+                  Nothing is uploaded. Dates can be 2026-11-28 or 28/11/2026.
                 </p>
               </div>
               <div className="button-row">
@@ -621,9 +621,9 @@ export default function EnergyXray() {
             <div className="card-body">
               <div className="xray-welcome-grid">
                 <div>
-                  <h2>Start a no-hardware Energy X-Ray</h2>
+                  <h2>No hardware needed</h2>
                   <p className="muted" style={{ marginTop: 6 }}>
-                    Upload a plant&apos;s 15- or 30-minute HT tariff meter CSV to compute ToD peak exposure, 90% demand floor check, contract-demand right-sizing, PF compensation tier, overnight anomalies, bill reconciliation, and a budget-constrained retrofit plan.
+                    It checks what you pay in peak hours, whether your contract demand fits, power factor, and what runs at night. Then it picks the repairs that fit your budget.
                   </p>
                   <div className="button-row" style={{ marginTop: 14 }}>
                     <button
@@ -642,10 +642,11 @@ export default function EnergyXray() {
                   </div>
                 </div>
                 <div className="xray-welcome-note">
-                  <strong>Honesty & scope note</strong>
+                  <strong>Before you rely on it</strong>
                   <p className="small">
-                    The simulated example reproduces the findings structure in{" "}
-                    <code>docs/submission/ENERGY_XRAY_SAMPLE.md</code> using synthetic 15-minute data (clearly marked simulated). No Energy X-Ray has been delivered to a real customer. T.O. 6 of 2025 rates are FY2025-26 assumptions; confirm against your own HT bill.
+                    The example is a simulated foundry. No customer has used this
+                    yet. Rates are from Tamil Nadu tariff order 6 of 2025; check
+                    them against your own bill.
                   </p>
                 </div>
               </div>

@@ -18,7 +18,7 @@
   color: #5b4410;
   border-radius: 10px;
   padding: 12px 15px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -45,7 +45,7 @@
   color: #8f221a;
   border-radius: 8px;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pf-recovery-banner {
@@ -77,7 +77,7 @@
 .pf-recovery-notes {
   margin: 0;
   padding-left: 18px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #702119;
 }
 
@@ -87,7 +87,7 @@
   color: #5b4410;
   border-radius: 8px;
   padding: 10px 13px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -112,7 +112,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* Top toolbar / controls */
@@ -135,7 +135,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #444d46;
 }
@@ -147,7 +147,7 @@
   background: #fff;
   color: #0b3d2e;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -170,7 +170,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: #4e5850;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -194,14 +194,14 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   background: #e6ebe5;
   color: #214a35;
 }
 
 .pf-tab[aria-selected="true"] .pf-tab-count {
-  background: #3dcd58;
+  background: #2f9d68;
   color: #0b3d2e;
 }
 
@@ -217,7 +217,7 @@
   gap: 4px;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
@@ -300,7 +300,7 @@
 }
 
 .pf-kpi-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #5c6059;
   display: flex;
@@ -318,7 +318,7 @@
 }
 
 .pf-kpi-value small {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
   color: #6f6e68;
@@ -326,7 +326,7 @@
 }
 
 .pf-kpi-note {
-  font-size: 11px;
+  font-size: 12px;
   color: #6f6e68;
   line-height: 1.45;
 }
@@ -371,7 +371,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pf-bar-title {
@@ -443,7 +443,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: #6b6e67;
 }
 
@@ -456,7 +456,9 @@
 
 .pf-sankey-svg {
   width: 100%;
-  min-width: 680px;
+  min-width: 960px;
+  max-width: 1080px;
+  margin-inline: auto;
   height: auto;
   display: block;
 }
@@ -466,7 +468,7 @@
 }
 
 .pf-sankey-node:focus-visible rect {
-  stroke: #3dcd58;
+  stroke: #2f9d68;
   stroke-width: 3px;
 }
 
@@ -481,7 +483,7 @@
   background: #f8f9f5;
   border-radius: 8px;
   padding: 10px 13px;
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -504,7 +506,7 @@
 }
 
 .pf-mini-stat dt {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #6b6e67;
 }
@@ -533,7 +535,7 @@
 .pf-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pf-table th {
@@ -541,7 +543,7 @@
   padding: 9px 10px;
   border-bottom: 1px solid #d9dbd3;
   color: #545b55;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
   background: #f8f8f4;
@@ -575,7 +577,7 @@
 
 .pf-cell-sub {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: #6f726b;
   margin-top: 2px;
 }
@@ -596,19 +598,19 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 9px 11px;
-  font-size: 12px;
+  font-size: 13px;
   background: #fcfcfa;
 }
 
 .pf-qa-item strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: #142219;
 }
 
 .pf-qa-item span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #62665f;
   margin-top: 2px;
 }
@@ -655,12 +657,12 @@
 }
 
 .pf-health-head h3 {
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 
 .pf-health-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: #686b64;
   margin-top: 2px;
 }
@@ -678,12 +680,12 @@
   border-top: 1px solid #eceee8;
   border-bottom: 1px solid #eceee8;
   padding: 8px 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .pf-health-metrics dt {
   color: #6c7069;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .pf-health-metrics dd {
@@ -693,13 +695,13 @@
 }
 
 .pf-health-reason {
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: #2f3530;
 }
 
 .pf-health-caveat {
-  font-size: 10.5px;
+  font-size: 12px;
   color: #686b64;
   background: #f4f5f0;
   border-radius: 6px;
@@ -712,7 +714,7 @@
   background: #f7f9f5;
   border-radius: 8px;
   padding: 11px 14px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pf-method-box summary {
@@ -727,7 +729,7 @@
   display: grid;
   gap: 5px;
   color: #363e38;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -761,7 +763,7 @@
 }
 
 .pf-recog-count span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: #5f655e;
   margin-left: 5px;
@@ -772,7 +774,7 @@
   border-left: 3px solid #0b5e0b;
   padding: 10px 13px;
   border-radius: 0 7px 7px 0;
-  font-size: 12px;
+  font-size: 13px;
   color: #2f3b32;
   line-height: 1.55;
 }
@@ -807,7 +809,7 @@
 }
 
 .pf-field label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #464e48;
 }
@@ -818,7 +820,7 @@
   border: 1px solid #cfd3cb;
   border-radius: 6px;
   padding: 7px 9px;
-  font-size: 12px;
+  font-size: 13px;
   color: #0b0b0b;
   background: #fff;
   width: 100%;
@@ -833,7 +835,7 @@
 .pf-field input:focus-visible,
 .pf-field select:focus-visible,
 .pf-field textarea:focus-visible {
-  outline: 3px solid #3dcd58;
+  outline: 3px solid #2f9d68;
   outline-offset: 2px;
 }
 
@@ -851,7 +853,7 @@
   border-radius: 8px;
   background: #f8f9f5;
   padding: 10px 13px;
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -862,7 +864,7 @@
   margin-top: 10px;
   border-radius: 7px;
   padding: 9px 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pf-feedback.ok {
@@ -945,14 +947,14 @@
 
 .pf-modal-body {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
   color: #2c352f;
 }
 
 .pf-modal-warning {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: #8f221a;
   background: #fff1ef;
@@ -1003,14 +1005,14 @@
 }
 
 .pf-report-header p {
-  font-size: 12px;
+  font-size: 13px;
   color: #545a55;
   margin-top: 4px;
 }
 
 .pf-report-meta {
   text-align: right;
-  font-size: 11px;
+  font-size: 12px;
   color: #545a55;
   line-height: 1.6;
 }
@@ -1026,7 +1028,7 @@
 .pf-report-footer {
   border-top: 1px solid #d5d7cf;
   padding-top: 12px;
-  font-size: 10.5px;
+  font-size: 12px;
   color: #5c6059;
   line-height: 1.55;
 }

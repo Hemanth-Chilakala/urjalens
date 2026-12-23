@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import {
   DEFAULT_PRODUCT,
   useCarbon,
@@ -8,7 +8,6 @@ import {
 } from "../api/client";
 import {
   Card,
-  Metric,
   PageTitle,
   PassportButtons,
   QueryView,
@@ -17,14 +16,14 @@ import {
 import { paddedDomain, Plot } from "../components/charts";
 import type { CarbonPassport } from "../api/types";
 import { date, humanise, num, pct, uiText } from "../lib/format";
-const BIN = 0.05;
+const BIN = 0.01;
 const COLORS = {
   direct: "#0b3d2e",
   precursor: "#5a9b62",
   other: "#b7c9a8",
   indirect: "#d3d3cb",
 };
-/** Heats per 0.05 tCO₂/t bin, contiguous from the lowest to highest value. */
+/** Heats per 0.01 tCO₂/t bin, contiguous from the lowest to highest value. */
 function histogram(heats: CarbonPassport["heats"]) {
   const v = heats
     .map((h) => h.t_co2_per_t_good)
@@ -36,7 +35,7 @@ function histogram(heats: CarbonPassport["heats"]) {
   const counts = new Map<number, number>();
   v.forEach((x) => counts.set(idx(x), (counts.get(idx(x)) ?? 0) + 1));
   return Array.from({ length: hi - lo + 1 }, (_, i) => ({
-    bin: `${((lo + i) * BIN).toFixed(2)}–${((lo + i + 1) * BIN).toFixed(2)}`,
+    bin: `${((lo + i) * BIN).toFixed(2)} t`,
     heats: counts.get(lo + i) ?? 0,
   }));
 }
@@ -66,12 +65,12 @@ function WeeklyTrend({
         { key: "t_co2_per_t_good", label: "Total footprint" },
         {
           key: "cbam_embedded_t_co2_per_t",
-          label: "CBAM embedded",
+          label: "Counted under CBAM",
           color: "#52514e",
           dash: true,
         },
       ]}
-      summary="Weekly intensity across the dataset, by week start. Total includes other upstream and indirect electricity; CBAM embedded is direct + precursor only."
+      summary="By week. The gap between the lines is electricity and alloying metals, which CBAM does not count for castings."
     />
   );
 }
@@ -98,10 +97,10 @@ function DefaultBox({ d }: { d: CarbonPassport }) {
   if (!x) return null;
   return (
     <Card
-      title="EU default value vs this worksheet"
+      title="For reference: the EU default value"
       sub={`CN ${x.cn_code} · ${x.jurisdiction} · ${x.year}`}
       provenance="assumption"
-      className="section-gap default-box"
+      className="default-box section-gap"
     >
       <div className="default-grid">
         <div>
@@ -122,8 +121,8 @@ function DefaultBox({ d }: { d: CarbonPassport }) {
             <span>t CO₂e/t</span>
           </div>
           <p>
-            Default is {num(x.ratio_default_to_worksheet, 1)}× higher (
-            {num(x.difference_t_co2e_per_t, 3)} t/t more)
+            Partial and unverified, so the gap is not a saving a buyer can
+            claim
           </p>
         </div>
       </div>
@@ -143,10 +142,84 @@ function DefaultBox({ d }: { d: CarbonPassport }) {
         </li>
         <li>{uiText(x.markup_note)}</li>
       </ul>
-      <p className="caveat">
-        <AlertTriangle size={15} /> {uiText(x.caveat)}
+      <p className="small">
+        {uiText(x.caveat)} Source: {uiText(x.source)}.
       </p>
-      <p className="small">Source: {uiText(x.source)}</p>
+    </Card>
+  );
+}
+/** Electricity is the part UrjaLens changes, so it leads; the rest is stated as it stands. */
+function PassportHero({
+  d,
+  before,
+}: {
+  d: CarbonPassport;
+  before: CarbonPassport | undefined;
+}) {
+  const now = d.indirect_t_co2_per_t;
+  const was = before?.indirect_t_co2_per_t;
+  const fell = was != null && now != null && was > now;
+  const cbamWas = before?.cbam_embedded_t_co2_per_t;
+  const cbamSame =
+    cbamWas != null && num(cbamWas, 3) === num(d.cbam_embedded_t_co2_per_t, 3);
+  return (
+    <div className="hero-pair">
+      <div>
+        <span className="eyebrow">Carbon from electricity</span>
+        <div className="hero-value">
+          {fell && (
+            <>
+              <b className="hero-was">{num(was, 3)}</b>
+              <ArrowRight size={18} aria-label="to" />
+            </>
+          )}
+          {num(now, 3)}
+          <span>t CO₂/t good</span>
+        </div>
+        <p>
+          {fell && `Down ${pct((was - now) / was)} from the baseline period. `}
+          {num(d.electricity_kwh_per_t)} kWh a tonne ×{" "}
+          {num(d.grid_ef_t_per_mwh, 3)} t/MWh.
+        </p>
+      </div>
+      <div>
+        <span className="eyebrow">Site fuels and pig iron</span>
+        <div className="hero-value">
+          {num(d.cbam_embedded_t_co2_per_t, 3)}
+          <span>t CO₂/t good</span>
+        </div>
+        <p>
+          The part CBAM counts.
+          {cbamSame ? " Unchanged: saving power does not move it." : ""}
+        </p>
+      </div>
+    </div>
+  );
+}
+function StillNeeded() {
+  return (
+    <Card
+      title="What we still need from the plant"
+      sub="Until these arrive the worksheet runs on assumed figures"
+    >
+      <ul className="fact-list needs-list">
+        <li>
+          <strong>Charge sheets.</strong> What went into each heat, in kilograms.
+          Today the mix is assumed for the grade.
+        </li>
+        <li>
+          <strong>Supplier factors.</strong> The pig-iron maker’s own verified
+          emissions. Today a published default stands in.
+        </li>
+        <li>
+          <strong>Verified process emissions.</strong> Fuel bills, recarburiser
+          and other direct sources, checked by an accredited verifier.
+        </li>
+        <li>
+          <strong>Customs classification.</strong> A broker’s confirmation of the
+          CN code for each part.
+        </li>
+      </ul>
     </Card>
   );
 }
@@ -154,7 +227,7 @@ function ChargeMix({ d }: { d: CarbonPassport }) {
   const m = d.charge_mix;
   return (
     <Card
-      title={`Charge mix · ${m.grade}`}
+      title={`What goes into the furnace · ${m.grade}`}
       sub={uiText(m.label)}
       provenance="assumption"
     >
@@ -207,11 +280,12 @@ export default function Carbon() {
   );
   const products = useCarbonProducts();
   const q = useCarbon(period, product);
+  const baseline = useCarbon("baseline", product, period !== "baseline");
   return (
     <>
       <PageTitle
         title="Carbon"
-        description="Illustrative supplier emissions worksheet per product, with the CBAM boundary; electricity disclosed separately"
+        description="Carbon in each tonne of castings, set out the way an EU buyer asks for it under CBAM, the EU’s carbon border charge"
         provenance="simulated"
       >
         <label className="inline-label">
@@ -255,9 +329,9 @@ export default function Carbon() {
               <div className="unverified-banner" role="note">
                 <AlertTriangle size={18} />
                 <span>
-                  <strong>Simulated · unverified.</strong> Digital-twin data for
-                  a demo plant. Not a CBAM declaration; actual values need a
-                  monitoring plan and verification.
+                  <strong>Simulated · unverified.</strong> This is not a
+                  CBAM declaration. A real one needs a monitoring plan and an
+                  accredited verifier.
                 </span>
               </div>
               <Card
@@ -273,28 +347,10 @@ export default function Carbon() {
               >
                 <div className="passport-hero">
                   <div>
-                    <div className="hero-pair">
-                      <div>
-                        <span className="eyebrow">CBAM embedded emissions</span>
-                        <div className="hero-value">
-                          {num(d.cbam_embedded_t_co2_per_t, 3)}
-                          <span>t CO₂/t good</span>
-                        </div>
-                        <p>Direct + precursor (pig iron)</p>
-                      </div>
-                      <div>
-                        <span className="eyebrow">Electricity intensity</span>
-                        <div className="hero-value">
-                          {num(d.electricity_kwh_per_t)}
-                          <span>kWh/t good</span>
-                        </div>
-                        <p>
-                          = {num(d.indirect_t_co2_per_t, 3)} t CO₂/t at{" "}
-                          {num(d.grid_ef_t_per_mwh, 3)} t/MWh (indirect,
-                          reported separately)
-                        </p>
-                      </div>
-                    </div>
+                    <PassportHero
+                      d={d}
+                      before={period === "baseline" ? undefined : baseline.data}
+                    />
                     <PassportButtons
                       period={period}
                       product={product}
@@ -303,7 +359,7 @@ export default function Carbon() {
                   </div>
                   <div className="passport-breakdown">
                     <span className="breakdown-title">
-                      Composition of the total footprint (t CO₂/t good) ·{" "}
+                      Total footprint, t CO₂ per tonne of good castings:{" "}
                       <strong>{num(d.total_t_co2_per_t, 3)}</strong>
                     </span>
                     <div className="breakdown-bar">
@@ -337,31 +393,12 @@ export default function Carbon() {
                   </details>
                 )}
               </Card>
-              <DefaultBox d={d} />
               <div className="grid-two section-gap">
-                <ChargeMix d={d} />
-                <div className="stack">
-                  <Metric
-                    label="Total footprint"
-                    value={num(d.total_t_co2_per_t, 3)}
-                    unit="t CO₂/t good"
-                    provenance={d.provenance}
-                    note="CBAM embedded + other upstream + electricity"
-                  />
-                  <Metric
-                    label="Good castings in period"
-                    value={num(d.good_t, 1)}
-                    unit="tonnes"
-                    provenance={d.provenance}
-                    note={`Grade ${d.grade} heats only · good tonnes at an assumed casting yield`}
-                  />
-                </div>
-              </div>
-              <div className="grid-two section-gap">
+                <StillNeeded />
                 {d.trend?.length ? (
                   <Card
-                    title="Weekly product intensity"
-                    sub="Baseline, adoption and reporting phases shaded"
+                    title="Footprint week by week"
+                    sub="t CO₂ per tonne of good castings"
                     provenance={d.provenance}
                   >
                     <WeeklyTrend trend={d.trend} />
@@ -377,9 +414,12 @@ export default function Carbon() {
                     />
                   </Card>
                 )}
+              </div>
+              <div className="grid-two section-gap">
+                <ChargeMix d={d} />
                 <Card
-                  title="Per-heat intensity distribution"
-                  sub={`${num(d.heats.length)} matched heats in the selected period`}
+                  title="Footprint heat by heat"
+                  sub={`${num(d.heats.length)} heats of ${d.grade}, ${num(d.good_t, 1)} good tonnes in this period`}
                   provenance={d.provenance}
                 >
                   <Plot
@@ -388,12 +428,13 @@ export default function Carbon() {
                     unit="Heats"
                     yTickDigits={0}
                     series={[
-                      { key: "heats", label: "Heats per 0.05 t CO₂/t bin", type: "bar" },
+                      { key: "heats", label: "Heats in each 0.01 t step", type: "bar" },
                     ]}
-                    summary="Total footprint allocated to each heat, including electricity; a different boundary from CBAM embedded emissions."
+                    summary="Total footprint of each heat, electricity included. This is wider than the CBAM figure."
                   />
                 </Card>
               </div>
+              <DefaultBox d={d} />
               <p className="page-note">
                 Method: {uiText(d.method)} · Grid EF {num(d.grid_ef_t_per_mwh, 3)} t
                 CO₂/MWh · {uiText(d.grid_ef_source)} · Worksheet {d.passport_id},

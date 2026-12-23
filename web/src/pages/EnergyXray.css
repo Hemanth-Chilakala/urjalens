@@ -12,7 +12,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #176b22;
   background: #e8f5e7;
@@ -46,7 +46,7 @@
 }
 
 .xray-dropzone.dragover {
-  border-color: #3dcd58;
+  border-color: #2f9d68;
   background: #eef8ef;
 }
 
@@ -61,20 +61,23 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: #52514e;
   flex: 1 1 200px;
+  min-width: 0;
 }
 
 .xray-inline-select select,
 .xray-inline-select input {
+  width: 100%;
+  min-width: 0;
   min-height: 33px;
   padding: 5px 8px;
   border: 1px solid #d5d7ce;
   border-radius: 6px;
   background: #fff;
   color: #0b0b0b;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .xray-template-box {
@@ -100,7 +103,7 @@
   border-radius: 6px;
   background: #f4f5f0;
   border: 1px solid #e2e3da;
-  font-size: 11px;
+  font-size: 12px;
   overflow-x: auto;
   line-height: 1.5;
 }
@@ -119,7 +122,7 @@
   margin-top: 12px;
   padding: 10px 13px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   border: 1px solid transparent;
 }
@@ -203,7 +206,7 @@
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid #edeee7;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .xray-val-details summary {
@@ -226,7 +229,7 @@
   min-height: 36px;
   padding: 7px 14px;
   border-radius: 20px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #46544b;
   background: #fff;
@@ -251,7 +254,7 @@
 /* Decision card */
 .xray-decision-card {
   padding: 18px 20px;
-  border-left: 4px solid #3dcd58;
+  border-left: 4px solid #2f9d68;
 }
 
 .xray-decision-main {
@@ -323,7 +326,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -342,7 +345,7 @@
 }
 
 .xray-finding-tags strong {
-  font-size: 13px;
+  font-size: 14px;
   color: #0b3d2e;
 }
 
@@ -359,15 +362,15 @@
 }
 
 .xray-finding-impact small {
-  color: #898781;
-  font-size: 10px;
+  color: #62675e;
+  font-size: 12px;
 }
 
 .xray-finding-body {
   padding: 12px 15px 15px 53px;
   background: #f9faf6;
   border-top: 1px solid #eceee7;
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -403,7 +406,7 @@
   border-radius: 6px;
   background: #fff6dc;
   color: #704d0a;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Charts */
@@ -417,8 +420,8 @@
 }
 
 .xray-chart figcaption {
-  font-size: 11px;
-  color: #77756e;
+  font-size: 12px;
+  color: #565c53;
   margin-top: 6px;
   line-height: 1.5;
 }
@@ -434,7 +437,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: #52514e;
   font-weight: 600;
 }
@@ -452,7 +455,7 @@
   border-radius: 6px;
   background: #fff;
   color: #0b0b0b;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   font-family: inherit;
 }
@@ -465,7 +468,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: #26372d;
   cursor: pointer;
 }
@@ -498,7 +501,7 @@
 }
 
 .xray-preset-btn span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: #6b6a64;
 }
@@ -526,7 +529,7 @@
   gap: 5px;
   padding: 5px 10px;
   border-radius: 20px;
-  font-size: 11px;
+  font-size: 12px;
   background: #f1f2ec;
   color: #2c352f;
 }
@@ -547,7 +550,7 @@
 }
 
 .xray-inline-btn {
-  font-size: 11px;
+  font-size: 12px;
   min-height: 29px;
   padding: 4px 10px;
 }
@@ -583,7 +586,7 @@
 .xray-compact-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .xray-compact-table th,
@@ -595,7 +598,7 @@
 
 .xray-compact-table thead th {
   border-top: 0;
-  font-size: 10px;
+  font-size: 12px;
   background: #f7f8f4;
   color: #6a6861;
 }
@@ -611,7 +614,7 @@
   padding: 3px 6px;
   border: 1px solid #d5d7ce;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
   width: 100%;
   min-width: 68px;
 }
@@ -633,7 +636,7 @@
 .xray-weekday-row button {
   min-height: 30px;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .xray-kv-inline {
@@ -668,7 +671,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: #363e38;
 }
@@ -702,14 +705,14 @@
   padding: 6px 9px;
   border: 1.5px solid #0b3d2e;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .xray-budget-presets button {
   min-height: 29px;
   padding: 4px 9px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .xray-assumptions-grid {
@@ -749,7 +752,7 @@
 
 .xray-zero-val {
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #176b22;
 }
@@ -780,14 +783,14 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 13px;
   margin-bottom: 6px;
 }
 
 .xray-overlap-list ul {
   margin: 0;
   padding-left: 16px;
-  font-size: 12px;
+  font-size: 13px;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -796,7 +799,7 @@
 .xray-sens-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .xray-sens-table th,
@@ -823,7 +826,7 @@
 }
 
 .xray-alts h3 {
-  font-size: 12px;
+  font-size: 13px;
   margin-bottom: 6px;
 }
 
@@ -840,7 +843,7 @@
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 6px 9px;
   border-radius: 6px;
   background: #f7f8f4;
@@ -857,7 +860,7 @@
 .xray-measures-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .xray-measures-table th,
@@ -868,7 +871,7 @@
 }
 
 .xray-measures-table thead th {
-  font-size: 10px;
+  font-size: 12px;
   background: #f7f8f4;
   border-top: 0;
 }
@@ -880,7 +883,7 @@
   padding: 3px 6px;
   border: 1px solid #d5d7ce;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .xray-measures-table select {
@@ -909,7 +912,7 @@
 }
 
 .xray-mini-tag {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 4px;
@@ -923,7 +926,7 @@
 }
 
 .xray-cat-label {
-  font-size: 11px;
+  font-size: 12px;
   color: #52514e;
   white-space: nowrap;
 }
@@ -986,7 +989,7 @@
   body {
     background: #fff !important;
     color: #111 !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
 
   .xray-print-only {
@@ -1006,7 +1009,7 @@
   }
 
   .xray-print-kicker {
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     color: #0b3d2e;
@@ -1020,7 +1023,7 @@
   }
 
   .xray-print-meta {
-    font-size: 10px;
+    font-size: 12px;
     color: #444;
   }
 
@@ -1034,12 +1037,12 @@
 
   .xray-print-badge strong {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     color: #0b3d2e;
   }
 
   .xray-print-badge span {
-    font-size: 9px;
+    font-size: 12px;
     color: #555;
   }
 
@@ -1048,12 +1051,12 @@
     background: #fff9e8;
     padding: 7px 10px;
     border-radius: 5px;
-    font-size: 10px;
+    font-size: 12px;
     margin-bottom: 10px;
   }
 
   .xray-print-notes {
-    font-size: 10px;
+    font-size: 12px;
     color: #333;
     margin-bottom: 10px;
   }
@@ -1064,7 +1067,7 @@
   }
 
   .xray-print-section h2 {
-    font-size: 12.5px;
+    font-size: 13px;
     color: #0b3d2e;
     border-bottom: 1px solid #d6d9d0;
     padding-bottom: 3px;
@@ -1086,28 +1089,28 @@
 
   .xray-print-kv-grid span {
     display: block;
-    font-size: 8.5px;
+    font-size: 12px;
     color: #666;
     margin-bottom: 2px;
   }
 
   .xray-print-kv-grid strong {
-    font-size: 10.5px;
+    font-size: 12px;
     color: #0b3d2e;
   }
 
   .xray-print-decision {
-    border-left: 3px solid #3dcd58;
+    border-left: 3px solid #2f9d68;
     background: #f3f9f4;
     padding: 7px 10px;
     margin-top: 6px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .xray-print-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.5px;
+    font-size: 12px;
     margin-top: 4px;
   }
 
@@ -1127,7 +1130,7 @@
   }
 
   .xray-print-small {
-    font-size: 8.5px;
+    font-size: 12px;
     color: #555;
     margin-top: 2px;
   }
@@ -1135,6 +1138,6 @@
   .xray-print-list {
     margin: 4px 0 6px;
     padding-left: 16px;
-    font-size: 9.5px;
+    font-size: 12px;
   }
 }

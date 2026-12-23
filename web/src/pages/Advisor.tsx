@@ -76,11 +76,7 @@ function AnswerCard({
           <span
             className={`adv-intent-tag${isUnsupported ? " unsupported" : ""}`}
           >
-            {answer.classification.intent}
-          </span>
-          <span>
-            {isTa ? "நம்பிக்கை" : "conf"}{" "}
-            {answer.classification.confidence.toFixed(2)}
+            {answer.classification.intent.replace(/_/g, " ")}
           </span>
         </span>
       </div>
@@ -126,7 +122,7 @@ function AnswerCard({
         )}
         <div>
           <strong>
-            {isTa ? "நிச்சயமற்ற தன்மை & வரம்பு: " : "Uncertainty & limits: "}
+            {isTa ? "நிச்சயமற்ற தன்மை & வரம்பு: " : "What is uncertain: "}
           </strong>
           {answer.uncertainty}
         </div>
@@ -135,7 +131,7 @@ function AnswerCard({
       {answer.evidenceLinks.length > 0 && (
         <div className="adv-evidence-row">
           <span className="adv-evidence-label">
-            {isTa ? "சான்று இணைப்புகள்" : "In-app evidence"}
+            {isTa ? "சான்று இணைப்புகள்" : "See the source"}
           </span>
           {answer.evidenceLinks.map((link) =>
             link.kind === "whatsapp" ? (
@@ -402,14 +398,14 @@ export default function Advisor() {
         description={
           isTa
             ? "சாதனத்திலேயே இயங்கும் ஆங்கிலம்/தமிழ் ஆலோசகர் · தற்போதைய ஆலை API தரவு, சான்று இணைப்புகள் மற்றும் தெளிவான நிச்சயமற்ற குறிப்புகளுடன்"
-            : "Grounded on-device English/Tamil energy assistant reading live plant API hooks, with in-app evidence links and explicit uncertainty"
+            : "Ask about the plant in English or Tamil. Every answer shows its numbers, where they come from and what is uncertain."
         }
         badge={
           <span className="adv-badge-pill">
             <ShieldCheck size={12} aria-hidden="true" />
             {isTa
               ? "சாதனத்தில் இயங்கும் · வெளிப்புற LLM இல்லை"
-              : "On-device · no external LLM"}
+              : "Runs in your browser, no outside AI"}
           </span>
         }
       >
@@ -455,7 +451,7 @@ export default function Advisor() {
           <strong>
             {isTa
               ? `ஆலை API தரவு: ${readyCount}/${queries.length} தயார்`
-              : `Live API hooks: ${readyCount}/${queries.length} ready`}
+              : readyCount === queries.length ? "Plant data loaded" : `Loading plant data: ${readyCount} of ${queries.length}`}
           </strong>
           {health.data && (
             <span>
@@ -475,7 +471,7 @@ export default function Advisor() {
           <span className="adv-badge-pill neutral">
             {isTa
               ? "டெமோ ஆலை · மாதிரி + அளவிடப்பட்ட சான்று"
-              : "Demo plant · simulated twin + measured UCI check"}
+              : "Simulated plant, plus one check on real factory data"}
           </span>
         </div>
       </div>
@@ -513,7 +509,7 @@ export default function Advisor() {
                 <p>
                   {isTa
                     ? "இலகுவான உள்ளூர் நோக்க வகைப்படுத்தி · ஆங்கிலம் அல்லது தமிழில் கேளுங்கள்; தெரியாதவற்றை ஊகிக்காது"
-                    : "Lightweight local intent classifier · ask in English or Tamil; unsupported questions are refused clearly"}
+                    : "Pick a question or type your own. It says so when it cannot answer."}
                 </p>
               </div>
               {turns.length > 0 && (
@@ -572,12 +568,12 @@ export default function Advisor() {
                 <span>
                   {isTa
                     ? "எந்த வெளிப்புற AI API அழைப்பும் இல்லை · தமிழ் உரை உள்ளீடு தானாகத் தமிழ் பதிலைத் தரும்."
-                    : "Zero external AI calls · typing in Tamil script automatically answers in Tamil."}
+                    : "Type in Tamil script and it answers in Tamil."}
                 </span>
                 <span>
                   {isTa
                     ? "தமிழ் வாசகங்கள் ஆலை முன்னோட்ட மதிப்பாய்வுக்காக உருவாக்கப்பட்டுள்ளன."
-                    : "Tamil copy drafted for native shop-floor review (docs/TRANSLATIONS.md)."}
+                    : "The Tamil text still needs a review by a native speaker."}
                 </span>
               </div>
 
@@ -589,11 +585,11 @@ export default function Advisor() {
                       <strong>
                         {isTa
                           ? "தொடங்க ஒரு கேள்வியைத் தேர்ந்தெடுக்கவும் அல்லது தட்டச்சு செய்யவும்."
-                          : "Choose a prompt above or ask a question to begin."}
+                          : "Choose a question above to begin."}
                       </strong>{" "}
                       {isTa
                         ? "ஒவ்வொரு பதிலும் நேரடி API எண்கள், மூல முத்திரை (Simulated / Modelled / Measured / Assumption), நிச்சயமற்ற வரம்பு மற்றும் செயலிக்குள் உள்ள சான்று இணைப்புகளைக் காட்டும்."
-                        : "Every answer cites live API figures, provenance tags (Simulated / Modelled / Measured / Assumption), explicit uncertainty, and deep links to the underlying screen."}
+                        : "Each answer links to the page its numbers come from."}
                     </div>
                   </div>
                 </div>
@@ -623,6 +619,54 @@ export default function Advisor() {
               )}
             </div>
           </section>
+          <section
+            className="card"
+            aria-labelledby="adv-scope-heading"
+          >
+            <header className="card-header">
+              <div>
+                <h2 id="adv-scope-heading">
+                  {isTa
+                    ? "இந்த ஆலோசகரின் வரம்பு & நேர்மை விதிகள்"
+                    : "What it will and will not do"}
+                </h2>
+                <p>
+                  {isTa
+                    ? "எதைச் செய்ய முடியும், எதை மறுக்கும்"
+                    : "The rules behind every answer"}
+                </p>
+              </div>
+              <AlertTriangle size={16} aria-hidden="true" />
+            </header>
+            <div className="card-body">
+              <ul className="adv-scope-list">
+                <li>
+                  <strong>{isTa ? "தரவு ஆதாரம்:" : "Plant data only."}</strong>{" "}
+                  {isTa
+                    ? "தற்போதைய UrjaLens API கொக்கிகளிலிருந்து வரும் எண்களை மட்டுமே காட்டும்; API கிடைக்காவிட்டால் ஊகிக்காது."
+                    : "It reads the same figures as the other pages. If one is missing, it says so."}
+                </li>
+                <li>
+                  <strong>{isTa ? "ஆபத்து ≠ சேமிப்பு:" : "A risk is not a saving."}</strong>{" "}
+                  {isTa
+                    ? "டிமாண்ட் கட்டண ஆபத்து எப்போதும் சேமிப்பு வாய்ப்புகளிலிருந்து தனியாகவே காட்டப்படும்."
+                    : "Demand-charge risk is never added to the savings you could make."}
+                </li>
+                <li>
+                  <strong>{isTa ? "பாதுகாப்பு நிறுத்தம்:" : "No control."}</strong>{" "}
+                  {isTa
+                    ? "ஃபர்னஸ்/PLC கட்டுப்பாடு, பொது உரையாடல், சரிபார்க்கப்பட்ட CBAM சான்றிதழ் உரிமைகோரல்கள் மற்றும் தெளிவற்ற கேள்விகளை வெளிப்படையாக மறுக்கும்."
+                    : "It cannot operate the furnace. It turns down unclear or unrelated questions."}
+                </li>
+                <li>
+                  <strong>{isTa ? "பயனர் சோதனை:" : "Test mode."}</strong>{" "}
+                  {isTa
+                    ? "பயனர் சோதனை முறை முற்றிலும் உள்ளூரில் இயங்கும்; கற்பனை பயனர்கள் எதுவும் சேர்க்கப்படவில்லை."
+                    : "Times real people doing real tasks. It starts empty, and results stay in this browser until you export them."}
+                </li>
+              </ul>
+            </div>
+          </section>
         </div>
 
         <div className="adv-side-col">
@@ -636,55 +680,6 @@ export default function Advisor() {
               }))
             }
           />
-
-          <section
-            className="card"
-            aria-labelledby="adv-scope-heading"
-          >
-            <header className="card-header">
-              <div>
-                <h2 id="adv-scope-heading">
-                  {isTa
-                    ? "இந்த ஆலோசகரின் வரம்பு & நேர்மை விதிகள்"
-                    : "Scope & grounding guardrails"}
-                </h2>
-                <p>
-                  {isTa
-                    ? "எதைச் செய்ய முடியும், எதை மறுக்கும்"
-                    : "What this local assistant covers and what it refuses"}
-                </p>
-              </div>
-              <AlertTriangle size={16} aria-hidden="true" />
-            </header>
-            <div className="card-body">
-              <ul className="adv-scope-list">
-                <li>
-                  <strong>{isTa ? "தரவு ஆதாரம்:" : "Grounded only:"}</strong>{" "}
-                  {isTa
-                    ? "தற்போதைய UrjaLens API கொக்கிகளிலிருந்து வரும் எண்களை மட்டுமே காட்டும்; API கிடைக்காவிட்டால் ஊகிக்காது."
-                    : "Reads only live React Query API payloads; never fabricates numbers when an endpoint is loading or unavailable."}
-                </li>
-                <li>
-                  <strong>{isTa ? "ஆபத்து ≠ சேமிப்பு:" : "Risk ≠ saving:"}</strong>{" "}
-                  {isTa
-                    ? "டிமாண்ட் கட்டண ஆபத்து எப்போதும் சேமிப்பு வாய்ப்புகளிலிருந்து தனியாகவே காட்டப்படும்."
-                    : "Demand-charge risk is always reported separately from open monthly opportunity savings."}
-                </li>
-                <li>
-                  <strong>{isTa ? "பாதுகாப்பு நிறுத்தம்:" : "Strict refusal:"}</strong>{" "}
-                  {isTa
-                    ? "ஃபர்னஸ்/PLC கட்டுப்பாடு, பொது உரையாடல், சரிபார்க்கப்பட்ட CBAM சான்றிதழ் உரிமைகோரல்கள் மற்றும் தெளிவற்ற கேள்விகளை வெளிப்படையாக மறுக்கும்."
-                    : "Refuses out-of-domain queries, furnace/PLC control commands, real-customer claims, and ambiguous low-confidence inputs."}
-                </li>
-                <li>
-                  <strong>{isTa ? "பயனர் சோதனை:" : "Usability trial:"}</strong>{" "}
-                  {isTa
-                    ? "பயனர் சோதனை முறை முற்றிலும் உள்ளூரில் இயங்கும்; கற்பனை பயனர்கள் எதுவும் சேர்க்கப்படவில்லை."
-                    : "Timed usability test mode starts empty with zero fabricated participants and exports locally recorded JSON/CSV."}
-                </li>
-              </ul>
-            </div>
-          </section>
         </div>
       </div>
     </div>

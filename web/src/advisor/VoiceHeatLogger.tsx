@@ -254,22 +254,22 @@ export function VoiceHeatLogger({
           <h2 id="adv-voice-heading">
             {lang === "ta"
               ? "குரல் & கைமுறை ஹீட் பதிவு"
-              : "Voice & manual heat logging"}
+              : "Log a heat by voice or by hand"}
           </h2>
           <p>
             {lang === "ta"
               ? "விருப்பத்திற்குரிய ஆங்கிலம்/தமிழ் குரல் உள்ளீடு · அனுப்பும் முன் மனித சரிபார்ப்பு கட்டாயம்"
-              : "Optional English/Tamil voice capture · reviewed before passing to WhatsApp simulator"}
+              : "You check it before it goes to the WhatsApp simulator"}
           </p>
         </div>
         <span className="adv-badge-pill">
           {speechSupported
             ? lang === "ta"
               ? "குரல் + கைமுறை"
-              : "Voice + Manual"
+              : "Voice or typing"
             : lang === "ta"
               ? "கைமுறை மட்டும்"
-              : "Manual fallback"}
+              : "Typing only"}
         </span>
       </header>
 
@@ -280,13 +280,13 @@ export function VoiceHeatLogger({
             <strong>
               {lang === "ta"
                 ? "மைக்ரோஃபோன் அனுமதி & தனியுரிமை அறிவிப்பு"
-                : "Microphone permission & privacy notice"}
+                : "Before you use the microphone"}
             </strong>
           </div>
           <p>
             {lang === "ta"
               ? "குரல் பதிவு நீங்கள் தொடங்கும்போது மட்டுமே இயங்கும். UrjaLens ஒலியைப் பதிவு செய்யாது அல்லது சேமிக்காது. ஆனால் உலாவியின் Web Speech API (Chrome/Edge) உரையாக மாற்ற உலாவி நிறுவனத்தின் பேச்சு சேவையைப் பயன்படுத்தலாம். கீழே கைமுறை உள்ளீடு எப்போதும் உள்ளது."
-              : "Voice capture starts only when you press Listen. UrjaLens does not record or store audio, though your browser's Web Speech API may process audio via the browser vendor's speech service. Manual entry below requires no microphone."}
+              : "It listens only after you press Start. UrjaLens keeps no audio, but your browser may send it to its maker’s speech service. Typing below needs no microphone."}
           </p>
           <label className="adv-consent-row">
             <input
@@ -370,7 +370,7 @@ export function VoiceHeatLogger({
           <label htmlFor="adv-free-transcript">
             {lang === "ta"
               ? "உரை / கைமுறை வாக்கியம் (உதா: ஹீட் 7 எஸ்ஜி 1450 கிலோ)"
-              : "Captured transcript or typed shorthand (e.g. Heat 7 SG 1450 kg)"}
+              : "What you said or typed, for example Heat 7 SG 1450 kg"}
           </label>
           <div className="adv-transcript-row">
             <input
@@ -389,7 +389,7 @@ export function VoiceHeatLogger({
             <span>
               {lang === "ta"
                 ? "மைக் இல்லாமல் மாதிரி உரை:"
-                : "Test parser without mic:"}
+                : "Try one:"}
             </span>
             {VOICE_SAMPLE_TRANSCRIPTS[lang].map((sample) => (
               <button
@@ -500,7 +500,7 @@ export function VoiceHeatLogger({
               <span className="adv-command-label">
                 {lang === "ta"
                   ? "வாட்ஸ்அப் சிமுலேட்டர் கட்டளை"
-                  : "Canonical WhatsApp command"}
+                  : "Message to send"}
               </span>
               <code className="adv-command-code">
                 {validation.canonicalCommand ?? "H <no> <SG|FG> <kg>"}
@@ -532,7 +532,7 @@ export function VoiceHeatLogger({
             {heatLogMode === "preview"
               ? lang === "ta"
                 ? "டெமோ முன்னோட்டம் மட்டும்: இந்த உலாவி அமர்வின் வாட்ஸ்அப் சிமுலேட்டருக்கு மட்டுமே செல்லும்; பொது ஆலைப் பதிவேட்டில் சேமிக்கப்படாது, உண்மையான தொலைபேசிக்கு அனுப்பப்படாது."
-                : "Demo preview only: opens this tab's WhatsApp simulator; nothing is written to the shared plant log or sent to a real phone."
+                : "Opens the simulator in this tab. Nothing reaches the plant log or a real phone."
               : lang === "ta"
                 ? "சரிபார்க்கப்பட்ட கட்டளை வாட்ஸ்அப் சிமுலேட்டருக்கு அனுப்பப்படும்."
                 : "Reviewed command is passed directly to the in-app WhatsApp simulator."}

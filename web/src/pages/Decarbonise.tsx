@@ -102,7 +102,7 @@ function Planner({ initial }: { initial: Renewables }) {
         <Card
           id="solar"
           title="Rooftop solar sized around production"
-          sub="Maximise NPV within the assumed rooftop area"
+          sub="Move the slider to size the system"
           provenance={d.solar.provenance}
           action={<Sun size={19} />}
         >
@@ -119,18 +119,20 @@ function Planner({ initial }: { initial: Renewables }) {
               rightUnit="Payback · yr"
               series={[
                 { key: "npv_lakh", label: "NPV" },
-                { key: "payback_yr", label: "Simple payback", axis: "right", color: "#898781" },
+                { key: "payback_yr", label: "Simple payback", axis: "right", color: "#6d7269" },
               ]}
               markers={[
                 {
                   value: d.solar.recommended_kwp,
                   label: `Recommended ${num(d.solar.recommended_kwp)} kWp`,
+                  anchor: "end",
                 },
               ]}
-              summary={`Installed capacity in kWp, tested up to the assumed ${num(d.solar.roof_limit_kwp)} kWp roof limit. NPV and simple payback reflect the configured yield, self-use, export value and capital cost.`}
+              height={360}
+              summary={`Across: system size in kWp, up to the assumed roof limit of ${num(d.solar.roof_limit_kwp)} kWp. NPV is the lifetime saving in today’s money, less the cost.`}
             />
             <div className="solar-selector">
-              <span className="eyebrow">Your selected system</span>
+              <span className="eyebrow">Your system</span>
               <label htmlFor="solar-size">
                 <strong>
                   {num(kwp)} <span>kWp</span>
@@ -150,7 +152,7 @@ function Planner({ initial }: { initial: Renewables }) {
               </label>
               <div className="stat-list">
                 <div>
-                  <span>Self-consumption</span>
+                  <span>Used on site</span>
                   <strong>{pct(s.self_share)}</strong>
                 </div>
                 <div>
@@ -164,8 +166,8 @@ function Planner({ initial }: { initial: Renewables }) {
                 {s.zero_export && (
                   <div>
                     <span>
-                      Zero-export sensitivity
-                      <small>Exported energy curtailed, earns nothing</small>
+                      If export earns nothing
+                      <small>Spare solar is switched off</small>
                     </span>
                     <strong className="stat-pair">
                       {rs(s.zero_export.saving_rs_yr)}/yr
@@ -196,7 +198,7 @@ function Planner({ initial }: { initial: Renewables }) {
             </ul>
           </details>
         </Card>
-        <Card title="Solar-aware scheduling" provenance={d.provenance}>
+        <Card title="Would moving heats to midday help?" provenance={d.provenance}>
           <div className="hero-value">
             {rs(synergy ?? 0, false)}
             <span>/day extra</span>
@@ -213,19 +215,19 @@ function Planner({ initial }: { initial: Renewables }) {
             xType="number"
             xDomain={[0, 24]}
             unit="kW"
-            height={190}
+            height={330}
             series={[
-              { key: "load_kw", label: "Plant load", step: true, color: "#898781" },
+              { key: "load_kw", label: "Plant load", step: true, color: "#6d7269" },
               { key: "pv_kw", label: "PV generation", type: "area", color: "#b67c05" },
             ]}
-            summary="Typical production day, 15-minute profile. PV offsets coincident plant demand; generation beyond demand is exported."
+            summary="A typical production day. Solar offsets what the plant draws at that moment; the rest is exported."
           />
         </Card>
       </div>
       <Card
         id="open-access"
-        title="Green Energy Open Access · break-even screen"
-        sub="No saving is claimed without a generator quote"
+        title="Buying green power from outside: the price to beat"
+        sub="Green Energy Open Access. No saving is claimed without a generator’s quote."
         provenance={oa.provenance}
         className="section-gap"
         action={<Leaf size={18} />}
@@ -301,10 +303,10 @@ function Planner({ initial }: { initial: Renewables }) {
           )}
         </div>
         <div className="info-note">{uiText(oa.green_attributes_note)}</div>
-        <p className="small">{uiText(d.full_green_supply_note)}</p>
         <details>
-          <summary>Open-access assumptions ({oa.assumptions.length})</summary>
+          <summary>Open-access assumptions ({oa.assumptions.length + 1})</summary>
           <ul>
+            <li>{uiText(d.full_green_supply_note)}</li>
             {oa.assumptions.map((a) => (
               <li key={a}>{uiText(a)}</li>
             ))}
@@ -315,8 +317,8 @@ function Planner({ initial }: { initial: Renewables }) {
         {gt && (
           <Card
             id="green-tariff"
-            title="TNPDCL green tariff · owner option"
-            sub="Not in the headline saving"
+            title="Paying the utility for green power"
+            sub="TNPDCL green tariff. Not in any saving above."
             provenance="modelled"
           >
             <div className="stat-list">
@@ -346,7 +348,7 @@ function Planner({ initial }: { initial: Renewables }) {
         )}
         <Card
           id="water"
-          title="Water saved by a correct cooling after-run"
+          title="Water saved by stopping the cooling pumps on time"
           provenance={d.water.provenance}
           action={<Droplets size={18} />}
         >
@@ -354,21 +356,24 @@ function Planner({ initial }: { initial: Renewables }) {
             {num(d.water.water_m3_yr)}
             <span>m³/year</span>
           </div>
-          {d.water.assumptions.map((a) => (
-            <p className="small" key={a}>
-              {uiText(a)}
-            </p>
-          ))}
-          <p className="small">
-            Avoided cooling energy: {num(d.water.cooling_kwh_saved_yr)} kWh/year.
-            The furnace OEM’s coil-cooling requirement is kept.
+          <p>
+            It also avoids {num(d.water.cooling_kwh_saved_yr)} kWh a year. The
+            furnace maker’s coil-cooling time is kept.
           </p>
+          <details>
+            <summary>Water assumptions ({d.water.assumptions.length})</summary>
+            <ul>
+              {d.water.assumptions.map((a) => (
+                <li key={a}>{uiText(a)}</li>
+              ))}
+            </ul>
+          </details>
         </Card>
       </div>
       <Card
         id="fuel-switch"
-        title="Fuel switching: check the electricity source"
-        sub="Operating emissions only"
+        title="Going electric only helps on cleaner power"
+        sub="Fuel switching, operating emissions only"
         provenance={d.fuel_switch.provenance}
         className="section-gap"
         action={<Flame size={18} />}
@@ -425,10 +430,10 @@ function Planner({ initial }: { initial: Renewables }) {
               unit="t CO₂/t liquid"
               height={220}
               series={[
-                { key: "cupola", label: "Cupola", color: "#898781", type: "bar" },
+                { key: "cupola", label: "Cupola", color: "#6d7269", type: "bar" },
                 { key: "induction", label: "Induction", type: "bar" },
               ]}
-              summary="Operating emissions per liquid tonne for cupola vs induction. Capital, precursor and yield differences are excluded."
+              summary="A cupola burns coke; an induction furnace runs on electricity."
             />
           </section>
         </div>
@@ -439,11 +444,16 @@ function Planner({ initial }: { initial: Renewables }) {
             {f.break_even_coke_note ? uiText(f.break_even_coke_note) : ""}
           </span>
         </div>
-        {d.fuel_switch.assumptions.map((a) => (
-          <p className="small" key={a}>
-            {uiText(a)}
-          </p>
-        ))}
+        <details>
+          <summary>
+            Fuel-switching assumptions ({d.fuel_switch.assumptions.length})
+          </summary>
+          <ul>
+            {d.fuel_switch.assumptions.map((a) => (
+              <li key={a}>{uiText(a)}</li>
+            ))}
+          </ul>
+        </details>
       </Card>
     </>
   );
@@ -454,7 +464,7 @@ export default function Decarbonise() {
     <>
       <PageTitle
         title="Decarbonise"
-        description="Rooftop solar, green open access, green tariff, fuel switching and cooling water, screened for this plant"
+        description="Which clean-energy steps pay back at this plant, and which would raise its carbon today"
         provenance="modelled"
       />
       <QueryView query={q}>{(d) => <Planner initial={d} />}</QueryView>
