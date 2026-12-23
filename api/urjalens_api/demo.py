@@ -16,8 +16,7 @@ import threading
 from time import perf_counter
 import numpy as np
 import pandas as pd
-from urjalens import (aggregate, annual, carbon, cycle, detectives, heats, mv, realdata, renewables, scheduler,
-                      store as store_module, tariff, twin, uncertainty)
+import urjalens
 from urjalens.config import DEFAULT, ROUND1_TARIFF, proposed_bands_config
 from urjalens.store import Store
 from .jsonsafe import jsonsafe
@@ -28,10 +27,52 @@ TZ = "Asia/Kolkata"
 # 6: WP-N3 payload (bridge, owner inputs, proposed bands, residual open access,
 # twin phase statistics and demo heat, UCI holdout, heat-log production status).
 CACHE_VERSION = 6
-# Store meta key prefix of the persisted scheduler sensitivity table.
+# Store meta key prefixes of persisted build-time caches.
 SENSITIVITY_META = "engine.sensitivity"
+OVERVIEW_META = "engine.overview"
+OVERVIEW_CACHE_VERSION = 1
 # Engine cache files kept beside the database (the current one plus one older).
 CACHE_FILES_KEPT = 2
+# Keep the exact order used for the engine source hash without eagerly importing
+# heavy submodules (scipy.signal, scipy.optimize, etc.) on warm starts.
+_ENGINE_DIR = Path(urjalens.__file__).resolve().parent
+_ENGINE_MODULES = (
+    "aggregate", "annual", "carbon", "cycle", "detectives", "heats", "mv",
+    "realdata", "renewables", "scheduler", "store", "tariff", "twin", "uncertainty",
+)
+_OVERVIEW_SOURCE_HASH: str | None = None
+
+
+def __getattr__(name: str):
+    # Preserve module-level attribute access (e.g. demo.scheduler in tests) lazily.
+    if name in _ENGINE_MODULES:
+        import importlib
+        module = importlib.import_module(f"urjalens.{name}")
+        globals()[name] = module
+        return module
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def _overview_source_hash() -> str:
+    global _OVERVIEW_SOURCE_HASH
+    if _OVERVIEW_SOURCE_HASH is None:
+        digest = sha256()
+        for path in (_ENGINE_DIR / "config.py", Path(__file__).resolve().with_name("services.py")):
+            digest.update(path.read_bytes())
+        _OVERVIEW_SOURCE_HASH = digest.hexdigest()[:16]
+    return _OVERVIEW_SOURCE_HASH
+
+
+class _CachedFinding:
+    """Minimal read-only stand-in for ``urjalens.model.Finding`` hydrated from the baked overview cache."""
+    __slots__ = ("id", "_data")
+
+    def __init__(self, data: dict):
+        self.id = data["id"]
+        self._data = data
+
+    def to_dict(self) -> dict:
+        return dict(self._data)
 
 
 def parse_demo_at(value):
@@ -51,6 +92,7 @@ def gated_mv_fit(complete):
     returns status ``insufficient_data`` with a reason instead. ``model`` is the
     engine ``BaselineModel`` (``None`` when the fit failed).
     """
+    from urjalens import mv
     complete = complete.reset_index(drop=True)
     usable_mask, _ = mv.coverage_gate(complete)
     usable = complete.loc[usable_mask] if len(complete) else complete
@@ -104,7 +146,7 @@ class DemoState:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.store = DemoStore(path)
         # Include source hashes so a deployment cannot reuse obsolete calculations.
-        source = b"".join(Path(m.__file__).read_bytes() for m in (aggregate, annual, carbon, cycle, detectives, heats, mv, realdata, renewables, scheduler, store_module, tariff, twin, uncertainty))
+        source = b"".join((_ENGINE_DIR / f"{name}.py").read_bytes() for name in _ENGINE_MODULES)
         key = sha256((str(self.today) + json.dumps(asdict(cfg), sort_keys=True) + str(CACHE_VERSION)).encode() + source).hexdigest()
         cache_path = path.with_name(path.name + f".{key[:16]}.cache")
         self.cache_path = cache_path
@@ -158,6 +200,7 @@ class DemoState:
                     log.warning("Could not delete stale cache %s", stale.name)
 
     def _build(self):
+        from urjalens import (aggregate, annual, detectives, heats, realdata, renewables, scheduler, twin, uncertainty)
         began = perf_counter()
         ds = twin.generate(self.cfg, end_date=self.today)
         matched = heats.match_heat_log(heats.detect_heats(ds.readings.furnace, self.cfg.plant.furnace_power_kw), ds.heat_log)
@@ -224,6 +267,7 @@ class DemoState:
         return payload
 
     def refresh(self):
+        from urjalens import aggregate, heats
         self.heats = heats.match_heat_log(heats.detect_heats(self.dataset.readings.furnace, self.cfg.plant.furnace_power_kw), self.dataset.heat_log)
         self.daily = aggregate.daily_summary(self.dataset.readings, self.heats, self.dataset.phases, self.cfg, heat_log=self.dataset.heat_log)
         fit = gated_mv_fit(self.daily.loc[self.daily.date < self.today])
@@ -286,6 +330,67 @@ class DemoState:
         edits do not change it."""
         return f"{SENSITIVITY_META}|{self.key[:16]}|{self.plan_day}"
 
+    def overview_key(self, now):
+        """Store key of the baked session-independent overview payload.
+
+        Tied to ``self.revision`` (which hashes the 14 engine sources, config values,
+        snapshot day, cache version, readings and heat log), plus ``config.py`` and
+        ``services.py`` source hashes and the exact clock instant ``now``.
+        """
+        return f"{OVERVIEW_META}|v{OVERVIEW_CACHE_VERSION}|{self.revision}|{now.isoformat()}|{_overview_source_hash()}"
+
+    def hydrate_overview(self, now) -> bool:
+        """Populate the in-memory request LRU from a matching baked overview entry.
+
+        Session action overlays are still applied dynamically by ``services.overview``.
+        """
+        with self.lock:
+            if ("overview", now) in self.cache and ("findings", now, "24h") in self.cache:
+                return True
+        stored = self.store.get_meta(self.overview_key(now))
+        if not isinstance(stored, dict):
+            return False
+        if stored.get("revision") != self.revision or stored.get("now") != now.isoformat():
+            return False
+        payload = stored.get("overview")
+        findings_24h = stored.get("findings_24h")
+        if not isinstance(payload, dict) or not isinstance(findings_24h, list):
+            return False
+        with self.lock:
+            self.cache.setdefault(("overview", now), payload)
+            self.cache.setdefault(("findings", now, "24h"), [_CachedFinding(item) for item in findings_24h])
+        return True
+
+    def bake_overview(self, now=None) -> dict:
+        """Compute and persist the session-independent overview payload and 24h
+        findings for ``now`` so the first ``GET /api/overview`` after a cold start
+        does not re-run the MILP solver, M&V regression, passport or detectives."""
+        from . import services
+        now = self.now() if now is None else now
+        key = self.overview_key(now)
+        stored = self.store.get_meta(key)
+        if (isinstance(stored, dict) and stored.get("revision") == self.revision
+                and stored.get("now") == now.isoformat() and isinstance(stored.get("overview"), dict)
+                and isinstance(stored.get("findings_24h"), list)):
+            return {"cache": "stored", "computed_ms": 0}
+        started = perf_counter()
+        services.overview(self, now)
+        with self.lock:
+            payload = self.cache.get(("overview", now))
+            raw_24h = self.cache.get(("findings", now, "24h"))
+        if not isinstance(payload, dict) or raw_24h is None:
+            return {"cache": "skipped", "computed_ms": round((perf_counter() - started) * 1000)}
+        findings_24h = [f.to_dict() if hasattr(f, "to_dict") else dict(f) for f in raw_24h]
+        self.store.set_meta(key, jsonsafe({
+            "revision": self.revision,
+            "now": now.isoformat(),
+            "overview": payload,
+            "findings_24h": findings_24h,
+        }))
+        ms = round((perf_counter() - started) * 1000)
+        log.info("Overview cache baked in %.1f ms (revision=%s)", ms, self.revision)
+        return {"cache": "computed", "computed_ms": ms}
+
     def sensitivity(self, compute=True):
         """``scheduler.sensitivity`` for the default plan day, computed at most once.
 
@@ -311,6 +416,7 @@ class DemoState:
                 return self._sensitivity
             if not compute:
                 return None
+            from urjalens import scheduler
             started = perf_counter()
             result = scheduler.sensitivity(self.cfg, self.plan_day)
             result = jsonsafe({**result, "cache_key": key, "computed_ms": round((perf_counter() - started) * 1000),
@@ -349,11 +455,13 @@ def main():
     logging.basicConfig(level=settings.log_level.upper())
     state = DemoState(settings)
     try:
-        # Bake the scheduler sensitivity table into the store with the cache.
+        # Bake the scheduler sensitivity table and default overview payload into the store.
         table = state.sensitivity()
+        ov = state.bake_overview()
         print(json.dumps(dict(warm=state.warm, today=str(state.today), clock=state.clock(), revision=state.revision,
                               startup_ms=round(state.startup_ms), cache=state.cache_path.name,
-                              sensitivity=table.get("cache"), sensitivity_ms=table.get("computed_ms"))))
+                              sensitivity=table.get("cache"), sensitivity_ms=table.get("computed_ms"),
+                              overview=ov.get("cache"), overview_ms=ov.get("computed_ms"))))
     finally:
         state.close()
 
