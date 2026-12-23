@@ -27,16 +27,20 @@ sys.path.insert(0, str(REPO / "engine"))
 
 from urjalens.air_health import (  # noqa: E402
     DEFAULT_PERSISTENCE_HOURS,
+    DEFAULT_ROLLING_RULE,
     POWER_FEATURE_SPECS,
     PRESSURE_EXTRA_SPECS,
     FailureWindow,
     NumpyIsolationForest,
     RobustFeatureScorer,
+    apply_persistence,
+    detect_rolling_duty_leaks,
     evaluate_detector,
     extract_hourly_features,
     fit_state_thresholds,
     reindex_hourly,
     rolling_duty_delta_score,
+    summarize_supervisor_alarms,
 )
 from urjalens.config import DEFAULT  # noqa: E402
 
@@ -44,6 +48,40 @@ EXPECTED_SHA256 = "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e17
 EXPECTED_MD5 = "c6fb0621aaa9230f90b2924f6f4ef774"
 CSV_MEMBER = "MetroPT3(AirCompressor).csv"
 TRAIN_END = pd.Timestamp("2020-03-01 00:00:00")
+
+LOCKED_RULE_PATH = REPO / "engine/urjalens/air_health.py"
+LOCKED_RULE_SHA256 = "bbbe3a0cbcbaa9414c6af1c2aa723e349844db194e0b9b8d6466e9be264937ac"
+LOCKED_TIMESTAMP_UTC = "2026-12-23T01:04:43Z"
+EXPECTED_HOLDOUT_MD5 = "83c713c0f8a6c2f24418cca999b2a8eb"
+HOLDOUT_CAL_END = pd.Timestamp("2022-02-01 00:00:00")
+
+HOLDOUT_FAILURES: tuple[FailureWindow, ...] = (
+    FailureWindow(
+        id="H1",
+        source_nr="Failure 1",
+        start=pd.Timestamp("2022-02-28 21:53:00"),
+        end=pd.Timestamp("2022-03-01 02:00:00"),
+        label="Air Leak (Clients)",
+        report_note="In-scope air leak: ruptured pipe feeding brakes/suspension; 14,820 rows.",
+    ),
+    FailureWindow(
+        id="H2",
+        source_nr="Failure 2",
+        start=pd.Timestamp("2022-03-23 14:54:00"),
+        end=pd.Timestamp("2022-03-23 15:24:00"),
+        label="Air Leak (Air Dryer)",
+        report_note="In-scope air leak: drain pilot valve malfunction (paper notes drops 12:00-14:00); 1,800 rows.",
+    ),
+    FailureWindow(
+        id="H3",
+        source_nr="Failure 3",
+        start=pd.Timestamp("2022-05-30 12:00:00"),
+        end=pd.Timestamp("2022-06-02 06:18:00"),
+        label="Oil Leak (Compressor)",
+        report_note="Out-of-scope: oil leak (not an air leak); reported separately; 281,800 rows.",
+    ),
+)
+HOLDOUT_IN_SCOPE_IDS = ("H1", "H2")
 
 FAILURES: tuple[FailureWindow, ...] = (
     FailureWindow(
@@ -269,13 +307,385 @@ def _markdown_results(study: dict) -> str:
     return "\n".join(lines)
 
 
-def _update_study_md(study: dict) -> None:
+def _buffer_mask(hours: pd.DatetimeIndex, failures: tuple[FailureWindow, ...], pre_h: float = 48.0, post_h: float = 24.0) -> np.ndarray:
+    mask = np.zeros(len(hours), dtype=bool)
+    for f in failures:
+        mask |= (hours >= f.start - pd.Timedelta(hours=pre_h)) & (hours <= f.end + pd.Timedelta(hours=post_h))
+    return mask
+
+
+def _compute_dev_plateau_and_supervisor(hourly_all: pd.DataFrame, feb_med: float) -> tuple[list[dict], dict]:
+    te = hourly_all[hourly_all.index >= TRAIN_END]
+    hours_te = te.index
+    valid_te = te["valid"].to_numpy(dtype=bool)
+    duty_te = te["duty"].to_numpy(dtype=float)
+    in_buf = _buffer_mask(hours_te, FAILURES)
+
+    plateau = []
+    for W in (14, 21, 28, 35):
+        delta_all = rolling_duty_delta_score(hourly_all.index, hourly_all["valid"].to_numpy(bool), hourly_all["duty"].to_numpy(float), window_days=W, min_valid_hours=168)
+        delta_te = delta_all[hourly_all.index >= TRAIN_END]
+        for D in (10, 15, 20, 25, 30, 35, 40):
+            for P in (2, 3, 4):
+                ev = evaluate_detector(hours_te, valid_te, duty_te, delta_te, float(D), FAILURES, feb_med, persistence=P)
+                al = apply_persistence(hours_te, valid_te, delta_te, float(D), persistence=P)
+                sup = summarize_supervisor_alarms(hours_te, valid_te, duty_te, al, in_buf)
+                plateau.append(
+                    {
+                        "window_days": W,
+                        "delta_pp": D,
+                        "persistence_h": P,
+                        "detected": ev["detected_count"],
+                        "fa_episodes": ev["false_alarm_episodes"],
+                        "fa_per_obs_week": ev["fa_episodes_per_obs_week"],
+                        "ep_98pct": sup["episodes_with_98pct_hour"],
+                        "share_ep_98pct": sup["share_episodes_with_98pct_hour"],
+                        "leads": [f["lead_hours"] for f in ev["failures"]],
+                    }
+                )
+
+    # Detailed supervisor summary for the locked rule (28 d, +20 pp, 3 h) on MetroPT-3 dev.
+    d28 = rolling_duty_delta_score(hourly_all.index, hourly_all["valid"].to_numpy(bool), hourly_all["duty"].to_numpy(float), window_days=28, min_valid_hours=168)
+    d28_te = d28[hourly_all.index >= TRAIN_END]
+    al_locked = apply_persistence(hours_te, valid_te, d28_te, DEFAULT_ROLLING_RULE.delta_pp, persistence=DEFAULT_ROLLING_RULE.persistence_hours)
+    al_10 = apply_persistence(hours_te, valid_te, d28_te, 10.0, persistence=2)
+    sup_locked = summarize_supervisor_alarms(hours_te, valid_te, duty_te, al_locked, in_buf)
+    sup_10 = summarize_supervisor_alarms(hours_te, valid_te, duty_te, al_10, in_buf)
+    ev_locked = evaluate_detector(hours_te, valid_te, duty_te, d28_te, DEFAULT_ROLLING_RULE.delta_pp, FAILURES, feb_med, persistence=DEFAULT_ROLLING_RULE.persistence_hours)
+    return plateau, {"locked_28d_20pp_3h": sup_locked, "locked_eval": ev_locked, "rolling_28d_10pp_2h": sup_10, "delta28_te": d28_te}
+
+
+def _verify_locked_rule() -> str:
+    # Normalize CRLF only? No: hash exact file bytes to match the recorded lock SHA-256.
+    with LOCKED_RULE_PATH.open("rb") as fh:
+        sha = hashlib.file_digest(fh, "sha256").hexdigest()
+    if sha != LOCKED_RULE_SHA256:
+        raise ValueError(f"air_health.py SHA-256 changed since lock! expected {LOCKED_RULE_SHA256}, got {sha}")
+    return sha
+
+
+def _run_holdout(csv_path: Path) -> tuple[dict, dict]:
+    rule_sha = _verify_locked_rule()
+    with csv_path.open("rb") as fh:
+        md5 = hashlib.file_digest(fh, "md5").hexdigest()
+    with csv_path.open("rb") as fh:
+        sha256 = hashlib.file_digest(fh, "sha256").hexdigest()
+    if md5 != EXPECTED_HOLDOUT_MD5:
+        raise ValueError(f"MetroPT 2022 MD5 mismatch: expected {EXPECTED_HOLDOUT_MD5}, got {md5}")
+
+    header = list(pd.read_csv(csv_path, nrows=0).columns)
+    ts_col = next((c for c in header if c.lower().strip() == "timestamp"), None)
+    cur_col = next((c for c in header if c.lower().strip() == "motor_current"), None)
+    if ts_col is None or cur_col is None:
+        return (
+            {
+                "applicable": False,
+                "reason": f"Required columns missing from holdout header: {header}",
+                "md5": md5,
+                "sha256": sha256,
+                "rule_sha256": rule_sha,
+            },
+            {},
+        )
+
+    chunks = []
+    for i, ch in enumerate(pd.read_csv(csv_path, usecols=[ts_col, cur_col], chunksize=1_500_000)):
+        chunks.append(ch)
+        print(f"Loaded holdout chunk {i+1}: {len(ch):,} rows", flush=True)
+    raw = pd.concat(chunks, ignore_index=True)
+    raw[ts_col] = pd.to_datetime(raw[ts_col])
+    raw = raw.sort_values(ts_col, kind="mergesort").reset_index(drop=True)
+    ts = raw[ts_col]
+    sig = pd.to_numeric(raw[cur_col], errors="coerce").to_numpy(dtype=float)
+
+    cal_mask = ts < HOLDOUT_CAL_END
+    cal_sig = sig[cal_mask & np.isfinite(sig)]
+    cal_lo = float(np.quantile(cal_sig, 0.01)) if cal_sig.size else float("nan")
+    cal_hi = float(np.quantile(cal_sig, 0.99)) if cal_sig.size else float("nan")
+    thresholds = fit_state_thresholds(cal_sig)
+
+    res = detect_rolling_duty_leaks(
+        ts,
+        sig,
+        rule=DEFAULT_ROLLING_RULE,
+        thresholds=thresholds,
+        calibration_end=HOLDOUT_CAL_END,
+    )
+    hourly = res["hourly"]
+    cal_h = hourly[hourly.index < HOLDOUT_CAL_END]
+    eval_h = hourly[hourly.index >= HOLDOUT_CAL_END]
+    cal_valid = int(cal_h["valid"].sum()) if len(cal_h) else 0
+
+    applicable = (
+        not thresholds.degenerate
+        and cal_valid >= DEFAULT_ROLLING_RULE.min_valid_hours
+        and np.isfinite(cal_lo)
+        and np.isfinite(cal_hi)
+        and -0.5 <= cal_lo
+        and cal_hi <= 30.0
+    )
+
+    dt_all = ts.diff().dt.total_seconds().dropna()
+    nominal_step_s = float(dt_all[(dt_all > 0) & (dt_all <= 60)].median()) if len(dt_all) else float("nan")
+    cal_median_duty = float(cal_h.loc[cal_h["valid"], "duty"].median()) if cal_valid else float("nan")
+    cal_p99_duty = float(cal_h.loc[cal_h["valid"], "duty"].quantile(0.99)) if cal_valid else float("nan")
+
+    # Fit old Study 1 composite rule strictly on calibration month (Jan 2022) for comparison.
+    power_scorer = RobustFeatureScorer(POWER_FEATURE_SPECS).fit(cal_h, quantile=0.99)
+
+    hours_ev = eval_h.index
+    valid_ev = eval_h["valid"].to_numpy(dtype=bool)
+    duty_ev = eval_h["duty"].to_numpy(dtype=float)
+    delta_ev = eval_h["delta_pp"].to_numpy(dtype=float)
+    power_ev = power_scorer.score(eval_h)
+    in_buf = _buffer_mask(hours_ev, HOLDOUT_FAILURES)
+
+    configs = [
+        ("locked_rolling", "Locked rule (28 d, +20 pp, 3 h)", delta_ev, DEFAULT_ROLLING_RULE.delta_pp, DEFAULT_ROLLING_RULE.persistence_hours),
+        ("rolling_10pp_2h", "Rolling 28 d +10 pp, 2 h", delta_ev, 10.0, 2),
+        ("fixed_duty", "Fixed duty (Jan p99, 2 h)", duty_ev, cal_p99_duty, 2),
+        ("power_only_old", "Old Study 1 composite (Jan p99, 2 h)", power_ev, power_scorer.threshold, 2),
+        ("always_normal", "Always normal (baseline)", np.zeros(len(eval_h), dtype=float), float("inf"), 2),
+    ]
+
+    models = {}
+    supervisor = {}
+    for key, label, sc, thr_val, pers in configs:
+        ev = evaluate_detector(
+            hours_ev,
+            valid_ev,
+            duty_ev,
+            sc,
+            thr_val,
+            HOLDOUT_FAILURES,
+            cal_median_duty,
+            persistence=pers,
+            cfg=DEFAULT,
+        )
+        in_scope = [f for f in ev["failures"] if f["id"] in HOLDOUT_IN_SCOPE_IDS]
+        ev["label"] = label
+        ev["air_leak_detected"] = sum(1 for f in in_scope if f["detected"])
+        ev["air_leak_total"] = len(in_scope)
+        ev["air_leak_detected_during"] = sum(1 for f in in_scope if f["detected_during"])
+        al = apply_persistence(hours_ev, valid_ev, sc, thr_val, persistence=pers)
+        supervisor[key] = summarize_supervisor_alarms(hours_ev, valid_ev, duty_ev, al, in_buf)
+        models[key] = ev
+
+    monthly = []
+    for period, g in hourly.groupby(hourly.index.strftime("%Y-%m")):
+        gv = g[g["valid"]]
+        monthly.append(
+            {
+                "month": period,
+                "hours_total": int(len(g)),
+                "hours_valid": int(len(gv)),
+                "duty_median_pct": _round_or_none(float(gv["duty"].median() * 100.0), 2) if len(gv) else None,
+                "duty_p95_pct": _round_or_none(float(gv["duty"].quantile(0.95) * 100.0), 2) if len(gv) else None,
+            }
+        )
+
+    holdout_healthy_med = float(np.nanmedian(duty_ev[valid_ev & ~in_buf])) if np.any(valid_ev & ~in_buf) else float("nan")
+    holdout_study = {
+        "applicable": bool(applicable),
+        "lock_timestamp_utc": LOCKED_TIMESTAMP_UTC,
+        "rule_sha256": rule_sha,
+        "rule": {
+            "plain_sentence": "Alert when loaded duty exceeds its trailing 28-day median by more than 20 percentage points for 3 valid hours in a row.",
+            "window_days": DEFAULT_ROLLING_RULE.window_days,
+            "min_valid_hours": DEFAULT_ROLLING_RULE.min_valid_hours,
+            "delta_pp": DEFAULT_ROLLING_RULE.delta_pp,
+            "persistence_hours": DEFAULT_ROLLING_RULE.persistence_hours,
+        },
+        "dataset": {
+            "name": "MetroPT (Zenodo 6854240, 2022)",
+            "url": "https://zenodo.org/records/6854240",
+            "doi": "10.5281/zenodo.6854240",
+            "paper_doi": "10.1038/s41597-022-01877-3",
+            "license": "CC BY 4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
+            "authors": "Bruno Veloso, João Gama, Rita P. Ribeiro, and Pedro Mota Pereira",
+            "file": "dataset_train.csv",
+            "bytes": int(csv_path.stat().st_size),
+            "md5": md5,
+            "sha256": sha256,
+            "rows": int(len(raw)),
+            "start": ts.min().isoformat(),
+            "end": ts.max().isoformat(),
+            "nominal_step_s": round(nominal_step_s, 3) if np.isfinite(nominal_step_s) else None,
+            "gaps_over_60s": int((dt_all > 60).sum()),
+            "gaps_over_3600s": int((dt_all > 3600).sum()),
+            "timestamp_col": ts_col,
+            "current_col": cur_col,
+        },
+        "calibration": {
+            "period": "2022-01-01 to 2022-02-01",
+            "valid_hours": cal_valid,
+            "cal_p01_a": round(cal_lo, 4) if np.isfinite(cal_lo) else None,
+            "cal_p99_a": round(cal_hi, 4) if np.isfinite(cal_hi) else None,
+            "off_threshold_a": round(thresholds.off_threshold, 4),
+            "load_threshold_a": round(thresholds.load_threshold, 4),
+            "centroids_a": [round(c, 4) for c in thresholds.centroids],
+            "degenerate": bool(thresholds.degenerate),
+            "cal_median_duty": round(cal_median_duty, 5) if np.isfinite(cal_median_duty) else None,
+            "cal_p99_duty": round(cal_p99_duty, 5) if np.isfinite(cal_p99_duty) else None,
+            "healthy_eval_median_duty": round(holdout_healthy_med, 5) if np.isfinite(holdout_healthy_med) else None,
+            "power_only_threshold": round(power_scorer.threshold, 4) if np.isfinite(power_scorer.threshold) else None,
+        },
+        "eval_split": {
+            "start": hours_ev.min().isoformat(),
+            "end": (hours_ev.max() + pd.Timedelta(hours=1)).isoformat(),
+            "calendar_hours": int(len(eval_h)),
+            "valid_hours": int(valid_ev.sum()),
+            "healthy_valid_hours": int((valid_ev & ~in_buf).sum()),
+        },
+        "models": models,
+        "supervisor": supervisor,
+        "monthly": monthly,
+    }
+
+    def _q(arr: np.ndarray, scale: float) -> list[int | None]:
+        return [int(round(float(v) * scale)) if np.isfinite(v) else None for v in arr]
+
+    web_holdout = {
+        "applicable": bool(applicable),
+        "source": holdout_study["dataset"],
+        "lockTimestampUtc": LOCKED_TIMESTAMP_UTC,
+        "ruleSha256": rule_sha,
+        "rule": holdout_study["rule"],
+        "evalStart": hours_ev.min().isoformat(),
+        "hours": int(len(hours_ev)),
+        "validHours": int(valid_ev.sum()),
+        "persistenceHours": DEFAULT_ROLLING_RULE.persistence_hours,
+        "preFaultH": 48,
+        "postFaultH": 24,
+        "calMedianDutyPct": round(cal_median_duty * 100.0, 2) if np.isfinite(cal_median_duty) else None,
+        "calP99DutyPct": round(cal_p99_duty * 100.0, 2) if np.isfinite(cal_p99_duty) else None,
+        "healthyEvalMedianDutyPct": round(holdout_healthy_med * 100.0, 2) if np.isfinite(holdout_healthy_med) else None,
+        "loadThresholdA": round(thresholds.load_threshold, 2),
+        "offThresholdA": round(thresholds.off_threshold, 2),
+        "failures": [
+            {
+                "id": f.id,
+                "sourceNr": f.source_nr,
+                "label": f.label,
+                "inScope": f.id in HOLDOUT_IN_SCOPE_IDS,
+                "startH": round((f.start - hours_ev.min()).total_seconds() / 3600.0, 2),
+                "endH": round((f.end - hours_ev.min()).total_seconds() / 3600.0, 2),
+                "start": f.start.isoformat(),
+                "end": f.end.isoformat(),
+                "note": f.report_note,
+                "meanDutyPct": models["locked_rolling"]["failures"][i]["mean_duty_during_pct"],
+            }
+            for i, f in enumerate(HOLDOUT_FAILURES)
+        ],
+        "models": {
+            k: {
+                "label": m["label"],
+                "threshold": m["threshold"],
+                "persistence": m["persistence_hours"],
+                "airLeakDetected": m["air_leak_detected"],
+                "airLeakTotal": m["air_leak_total"],
+                "airLeakDuring": m["air_leak_detected_during"],
+                "faEpisodes": m["false_alarm_episodes"],
+                "faHours": m["false_alarm_hours"],
+                "faPerObsWeek": m["fa_episodes_per_obs_week"],
+                "faPerCalWeek": m["fa_episodes_per_cal_week"],
+                "faHoursPerObsWeek": m["fa_hours_per_obs_week"],
+                "healthyAlarmShare": m["healthy_alarm_share"],
+                "supervisor": supervisor[k],
+                "failures": [
+                    {
+                        "id": f["id"],
+                        "detected": f["detected"],
+                        "early": f["detected_early"],
+                        "during": f["detected_during"],
+                        "leadHours": f["lead_hours"],
+                    }
+                    for f in m["failures"]
+                ],
+            }
+            for k, m in models.items()
+        },
+        "monthly": monthly,
+        "series": {
+            "scale": {"duty": 10, "delta": 10},
+            "duty": _q(np.where(valid_ev, duty_ev * 100.0, np.nan), 10),
+            "delta": _q(np.where(valid_ev, delta_ev, np.nan), 10),
+        },
+    }
+    return holdout_study, web_holdout
+
+
+def _markdown_holdout(h: dict) -> str:
+    if not h.get("applicable"):
+        return f"**Holdout rule marked inapplicable:** {h.get('reason', 'failed applicability check')}"
+    ds = h["dataset"]
+    cal = h["calibration"]
+    lines = [
+        f"One-shot run completed on `{ds['file']}` ({ds['rows']:,} rows, `{ds['start']}` to `{ds['end']}`, "
+        f"median step `{ds['nominal_step_s']} s`, MD5 `{ds['md5']}`, `air_health.py` SHA-256 verified `{h['rule_sha256'][:16]}…`).",
+        "",
+        f"Calibration (`{cal['period']}`): `{cal['valid_hours']}` valid hours; OFF/UNLOADED/LOADED thresholds "
+        f"`{cal['off_threshold_a']:.2f} A` / `{cal['load_threshold_a']:.2f} A` (centroids `{cal['centroids_a']}`); "
+        f"median duty `{cal['cal_median_duty']*100:.2f}%`, p99 `{cal['cal_p99_duty']*100:.2f}%` "
+        f"(vs healthy evaluation median `{cal['healthy_eval_median_duty']*100:.2f}%`).",
+        "",
+        "### Holdout model comparison (Feb–Jun 2022, one shot, no retuning)",
+        "",
+        "| Model | Air leaks caught (H1, H2) | Oil leak (H3, out of scope) | Unexplained alarms | Alarms / obs wk | Alarms / cal mo | Share with >=98% duty | Healthy alarm share |",
+        "|---|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for k in ("locked_rolling", "rolling_10pp_2h", "fixed_duty", "power_only_old", "always_normal"):
+        m = h["models"][k]
+        sup = h["supervisor"][k]
+        h3 = next(f for f in m["failures"] if f["id"] == "H3")
+        h3_txt = f"Detected ({h3['lead_hours']:+.1f} h)" if h3["detected"] else "Missed"
+        ep_98 = f"{sup['episodes_with_98pct_hour']}/{sup['episodes']} ({sup['share_episodes_with_98pct_hour']*100:.0f}%)" if sup["episodes"] else "0/0"
+        lines.append(
+            f"| {m['label']} | {m['air_leak_detected']}/{m['air_leak_total']} | {h3_txt} | "
+            f"{m['false_alarm_episodes']} | {m['fa_episodes_per_obs_week']:.2f} | {sup['episodes_per_cal_month']:.2f} | "
+            f"{ep_98} | {m['healthy_alarm_share']*100:.2f}% |"
+        )
+    lines += [
+        "",
+        "### Per-failure holdout results (Locked rule: 28 d, +20 pp, 3 h)",
+        "",
+        "| Failure | Scope | Reported window | Mean duty | Result | First alarm | Lead time (h, + = before) | Alarm h in zone |",
+        "|---|---|---|---:|---|---|---:|---:|",
+    ]
+    for f in h["models"]["locked_rolling"]["failures"]:
+        scope = "In-scope air leak" if f["id"] in HOLDOUT_IN_SCOPE_IDS else "Out-of-scope oil leak"
+        lead = "—" if f["lead_hours"] is None else f"{f['lead_hours']:+.1f}"
+        first = "—" if f["first_alarm"] is None else f["first_alarm"][:16].replace("T", " ")
+        md = "—" if f["mean_duty_during_pct"] is None else f"{f['mean_duty_during_pct']:.1f}%"
+        lines.append(
+            f"| {f['id']} ({f['source_nr']}) | {scope} | `{f['start'][:16].replace('T',' ')}` – `{f['end'][:16].replace('T',' ')}` | "
+            f"{md} | {'Detected' if f['detected'] else 'Missed'} | {first} | {lead} | {f['alarm_hours_in_warning_zone']} |"
+        )
+    sup_l = h["supervisor"]["locked_rolling"]
+    lines += [
+        "",
+        "### Supervisor alarm breakdown by month (unexplained alarms outside `[−48 h, +24 h]`)",
+        "",
+        f"Locked rule total: **{sup_l['episodes']}** separate alarms (**{sup_l['episodes_per_cal_month']:.2f} / calendar month**, "
+        f"**{sup_l['episodes_per_obs_month']:.2f} / observed month**); "
+        f"**{sup_l['episodes_with_98pct_hour']} of {sup_l['episodes']}** ({sup_l['share_episodes_with_98pct_hour']*100:.0f}%) "
+        f"contained at least one hour at ≥98% loaded duty (**{sup_l['alarm_hours_98pct']} of {sup_l['alarm_hours_in_episodes']}** alarm hours ≥98%).",
+        "",
+        "Monthly unexplained alarm counts (locked rule): "
+        + (", ".join(f"`{mo}`: {cnt}" for mo, cnt in sup_l["episodes_by_month"].items()) or "none")
+        + ".",
+    ]
+    return "\n".join(lines)
+
+
+def _update_holdout_md(holdout: dict) -> None:
     text = OUT_MD.read_text(encoding="utf-8")
-    pattern = r"(<!-- AIR_LEAK_RESULTS:BEGIN -->)(.*?)(<!-- AIR_LEAK_RESULTS:END -->)"
-    replacement = f"\\1\n{_markdown_results(study)}\n\\3"
+    pattern = r"(<!-- AIR_LEAK_HOLDOUT:BEGIN -->)(.*?)(<!-- AIR_LEAK_HOLDOUT:END -->)"
+    replacement = f"\\1\n{_markdown_holdout(holdout)}\n\\3"
     updated, count = re.subn(pattern, replacement, text, count=1, flags=re.S)
     if count != 1:
-        raise ValueError("Missing AIR_LEAK_RESULTS markers in docs/AIR_LEAK_STUDY.md")
+        raise ValueError("Missing AIR_LEAK_HOLDOUT markers in docs/AIR_LEAK_STUDY.md")
     OUT_MD.write_text(updated, encoding="utf-8")
 
 
@@ -454,6 +864,7 @@ def run_study(archive: Path) -> tuple[dict, dict]:
         )
 
     # Build raw-data gap summary.
+    plateau, dev_sup = _compute_dev_plateau_and_supervisor(hourly_all, feb_median_duty)
     dt_all = raw["timestamp"].diff().dt.total_seconds().dropna()
     study = {
         "dataset": {
@@ -503,6 +914,12 @@ def run_study(archive: Path) -> tuple[dict, dict]:
         "models": models,
         "failure_drivers": failure_drivers,
         "monthly": monthly,
+        "plateau": plateau,
+        "dev_supervisor": {
+            "locked_28d_20pp_3h": dev_sup["locked_28d_20pp_3h"],
+            "locked_eval": dev_sup["locked_eval"],
+            "rolling_28d_10pp_2h": dev_sup["rolling_28d_10pp_2h"],
+        },
         "post_hoc": {
             "note": "Read-only error analysis computed after the locked evaluation; never used to tune thresholds.",
             "monthly_healthy": monthly_healthy,
@@ -618,24 +1035,59 @@ def run_study(archive: Path) -> tuple[dict, dict]:
             for i, f in enumerate(FAILURES)
         ],
         "models": web_models_summary,
+        "devSupervisor": dev_sup["locked_28d_20pp_3h"],
+        "devLockedEval": {
+            "detected": dev_sup["locked_eval"]["detected_count"],
+            "detectedDuring": dev_sup["locked_eval"]["detected_during_count"],
+            "total": dev_sup["locked_eval"]["failure_count"],
+            "faEpisodes": dev_sup["locked_eval"]["false_alarm_episodes"],
+            "faPerObsWeek": dev_sup["locked_eval"]["fa_episodes_per_obs_week"],
+            "healthyAlarmShare": dev_sup["locked_eval"]["healthy_alarm_share"],
+            "failures": [
+                {
+                    "id": f["id"],
+                    "detected": f["detected"],
+                    "early": f["detected_early"],
+                    "during": f["detected_during"],
+                    "leadHours": f["lead_hours"],
+                }
+                for f in dev_sup["locked_eval"]["failures"]
+            ],
+        },
         "monthly": monthly,
         "series": {
-            "scale": {"duty": 100, "power": 1000, "pressure": 1000, "iso": 1000},
-            "duty": _quant(np.where(valid_te, duty_te * 100.0, np.nan), 100, 0),
-            "power": _quant(po_sc, 1000, 0),
-            "pressure": _quant(pp_sc, 1000, 0),
+            "scale": {"duty": 10, "power": 100, "delta": 10, "iso": 1000},
+            "duty": _quant(np.where(valid_te, duty_te * 100.0, np.nan), 10, 0),
+            "power": _quant(po_sc, 100, 0),
+            "delta": _quant(np.where(valid_te, dev_sup["delta28_te"], np.nan), 10, 0),
             "iso": _quant(if_sc, 1000, 0),
         },
     }
     return study, web_data
 
 
+def _update_study_md(study: dict) -> None:
+    text = OUT_MD.read_text(encoding="utf-8")
+    pattern = r"(<!-- AIR_LEAK_RESULTS:BEGIN -->)(.*?)(<!-- AIR_LEAK_RESULTS:END -->)"
+    replacement = f"\\1\n{_markdown_results(study)}\n\\3"
+    updated, count = re.subn(pattern, replacement, text, count=1, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing AIR_LEAK_RESULTS markers in docs/AIR_LEAK_STUDY.md")
+    OUT_MD.write_text(updated, encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print("Usage: python scripts/metropt_study.py path/to/metropt+3+dataset.zip", file=sys.stderr)
+    if len(argv) not in (2, 4) or (len(argv) == 4 and argv[2] != "--holdout"):
+        print("Usage: python scripts/metropt_study.py path/to/metropt+3+dataset.zip [--holdout path/to/dataset_train.csv]", file=sys.stderr)
         return 2
     archive = Path(argv[1])
     study, web_data = run_study(archive)
+    if len(argv) == 4:
+        holdout_csv = Path(argv[3])
+        holdout_study, web_holdout = _run_holdout(holdout_csv)
+        study["holdout"] = holdout_study
+        web_data["holdout"] = web_holdout
+        _update_holdout_md(holdout_study)
     OUT_JSON.write_text(json.dumps(study, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     web_text = json.dumps(web_data, separators=(",", ":"), allow_nan=False) + "\n"
     OUT_WEB.write_text(web_text, encoding="utf-8")
@@ -644,6 +1096,14 @@ def main(argv: list[str]) -> int:
     print(f"Wrote {OUT_WEB} ({OUT_WEB.stat().st_size:,} bytes)")
     for line in study["summary_notes"]:
         print(" -", line)
+    if "holdout" in study:
+        h = study["holdout"]
+        if h.get("applicable"):
+            m = h["models"]["locked_rolling"]
+            s = h["supervisor"]["locked_rolling"]
+            print(f"HOLDOUT locked rule: air leaks {m['air_leak_detected']}/{m['air_leak_total']}, FA {m['false_alarm_episodes']} ({m['fa_episodes_per_obs_week']:.2f}/obs wk, {s['episodes_per_cal_month']:.2f}/cal mo, {s['episodes_with_98pct_hour']}/{s['episodes']} >=98% duty)")
+        else:
+            print("HOLDOUT inapplicable:", h.get("reason"))
     return 0
 
 

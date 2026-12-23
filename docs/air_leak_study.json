@@ -1574,6 +1574,1581 @@
       "duty_p95_pct": 6.61
     }
   ],
+  "plateau": [
+    {
+      "window_days": 14,
+      "delta_pp": 10,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 40,
+      "fa_per_obs_week": 2.035,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.225,
+      "leads": [
+        -1.0,
+        -0.5,
+        47.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 10,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 21,
+      "fa_per_obs_week": 1.068,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.4286,
+      "leads": [
+        -2.0,
+        -1.5,
+        -1.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 10,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 14,
+      "fa_per_obs_week": 0.712,
+      "ep_98pct": 8,
+      "share_ep_98pct": 0.5714,
+      "leads": [
+        -3.0,
+        -2.5,
+        -2.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 15,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 18,
+      "fa_per_obs_week": 0.916,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.5,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 15,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 15,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 20,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 13,
+      "fa_per_obs_week": 0.661,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.6923,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 20,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 20,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 25,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        7.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 25,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        6.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 25,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        5.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 30,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        2.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 30,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 30,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 35,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 35,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 35,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 40,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 40,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 14,
+      "delta_pp": 40,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -1.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 10,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 45,
+      "fa_per_obs_week": 2.29,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.2,
+      "leads": [
+        -1.0,
+        -0.5,
+        47.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 10,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 23,
+      "fa_per_obs_week": 1.17,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.3913,
+      "leads": [
+        -2.0,
+        -1.5,
+        -1.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 10,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 12,
+      "fa_per_obs_week": 0.611,
+      "ep_98pct": 8,
+      "share_ep_98pct": 0.6667,
+      "leads": [
+        -3.0,
+        -2.5,
+        -2.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 15,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 19,
+      "fa_per_obs_week": 0.967,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.4737,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 15,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 15,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 20,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 15,
+      "fa_per_obs_week": 0.763,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.6,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 20,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 20,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 25,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 11,
+      "fa_per_obs_week": 0.56,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.8182,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        7.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 25,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        6.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 25,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        5.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 30,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        2.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 30,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 30,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 35,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 35,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 35,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 40,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 40,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 21,
+      "delta_pp": 40,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -1.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 10,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 43,
+      "fa_per_obs_week": 2.188,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.2093,
+      "leads": [
+        -1.0,
+        -0.5,
+        47.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 10,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 24,
+      "fa_per_obs_week": 1.221,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.375,
+      "leads": [
+        -2.0,
+        -1.5,
+        -1.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 10,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 15,
+      "fa_per_obs_week": 0.763,
+      "ep_98pct": 8,
+      "share_ep_98pct": 0.5333,
+      "leads": [
+        -3.0,
+        -2.5,
+        -2.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 15,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 20,
+      "fa_per_obs_week": 1.018,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.45,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 15,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 15,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 20,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 15,
+      "fa_per_obs_week": 0.763,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.6,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 20,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 20,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 25,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 11,
+      "fa_per_obs_week": 0.56,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.8182,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        7.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 25,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        6.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 25,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        5.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 30,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        2.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 30,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 30,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 35,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 35,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 35,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 40,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 40,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 28,
+      "delta_pp": 40,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -1.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 10,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 44,
+      "fa_per_obs_week": 2.239,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.2045,
+      "leads": [
+        -1.0,
+        -0.5,
+        47.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 10,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 23,
+      "fa_per_obs_week": 1.17,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.3913,
+      "leads": [
+        -2.0,
+        -1.5,
+        -1.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 10,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 13,
+      "fa_per_obs_week": 0.661,
+      "ep_98pct": 8,
+      "share_ep_98pct": 0.6154,
+      "leads": [
+        -3.0,
+        -2.5,
+        -2.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 15,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 20,
+      "fa_per_obs_week": 1.018,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.45,
+      "leads": [
+        -1.0,
+        -0.5,
+        47.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 15,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -1.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 15,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -2.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 20,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 15,
+      "fa_per_obs_week": 0.763,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.6,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        13.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 20,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        12.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 20,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        11.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 25,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 12,
+      "fa_per_obs_week": 0.611,
+      "ep_98pct": 9,
+      "share_ep_98pct": 0.75,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        7.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 25,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        6.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 25,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        5.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 30,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        2.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 30,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 30,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 35,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 9,
+      "fa_per_obs_week": 0.458,
+      "ep_98pct": 9,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        1.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 35,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 35,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 40,
+      "persistence_h": 2,
+      "detected": 4,
+      "fa_episodes": 8,
+      "fa_per_obs_week": 0.407,
+      "ep_98pct": 8,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -1.0,
+        -0.5,
+        -1.0,
+        0.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 40,
+      "persistence_h": 3,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -2.0,
+        -1.5,
+        -2.0,
+        -0.5
+      ]
+    },
+    {
+      "window_days": 35,
+      "delta_pp": 40,
+      "persistence_h": 4,
+      "detected": 4,
+      "fa_episodes": 7,
+      "fa_per_obs_week": 0.356,
+      "ep_98pct": 7,
+      "share_ep_98pct": 1.0,
+      "leads": [
+        -3.0,
+        -2.5,
+        -3.0,
+        -1.5
+      ]
+    }
+  ],
+  "dev_supervisor": {
+    "locked_28d_20pp_3h": {
+      "episodes": 7,
+      "episodes_per_cal_month": 1.26,
+      "episodes_per_obs_month": 1.55,
+      "episodes_with_98pct_hour": 7,
+      "share_episodes_with_98pct_hour": 1.0,
+      "episodes_with_95pct_hour": 7,
+      "share_episodes_with_95pct_hour": 1.0,
+      "alarm_hours_98pct": 125,
+      "alarm_hours_in_episodes": 132,
+      "share_hours_98pct": 0.947,
+      "episodes_by_month": {
+        "2020-03": 3,
+        "2020-04": 1,
+        "2020-05": 2,
+        "2020-06": 1
+      }
+    },
+    "locked_eval": {
+      "threshold": 20.0,
+      "persistence_hours": 3,
+      "detected_count": 4,
+      "detected_during_count": 4,
+      "failure_count": 4,
+      "failures": [
+        {
+          "id": "F1",
+          "source_nr": "#1",
+          "start": "2020-04-18T00:00:00",
+          "end": "2020-04-18T23:59:00",
+          "duration_h": 23.98,
+          "report_note": "",
+          "detected": true,
+          "detected_early": false,
+          "detected_during": true,
+          "first_alarm": "2020-04-18T02:00:00",
+          "lead_hours": -2.0,
+          "alarm_hours_in_warning_zone": 22,
+          "alarm_hours_during": 22,
+          "valid_hours_in_warning_zone": 67,
+          "valid_hours_during": 24,
+          "peak_score_in_warning_zone": 91.245,
+          "mean_duty_during_pct": 98.6,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 92.56,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 14.809,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 592.36,
+            "extra_rs_per_day_loaded": 4442.68,
+            "extra_rs_per_year_loaded": 1332803.0,
+            "extra_rs_per_year_vs_unload": 1066242.0
+          }
+        },
+        {
+          "id": "F2",
+          "source_nr": "#1 (sic)",
+          "start": "2020-05-29T23:30:00",
+          "end": "2020-05-30T06:00:00",
+          "duration_h": 6.5,
+          "report_note": "Maintenance on 30Apr at 12:00 (sic; likely 30 May)",
+          "detected": true,
+          "detected_early": false,
+          "detected_during": true,
+          "first_alarm": "2020-05-30T01:00:00",
+          "lead_hours": -1.5,
+          "alarm_hours_in_warning_zone": 5,
+          "alarm_hours_during": 5,
+          "valid_hours_in_warning_zone": 51,
+          "valid_hours_during": 7,
+          "peak_score_in_warning_zone": 91.19,
+          "mean_duty_during_pct": 86.5,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 80.46,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.873,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 514.93,
+            "extra_rs_per_day_loaded": 3861.99,
+            "extra_rs_per_year_loaded": 1158596.0,
+            "extra_rs_per_year_vs_unload": 926877.0
+          }
+        },
+        {
+          "id": "F3",
+          "source_nr": "#3",
+          "start": "2020-06-05T10:00:00",
+          "end": "2020-06-07T14:30:00",
+          "duration_h": 52.5,
+          "report_note": "Maintenance on 8Jun at 16:00",
+          "detected": true,
+          "detected_early": false,
+          "detected_during": true,
+          "first_alarm": "2020-06-05T12:00:00",
+          "lead_hours": -2.0,
+          "alarm_hours_in_warning_zone": 41,
+          "alarm_hours_during": 41,
+          "valid_hours_in_warning_zone": 93,
+          "valid_hours_during": 47,
+          "peak_score_in_warning_zone": 88.744,
+          "mean_duty_during_pct": 99.98,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 93.93,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 15.029,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 601.18,
+            "extra_rs_per_day_loaded": 4508.81,
+            "extra_rs_per_year_loaded": 1352644.0,
+            "extra_rs_per_year_vs_unload": 1082115.0
+          }
+        },
+        {
+          "id": "F4",
+          "source_nr": "#4",
+          "start": "2020-07-15T14:30:00",
+          "end": "2020-07-15T19:00:00",
+          "duration_h": 4.5,
+          "report_note": "Maintenance on 16Jul at 00:00",
+          "detected": true,
+          "detected_early": true,
+          "detected_during": true,
+          "first_alarm": "2020-07-15T02:00:00",
+          "lead_hours": 12.5,
+          "alarm_hours_in_warning_zone": 17,
+          "alarm_hours_during": 4,
+          "valid_hours_in_warning_zone": 39,
+          "valid_hours_during": 5,
+          "peak_score_in_warning_zone": 87.049,
+          "mean_duty_during_pct": 81.59,
+          "foundry_translation": {
+            "label": "Illustrative foundry translation (not Porto train savings)",
+            "excess_duty_pp": 75.55,
+            "shift_hours_per_day": 16.0,
+            "extra_duty_hours_per_day": 12.088,
+            "compressor_loaded_kw": 40.0,
+            "compressor_incremental_kw_vs_unload": 32.0,
+            "tariff_rs_per_kwh": 7.5,
+            "production_days_per_year": 300,
+            "extra_kwh_per_day_loaded": 483.54,
+            "extra_rs_per_day_loaded": 3626.52,
+            "extra_rs_per_year_loaded": 1087955.0,
+            "extra_rs_per_year_vs_unload": 870364.0
+          }
+        }
+      ],
+      "healthy_valid_hours": 3302,
+      "healthy_calendar_hours": 4043,
+      "healthy_observed_weeks": 19.65,
+      "healthy_calendar_weeks": 24.07,
+      "false_alarm_episodes": 7,
+      "false_alarm_hours": 132,
+      "fa_episodes_per_obs_week": 0.356,
+      "fa_episodes_per_cal_week": 0.291,
+      "fa_hours_per_obs_week": 6.716,
+      "healthy_alarm_share": 0.04,
+      "alarm_hours_total": 219,
+      "episodes_sample": [
+        {
+          "start": "2020-03-12T02:00:00",
+          "end": "2020-03-12T11:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-03-27T09:00:00",
+          "end": "2020-03-27T11:00:00",
+          "hours": 3
+        },
+        {
+          "start": "2020-03-29T01:00:00",
+          "end": "2020-03-29T19:00:00",
+          "hours": 19
+        },
+        {
+          "start": "2020-04-12T14:00:00",
+          "end": "2020-04-12T23:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-05-13T15:00:00",
+          "end": "2020-05-14T00:00:00",
+          "hours": 10
+        },
+        {
+          "start": "2020-05-20T00:00:00",
+          "end": "2020-05-20T19:00:00",
+          "hours": 20
+        },
+        {
+          "start": "2020-06-22T17:00:00",
+          "end": "2020-06-25T04:00:00",
+          "hours": 60
+        }
+      ]
+    },
+    "rolling_28d_10pp_2h": {
+      "episodes": 43,
+      "episodes_per_cal_month": 7.77,
+      "episodes_per_obs_month": 9.51,
+      "episodes_with_98pct_hour": 9,
+      "share_episodes_with_98pct_hour": 0.2093,
+      "episodes_with_95pct_hour": 9,
+      "share_episodes_with_95pct_hour": 0.2093,
+      "alarm_hours_98pct": 135,
+      "alarm_hours_in_episodes": 217,
+      "share_hours_98pct": 0.6221,
+      "episodes_by_month": {
+        "2020-03": 22,
+        "2020-04": 2,
+        "2020-05": 13,
+        "2020-06": 2,
+        "2020-07": 3,
+        "2020-08": 1
+      }
+    }
+  },
   "post_hoc": {
     "note": "Read-only error analysis computed after the locked evaluation; never used to tune thresholds.",
     "monthly_healthy": [
@@ -1760,5 +3335,871 @@
     "compressor_unload_kw": 8,
     "tariff_rs_per_kwh": 7.5,
     "production_days_per_year": 300
+  },
+  "holdout": {
+    "applicable": true,
+    "lock_timestamp_utc": "2026-12-23T01:04:43Z",
+    "rule_sha256": "bbbe3a0cbcbaa9414c6af1c2aa723e349844db194e0b9b8d6466e9be264937ac",
+    "rule": {
+      "plain_sentence": "Alert when loaded duty exceeds its trailing 28-day median by more than 20 percentage points for 3 valid hours in a row.",
+      "window_days": 28,
+      "min_valid_hours": 168,
+      "delta_pp": 20.0,
+      "persistence_hours": 3
+    },
+    "dataset": {
+      "name": "MetroPT (Zenodo 6854240, 2022)",
+      "url": "https://zenodo.org/records/6854240",
+      "doi": "10.5281/zenodo.6854240",
+      "paper_doi": "10.1038/s41597-022-01877-3",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "authors": "Bruno Veloso, Jo\u00e3o Gama, Rita P. Ribeiro, and Pedro Mota Pereira",
+      "file": "dataset_train.csv",
+      "bytes": 1646201046,
+      "md5": "83c713c0f8a6c2f24418cca999b2a8eb",
+      "sha256": "3fd0788c1b8fb7753ac0a2047f487c87f59b8b36af2f5553e4990354ed86d168",
+      "rows": 10773588,
+      "start": "2022-01-01T06:00:00",
+      "end": "2022-06-02T15:49:53",
+      "nominal_step_s": 1.0,
+      "gaps_over_60s": 152,
+      "gaps_over_3600s": 151,
+      "timestamp_col": "timestamp",
+      "current_col": "Motor_current"
+    },
+    "calibration": {
+      "period": "2022-01-01 to 2022-02-01",
+      "valid_hours": 618,
+      "cal_p01_a": -0.0025,
+      "cal_p99_a": 6.06,
+      "off_threshold_a": 1.9153,
+      "load_threshold_a": 4.8186,
+      "centroids_a": [
+        0.0034,
+        3.8272,
+        5.8099
+      ],
+      "degenerate": false,
+      "cal_median_duty": 0.08833,
+      "cal_p99_duty": 0.24749,
+      "healthy_eval_median_duty": 0.12806,
+      "power_only_threshold": 2.5377
+    },
+    "eval_split": {
+      "start": "2022-02-01T00:00:00",
+      "end": "2022-06-02T16:00:00",
+      "calendar_hours": 2920,
+      "valid_hours": 2377,
+      "healthy_valid_hours": 2159
+    },
+    "models": {
+      "locked_rolling": {
+        "threshold": 20.0,
+        "persistence_hours": 3,
+        "detected_count": 0,
+        "detected_during_count": 0,
+        "failure_count": 3,
+        "failures": [
+          {
+            "id": "H1",
+            "source_nr": "Failure 1",
+            "start": "2022-02-28T21:53:00",
+            "end": "2022-03-01T02:00:00",
+            "duration_h": 4.12,
+            "report_note": "In-scope air leak: ruptured pipe feeding brakes/suspension; 14,820 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 44,
+            "valid_hours_during": 4,
+            "peak_score_in_warning_zone": 90.319,
+            "mean_duty_during_pct": 55.53,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 46.69,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 7.471,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 298.84,
+              "extra_rs_per_day_loaded": 2241.33,
+              "extra_rs_per_year_loaded": 672400.0,
+              "extra_rs_per_year_vs_unload": 537920.0
+            }
+          },
+          {
+            "id": "H2",
+            "source_nr": "Failure 2",
+            "start": "2022-03-23T14:54:00",
+            "end": "2022-03-23T15:24:00",
+            "duration_h": 0.5,
+            "report_note": "In-scope air leak: drain pilot valve malfunction (paper notes drops 12:00-14:00); 1,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 41,
+            "valid_hours_during": 1,
+            "peak_score_in_warning_zone": 9.25,
+            "mean_duty_during_pct": 19.31,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 10.47,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 1.676,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 67.02,
+              "extra_rs_per_day_loaded": 502.67,
+              "extra_rs_per_year_loaded": 150800.0,
+              "extra_rs_per_year_vs_unload": 120640.0
+            }
+          },
+          {
+            "id": "H3",
+            "source_nr": "Failure 3",
+            "start": "2022-05-30T12:00:00",
+            "end": "2022-06-02T06:18:00",
+            "duration_h": 66.3,
+            "report_note": "Out-of-scope: oil leak (not an air leak); reported separately; 281,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 95,
+            "valid_hours_during": 55,
+            "peak_score_in_warning_zone": 9.972,
+            "mean_duty_during_pct": 10.63,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 1.8,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 0.287,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 11.5,
+              "extra_rs_per_day_loaded": 86.23,
+              "extra_rs_per_year_loaded": 25869.0,
+              "extra_rs_per_year_vs_unload": 20695.0
+            }
+          }
+        ],
+        "healthy_valid_hours": 2159,
+        "healthy_calendar_hours": 2646,
+        "healthy_observed_weeks": 12.85,
+        "healthy_calendar_weeks": 15.75,
+        "false_alarm_episodes": 2,
+        "false_alarm_hours": 2,
+        "fa_episodes_per_obs_week": 0.156,
+        "fa_episodes_per_cal_week": 0.127,
+        "fa_hours_per_obs_week": 0.156,
+        "healthy_alarm_share": 0.0009,
+        "alarm_hours_total": 2,
+        "episodes_sample": [
+          {
+            "start": "2022-02-11T21:00:00",
+            "end": "2022-02-11T21:00:00",
+            "hours": 1
+          },
+          {
+            "start": "2022-02-12T01:00:00",
+            "end": "2022-02-12T01:00:00",
+            "hours": 1
+          }
+        ],
+        "label": "Locked rule (28 d, +20 pp, 3 h)",
+        "air_leak_detected": 0,
+        "air_leak_total": 2,
+        "air_leak_detected_during": 0
+      },
+      "rolling_10pp_2h": {
+        "threshold": 10.0,
+        "persistence_hours": 2,
+        "detected_count": 1,
+        "detected_during_count": 1,
+        "failure_count": 3,
+        "failures": [
+          {
+            "id": "H1",
+            "source_nr": "Failure 1",
+            "start": "2022-02-28T21:53:00",
+            "end": "2022-03-01T02:00:00",
+            "duration_h": 4.12,
+            "report_note": "In-scope air leak: ruptured pipe feeding brakes/suspension; 14,820 rows.",
+            "detected": true,
+            "detected_early": false,
+            "detected_during": true,
+            "first_alarm": "2022-03-01T01:00:00",
+            "lead_hours": -3.12,
+            "alarm_hours_in_warning_zone": 1,
+            "alarm_hours_during": 1,
+            "valid_hours_in_warning_zone": 44,
+            "valid_hours_during": 4,
+            "peak_score_in_warning_zone": 90.319,
+            "mean_duty_during_pct": 55.53,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 46.69,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 7.471,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 298.84,
+              "extra_rs_per_day_loaded": 2241.33,
+              "extra_rs_per_year_loaded": 672400.0,
+              "extra_rs_per_year_vs_unload": 537920.0
+            }
+          },
+          {
+            "id": "H2",
+            "source_nr": "Failure 2",
+            "start": "2022-03-23T14:54:00",
+            "end": "2022-03-23T15:24:00",
+            "duration_h": 0.5,
+            "report_note": "In-scope air leak: drain pilot valve malfunction (paper notes drops 12:00-14:00); 1,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 41,
+            "valid_hours_during": 1,
+            "peak_score_in_warning_zone": 9.25,
+            "mean_duty_during_pct": 19.31,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 10.47,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 1.676,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 67.02,
+              "extra_rs_per_day_loaded": 502.67,
+              "extra_rs_per_year_loaded": 150800.0,
+              "extra_rs_per_year_vs_unload": 120640.0
+            }
+          },
+          {
+            "id": "H3",
+            "source_nr": "Failure 3",
+            "start": "2022-05-30T12:00:00",
+            "end": "2022-06-02T06:18:00",
+            "duration_h": 66.3,
+            "report_note": "Out-of-scope: oil leak (not an air leak); reported separately; 281,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 95,
+            "valid_hours_during": 55,
+            "peak_score_in_warning_zone": 9.972,
+            "mean_duty_during_pct": 10.63,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 1.8,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 0.287,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 11.5,
+              "extra_rs_per_day_loaded": 86.23,
+              "extra_rs_per_year_loaded": 25869.0,
+              "extra_rs_per_year_vs_unload": 20695.0
+            }
+          }
+        ],
+        "healthy_valid_hours": 2159,
+        "healthy_calendar_hours": 2646,
+        "healthy_observed_weeks": 12.85,
+        "healthy_calendar_weeks": 15.75,
+        "false_alarm_episodes": 6,
+        "false_alarm_hours": 24,
+        "fa_episodes_per_obs_week": 0.467,
+        "fa_episodes_per_cal_week": 0.381,
+        "fa_hours_per_obs_week": 1.868,
+        "healthy_alarm_share": 0.0111,
+        "alarm_hours_total": 26,
+        "episodes_sample": [
+          {
+            "start": "2022-02-08T20:00:00",
+            "end": "2022-02-08T21:00:00",
+            "hours": 2
+          },
+          {
+            "start": "2022-02-11T20:00:00",
+            "end": "2022-02-12T01:00:00",
+            "hours": 6
+          },
+          {
+            "start": "2022-03-09T17:00:00",
+            "end": "2022-03-10T08:00:00",
+            "hours": 11
+          },
+          {
+            "start": "2022-03-24T17:00:00",
+            "end": "2022-03-24T17:00:00",
+            "hours": 1
+          },
+          {
+            "start": "2022-05-07T09:00:00",
+            "end": "2022-05-07T10:00:00",
+            "hours": 2
+          },
+          {
+            "start": "2022-05-22T22:00:00",
+            "end": "2022-05-22T23:00:00",
+            "hours": 2
+          }
+        ],
+        "label": "Rolling 28 d +10 pp, 2 h",
+        "air_leak_detected": 1,
+        "air_leak_total": 2,
+        "air_leak_detected_during": 1
+      },
+      "fixed_duty": {
+        "threshold": 0.2475,
+        "persistence_hours": 2,
+        "detected_count": 1,
+        "detected_during_count": 1,
+        "failure_count": 3,
+        "failures": [
+          {
+            "id": "H1",
+            "source_nr": "Failure 1",
+            "start": "2022-02-28T21:53:00",
+            "end": "2022-03-01T02:00:00",
+            "duration_h": 4.12,
+            "report_note": "In-scope air leak: ruptured pipe feeding brakes/suspension; 14,820 rows.",
+            "detected": true,
+            "detected_early": false,
+            "detected_during": true,
+            "first_alarm": "2022-03-01T01:00:00",
+            "lead_hours": -3.12,
+            "alarm_hours_in_warning_zone": 1,
+            "alarm_hours_during": 1,
+            "valid_hours_in_warning_zone": 44,
+            "valid_hours_during": 4,
+            "peak_score_in_warning_zone": 0.997,
+            "mean_duty_during_pct": 55.53,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 46.69,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 7.471,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 298.84,
+              "extra_rs_per_day_loaded": 2241.33,
+              "extra_rs_per_year_loaded": 672400.0,
+              "extra_rs_per_year_vs_unload": 537920.0
+            }
+          },
+          {
+            "id": "H2",
+            "source_nr": "Failure 2",
+            "start": "2022-03-23T14:54:00",
+            "end": "2022-03-23T15:24:00",
+            "duration_h": 0.5,
+            "report_note": "In-scope air leak: drain pilot valve malfunction (paper notes drops 12:00-14:00); 1,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 41,
+            "valid_hours_during": 1,
+            "peak_score_in_warning_zone": 0.193,
+            "mean_duty_during_pct": 19.31,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 10.47,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 1.676,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 67.02,
+              "extra_rs_per_day_loaded": 502.67,
+              "extra_rs_per_year_loaded": 150800.0,
+              "extra_rs_per_year_vs_unload": 120640.0
+            }
+          },
+          {
+            "id": "H3",
+            "source_nr": "Failure 3",
+            "start": "2022-05-30T12:00:00",
+            "end": "2022-06-02T06:18:00",
+            "duration_h": 66.3,
+            "report_note": "Out-of-scope: oil leak (not an air leak); reported separately; 281,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 95,
+            "valid_hours_during": 55,
+            "peak_score_in_warning_zone": 0.232,
+            "mean_duty_during_pct": 10.63,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 1.8,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 0.287,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 11.5,
+              "extra_rs_per_day_loaded": 86.23,
+              "extra_rs_per_year_loaded": 25869.0,
+              "extra_rs_per_year_vs_unload": 20695.0
+            }
+          }
+        ],
+        "healthy_valid_hours": 2159,
+        "healthy_calendar_hours": 2646,
+        "healthy_observed_weeks": 12.85,
+        "healthy_calendar_weeks": 15.75,
+        "false_alarm_episodes": 3,
+        "false_alarm_hours": 9,
+        "fa_episodes_per_obs_week": 0.233,
+        "fa_episodes_per_cal_week": 0.19,
+        "fa_hours_per_obs_week": 0.7,
+        "healthy_alarm_share": 0.0042,
+        "alarm_hours_total": 11,
+        "episodes_sample": [
+          {
+            "start": "2022-02-11T20:00:00",
+            "end": "2022-02-12T01:00:00",
+            "hours": 6
+          },
+          {
+            "start": "2022-05-07T09:00:00",
+            "end": "2022-05-07T10:00:00",
+            "hours": 2
+          },
+          {
+            "start": "2022-05-22T22:00:00",
+            "end": "2022-05-22T22:00:00",
+            "hours": 1
+          }
+        ],
+        "label": "Fixed duty (Jan p99, 2 h)",
+        "air_leak_detected": 1,
+        "air_leak_total": 2,
+        "air_leak_detected_during": 1
+      },
+      "power_only_old": {
+        "threshold": 2.5377,
+        "persistence_hours": 2,
+        "detected_count": 1,
+        "detected_during_count": 1,
+        "failure_count": 3,
+        "failures": [
+          {
+            "id": "H1",
+            "source_nr": "Failure 1",
+            "start": "2022-02-28T21:53:00",
+            "end": "2022-03-01T02:00:00",
+            "duration_h": 4.12,
+            "report_note": "In-scope air leak: ruptured pipe feeding brakes/suspension; 14,820 rows.",
+            "detected": true,
+            "detected_early": false,
+            "detected_during": true,
+            "first_alarm": "2022-03-01T01:00:00",
+            "lead_hours": -3.12,
+            "alarm_hours_in_warning_zone": 1,
+            "alarm_hours_during": 1,
+            "valid_hours_in_warning_zone": 44,
+            "valid_hours_during": 4,
+            "peak_score_in_warning_zone": 6.12,
+            "mean_duty_during_pct": 55.53,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 46.69,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 7.471,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 298.84,
+              "extra_rs_per_day_loaded": 2241.33,
+              "extra_rs_per_year_loaded": 672400.0,
+              "extra_rs_per_year_vs_unload": 537920.0
+            }
+          },
+          {
+            "id": "H2",
+            "source_nr": "Failure 2",
+            "start": "2022-03-23T14:54:00",
+            "end": "2022-03-23T15:24:00",
+            "duration_h": 0.5,
+            "report_note": "In-scope air leak: drain pilot valve malfunction (paper notes drops 12:00-14:00); 1,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 41,
+            "valid_hours_during": 1,
+            "peak_score_in_warning_zone": 1.34,
+            "mean_duty_during_pct": 19.31,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 10.47,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 1.676,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 67.02,
+              "extra_rs_per_day_loaded": 502.67,
+              "extra_rs_per_year_loaded": 150800.0,
+              "extra_rs_per_year_vs_unload": 120640.0
+            }
+          },
+          {
+            "id": "H3",
+            "source_nr": "Failure 3",
+            "start": "2022-05-30T12:00:00",
+            "end": "2022-06-02T06:18:00",
+            "duration_h": 66.3,
+            "report_note": "Out-of-scope: oil leak (not an air leak); reported separately; 281,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 95,
+            "valid_hours_during": 55,
+            "peak_score_in_warning_zone": 2.157,
+            "mean_duty_during_pct": 10.63,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 1.8,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 0.287,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 11.5,
+              "extra_rs_per_day_loaded": 86.23,
+              "extra_rs_per_year_loaded": 25869.0,
+              "extra_rs_per_year_vs_unload": 20695.0
+            }
+          }
+        ],
+        "healthy_valid_hours": 2159,
+        "healthy_calendar_hours": 2646,
+        "healthy_observed_weeks": 12.85,
+        "healthy_calendar_weeks": 15.75,
+        "false_alarm_episodes": 1,
+        "false_alarm_hours": 6,
+        "fa_episodes_per_obs_week": 0.078,
+        "fa_episodes_per_cal_week": 0.063,
+        "fa_hours_per_obs_week": 0.467,
+        "healthy_alarm_share": 0.0028,
+        "alarm_hours_total": 9,
+        "episodes_sample": [
+          {
+            "start": "2022-02-11T20:00:00",
+            "end": "2022-02-12T01:00:00",
+            "hours": 6
+          }
+        ],
+        "label": "Old Study 1 composite (Jan p99, 2 h)",
+        "air_leak_detected": 1,
+        "air_leak_total": 2,
+        "air_leak_detected_during": 1
+      },
+      "always_normal": {
+        "threshold": null,
+        "persistence_hours": 2,
+        "detected_count": 0,
+        "detected_during_count": 0,
+        "failure_count": 3,
+        "failures": [
+          {
+            "id": "H1",
+            "source_nr": "Failure 1",
+            "start": "2022-02-28T21:53:00",
+            "end": "2022-03-01T02:00:00",
+            "duration_h": 4.12,
+            "report_note": "In-scope air leak: ruptured pipe feeding brakes/suspension; 14,820 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 44,
+            "valid_hours_during": 4,
+            "peak_score_in_warning_zone": 0.0,
+            "mean_duty_during_pct": 55.53,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 46.69,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 7.471,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 298.84,
+              "extra_rs_per_day_loaded": 2241.33,
+              "extra_rs_per_year_loaded": 672400.0,
+              "extra_rs_per_year_vs_unload": 537920.0
+            }
+          },
+          {
+            "id": "H2",
+            "source_nr": "Failure 2",
+            "start": "2022-03-23T14:54:00",
+            "end": "2022-03-23T15:24:00",
+            "duration_h": 0.5,
+            "report_note": "In-scope air leak: drain pilot valve malfunction (paper notes drops 12:00-14:00); 1,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 41,
+            "valid_hours_during": 1,
+            "peak_score_in_warning_zone": 0.0,
+            "mean_duty_during_pct": 19.31,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 10.47,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 1.676,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 67.02,
+              "extra_rs_per_day_loaded": 502.67,
+              "extra_rs_per_year_loaded": 150800.0,
+              "extra_rs_per_year_vs_unload": 120640.0
+            }
+          },
+          {
+            "id": "H3",
+            "source_nr": "Failure 3",
+            "start": "2022-05-30T12:00:00",
+            "end": "2022-06-02T06:18:00",
+            "duration_h": 66.3,
+            "report_note": "Out-of-scope: oil leak (not an air leak); reported separately; 281,800 rows.",
+            "detected": false,
+            "detected_early": false,
+            "detected_during": false,
+            "first_alarm": null,
+            "lead_hours": null,
+            "alarm_hours_in_warning_zone": 0,
+            "alarm_hours_during": 0,
+            "valid_hours_in_warning_zone": 95,
+            "valid_hours_during": 55,
+            "peak_score_in_warning_zone": 0.0,
+            "mean_duty_during_pct": 10.63,
+            "foundry_translation": {
+              "label": "Illustrative foundry translation (not Porto train savings)",
+              "excess_duty_pp": 1.8,
+              "shift_hours_per_day": 16.0,
+              "extra_duty_hours_per_day": 0.287,
+              "compressor_loaded_kw": 40.0,
+              "compressor_incremental_kw_vs_unload": 32.0,
+              "tariff_rs_per_kwh": 7.5,
+              "production_days_per_year": 300,
+              "extra_kwh_per_day_loaded": 11.5,
+              "extra_rs_per_day_loaded": 86.23,
+              "extra_rs_per_year_loaded": 25869.0,
+              "extra_rs_per_year_vs_unload": 20695.0
+            }
+          }
+        ],
+        "healthy_valid_hours": 2159,
+        "healthy_calendar_hours": 2646,
+        "healthy_observed_weeks": 12.85,
+        "healthy_calendar_weeks": 15.75,
+        "false_alarm_episodes": 0,
+        "false_alarm_hours": 0,
+        "fa_episodes_per_obs_week": 0.0,
+        "fa_episodes_per_cal_week": 0.0,
+        "fa_hours_per_obs_week": 0.0,
+        "healthy_alarm_share": 0.0,
+        "alarm_hours_total": 0,
+        "episodes_sample": [],
+        "label": "Always normal (baseline)",
+        "air_leak_detected": 0,
+        "air_leak_total": 2,
+        "air_leak_detected_during": 0
+      }
+    },
+    "supervisor": {
+      "locked_rolling": {
+        "episodes": 2,
+        "episodes_per_cal_month": 0.55,
+        "episodes_per_obs_month": 0.68,
+        "episodes_with_98pct_hour": 0,
+        "share_episodes_with_98pct_hour": 0.0,
+        "episodes_with_95pct_hour": 0,
+        "share_episodes_with_95pct_hour": 0.0,
+        "alarm_hours_98pct": 0,
+        "alarm_hours_in_episodes": 2,
+        "share_hours_98pct": 0.0,
+        "episodes_by_month": {
+          "2022-02": 2
+        }
+      },
+      "rolling_10pp_2h": {
+        "episodes": 6,
+        "episodes_per_cal_month": 1.66,
+        "episodes_per_obs_month": 2.03,
+        "episodes_with_98pct_hour": 0,
+        "share_episodes_with_98pct_hour": 0.0,
+        "episodes_with_95pct_hour": 0,
+        "share_episodes_with_95pct_hour": 0.0,
+        "alarm_hours_98pct": 0,
+        "alarm_hours_in_episodes": 25,
+        "share_hours_98pct": 0.0,
+        "episodes_by_month": {
+          "2022-02": 2,
+          "2022-03": 2,
+          "2022-05": 2
+        }
+      },
+      "fixed_duty": {
+        "episodes": 3,
+        "episodes_per_cal_month": 0.83,
+        "episodes_per_obs_month": 1.02,
+        "episodes_with_98pct_hour": 0,
+        "share_episodes_with_98pct_hour": 0.0,
+        "episodes_with_95pct_hour": 0,
+        "share_episodes_with_95pct_hour": 0.0,
+        "alarm_hours_98pct": 0,
+        "alarm_hours_in_episodes": 9,
+        "share_hours_98pct": 0.0,
+        "episodes_by_month": {
+          "2022-02": 1,
+          "2022-05": 2
+        }
+      },
+      "power_only_old": {
+        "episodes": 1,
+        "episodes_per_cal_month": 0.28,
+        "episodes_per_obs_month": 0.34,
+        "episodes_with_98pct_hour": 0,
+        "share_episodes_with_98pct_hour": 0.0,
+        "episodes_with_95pct_hour": 0,
+        "share_episodes_with_95pct_hour": 0.0,
+        "alarm_hours_98pct": 0,
+        "alarm_hours_in_episodes": 6,
+        "share_hours_98pct": 0.0,
+        "episodes_by_month": {
+          "2022-02": 1
+        }
+      },
+      "always_normal": {
+        "episodes": 0,
+        "episodes_per_cal_month": 0.0,
+        "episodes_per_obs_month": 0.0,
+        "episodes_with_98pct_hour": 0,
+        "share_episodes_with_98pct_hour": 0.0,
+        "episodes_with_95pct_hour": 0,
+        "share_episodes_with_95pct_hour": 0.0,
+        "alarm_hours_98pct": 0,
+        "alarm_hours_in_episodes": 0,
+        "share_hours_98pct": 0.0,
+        "episodes_by_month": {}
+      }
+    },
+    "monthly": [
+      {
+        "month": "2022-01",
+        "hours_total": 738,
+        "hours_valid": 618,
+        "duty_median_pct": 8.83,
+        "duty_p95_pct": 17.54
+      },
+      {
+        "month": "2022-02",
+        "hours_total": 672,
+        "hours_valid": 560,
+        "duty_median_pct": 9.4,
+        "duty_p95_pct": 19.89
+      },
+      {
+        "month": "2022-03",
+        "hours_total": 744,
+        "hours_valid": 565,
+        "duty_median_pct": 11.97,
+        "duty_p95_pct": 21.28
+      },
+      {
+        "month": "2022-04",
+        "hours_total": 720,
+        "hours_valid": 600,
+        "duty_median_pct": 13.25,
+        "duty_p95_pct": 18.95
+      },
+      {
+        "month": "2022-05",
+        "hours_total": 744,
+        "hours_valid": 620,
+        "duty_median_pct": 13.33,
+        "duty_p95_pct": 21.64
+      },
+      {
+        "month": "2022-06",
+        "hours_total": 40,
+        "hours_valid": 32,
+        "duty_median_pct": 12.1,
+        "duty_p95_pct": 18.4
+      }
+    ]
   }
 }

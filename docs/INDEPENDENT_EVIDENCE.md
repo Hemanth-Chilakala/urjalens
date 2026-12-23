@@ -2,21 +2,26 @@
 
 The public industrial readings test meter analysis. The Coimbatore references provide engineering context. Neither supplies a baseline and follow-up from a foundry using UrjaLens. All intervention outcomes in Factory lab are paired simulations. No operator study or equipment installation has been completed.
 
-## Real compressor with documented air leaks (MetroPT-3, 2020)
+## Real compressors with documented air leaks (MetroPT-3 2020 & MetroPT 2022 holdout)
 
-Narjes Davari, Bruno Veloso, Rita P. Ribeiro and João Gama (2021), [MetroPT-3 Dataset (UCI Machine Learning Repository, id 791)](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset), DOI [10.24432/C5VW3R](https://doi.org/10.24432/C5VW3R), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Accompanying papers: Davari et al. (2021, IEEE DSAA, DOI `10.1109/DSAA53316.2021.9564181`) and Veloso et al. (2022, *Scientific Data* 9:764, DOI [10.1038/s41597-022-01877-3](https://doi.org/10.1038/s41597-022-01877-3)).
+Two openly licensed datasets from the same Porto metro research group (both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)) test UrjaLens's clip-on-current air-leak physics. MetroPT-3 (2020) was used as development data; **MetroPT 2022 was held out for one locked, untouched run**.
 
-Download the ZIP from UCI (`https://archive.ics.uci.edu/static/public/791/metropt+3+dataset.zip`, 218,381,995 bytes, SHA-256 `aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a`). From the repository root run `python scripts/metropt_study.py path/to/metropt+3+dataset.zip`. The script verifies the checksum without extracting the raw CSV into the repo, runs the pre-registered February-2020-calibrated study ([`AIR_LEAK_STUDY.md`](AIR_LEAK_STUDY.md)), writes [`air_leak_study.json`](air_leak_study.json) and outputs the compact browser file [`web/src/airleak.json`](../web/src/airleak.json) (76.8 KB). Attribution is recorded in [`data/public/metropt3/README.md`](../data/public/metropt3/README.md).
+- **Development — MetroPT-3 (2020)**: Narjes Davari, Bruno Veloso, Rita P. Ribeiro and João Gama (2021), [UCI id 791](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset), DOI [10.24432/C5VW3R](https://doi.org/10.24432/C5VW3R), SHA-256 `aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a`.
+- **One-shot holdout — MetroPT (2022)**: Bruno Veloso, João Gama, Rita P. Ribeiro and Pedro Mota Pereira (2022), [Zenodo 6854240](https://zenodo.org/records/6854240), DOI [10.5281/zenodo.6854240](https://doi.org/10.5281/zenodo.6854240), paper [Scientific Data 9:764](https://doi.org/10.1038/s41597-022-01877-3). File `dataset_train.csv` (10,773,588 rows, 1 Hz, `Motor_current`), MD5 `83c713c0f8a6c2f24418cca999b2a8eb`, SHA-256 `3fd0788c1b8fb7753ac0a2047f487c87f59b8b36af2f5553e4990354ed86d168`.
 
-Under the locked chronological split (train Feb 2020, test Mar–Aug 2020, 3,622 valid hours, 4 published High-stress air leaks):
+Reproduce both deterministically from the repository root with `python scripts/metropt_study.py path/to/metropt+3+dataset.zip --holdout path/to/dataset_train.csv`. The script verifies both archive digests and the locked rule SHA-256 (`engine/urjalens/air_health.py`, `bbbe3a0cbcbaa9414c6af1c2aa723e349844db194e0b9b8d6466e9be264937ac`, locked `2026-12-23T01:04:43Z`), updates [`AIR_LEAK_STUDY.md`](AIR_LEAK_STUDY.md), writes [`air_leak_study.json`](air_leak_study.json) and outputs the compact browser file [`web/src/airleak.json`](../web/src/airleak.json) (104.9 KB). Attribution is recorded in [`data/public/metropt3/README.md`](../data/public/metropt3/README.md).
 
-- **Power-only explainable (clip-on CT equivalent, locked Feb p99)**: 4/4 detected (4 during the reported windows), **207 false-alarm episodes** (10.53 per healthy observed week, 33.1% of healthy hours).
-- **Fixed duty baseline (Feb p99 = 11.5%)**: 4/4 detected, 194 false-alarm episodes (9.87/obs week).
-- **Power + pressure (adding TP3 bar)**: 4/4 detected, 208 false-alarm episodes (10.58/obs week).
-- **Isolation Forest (power-only, numpy, 100 trees)**: 4/4 detected, 201 false-alarm episodes (10.23/obs week). Learning did not beat fixed-duty physics.
-- **Rolling 28-day duty delta >= +10 pp (`detectives.py` `machine_health` analogy)**: 4/4 detected, **43 false-alarm episodes** (2.19/obs week, 6.6% of healthy hours).
+**One-shot holdout result (MetroPT 2022, Feb–Jun 2022, locked rule: +20 pp above 28-day median for 3 valid hours in a row):**
 
-Normal healthy hourly duty drifted from 6.04% median in February to 11.01% median in March–August (with unlabelled sustained high-duty runs outside the 4 published failure windows in March, May and June). This dataset is a metro train air production unit, not an Indian foundry compressor; any rupee figures shown alongside it are explicitly labelled illustrative translations to our configured 40 kW foundry compressor and Tamil Nadu tariff, never Porto train savings.
+- **Locked rule (`28 d, +20 pp, 3 h`)**: **0 of 2** air leaks caught (H3 oil leak out of scope, missed), **2 unexplained alarms** (0.16/obs week, 0.55/calendar month, 0 of 2 ≥98% duty).
+- **2-hour comparators**: Rolling `28 d, +10 pp, 2 h` (1/2 air leaks, 6 alarms / 0.47 wk), Fixed duty `Jan p99, 2 h` (1/2 air leaks, 3 alarms / 0.23 wk), and Old Study 1 composite `Jan p99, 2 h` (1/2 air leaks, 1 alarm / 0.08 wk) all caught **H1** (Clients pipe rupture) 3.1 h after start. Post-hoc inspection showed H1 jumped to 61.9% (+52.5 pp), dropped to 0.0% for one hour at 23:00, then hit 60.4% and 99.7%—breaking the 3-straight-hour counter. H2 (30-min air-dryer valve glitch) peaked at 19.3% hourly duty and was missed by every detector; H3 (oil leak) averaged 10.6% duty (below the 12.8% healthy median).
+
+**First study / development result (MetroPT-3, Mar–Aug 2020, 3,622 valid hours, 4 High-stress air leaks):**
+
+- **Locked rule (`28 d, +20 pp, 3 h`)**: 4/4 caught (`−2.0`, `−1.5`, `−2.0`, `+12.5` h), 7 unexplained alarms (0.36/obs week, 1.26/calendar month); **7 of 7 (100%)** contained ≥98% duty hours (125 of 132 alarm hours ≥98% duty).
+- **Static Feb-p99 comparators** (all drowned by drift from 6.04% Feb median to 11.01% Mar–Aug median): Fixed duty 4/4 (194 episodes, 9.87/wk), Power-only composite 4/4 (207 episodes, 10.53/wk), Power + pressure TP3 4/4 (208 episodes, 10.58/wk), Isolation Forest numpy 4/4 (201 episodes, 10.23/wk). Machine learning did not beat the simple rule.
+
+Both datasets are metro train air production units, not Indian foundry compressors; any rupee figures shown alongside them are explicitly labelled illustrative translations to our configured 40 kW foundry compressor and Tamil Nadu tariff, never Porto train savings.
 
 ## Two asset streams recorded in 2025
 
