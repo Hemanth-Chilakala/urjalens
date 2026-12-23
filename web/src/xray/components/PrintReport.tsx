@@ -162,7 +162,12 @@ export function PrintReport({
           </div>
           <div>
             <span>Overall billing PF</span>
-            <strong>{fmtPf(analysis.overallBillingPf)}</strong>
+            <strong>
+              {fmtPf(analysis.overallBillingPf)}
+              {analysis.overallBillingPf != null &&
+                analysis.overallPfCoveragePct < 99.95 &&
+                ` (${fmtNum(analysis.overallPfCoveragePct, 1)}% intervals covered)`}
+            </strong>
           </div>
           <div>
             <span>Scope 2 CO₂ (grid)</span>
