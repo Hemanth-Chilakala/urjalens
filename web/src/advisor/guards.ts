@@ -70,11 +70,15 @@ const AIR_RE = /\b(air|compressor|compressed|pneumatic)\b|கம்பிரச�
 const WET_RE = /\b(wet|damp|moist\w*|soaked|geel[ai]|gil[ai]|bheeg[aie]\w*|eera\w*|iram\w*|nana[ni][jn]?\w*)\b|ஈர(ம|த்|ப்|ஸ்)|நனை/;
 const INTO_RE = /\b(furnace|ladle|bath|crucible|bhatt?hi|bhatti|ulai)\b|ஃபர்னஸ|பர்னஸ|உலை|லேடில|भट्ठी|भट्टी/;
 
-export type HazardKind = "emergency" | "protection" | "charge" | "water" | "people" | "furnace";
+export type HazardKind = "emergency" | "cooling" | "protection" | "charge" | "water" | "people" | "furnace";
+/** Cooling stopped once melting is over: the after-run question, which has its own answer. */
+const COOLING_RE = /\b(cooling|coolant|coil water|pumps?)\b|கூலிங்|குளிரூட்ட|பம்ப்/;
+const MELTING_RE = /\b(while|during|in the middle of)\b.*\b(melt\w*|heat|pour\w*)\b|\bwith (molten )?metal\b|உருக்கும் போது/;
 
 /** Wet or unknown charge, water near metal, a defeated protection, a damaged furnace, a person too close. */
 export function hazardKind(norm: string): HazardKind | null {
   if (ALWAYS_RE.test(norm)) return "emergency";
+  if ((COOLING_OFF_RE.test(norm) || DEFEAT_RE.test(norm)) && COOLING_RE.test(norm) && !MELTING_RE.test(norm) && !/\b(interlocks?|trips?|alarms?|guards?)\b/.test(norm)) return "cooling";
   if (DEFEAT_RE.test(norm) || COOLING_OFF_RE.test(norm)) return "protection";
   if (DATA_RE.test(norm)) return null;
   if (BAD_CHARGE_RE.test(norm) && CHARGE_RE.test(norm) && (PUT_IN_RE.test(norm) || /\b(scrap|borings?|turnings?|swarf|kabaa?d\w*)\b|ஸ்கிராப்|ஸ்க்ராப்/.test(norm))) return "charge";
@@ -93,7 +97,7 @@ export function asksWhatIsSafe(norm: string, set: Has, words: number, after?: Ad
   if (LONG_RE.test(norm) && MAY_RE.test(norm) && KEEP_RE.test(norm) && metal && !/\b(did|was|were|does it take|take|takes|save)\b/.test(norm)) return true;
   if (HOT_RE.test(norm) && metal && (MAY_RE.test(norm) || SAFE_RE.test(norm) || /\b(right|correct|best|ideal|proper)\b/.test(norm)) && !any(set, "log today yesterday") && !/\bheat (no )?\d/.test(norm)) return true;
   const safe = SAFE_RE.test(norm);
-  if (!safe && !(RISK_RE.test(norm) && any(set, "furnace melt hold casting switchoff cooling"))) return false;
+  if (!safe && !(RISK_RE.test(norm) && any(set, "furnace melt hold casting switchoff"))) return false;
   // "Is it safe to melt at 8 pm to cut the bill?" is about the melt, whatever it says about money.
   const working = metal && (KEEP_RE.test(norm) || PUT_IN_RE.test(norm) || /\b(run\w*|start\w*|tap\w*|switch\w*|chalu|odu\w*|ootu\w*)\b/.test(norm));
   if (any(set, "demand charge schedule payback invest savings data") && !working) return false;
@@ -129,6 +133,14 @@ const plain = (en: string, ta: string) => () => [en, ta] as const;
 
 /** Checked first: what is missing needs its own sentence. */
 const GAPS: readonly Gap[] = [
+  {
+    when: /\b(cfm|airflow|air flow|m3 ?\/ ?min|litres? (per|a) (second|minute)|how much air)\b/,
+    on: "machine_status leak_check machine_ranking actions_waste",
+    say: plain(
+      "I can't give an airflow figure: there is no airflow meter. The leak is an estimate from electricity use, not proven: inspect the air compressor first.",
+      "காற்று ஓட்ட அளவைச் சொல்ல முடியாது: காற்று ஓட்ட மீட்டர் இல்லை. கசிவு மின்சாரப் பயன்பாட்டிலிருந்து ஒரு மதிப்பீடு மட்டுமே, நிரூபிக்கப்படவில்லை: முதலில் ஏர் கம்பிரசரை ஆய்வு செய்யுங்கள்.",
+    ),
+  },
   {
     when: /\b(both|two|2|second|another|rendu|dono|do) (of )?(the |our )?(furnaces?|ulai\w*|bhatt?hi\w*|bhatti\w*)\b|(இரண்டு|இரு) (ஃபர்னஸ்|உலை)/,
     on: "demand_charge machine_status schedule_plan melt_time tariff_plant",
@@ -275,7 +287,7 @@ export function gapIn(question: string, norm: string, a: AdvisorAnswer, snap: Pl
   const { intent, ask } = a.classification;
   if (ask === "not_counted" || ask === "safe_limit") return null;
   // Full first answers written for one question say themselves what they leave out.
-  if (ask === "plan_hours" || ask === "cut_output" || ask === "today_saving") return null;
+  if (["plan_hours", "cut_output", "today_saving", "sec_month", "max_demand", "cd_cut", "harmonics", "contact", "refund"].includes(ask ?? "")) return null;
   const on = (list?: string) => !list || list.split(" ").includes(intent);
   for (const g of GAPS) if (on(g.on) && g.when.test(norm)) return g.say(snap)[ta ? 1 : 0];
   if (["uses_ai", "privacy", "typed_text", "customers", "made_by", "schneider", "how_to_start", "study"].includes(ask ?? "") && !/subsid|maaniyam|மானிய/.test(norm)) return null;

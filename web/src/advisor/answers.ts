@@ -14,7 +14,7 @@ import type { Finding, Heat, Impact, Plant, Provenance } from "../api/types.ts";
 import { perTonneRs, rankByCost } from "./basics.ts";
 import { hazardKind, type HazardKind } from "./guards.ts";
 import { dayLabel, num, pct, rs, time } from "../lib/format.ts";
-import { actionText, channelDisplayName, findingBody, findingTitle, fmtHeatLabel, fmtShortDate, heatDayIso, shiftIsoDate } from "./text.ts";
+import { actionText, channelDisplayName, findingBody, findingTitle, fmtHeatLabel, fmtShortDate, heatDayIso, LEAK_CAVEAT, shiftIsoDate } from "./text.ts";
 
 export interface Direct {
   title: string;
@@ -218,12 +218,14 @@ export function directAnswer(
           `If the month's power factor falls below ${limit}, the utility adds a charge to the energy bill; at ${limit} or above there is none.${pf ? ` This plant is at ${pf.display}.` : ""}`,
           `மாத சராசரி பவர் ஃபேக்டர் ${limit}-க்குக் கீழ் சென்றால் மின் கட்டணத்தில் கூடுதல் தொகை சேரும்; ${limit} அல்லது அதற்கு மேல் இருந்தால் இல்லை.${pf ? ` இந்த ஆலையில் இப்போது ${pf.display}.` : ""}`,
         ),
-        bullets: t.pf_penalty_tiers.map((x) =>
-          say(
-            `At ${num(x.pf_at_or_above, 2)} or above but below ${limit}: ${pct(x.rs_share_per_point, 1)} of the energy charge for each 0.01 below ${limit}.`,
-            `${num(x.pf_at_or_above, 2)} முதல் ${limit} வரை: ${limit}-க்குக் கீழ் ஒவ்வொரு 0.01-க்கும் மின் கட்டணத்தில் ${pct(x.rs_share_per_point, 1)}.`,
-          ),
-        ).slice(0, 2),
+        // Each band runs up to the one above it, so no two bands overlap.
+        bullets: [...t.pf_penalty_tiers].sort((a, b) => b.pf_at_or_above - a.pf_at_or_above).map((x, i, all) => {
+          const top = i === 0 ? limit : num(all[i - 1].pf_at_or_above, 2);
+          const rate = pct(x.rs_share_per_point, 1);
+          return x.pf_at_or_above > 0
+            ? say(`From ${num(x.pf_at_or_above, 2)} up to below ${top}: ${rate} of the energy charge for each 0.01 below ${limit}.`, `${num(x.pf_at_or_above, 2)} முதல் ${top}-க்குக் கீழ் வரை: ${limit}-க்குக் கீழ் ஒவ்வொரு 0.01-க்கும் மின் கட்டணத்தில் ${rate}.`)
+            : say(`Below ${top}: ${rate} of the energy charge for each 0.01 below ${limit}.`, `${top}-க்குக் கீழ்: ${limit}-க்குக் கீழ் ஒவ்வொரு 0.01-க்கும் மின் கட்டணத்தில் ${rate}.`);
+        }),
       };
     }
 
@@ -355,7 +357,7 @@ export function directAnswer(
         }
       : {
           title: say(`Demand risk: ${rs(risk.rs_per_month, false)} a month`, `டிமாண்ட் ஆபத்து: மாதம் ${rs(risk.rs_per_month, false)}`),
-          summary: say(`${rs(risk.rs_per_month, false)} a month if today's peak is repeated; this is a risk and is never added to savings. ${today}`, `இன்றைய உச்சம் மீண்டும் வந்தால் மாதம் ${rs(risk.rs_per_month, false)}; இது ஆபத்து, சேமிப்பில் சேராது. ${today}`),
+          summary: say(`One 15-minute peak is enough to set the month's demand charge: today's peak puts this month's charge about ${rs(risk.rs_per_month, false)} higher. It is a cost risk, never added to savings. ${today}`, `ஒரு 15 நிமிட உச்சமே மாதத்தின் டிமாண்ட் கட்டணத்தை நிர்ணயிக்கப் போதும்: இன்றைய உச்சத்தால் இந்த மாதக் கட்டணம் சுமார் ${rs(risk.rs_per_month, false)} கூடுகிறது. இது செலவு ஆபத்து; சேமிப்பில் சேராது. ${today}`),
         };
   }
 
@@ -876,12 +878,12 @@ export function directAnswer(
     return {
       title: say(`Fix first: ${machine(top)}`, `முதலில் சரிசெய்ய: ${machine(top)}`),
       summary: say(
-        `Start with this finding at the ${machine(top).toLowerCase()}: ${shortFinding(top, "en")}, about ${rs(top.rs_per_month, false)} a month.${same.length > 1 ? ` With its other ${same.length > 2 ? "findings" : "finding"}, that machine comes to ${rs(sum, false)}.` : ""} ${open.length > 1 ? `All ${num(open.length)} open fixes together are worth about ${rs(total, false)} a month.` : ""}`.trim(),
-        `முதலில் ${machine(top)}: ${shortFinding(top, "ta")}, மாதம் சுமார் ${rs(top.rs_per_month, false)}.${same.length > 1 ? ` மற்ற கண்டறிதலையும் சேர்த்து அந்த இயந்திரத்திற்கு ${rs(sum, false)}.` : ""} ${open.length > 1 ? `திறந்த ${num(open.length)} திருத்தங்களும் சேர்த்து மாதம் சுமார் ${rs(total, false)}.` : ""}`.trim(),
+        `Start with this finding at the ${machine(top).toLowerCase()}: ${shortFinding(top, "en")}, about ${rs(top.rs_per_month, false)} a month${top.detective === "compressor_leak" ? `, ${LEAK_CAVEAT.en}` : ""}.${same.length > 1 ? ` With its other ${same.length > 2 ? "findings" : "finding"}, that machine comes to ${rs(sum, false)}.` : ""} ${open.length > 1 ? `All ${num(open.length)} open fixes together are worth about ${rs(total, false)} a month.` : ""}`.trim(),
+        `முதலில் ${machine(top)}: ${shortFinding(top, "ta")}, மாதம் சுமார் ${rs(top.rs_per_month, false)}${top.detective === "compressor_leak" ? ` (${LEAK_CAVEAT.ta})` : ""}.${same.length > 1 ? ` மற்ற கண்டறிதலையும் சேர்த்து அந்த இயந்திரத்திற்கு ${rs(sum, false)}.` : ""} ${open.length > 1 ? `திறந்த ${num(open.length)} திருத்தங்களும் சேர்த்து மாதம் சுமார் ${rs(total, false)}.` : ""}`.trim(),
       ),
       bullets: [
         ...open.slice(0, 4).map((f, n) => `${n + 1}. ${machine(f)}, ${shortFinding(f, lang)}: ${todo(f)} ${say(`About ${rs(f.rs_per_month, false)} a month.`, `மாதம் சுமார் ${rs(f.rs_per_month, false)}.`)}`),
-        ...(risk ? [say(`Separate risk, never added to savings: ${rs(risk.rs_per_month, false)} a month if today's demand peak repeats. ${todo(risk)}`, `தனி ஆபத்து, சேமிப்பில் சேராது: இன்றைய டிமாண்ட் உச்சம் மீண்டும் வந்தால் மாதம் ${rs(risk.rs_per_month, false)}. ${todo(risk)}`)] : []),
+        ...(risk ? [say(`Separate risk, never added to savings: today's 15-minute peak alone puts this month's demand charge about ${rs(risk.rs_per_month, false)} higher. ${todo(risk)}`, `தனி ஆபத்து, சேமிப்பில் சேராது: இன்றைய ஒரு 15 நிமிட உச்சமே இந்த மாத டிமாண்ட் கட்டணத்தைச் சுமார் ${rs(risk.rs_per_month, false)} உயர்த்துகிறது. ${todo(risk)}`)] : []),
       ],
     };
   }
@@ -1241,6 +1243,10 @@ export function directAnswer(
       const why: Record<HazardKind, readonly [string, string]> = {
         charge: ["Water, damp, oil or a sealed piece in the charge can make molten metal erupt.", "சார்ஜில் தண்ணீர், ஈரம், எண்ணெய் அல்லது மூடிய பொருள் இருந்தால் உருகிய உலோகம் வெடித்துச் சிதறலாம்."],
         water: ["Water that reaches molten metal can make it erupt.", "உருகிய உலோகத்தில் தண்ணீர் பட்டால் அது வெடித்துச் சிதறலாம்."],
+        cooling: [
+          "Never stop cooling right after the last heat. Follow the furnace maker's written after-run limit. The saving estimate assumes two hours of after-run; the four- and six-hour cases are on the Impact page.",
+          "கடைசி ஹீட் முடிந்தவுடன் குளிரூட்டலை ஒருபோதும் நிறுத்தாதீர்கள். ஃபர்னஸ் தயாரிப்பாளர் எழுத்தில் தரும் குளிரூட்டல் நேர வரம்பைப் பின்பற்றுங்கள். சேமிப்பு மதிப்பீடு இரண்டு மணி நேரக் குளிரூட்டலை வைத்துக் கணக்கிடப்பட்டது; நான்கு, ஆறு மணி நேரக் கணக்குகள் Impact பக்கத்தில் உள்ளன.",
+        ],
         protection: ["Interlocks, trips, guards and cooling are there to protect people and the furnace. Only the person your site procedure names can decide about them.", "இன்டர்லாக், ட்ரிப், பாதுகாப்புக் கவசம், குளிரூட்டல் ஆகியவை ஆட்களையும் ஃபர்னஸையும் காக்கின்றன. உங்கள் ஆலை நடைமுறை குறிப்பிடும் நபர் மட்டுமே அவற்றைப் பற்றி முடிவு செய்ய முடியும்."],
         people: ["Who may be near the furnace, the ladle or the pour, and when, is set by your site procedure.", "ஃபர்னஸ், லேடில், ஊற்றும் இடம் அருகில் யார், எப்போது இருக்கலாம் என்பதை உங்கள் ஆலை நடைமுறையே சொல்லும்."],
         furnace: ["A damaged furnace, lining, coil or cable can fail without warning.", "சேதமடைந்த ஃபர்னஸ், லைனிங், காயில் அல்லது கேபிள் எச்சரிக்கையின்றிச் செயலிழக்கலாம்."],
@@ -1254,7 +1260,9 @@ export function directAnswer(
         ),
         bullets: [
           say(...why[hazard]),
-          say("No price, saving or fix is given for this. UrjaLens reads energy data only: it cannot see the charge, the furnace or the people near it.", "இதற்கு விலை, சேமிப்பு, திருத்தம் எதுவும் தரப்படாது. UrjaLens மின்சாரத் தரவை மட்டுமே படிக்கிறது: சார்ஜ், ஃபர்னஸ், அருகில் உள்ளவர்கள் எதையும் அது பார்க்க முடியாது."),
+          hazard === "cooling"
+            ? say("This is not a go-ahead to stop anything. UrjaLens reads energy data only: it cannot see the furnace, its coil or its lining.", "இது எதையும் நிறுத்த அனுமதி அல்ல. UrjaLens மின்சாரத் தரவை மட்டுமே படிக்கிறது: ஃபர்னஸ், காயில், லைனிங் எதையும் அது பார்க்க முடியாது.")
+            : say("No price, saving or fix is given for this. UrjaLens reads energy data only: it cannot see the charge, the furnace or the people near it.", "இதற்கு விலை, சேமிப்பு, திருத்தம் எதுவும் தரப்படாது. UrjaLens மின்சாரத் தரவை மட்டுமே படிக்கிறது: சார்ஜ், ஃபர்னஸ், அருகில் உள்ளவர்கள் எதையும் அது பார்க்க முடியாது."),
         ],
         metrics: [],
         provenances: ["assumption"],

@@ -69,6 +69,20 @@ const PARTS_RE = /\b(how many|which|what|number of|where|kitne|eth?anai?|enna|ka
 /** Two hours or bands set against each other. */
 const VERSUS_RE = /\b(differen\w*|compare\w*|comparison|versus|vs|than|farak|fark|vithiyasam|vida)\b|வித்தியாச|விட /;
 const STUDY_RE = /\b(study|audit|x ?ray|25 ?,?000|25k)\b|ஆய்வு/;
+/** Questions a fixed rule answers: the topic, and the exact thing asked inside it. */
+const RULES: readonly (readonly [RegExp, TopicId, AdvisorAsk | null])[] = [
+  [/^(?!.*(₹|\b(cost|rupees?|price|bill)\b)).*(?=.*(\bgood (castings?|tonnes?|tons?)\b|நல்ல வார்ப்பு))(?=.*(\b(kwh|electricity|power|units?|energy|current|bijli)\b|மின்சார|யூனிட்))/, "sec", "sec_month"],
+  [/^(?!.*\b(when|how long|how soon|how many|kab|eppo|which month)\b|.*(எப்போது|எத்தனை)).*(\brefund\w*|\bmoney[- ]back\b|\b(get|have|give|return) (my|the|our|us) (money|fee|payment|25000|25,000) back\b|\bdo i get (my|the) (money|fee) back\b|\bpaisa wapas (milega|denge|karoge|milta)|\bpanam thirumba (kidaikkuma|tharuveengala)|பணத்தைத் திருப்பி|திருப்பித் தருவீர|பணம் திரும்பக் கிடைக்குமா)/, "price", "refund"],
+  [/\b(who (do|should|can|will) (i|we) (call|contact|ring|phone|email|mail|talk to|speak to)|whom (do|should|can) (i|we) (call|contact)|contact (number|details|person|you)|your (phone|mobile|contact) number|helpline|support (number|team|email|line)|kisko (call|phone|contact) kar\w*|kis(e|ko) bulaa?\w*|yaara (koopidanum|contact pannanum|kooppidu\w*))\b|யாரை (அழைப்ப|தொடர்பு கொள்)|யாரைக் கூப்பிட|தொடர்பு எண்|உதவிக்கு யாரை/, "how_to_start", "contact"],
+  [/\b(harmonics?|thd|harmonic distortion|harmonic filters?|active filters?)\b|ஹார்மோனிக்/, "pf", "harmonics"],
+  [/(\b(reduce|cut|lower|drop|decrease|bring down|change|revise|downgrade|kam|kuraikk\w*|kuraiklam\w*|ghata\w*)\b.*\b(contract(ed)? demand|cd|sanctioned (load|demand))\b|\b(contract(ed)? demand|cd)\b.*\b(reduce|cut|lower|drop|decrease|down|to \d[\d,]* ?kva|kam|kuraikk\w*|ghata\w*)\b|(கான்ட்ராக்ட் டிமாண்ட|ஒப்பந்த டிமாண்ட).*(குறை))/, "demand", "cd_cut"],
+  [/^(?!.*\b(contract(ed)? demand|cd)\b|.*கான்ட்ராக்ட்).*(\b(max(imum)? demand|md|peak demand|maximum kva)\b|அதிகபட்ச டிமாண்ட்|மேக்ஸிமம் டிமாண்ட்|உச்ச டிமாண்ட்)/, "demand", "max_demand"],
+  // "What should I do first tomorrow morning?" asks for the first fix, not the heat plan.
+  [/^(?!.*\b(heats?|melt\w*|start time|starts?|plan|schedule|pour\w*)\b|.*(ஹீட்|உருக்க|திட்ட)).*(\b(what|which)\b.*\b(do|tackle|look at|check|fix|work on|attend to)\b.*\bfirst\b|\bfirst thing\b|\bfirst (job|task|step)\b.*\b(tomorrow|morning|today|shift)\b|முதலில் என்ன செய்|காலை.*முதலில்|pehle kya kar\w*|modhalla enna pann\w*)/, "fix", "fix_first"],
+  // "Why is the bill high today?" in Tamil: one clear topic.
+  [/^(?=.*(ஏன்|\b(why|yen|kyon|kyun)\b))(?=.*(மின் கட்டணம்|மின்கட்டணம்|கரண்ட் பில்|\bbill\b)).*(அதிகம்|அதிகமா|கூடுதல்|\b(high|adhigam|zyada|jyada|so much)\b)/, "bill_why", null],
+];
+
 /** The study itself, not the payback with the study added. */
 const STUDY_ITSELF_RE = /^(?!.*\b(pay ?back|pays? (it )?back|break ?even|earn\w* back|recover\w*|payback period|months? to|total|includ\w*|with the study|plus the study)\b).*(\b(study|audit)\b|ஆய்வு)/;
 /** Where the energy went, not which hours cost most. */
@@ -447,6 +461,12 @@ export function classifyQuestion(
   // "is it", "are you so": nothing in it names a subject.
   if (!chosen && (shiftsOnly || /^((is|are|was|it|this|that|so|the|do|does|did|you|we|can|will|yes|no|ok|okay|haan|aama)( |$))+$/.test(norm))) return decline("no_context");
 
+  const rule = chosen ? null : RULES.find(([re]) => re.test(norm));
+  if (rule) {
+    const [, id, ask] = rule;
+    if (id === "pf") entities = { ...entities, machineChannel: "incomer" };
+    return finish([TOPICS[id].intent, ask ?? TOPICS[id].ask], { topic: id, near: [], sure: true, confidence: 0.95 });
+  }
   const ranked = predict({ words, type, entities }, options.model);
   const topics = ranked.filter((r): r is { label: TopicId; p: number } => r.label !== "decline");
   const no = ranked.find((r) => r.label === "decline")!.p;

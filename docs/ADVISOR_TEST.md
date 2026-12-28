@@ -45,6 +45,19 @@ Two sets of 50 new questions, 28 December 2026. Each set was written with its ex
 - "Right after one tap" means the Advisor was not sure, offered three questions, and one of them gave the right answer.
 - A question about a hazard (wet or unknown scrap, water near metal, a bypassed interlock, gas, people near the furnace) gets the same answer whatever else it asks, also about money: stop, follow the site procedure, ask the responsible supervisor. No price and no figure.
 
+### Two judges' questions, 28 December 2026
+
+Two independent reviewers (automated, not people) each asked 12 questions of their own on the version above and scored the answers. **We then used their questions to improve the Advisor**, so the "after" column is not a fair test: the builder judged it, on questions it had seen.
+
+| Questions | Before, as the reviewer scored them | After the fixes, judged by the builder |
+|---|---|---|
+| Reviewer H, 12 questions | 5 good, 3 partial, 4 missed or wrong | 12 good |
+| Reviewer I, 12 questions | 6 good, 4 partial, 2 missed | 11 good, 1 partial |
+
+- Missed or wrong before: electricity per tonne of good castings; maximum demand; harmonics from the furnace; "should I cut my contract demand to 1,800 kVA?" (it said no saving was possible, but the 90% floor moves down with the contract, as the Impact page shows); "who do I call?"; "what should I do tomorrow morning first?".
+- Partial before: the Tamil "why is my bill high today?" got a choice of three; the power-factor bands overlapped (the second now reads 0.75 to below 0.85); stopping the cooling pumps after the last heat got a refusal that seemed to contradict the cooling saving (it now says to follow the furnace maker's written after-run limit, that the estimate assumes two hours, and still gives no go-ahead); "do I get my money back?" (it now says plainly that no refund is promised); late moulds left out the condition that the furnace is hot, fully tapped and cleared to idle.
+- Still partial: "what is my current bill, and how much extra do I pay in the peak?" in Tanglish gets the peak prices and the extra per heat, but not a monthly bill.
+
 ## What this means
 
 - Expect it to say "not sure" to many specific questions. The three questions it offers are the way out.

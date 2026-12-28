@@ -14,6 +14,7 @@ import {
   fmtShortDate,
   fmtShortDateTime,
   heatDayIso,
+  LEAK_CAVEAT,
   leadHeatDayIso,
   shiftIsoDate,
 } from "./text.ts";
@@ -474,7 +475,11 @@ function topicAnswer(
           lang === "ta"
             ? `மோல்டுகள் நேரத்துக்குத் தயாராக இருந்தால் மட்டுமே ஹீட் திட்டம் சரியாக இருக்கும். அவை தாமதமானால், உருகிய உலோகத்தைக் காத்திருக்க வைப்பதை விட உருக்குதலைத் தாமதமாகத் தொடங்கினால் மின்சாரம் குறைவு. முதலில் Factory Lab-இல் சோதியுங்கள்.`
             : `The heat plan only holds if the moulds are ready on time. If they are late, starting the melt later uses less power than keeping melted metal waiting. Test a later start in Factory Lab first.`,
-        bullets: [],
+        bullets: [
+          lang === "ta"
+            ? "ஃபர்னஸ் சூடாக, முழுமையாக ஊற்றப்பட்டு, காத்திருக்க அனுமதி இருந்தால் மட்டுமே காத்திருங்கள். மேற்பார்வையாளரே முடிவு செய்கிறார்."
+            : "Wait only if the furnace is hot, fully tapped and cleared to idle. The supervisor decides.",
+        ],
         metrics: [],
         provenances: ["modelled"],
         uncertainty:
@@ -868,8 +873,8 @@ function topicAnswer(
       for (const f of openOpps.slice(0, 3)) {
         bullets.push(
           lang === "ta"
-            ? `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta")}: ${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta"))}: சுமார் ${rs(f.rs_per_month, false)}/மாதம்.`
-            : `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "en")}: ${cleanProse(f.title, lang)}: about ${rs(f.rs_per_month, false)}/month.`,
+            ? `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta")}: ${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta"))}: சுமார் ${rs(f.rs_per_month, false)}/மாதம்${f.detective === "compressor_leak" ? ` (${LEAK_CAVEAT.ta})` : ""}.`
+            : `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "en")}: ${cleanProse(f.title, lang)}: about ${rs(f.rs_per_month, false)}/month${f.detective === "compressor_leak" ? ` (${LEAK_CAVEAT.en})` : ""}.`,
         );
       }
       for (const qf of questionFindings.slice(0, 2)) bullets.push(openQuestion(qf, lang));
@@ -894,7 +899,7 @@ function topicAnswer(
         summary:
           lang === "ta"
             ? `உங்கள் மின் கட்டணத்தில் மாதம் சுமார் ${rs(totals?.open_rs_per_month, false)} தவிர்க்கக்கூடிய வீண்${topCauseNamesTa ? `; அதிகம் ${topCauseNamesTa}` : ""}. அதோடு ${peakKpi ? `${peakKpi.display}% மின்சாரம் +25% பீக் நேரத்தில் ஓடுவதும்` : "பீக் நேரக் கட்டணமும்"}${riskFinding ? `, ${rs(riskFinding.rs_per_month, false)}/மாதம் டிமாண்ட் ஆபத்தும் (தனி)` : ""} பில்லை உயர்த்துகின்றன.`
-            : `About ${rs(totals?.open_rs_per_month, false)} a month of your bill is waste you can fix${topCauseNamesEn ? `, most of it in ${topCauseNamesEn}` : ""}. ${peakKpi ? `Also, ${peakKpi.display}% of your power is used in peak hours, when each unit costs ${pct((t?.bands.find((b) => b.band === "peak")?.multiplier ?? 1) - 1, 0)} more.` : "Power used in peak hours also costs more."}${riskFinding ? ` Separately, repeating today's demand peak would add ${rs(riskFinding.rs_per_month, false)} a month.` : ""}`,
+            : `About ${rs(totals?.open_rs_per_month, false)} a month of your bill is waste you can fix${topCauseNamesEn ? `, most of it in ${topCauseNamesEn}` : ""}. ${peakKpi ? `Also, ${peakKpi.display}% of your power is used in peak hours, when each unit costs ${pct((t?.bands.find((b) => b.band === "peak")?.multiplier ?? 1) - 1, 0)} more.` : "Power used in peak hours also costs more."}${riskFinding ? ` Separately, today's single 15-minute demand peak puts this month's demand charge about ${rs(riskFinding.rs_per_month, false)} higher.` : ""}`,
         bullets,
         metrics,
         provenances: uniqueProvenances([act?.provenance, t?.provenance]),
@@ -930,7 +935,7 @@ function topicAnswer(
       if (risk) {
         metrics.push({
           label: lang === "ta" ? "டிமாண்ட் கட்டண ஆபத்து (தனி)" : "Demand-charge risk (separate)",
-          value: `${rs(risk.rs_per_month, false)}/month if repeated`,
+          value: `${rs(risk.rs_per_month, false)} this month`,
           provenance: risk.provenance,
         });
       }
@@ -980,10 +985,10 @@ function topicAnswer(
         summary:
           lang === "ta"
             ? risk && maxKva != null && cdKva != null
-              ? `${crossedCd ? `ஆம், தாண்டிவிட்டது: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.` : `இல்லை, தாண்டவில்லை: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.`}${floorKva != null && maxKva > floorKva ? ` ஆனால் குறைந்தபட்சக் கட்டண அளவான ${num(floorKva)} kVA-ஐத் தாண்டியதால், இது மீண்டும் நடந்தால் மாதம் ${rs(risk.rs_per_month, false)} கூடும்.` : ""}`
+              ? `${crossedCd ? `ஆம், தாண்டிவிட்டது: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.` : `இல்லை, தாண்டவில்லை: இன்றைய உச்ச 15 நிமிடம் ${num(maxKva, 0)} kVA; கான்ட்ராக்ட் ${num(cdKva)} kVA.`}${floorKva != null && maxKva > floorKva ? ` குறைந்தபட்சக் கட்டண அளவான ${num(floorKva)} kVA-ஐத் தாண்டியது; ஒரு 15 நிமிட உச்சமே போதும்: இந்த மாத டிமாண்ட் கட்டணம் சுமார் ${rs(risk.rs_per_month, false)} கூடுகிறது.` : ""}`
               : `கான்ட்ராக்ட் டிமாண்ட் ${num(cdKva)} kVA, 90% பில்லிங் தளம் ${num(floorKva)} kVA (${rs(t?.demand_rs_per_kva_month, false)}/kVA·மாதம்).`
             : risk && maxKva != null && cdKva != null
-              ? `${crossedCd ? `Yes, you crossed it: today's highest 15 minutes was ${num(maxKva, 0)} kVA against a contract of ${num(cdKva)} kVA.` : `No, you stayed within it: today's highest 15 minutes was ${num(maxKva, 0)} kVA, below the ${num(cdKva)} kVA contract.`}${floorKva != null && maxKva > floorKva ? ` It was above the ${num(floorKva)} kVA minimum you are billed for, so repeating it would add ${rs(risk.rs_per_month, false)} a month.` : ""}`
+              ? `${crossedCd ? `Yes, you crossed it: today's highest 15 minutes was ${num(maxKva, 0)} kVA against a contract of ${num(cdKva)} kVA.` : `No, you stayed within it: today's highest 15 minutes was ${num(maxKva, 0)} kVA, below the ${num(cdKva)} kVA contract.`}${floorKva != null && maxKva > floorKva ? ` It was above the ${num(floorKva)} kVA minimum you are billed for, and one such block is enough: this month's demand charge is about ${rs(risk.rs_per_month, false)} higher.` : ""}`
               : `Contract demand is ${num(cdKva)} kVA with a ${num(floorKva)} kVA billing floor at ${rs(t?.demand_rs_per_kva_month, false)}/kVA·month.`,
         bullets,
         metrics,
@@ -1066,18 +1071,18 @@ function topicAnswer(
         title:
           lang === "ta"
             ? top
-              ? `அதிக மின்சாரம் வீணடிக்கும் இயந்திரம்: ${topName} (${rs(top.rsMonth, false)}/மாதம்)`
+              ? `அதிக மின்சாரம் வீணடிக்கும் இயந்திரம்: ${topName} (${rs(top.rsMonth, false)}/மாதம்${top.channel === "compressor" ? "; பெரும்பகுதி மதிப்பிட்ட கசிவு, நிரூபிக்கப்படவில்லை" : ""})`
               : "இயந்திர வீண் தரவரிசை"
             : top
-              ? `Biggest power waster: ${topName} (${rs(top.rsMonth, false)}/month)`
+              ? `Biggest power waster: ${topName} (${rs(top.rsMonth, false)}/month${top.channel === "compressor" ? ", mostly an estimated leak, not proven" : ""})`
               : "Machine waste ranking",
         summary:
           lang === "ta"
             ? top
-              ? `${topName} முதலிடத்தில் உள்ளது: மாதம் சுமார் ${rs(top.rsMonth, false)} (${num(top.kwhMonth)} kWh)${second ? `, அடுத்து ${secondName} (${rs(second.rsMonth, false)}/மாதம்)` : ""}.${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "ta")).join(", ")} ${warnOnly.length === 1 ? "இயந்திரத்திலும்" : "ஆகியவற்றிலும்"} எச்சரிக்கை உள்ளது.` : ""}`
+              ? `${topName} முதலிடத்தில் உள்ளது: மாதம் சுமார் ${rs(top.rsMonth, false)} (${num(top.kwhMonth)} kWh)${second ? `, அடுத்து ${secondName} (${rs(second.rsMonth, false)}/மாதம்)` : ""}.${top.channel === "compressor" ? ` கம்பிரசர் எண்ணில் பெரும்பகுதி சந்தேகிக்கப்படும் காற்று கசிவு: ${LEAK_CAVEAT.ta}.` : ""}${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "ta")).join(", ")} ${warnOnly.length === 1 ? "இயந்திரத்திலும்" : "ஆகியவற்றிலும்"} எச்சரிக்கை உள்ளது.` : ""}`
               : "தற்போது அதிக வீண் எச்சரிக்கை எதுவும் திறந்த நிலையில் இல்லை."
             : top
-              ? `${topName} wastes the most: about ${rs(top.rsMonth, false)} a month (${num(top.kwhMonth)} kWh)${second ? `, followed by ${secondName} at ${rs(second.rsMonth, false)}` : ""}.${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "en")).join(" and ")} also ${warnOnly.length === 1 ? "shows a warning" : "show warnings"}.` : ""}`
+              ? `${topName} wastes the most: about ${rs(top.rsMonth, false)} a month (${num(top.kwhMonth)} kWh)${second ? `, followed by ${secondName} at ${rs(second.rsMonth, false)}` : ""}.${top.channel === "compressor" ? ` Most of the compressor's figure is a suspected air leak: ${LEAK_CAVEAT.en}.` : ""}${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "en")).join(" and ")} also ${warnOnly.length === 1 ? "shows a warning" : "show warnings"}.` : ""}`
               : "No open machine waste findings are active right now.",
         bullets,
         metrics,
@@ -1166,8 +1171,8 @@ function topicAnswer(
             title: lang === "ta" ? `ஏர் கம்பிரசர்: மாதம் சுமார் ${rs(sum, false)} வீண்` : `Air compressor: about ${rs(sum, false)} a month of waste`,
             summary:
               lang === "ta"
-                ? `ஏர் கம்பிரசரின் ${num(chFindings.length)} கண்டறிதல்களும் சேர்த்து மாதம் சுமார் ${rs(sum, false)}: சந்தேகிக்கப்படும் காற்று கசிவு ${rs(leakFinding.rs_per_month, false)}, ${otherCompFindings.map((f) => `${shortFinding(f, lang)} ${rs(f.rs_per_month, false)}`).join(", ")}. கசிவை நேரடி ஆய்வுதான் உறுதி செய்யும்.`
-                : `The air compressor's ${num(chFindings.length)} findings add up to about ${rs(sum, false)} a month: ${rs(leakFinding.rs_per_month, false)} for a suspected air leak and ${otherCompFindings.map((f) => `${rs(f.rs_per_month, false)} for ${shortFinding(f, lang)}`).join(" and ")}. Only an inspection can confirm the leak.`,
+                ? `ஏர் கம்பிரசரின் ${num(chFindings.length)} கண்டறிதல்களும் சேர்த்து மாதம் சுமார் ${rs(sum, false)}: சந்தேகிக்கப்படும் காற்று கசிவு ${rs(leakFinding.rs_per_month, false)} (${LEAK_CAVEAT.ta}), ${otherCompFindings.map((f) => `${shortFinding(f, lang)} ${rs(f.rs_per_month, false)}`).join(", ")}. கசிவை நேரடி ஆய்வுதான் உறுதி செய்யும்.`
+                : `The air compressor's ${num(chFindings.length)} findings add up to about ${rs(sum, false)} a month: ${rs(leakFinding.rs_per_month, false)} for a suspected air leak (${LEAK_CAVEAT.en}) and ${otherCompFindings.map((f) => `${rs(f.rs_per_month, false)} for ${shortFinding(f, lang)}`).join(" and ")}. Only an inspection can confirm the leak.`,
             bullets: [`${leakCheckLine(lang)}.`],
             metrics: chFindings.map((f) => ({ label: shortFinding(f, lang).replace(/^\w/, (c) => c.toUpperCase()), value: lang === "ta" ? `${rs(f.rs_per_month, false)}/மாதம்` : `${rs(f.rs_per_month, false)}/month`, provenance: f.provenance })),
             provenances: uniqueProvenances(chFindings.map((f) => f.provenance)),
@@ -1185,15 +1190,15 @@ function topicAnswer(
                 ? `கம்பிரசர்: சுமார் ${rs(leakFinding.rs_per_month, false)}/மாதம் கசிவு அறிகுறி (ஆய்வு தேவை)`
                 : "கம்பிரசர் நிலை (தள ஆய்வு தேவை)"
               : leakFinding
-                ? `Air compressor: possible leak, about ${rs(leakFinding.rs_per_month, false)} a month, to confirm on site`
+                ? `Air compressor: possible leak, about ${rs(leakFinding.rs_per_month, false)} a month, not proven`
                 : "Air compressor: inspect on site to confirm",
           summary:
             lang === "ta"
               ? leakFinding
-                ? `கம்பிரசர் மின்சார அளவு சுமார் ${leakPct != null ? `${num(leakPct, 0)}%` : "அதிக"} கசிவு அறிகுறியைக் காட்டுகிறது (சுமார் ${rs(leakFinding.rs_per_month, false)}/மாதம்), ஆனால் மின் அளவீட்டை மட்டும் வைத்து உறுதியாகச் சொல்ல முடியாது. ${leakCheckLine(lang)}. எனவே நேரடி ஆய்வு தேவை.`
+                ? `கம்பிரசர் மின்சார அளவு சுமார் ${leakPct != null ? `${num(leakPct, 0)}%` : "அதிக"} கசிவு அறிகுறியைக் காட்டுகிறது, மாதம் சுமார் ${rs(leakFinding.rs_per_month, false)}: இது ${LEAK_CAVEAT.ta}; மின் அளவீட்டை மட்டும் வைத்து உறுதியாகச் சொல்ல முடியாது. ${leakCheckLine(lang)}. எனவே நேரடி ஆய்வு தேவை.`
                 : "தற்போது கம்பிரசர் கசிவு எச்சரிக்கை இல்லை, ஆனால் மின்சார அளவால் மட்டும் கசிவு இல்லை என உறுதியாகச் சொல்ல முடியாது: தள ஆய்வில் சரிபார்க்கவும்."
               : leakFinding
-                ? `The compressor's power draw points to a possible air leak of about ${leakPct != null ? `${num(leakPct, 0)}%` : "elevated no-demand load"} (~${rs(leakFinding.rs_per_month, false)}/month), but a power meter alone cannot confirm it. ${leakCheckLine(lang)}, so have it inspected on site.`
+                ? `The compressor's power draw points to a possible air leak of about ${leakPct != null ? `${num(leakPct, 0)}%` : "elevated no-demand load"}, about ${rs(leakFinding.rs_per_month, false)} a month: ${LEAK_CAVEAT.en}, because a power meter alone cannot confirm it. ${leakCheckLine(lang)}, so have it inspected on site.`
                 : "No air-leak alert is active right now, though electrical meters alone cannot rule out leaks: confirm with an on-site inspection.",
           bullets,
           metrics,
@@ -1259,7 +1264,15 @@ function topicAnswer(
         );
       }
 
+      // The after-run saving is real only inside the furnace maker's limit; never a go-ahead to stop.
+      if (ch === "cooling")
+        bullets.unshift(
+          lang === "ta"
+            ? "கடைசி ஹீட் முடிந்தவுடன் குளிரூட்டலை ஒருபோதும் நிறுத்தாதீர்கள். ஃபர்னஸ் தயாரிப்பாளர் எழுத்தில் தரும் குளிரூட்டல் நேர வரம்பைப் பின்பற்றுங்கள். சேமிப்பு மதிப்பீடு இரண்டு மணி நேரக் குளிரூட்டலை வைத்துக் கணக்கிடப்பட்டது; நான்கு, ஆறு மணி நேரக் கணக்குகள் Impact பக்கத்தில் உள்ளன."
+            : "Never stop cooling right after the last heat. Follow the furnace maker's written after-run limit. The saving estimate assumes two hours of after-run; the four- and six-hour cases are on the Impact page.",
+        );
       const links: EvidenceLink[] = [{ label: lang === "ta" ? "மேலோட்ட இயந்திர நிலை" : "Machine health on Overview", to: "/" }];
+      if (ch === "cooling") links.push({ label: lang === "ta" ? "குளிரூட்டல் கணக்குகள்" : "Cooling cases on Impact", to: "/impact" });
       if (chFindings[0]) {
         links.unshift({
           label: lang === "ta" ? `${name} செயல் விவரம்` : `Inspect ${name} finding`,
@@ -1612,6 +1625,7 @@ function topicAnswer(
       const cycleMin = sch ? sch.heat_cycle.minutes : (ovSch?.heat_minutes ?? 75);
       const slotMin = sch ? sch.inputs.slot_minutes : (ovSch?.slot_minutes ?? 5);
       const napkin = sch?.explanation?.napkin ?? ovSch?.napkin ?? null;
+      const peakKwhMoved = sch?.explanation?.peak_kwh_moved ?? null;
       const planId = sch?.plan_id ?? ovSch?.plan_id ?? null;
 
       const savingLabel =
@@ -1624,7 +1638,7 @@ function topicAnswer(
       const metrics: AdvisorMetric[] = [
         {
           label: lang === "ta" ? "திட்ட நாள் & ஹீட்கள்" : "Plan day & heats",
-          value: `${dayText} · ${num(nHeats)} heats`,
+          value: `${dayText} · ${num(nHeats)} ${lang === "ta" ? "ஹீட்கள்" : "heats"}`,
           provenance: "modelled",
         },
         {
@@ -1634,12 +1648,15 @@ function topicAnswer(
         },
         {
           label: lang === "ta" ? "ஹீட் சுழற்சி" : "Heat cycle & slot",
-          value: `${num(cycleMin)} min on ${num(slotMin)}-min slots`,
+          value: lang === "ta" ? `${num(cycleMin)} நிமிடம், ${num(slotMin)} நிமிடப் பிரிவுகள்` : `${num(cycleMin)} min on ${num(slotMin)}-min slots`,
           provenance: "modelled",
         },
         {
-          label: lang === "ta" ? "பீக்கிற்கு வெளியே மாற்றம்" : "Starts moved out of peak",
-          value: `${num(moved)} starts`,
+          // Energy leaves the peak even when no start time crosses into another band.
+          label: lang === "ta" ? "பீக்கிலிருந்து நகர்ந்த மின்சாரம்" : "Energy moved out of the peak",
+          value: peakKwhMoved != null
+            ? `${num(peakKwhMoved)} kWh`
+            : lang === "ta" ? `${num(moved)} தொடக்கங்கள்` : `${num(moved)} heat starts`,
           provenance: "modelled",
         },
       ];
@@ -2062,8 +2079,8 @@ function topicAnswer(
             : `All Coimbatore foundry numbers here are simulated: no Indian foundry has run UrjaLens yet. The real readings come from public records: a Korean steel plant's meter (${num(rd.dataset.rows)} readings) and a compressor used to test the leak check.`,
         bullets: [
           lang === "ta"
-            ? `அளவிடப்பட்ட UCI தரவு: PF ${num(rd.power_factor.energy_weighted_pf, 3)}, இரவு அடிப்படை சுமை ${num(rd.idle_baseload.night_median_kw, 1)} kW; உற்பத்தி டன்னேஜ் இல்லாததால் தினசரி பொருத்தம் (CV ${pct(rd.mv.cv_rmse)}) 25% இலக்கை எட்டவில்லை.`
-            : `Real Korean UCI steel-plant meters: PF ${num(rd.power_factor.energy_weighted_pf, 3)}, night idle ${num(rd.idle_baseload.night_median_kw, 1)} kW; without production tonnage, daily fit (CV ${pct(rd.mv.cv_rmse)}) missed the 25% target.`,
+            ? `அளவிடப்பட்ட UCI தரவு: PF ${num(rd.power_factor.energy_weighted_pf, 3)}, இரவு அடிப்படை சுமை ${num(rd.idle_baseload.night_median_kw, 1)} kW; உற்பத்தி டன்னேஜ் இல்லாததால், தினசரி மாடலின் வழக்கமான பிழை ஒரு நாள் பயன்பாட்டில் ${pct(rd.mv.cv_rmse)}; அனுமதிக்கப்பட்ட 25%-ஐ விட அதிகம், அதனால் அங்கே சேமிப்பு எதுவும் கோரப்படவில்லை.`
+            : `Real Korean UCI steel-plant meters: PF ${num(rd.power_factor.energy_weighted_pf, 3)}, night idle ${num(rd.idle_baseload.night_median_kw, 1)} kW; without production tonnage, the daily model was typically off by ${pct(rd.mv.cv_rmse)} of a day's use, more than the 25% allowed, so no saving is claimed there.`,
           `${leakCheckLine(lang)}.`,
           lang === "ta"
             ? `திட்டமிடல் சரிபார்ப்பு: ${num(val.scheduler.cases_checked)} சோதனைகளில் உகந்த தீர்வு உறுதி செய்யப்பட்டது.`

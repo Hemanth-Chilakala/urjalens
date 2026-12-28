@@ -617,11 +617,8 @@ export default function Advisor() {
                     ? "தமிழில் தட்டச்சு செய்தால் தமிழிலேயே பதில் வரும்."
                     : "Type in Tamil script and it answers in Tamil."}
                 </span>
-                <span>
-                  {isTa
-                    ? "தமிழ் வாசகங்கள் ஆலை முன்னோட்ட மதிப்பாய்வுக்காக உருவாக்கப்பட்டுள்ளன."
-                    : "The Tamil text still needs a review by a native speaker."}
-                </span>
+                {/* Said once, and only where the Tamil text is shown. */}
+                {isTa && <span>தமிழ் வாசகங்களை இன்னும் தமிழ் தாய்மொழியாளர் ஒருவர் சரிபார்க்க வேண்டும்.</span>}
               </div>
 
               {answers.length === 0 ? (

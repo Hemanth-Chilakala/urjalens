@@ -134,6 +134,12 @@ export const actionText = (f: Pick<Finding, "detective">, lang: AdvisorLang): st
     ta: "ஆலை நடைமுறைப்படி நேரில் சரிபார்க்க, அனுமதி பெற்ற பராமரிப்புப் பணியாளரைக் கேளுங்கள்.",
   })[lang];
 
+/** Said first wherever the air-leak amount appears: it is a proxy from power readings, not a measured leak. */
+export const LEAK_CAVEAT = {
+  en: "an estimate from electricity use, not proven: inspect first",
+  ta: "மின்சாரப் பயன்பாட்டிலிருந்து ஒரு மதிப்பீடு மட்டுமே, நிரூபிக்கப்படவில்லை: முதலில் ஆய்வு செய்யுங்கள்",
+} as const;
+
 /** The finding's title. The engine writes it in English, so the Tamil one is built from the same figures. */
 export function findingTitle(f: Finding, lang: AdvisorLang, machine = ""): string {
   if (lang === "ta") {
@@ -156,7 +162,11 @@ export function findingTitle(f: Finding, lang: AdvisorLang, machine = ""): strin
 /** The finding's reading, without the engine's own action line. */
 export function findingBody(f: Finding, lang: AdvisorLang): string {
   const p = f.params as Record<string, unknown>;
-  if (lang === "ta" && f.kind === "risk") return `மீண்டும் நடந்தால் மாதம் ${rs(f.rs_per_month, false)} டிமாண்ட் கட்டண ஆபத்து.`;
+  // One 15-minute block sets the month's demand charge: it does not need to happen again.
+  if (f.kind === "risk")
+    return lang === "ta"
+      ? `ஒரு 15 நிமிட உச்சமே போதும்: இந்த மாத டிமாண்ட் கட்டணம் சுமார் ${rs(f.rs_per_month, false)} கூடுகிறது.`
+      : `One 15-minute block is enough: it puts this month's demand charge about ${rs(f.rs_per_month, false)} higher.`;
   if (lang === "ta" && typeof p?.kw === "number" && typeof p?.hours === "number")
     return `${num(p.kw)} kW, ${num(p.hours, 1)} மணி நேரம்${typeof p.rs_per_day === "number" ? `; அன்று ${rs(p.rs_per_day, false)}` : ""}.`;
   const action = typeof p?.action === "string" ? p.action : "";

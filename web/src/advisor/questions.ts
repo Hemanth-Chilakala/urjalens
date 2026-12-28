@@ -37,6 +37,12 @@ const ASKED: Partial<Record<AdvisorAsk, Two>> = {
   peak_share: two("How much power is used in the peak hours?", "பீக் நேரத்தில் எவ்வளவு மின்சாரம் போகிறது?"),
   who_approves: two("Who approves the plan?", "திட்டத்தை யார் அனுமதிக்கிறார்?"),
   carbon_split: two("What makes up the carbon number?", "கார்பன் எண் எதிலிருந்து வருகிறது?"),
+  sec_month: two("How much electricity per tonne of good castings?", "நல்ல வார்ப்பு டன்னுக்கு எவ்வளவு மின்சாரம்?"),
+  max_demand: two("What is maximum demand, and what does it cost?", "அதிகபட்ச டிமாண்ட் என்றால் என்ன, அதன் செலவு என்ன?"),
+  cd_cut: two("Should we cut the contract demand?", "கான்ட்ராக்ட் டிமாண்டைக் குறைக்கலாமா?"),
+  harmonics: two("What should we do about harmonics?", "ஹார்மோனிக்ஸ் பற்றி என்ன செய்வது?"),
+  contact: two("Who do we call for help?", "உதவிக்கு யாரை அழைப்பது?"),
+  refund: two("Can we get our money back?", "பணம் திரும்பக் கிடைக்குமா?"),
 };
 
 const SAFE = two("Is this safe?", "இது பாதுகாப்பானதா?");

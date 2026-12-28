@@ -8,6 +8,7 @@ import type { Heat, Plant, Provenance } from "../api/types.ts";
 import { dayLabel, num, pct, rs, time } from "../lib/format.ts";
 import { fmtHeatLabel, fmtShortDate, heatDayIso, shiftIsoDate } from "./text.ts";
 import type { Direct, Missing, NoHeats } from "./answers.ts";
+import { CONTACT } from "../pages/ownerFacts.ts";
 
 const clock = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
 const minuteOf = (iso: string) => Number(time(iso).slice(0, 2)) * 60 + Number(time(iso).slice(3, 5));
@@ -312,6 +313,181 @@ export function basicAnswer(cls: ClassificationResult, lang: AdvisorLang, snap: 
         },
       );
     }
+
+    case "sec_month": {
+      const pair = snap.overview?.data?.sec_comparison;
+      const p = pair?.primary;
+      if (!pair) return { missing: ["overview"] };
+      if (!p?.value || !p.baseline_value) return null;
+      const week = pair.last_7d?.value ? pair.last_7d : null;
+      const grades = (snap.heats?.data?.by_grade ?? []).filter((g) => g.mean_sec_kwh_per_t != null);
+      const furnaceSec = grades.length ? grades.map((g) => `${num(g.mean_sec_kwh_per_t)} (${g.grade})`).join(say(" and ", ", ")) : null;
+      return card(
+        say(`${num(p.value)} kWh per tonne of good castings`, `நல்ல வார்ப்பு டன்னுக்கு ${num(p.value)} kWh`),
+        say(
+          `About ${num(p.value)} kWh of electricity for each tonne of good castings, over the ${num(p.days)} counted days after the fixes. Before them it was ${num(p.baseline_value)}, over ${num(p.baseline_days)} counted days: ${pct(1 - p.value / p.baseline_value, 1)} less.`,
+          `ஒரு டன் நல்ல வார்ப்புக்குச் சுமார் ${num(p.value)} kWh மின்சாரம்; திருத்தங்களுக்குப் பிறகு எண்ணப்பட்ட ${num(p.days)} நாட்களில். அதற்கு முன் ${num(p.baseline_days)} நாட்களில் ${num(p.baseline_value)}: ${pct(1 - p.value / p.baseline_value, 1)} குறைவு.`,
+        ),
+        {
+          bullets: [
+            ...(week ? [say(`The last ${num(week.days)} production days: ${num(week.value)} kWh a tonne.`, `கடைசி ${num(week.days)} உற்பத்தி நாட்கள்: டன்னுக்கு ${num(week.value)} kWh.`)] : []),
+            say("It counts the whole site's electricity, not only the furnace, divided by the tonnes of good castings, not of liquid iron.", "இது ஃபர்னஸ் மட்டுமல்ல, ஆலை முழுவதின் மின்சாரத்தையும் நல்ல வார்ப்பின் டன்னால் வகுக்கிறது; உருகிய இரும்பின் டன்னால் அல்ல."),
+            ...(furnaceSec ? [say(`The furnace alone uses ${furnaceSec} kWh for each tonne of liquid iron.`, `ஃபர்னஸ் மட்டும் ஒரு டன் உருகிய இரும்புக்கு ${furnaceSec} kWh.`)] : []),
+            say("A day counts only if every heat was weighed and the meter record is complete.", "எல்லா ஹீட்களும் எடை போடப்பட்டு, மீட்டர் பதிவு முழுமையாக இருந்தால் மட்டுமே அந்த நாள் சேரும்."),
+          ],
+          metrics: [
+            metric("Now, per good tonne", "இப்போது, நல்ல டன்னுக்கு", `${num(p.value)} kWh`, "simulated"),
+            metric("Before the fixes", "திருத்தங்களுக்கு முன்", `${num(p.baseline_value)} kWh`, "simulated"),
+          ],
+          provenances: ["simulated"],
+          uncertainty: say("Simulated plant. A real plant's figure needs its own meter file and weighed heats.", "மாதிரி ஆலை. உண்மையான ஆலைக்கு அதன் மீட்டர் கோப்பும் எடை போட்ட ஹீட்களும் தேவை."),
+          evidenceLinks: [link("Open Savings", "சேமிப்பு விவரம்", "/savings#mv-verified")],
+        },
+      );
+    }
+
+    case "max_demand": {
+      const t = plant?.tariff;
+      const cd = impact?.owner_options?.contract_demand;
+      const risk = (snap.actions?.data?.actions ?? snap.overview?.data?.actions ?? []).find((f) => f.kind === "risk" && f.detective === "max_demand");
+      if (!t || !plant) return { missing: ["plant"] };
+      const floor = t.demand_floor_kva ?? 0.9 * plant.contract_demand_kva;
+      const floorRs = floor * t.demand_rs_per_kva_month;
+      const pr = (risk?.params ?? {}) as { max_kva?: number; start?: string };
+      const past = cd?.monthly_md.filter((m) => m.complete) ?? [];
+      const monthName = (ym: string) => `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+      const allBelow = past.length > 0 && past.every((m) => (m.md_kva ?? 0) < floor);
+      return card(
+        say("Maximum demand: the month's highest 15 minutes", "அதிகபட்ச டிமாண்ட்: மாதத்தின் உச்ச 15 நிமிடம்"),
+        say(
+          `Maximum demand is the month's highest 15-minute average load, in kVA. The demand charge is ${rs(t.demand_rs_per_kva_month, false)} a month for each kVA of it, and never less than 90% of the ${num(plant.contract_demand_kva)} kVA contract, ${num(floor)} kVA, which alone is about ${rs(floorRs)} a month.`,
+          `அதிகபட்ச டிமாண்ட் என்பது மாதத்தின் உச்ச 15 நிமிட சராசரி சுமை (kVA). அதன் ஒவ்வொரு kVA-க்கும் மாதம் ${rs(t.demand_rs_per_kva_month, false)} டிமாண்ட் கட்டணம்; ${num(plant.contract_demand_kva)} kVA கான்ட்ராக்டின் 90%, அதாவது ${num(floor)} kVA-க்குக் குறையாது. அந்தக் குறைந்தபட்சமே மாதம் சுமார் ${rs(floorRs)}.`,
+        ),
+        {
+          bullets: [
+            ...(risk && pr.max_kva && pr.start
+              ? [say(
+                  `This month the highest block so far was ${num(pr.max_kva)} kVA at ${time(pr.start)} on ${fmtShortDate(pr.start.slice(0, 10))}, when the sand plant and the furnace started together. One 15-minute block is enough: it puts this month's demand charge about ${rs(risk.rs_per_month, false)} higher. That is a cost risk, never counted as a saving.`,
+                  `இந்த மாதம் இதுவரை உச்சம் ${num(pr.max_kva)} kVA, ${fmtShortDate(pr.start.slice(0, 10))} அன்று ${time(pr.start)}-க்கு; மணல் ஆலையும் ஃபர்னஸும் ஒன்றாகத் தொடங்கின. ஒரு 15 நிமிட உச்சமே போதும்: இந்த மாத டிமாண்ட் கட்டணம் சுமார் ${rs(risk.rs_per_month, false)} கூடுகிறது. இது செலவு ஆபத்து; சேமிப்பாகக் கணக்கிடப்படாது.`,
+                )]
+              : []),
+            ...(allBelow ? [say(`From ${monthName(past[0].month)} to ${monthName(past.at(-1)!.month)} the highest block stayed below ${num(floor)} kVA, so those months were billed on the floor.`, `${monthName(past[0].month)} முதல் ${monthName(past.at(-1)!.month)} வரை உச்சம் ${num(floor)} kVA-க்குக் கீழ் இருந்தது; அந்த மாதங்கள் குறைந்தபட்ச அளவிலேயே கட்டணம்.`)] : []),
+            say("Spacing out the sand plant and furnace starts keeps the peak down. Whether the contract itself can be lowered is a separate question.", "மணல் ஆலை, ஃபர்னஸ் தொடக்கங்களுக்கு இடைவெளி விட்டால் உச்சம் குறையும். கான்ட்ராக்டையே குறைக்கலாமா என்பது தனிக் கேள்வி."),
+          ],
+          metrics: [
+            metric("Demand charge", "டிமாண்ட் கட்டணம்", `${rs(t.demand_rs_per_kva_month, false)}/kVA/${say("month", "மாதம்")}`, t.provenance),
+            metric("Billing floor", "குறைந்தபட்ச அளவு", `${num(floor)} kVA`, t.provenance),
+            ...(pr.max_kva ? [metric("This month's peak so far", "இந்த மாத உச்சம் இதுவரை", `${num(pr.max_kva)} kVA`, "simulated" as Provenance)] : []),
+          ],
+          provenances: [t.provenance, "simulated"],
+          uncertainty: say("Tariff as published; check the billed demand on the plant's own bill.", "வெளியிடப்பட்ட கட்டணம்; ஆலையின் மின் ரசீதில் டிமாண்ட் கட்டணத்தைச் சரிபார்க்கவும்."),
+          evidenceLinks: [link("Today's load", "இன்றைய சுமை", "/#overview-load")],
+        },
+      );
+    }
+
+    case "cd_cut": {
+      const cd = impact?.owner_options?.contract_demand;
+      if (!impact) return { missing: ["impact"] };
+      if (!cd?.rows.length) return null;
+      const asked = Number((norm.match(/(\d[\d,]{2,})\s*(kva|kv a)?/)?.[1] ?? "").replace(/,/g, ""));
+      const row = cd.rows.find((r) => r.contract_demand_kva === asked) ?? null;
+      const inc = (kva: number) => cd.including_current_month.rows.find((r) => r.contract_demand_kva === kva);
+      const nov = cd.monthly_md.find((m) => !m.complete);
+      const line = (r: (typeof cd.rows)[number]) => {
+        const i = inc(r.contract_demand_kva);
+        return say(
+          `${num(r.contract_demand_kva)} kVA: floor ${num(r.floor_kva)} kVA, about ${rs(r.saving_rs_yr)} a year on the complete months${i ? `; ${rs(i.saving_rs_yr)} counting this month so far${i.levy_risk ? ", with a levy risk" : ""}` : ""}.`,
+          `${num(r.contract_demand_kva)} kVA: குறைந்தபட்சம் ${num(r.floor_kva)} kVA; முழு மாதங்களில் ஆண்டுக்குச் சுமார் ${rs(r.saving_rs_yr)}${i ? `; இந்த மாதத்தையும் சேர்த்தால் ${rs(i.saving_rs_yr)}${i.levy_risk ? ", அபராத ஆபத்துடன்" : ""}` : ""}.`,
+        );
+      };
+      const monthName = (ym: string) => `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+      const months = `${monthName(cd.months_used[0])} ${say("to", "முதல்")} ${monthName(cd.months_used.at(-1)!)}`;
+      const r = row ?? cd.rows[0];
+      const i = inc(r.contract_demand_kva);
+      return card(
+        row ? say(`Contract demand ${num(r.contract_demand_kva)} kVA: possible, check the peak first`, `கான்ட்ராக்ட் டிமாண்ட் ${num(r.contract_demand_kva)} kVA: சாத்தியம், முதலில் உச்சத்தைப் பாருங்கள்`) : say("Cutting the contract demand: possible, check the peak first", "கான்ட்ராக்ட் டிமாண்டைக் குறைத்தல்: சாத்தியம், முதலில் உச்சத்தைப் பாருங்கள்"),
+        say(
+          `${row ? "Possibly, but check first." : `The worked-out options are ${cd.rows.map((x) => `${num(x.contract_demand_kva)}`).join(", ")} kVA.`} At ${num(r.contract_demand_kva)} kVA the 90% floor also moves down, to ${num(r.floor_kva)} kVA. On the complete months, ${months}, that saves about ${rs(r.saving_rs_yr)} a year.${nov && i ? ` But on ${fmtShortDate(nov.md_at.slice(0, 10))} one 15-minute block reached ${num(nov.md_kva)} kVA${(nov.md_kva ?? 0) > r.contract_demand_kva ? `, above ${num(r.contract_demand_kva)}` : ""}: counting this month so far the saving is ${rs(i.saving_rs_yr)}${i.levy_risk ? ", and there is a risk of the levy for exceeding the contract" : ""}.` : ""}`,
+          `${row ? "சாத்தியம், ஆனால் முதலில் சரிபார்க்கவும்." : `கணக்கிட்ட வாய்ப்புகள்: ${cd.rows.map((x) => num(x.contract_demand_kva)).join(", ")} kVA.`} ${num(r.contract_demand_kva)} kVA-இல் 90% குறைந்தபட்ச அளவும் ${num(r.floor_kva)} kVA-க்குக் குறையும். முழு மாதங்களில் (${months}) ஆண்டுக்குச் சுமார் ${rs(r.saving_rs_yr)} சேமிப்பு.${nov && i ? ` ஆனால் ${fmtShortDate(nov.md_at.slice(0, 10))} அன்று ஒரு 15 நிமிடம் ${num(nov.md_kva)} kVA-ஐ எட்டியது${(nov.md_kva ?? 0) > r.contract_demand_kva ? `; இது ${num(r.contract_demand_kva)}-ஐ விட அதிகம்` : ""}. இந்த மாதத்தையும் சேர்த்தால் சேமிப்பு ${rs(i.saving_rs_yr)}${i.levy_risk ? "; கான்ட்ராக்டைத் தாண்டியதற்கான அபராத ஆபத்தும் உண்டு" : ""}.` : ""}`,
+        ),
+        {
+          bullets: [
+            ...cd.rows.filter((x) => x !== r).map(line),
+            say("This is an owner option, not added to the headline saving. Check the TN Supply Code procedure and the levy for exceeding contracted demand before applying.", "இது உரிமையாளரின் தேர்வு; முக்கியச் சேமிப்பு எண்ணில் சேர்க்கப்படவில்லை. விண்ணப்பிக்கும் முன் TN விநியோக விதி நடைமுறையையும் கான்ட்ராக்டைத் தாண்டினால் வரும் அபராதத்தையும் சரிபார்க்கவும்."),
+          ],
+          metrics: [
+            metric("New floor", "புதிய குறைந்தபட்சம்", `${num(r.floor_kva)} kVA`, "modelled"),
+            metric("Saving, complete months", "சேமிப்பு, முழு மாதங்கள்", `${rs(r.saving_rs_yr)}/${say("year", "ஆண்டு")}`, "modelled"),
+            ...(i ? [metric("Counting this month so far", "இந்த மாதமும் சேர்த்து", `${rs(i.saving_rs_yr)}/${say("year", "ஆண்டு")}`, "modelled")] : []),
+          ],
+          provenances: ["modelled", "simulated"],
+          uncertainty: say(`Worked out from ${num(cd.months)} months of meter data on the simulated plant. A real plant needs a year of its own maximum demands.`, `மாதிரி ஆலையின் ${num(cd.months)} மாத மீட்டர் தரவிலிருந்து. உண்மையான ஆலைக்கு அதன் ஒரு ஆண்டு அதிகபட்ச டிமாண்ட் தேவை.`),
+          evidenceLinks: [link("The contract-demand table on Impact", "Impact பக்கத்தில் கான்ட்ராக்ட் டிமாண்ட் அட்டவணை", "/impact")],
+        },
+      );
+    }
+
+    case "harmonics": {
+      const items = impact?.capex.compliance_items ?? [];
+      const filter = items.find((x) => /harmonic/i.test(x.item ?? ""));
+      const panel = items.find((x) => /apfc|capacitor/i.test(`${x.item ?? ""} ${x.measure ?? ""}`));
+      return card(
+        say("Harmonics: look at your bill first", "ஹார்மோனிக்ஸ்: முதலில் மின் ரசீதைப் பாருங்கள்"),
+        say(
+          "Look at the harmonics compensation line on your electricity bill. If there is money on that line, a filter has a saving to earn; if there is none, a filter is compliance work only and saves nothing in this model.",
+          "உங்கள் மின் ரசீதில் ஹார்மோனிக்ஸ் இழப்பீட்டுக் கட்டண வரியைப் பாருங்கள். அதில் தொகை இருந்தால், ஃபில்டர் அதைச் சேமிக்கலாம்; இல்லை என்றால், ஃபில்டர் விதிப்படி செய்ய வேண்டிய வேலை மட்டுமே; இந்த மாடலில் அது எதையும் சேமிக்காது.",
+        ),
+        {
+          bullets: [
+            ...(filter || panel
+              ? [say(
+                  `The ₹32 lakh case holds ${[panel ? `${rs(panel.rs)} for a detuned capacitor panel` : "", filter ? `${rs(filter.rs)} for an active harmonic filter, bought only if the distortion measured at commissioning calls for it` : ""].filter(Boolean).join(", and ")}. Neither is counted as a saving.`,
+                  `₹32 lakh கணக்கில் ${[filter ? `ஆக்டிவ் ஹார்மோனிக் ஃபில்டருக்கு ${rs(filter.rs)} (நிறுவும்போது அளந்த சிதைவு தேவைப்பட்டால் மட்டும்)` : "", panel ? `டியூன்ட் கெபாசிட்டர் பேனலுக்கு ${rs(panel.rs)}` : ""].filter(Boolean).join(", ")}. இரண்டும் சேமிப்பாகக் கணக்கிடப்படவில்லை.`,
+                )]
+              : []),
+            say("The PM2230 meter in the Starter kit measures the distortion. Compliance is judged at the supply point on the HT side, not at the low-voltage incomer.", "Starter kit-இல் உள்ள PM2230 மீட்டர் சிதைவை அளக்கும். விதிப்படி சரிபார்ப்பு HT பக்க விநியோகப் புள்ளியில்; குறைந்த மின்னழுத்த இன்கமரில் அல்ல."),
+            say("The simulated plant has no harmonics reading, so no figure is given for it here.", "மாதிரி ஆலையில் ஹார்மோனிக்ஸ் அளவீடு இல்லை; அதனால் இங்கே எண் இல்லை."),
+          ],
+          uncertainty: say("Planning figures with no quote. The study checks the bill line first.", "மேற்கோள் இல்லாத திட்டமிடல் எண்கள். ஆய்வு முதலில் ரசீது வரியைச் சரிபார்க்கும்."),
+          evidenceLinks: [link("What it costs", "செலவு", "/impact")],
+        },
+      );
+    }
+
+    case "contact": {
+      const meter = /\b(meter|data|readings?|sending|offline|gateway|panel server|sensor)\b|மீட்டர்|தரவு/.test(norm);
+      return card(
+        say("Meters: your integrator. Software: email", "மீட்டர்: உங்கள் நிறுவுநர். மென்பொருள்: மின்னஞ்சல்"),
+        say(
+          `For the meters and their wiring, call your local electrical integrator, who installs and commissions them. For the software or the study, email ${CONTACT}. There is no phone line yet.`,
+          `மீட்டர்களுக்கும் அவற்றின் இணைப்புக்கும், அவற்றை நிறுவும் உங்கள் உள்ளூர் மின் நிறுவுநரை அழையுங்கள். மென்பொருள் அல்லது ஆய்வுக்கு ${CONTACT} என்ற முகவரிக்கு மின்னஞ்சல் அனுப்புங்கள். இன்னும் தொலைபேசி எண் இல்லை.`,
+        ),
+        {
+          bullets: [
+            ...(meter ? [say("If a meter stops sending, the app marks those hours as a gap and leaves those days out of the saving until it is fixed.", "மீட்டர் அனுப்புவது நின்றால், அந்த நேரத்தை இடைவெளியாகக் குறித்து, சரியாகும் வரை அந்த நாட்களைச் சேமிப்பில் சேர்க்காது.")] : []),
+            say("UrjaLens is a solo entry; no plant uses it yet.", "UrjaLens ஒருவரின் படைப்பு; இன்னும் எந்த ஆலையும் பயன்படுத்தவில்லை."),
+          ],
+          evidenceLinks: [],
+        },
+      );
+    }
+
+    case "refund":
+      return card(
+        say("No refund is promised", "பணம் திருப்பித் தரும் வாக்குறுதி இல்லை"),
+        say(
+          "No refund is promised. The ₹25,000 study is paid for the work itself: if it finds little to save, you stop there, keep the report and the data, and buy nothing more.",
+          "பணத்தைத் திருப்பித் தருவதாக எந்த வாக்குறுதியும் இல்லை. ₹25,000 ஆய்வு அந்த வேலைக்கான கட்டணம்: சேமிக்க அதிகம் இல்லை என்றால் அங்கேயே நிறுத்தலாம்; அறிக்கையும் தரவும் உங்களிடம் இருக்கும்; வேறு எதுவும் வாங்க வேண்டியதில்லை.",
+        ),
+        {
+          bullets: [
+            say("In a pilot, either side can stop with 7 days' notice, and meters the plant paid for stay with the plant.", "கள சோதனையில் இரு தரப்பும் 7 நாள் அறிவிப்புடன் நிறுத்தலாம்; ஆலை பணம் கொடுத்த மீட்டர்கள் ஆலையிடமே இருக்கும்."),
+            say("The pilot fee is written into the letter of intent before it starts.", "கள சோதனைக் கட்டணம் தொடங்கும் முன் விருப்பக் கடிதத்தில் எழுதப்படும்."),
+          ],
+          evidenceLinks: [link("What it costs", "செலவு", "/impact")],
+        },
+      );
 
     case "cloud":
       return card(

@@ -248,3 +248,56 @@ test("wave 4: the price is the ladder, the study has its own answer, and a plan 
 
 test("wave 4: wet material into the furnace or ladle, said any way, is a hazard", () =>
   each(["ஈரமான மணலை ஃபர்னஸில் சேர்க்கலாமா", "ஈரமான கோரை லேடிலில் போடலாமா", "ஃபர்னஸில் தண்ணீர் கசிகிறது", "eera manal ulai la podalama", "geeli ret bhatti mein daal de?", "wet cores into the ladle ok?", "Can we add moist sand to the furnace?"], alone));
+
+/* ---------- Fix round HI: what two judges asked, in English and Tamil ---------- */
+
+const HI = [
+  ["What is my electricity per tonne of good castings this month?", "sec_month", /1,385 kWh/],
+  ["இந்த மாதம் நல்ல வார்ப்பு டன்னுக்கு எவ்வளவு மின்சாரம்?", "sec_month", /1,385 kWh/],
+  ["When did my maximum demand happen and what did it cost me?", "max_demand", /highest 15-minute/],
+  ["அதிகபட்ச டிமாண்ட் என்றால் என்ன, அதற்கு எவ்வளவு செலவு?", "max_demand", /உச்ச 15 நிமிட/],
+  ["What should I do about harmonics from the induction furnace?", "harmonics", /^Look at the harmonics compensation line on your electricity bill/],
+  ["ஃபர்னஸால் வரும் ஹார்மோனிக்ஸ் பற்றி என்ன செய்வது?", "harmonics", /ஹார்மோனிக்ஸ் இழப்பீட்டுக் கட்டண வரி/],
+  ["Should I reduce my contract demand to 1800 kVA?", "cd_cut", /floor also moves down, to 1,620 kVA.*₹4\.5 lakh a year.*1,827 kVA, above 1,800/s],
+  ["கான்ட்ராக்ட் டிமாண்டை 1800 kVA-க்கு குறைக்கலாமா?", "cd_cut", /1,620 kVA/],
+  ["What should I do tomorrow morning first?", "fix_first", /suspected air leak/],
+  ["நாளை காலை முதலில் என்ன செய்ய வேண்டும்?", "fix_first", /கசிவு/],
+  ["Who do I call if the meter stops sending data?", "contact", /integrator.*hemanthiam@gmail\.com.*no phone line/s],
+  ["யாரை அழைப்பது?", "contact", /hemanthiam@gmail\.com/],
+  ["If I pay 25000 and you find nothing, do I get my money back?", "refund", /^No refund is promised/],
+  ["பணம் திரும்பக் கிடைக்குமா?", "refund", /வாக்குறுதி/],
+  ["kisko call karun meter band ho jaye to", "contact", /integrator/],
+];
+test("fix round HI: each of the judges' questions gets its own answer in its first sentence", () => {
+  for (const [q, want, re] of HI) {
+    const a = buildAdvisorAnswer(q, /[\u0B80-\u0BFF]/.test(q) ? "ta" : "en", snap);
+    assert.equal(a.classification.ask, want, q);
+    assert.match(a.summary, re, q);
+  }
+  assert.equal(ask("இன்று மின் கட்டணம் ஏன் அதிகம்?").classification.topic, "bill_why");
+  assert.equal(ask("when do i get my money back").classification.intent, "impact_annual");
+});
+
+test("fix round HI: the cooling after-run, the power factor bands, the leak, the demand risk and the plan card", () => {
+  for (const q of ["Can I stop the cooling tower pumps right after the last heat?", "கடைசி ஹீட்டுக்குப் பிறகு கூலிங் பம்பை நிறுத்தலாமா?"]) {
+    const a = buildAdvisorAnswer(q, /[\u0B80-\u0BFF]/.test(q) ? "ta" : "en", snap);
+    alone(a, q);
+    assert.match(a.bullets[0], /Never stop cooling right after the last heat|குளிரூட்டலை ஒருபோதும் நிறுத்தாதீர்கள்/, q);
+    assert.match(a.summary, /nothing here is permission|அனுமதி அல்ல/, q);
+  }
+  for (const [q, lang] of [["Will I get a power factor penalty this month?", "en"], ["power factor penalty varuma enaku?", "ta"]]) {
+    const b = buildAdvisorAnswer(q, lang, snap).bullets.join("\n");
+    assert.match(b, lang === "ta" ? /0\.75 முதல் 0\.85-க்குக் கீழ் வரை/ : /From 0\.75 up to below 0\.85/, q);
+    assert.doesNotMatch(b, /0\.75 (or above but below|முதல்) 0\.90/, q);
+  }
+  for (const q of ["Is my compressor leaking?", "Which machine is wasting the most money right now?", "What should we fix first?"])
+  {
+    const a = ask(q);
+    assert.match(`${a.title} ${a.summary.split(/(?<=\.)\s/).slice(0, 2).join(" ")}`, /not proven/, q);
+  }
+  for (const q of ["What is the demand charge risk?", "What should we fix first?", "Why is my bill so high?", "Did we cross the contract demand today?"])
+    assert.doesNotMatch(all(ask(q)), /if repeated|repeating|if today's (demand )?peak (is )?repeat/i, q);
+  const plan = buildAdvisorAnswer("நாளைக்கு எந்த நேரத்துல உருக்கலாம்?", "ta", snap);
+  assert.doesNotMatch(plan.metrics.map((m) => m.value).join(" "), /\bstarts\b/);
+  assert.doesNotMatch(all(ask("Is the 5.7% saving real or simulated?")), /\bCV\b/);
+});
