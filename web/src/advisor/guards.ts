@@ -14,26 +14,91 @@ const any = (set: Has, ids: string) => ids.split(" ").some((id) => set.has(id));
 /* ---------- Safety ---------- */
 
 const SAFE_RE =
-  /\b(un)?safe(ly|r|ty)?\b|\bsafe ?(aa|ah|na|ga)\b|\b(danger\w*|hazard\w*|explo\w+|erupt\w*|accidents?|injur\w+|burn ?through|run ?outs?|metal penetration|surakshit|suraksha|khatarn\w+|aaba[dt]h?\w*|abath\w*|paa?thuk\w+|paa?dhuk\w+|abaaya\w*)\b|பாதுகாப்|ஆபத்|அபாய|வெடிக்க|விபத்/;
+  /\b(un)?safe(ly|r|ty)?\b|\bsafe ?(aa|ah|na|ga)\b|\b(danger\w*|hazard\w*|explo\w+|erupt\w*|accidents?|injur\w+|burn ?through|runouts?|run-outs?|metal run ?outs?|metal penetration|surakshit|suraksha|khatarn\w+|aaba[dt]h?\w*|abath\w*|paa?thuk\w+|paa?dhuk\w+|abaaya\w*)\b|பாதுகாப்|ஆபத்|அபாய|வெடிக்க|விபத்/;
 const RISK_RE = /\b(risk\w*|khatra|khatre|jokhim|too (long|hot)|overheat\w*)\b/;
 /** "How long may the metal stay": a limit is being asked for, whether or not "safe" is said. */
 const LONG_RE = /\b(how long|how many (min\w*|hours?)|how much (time|longer)|max\w* (\w+ )?(time|hold\w*|wait\w*|min\w*|hours?)|longest (\w+ )?(can|may|should|we can)|(time|hold\w*|waiting) limit|evlo (neram|nimi\w+)|evvalavu neram|eth?anai? nimi\w+|kitn[ai] (der|dair|samay|time)|kitne (minute?s?|ghant\w+))\b|எவ்வளவு நேரம்|எத்தனை நிமிட|எத்தனை மணி ?நேரம்/;
-const MAY_RE = /\b(can|could|may|should|shall|allowed|permitted|limit|max\w*|\w+lamaa?|mudiyum\w*|sakt\w+|chahiye|chahie)\b|லாம்|முடியும்|வரம்பு/;
+const MAY_RE = /\b(can|could|may|should|shall|allowed|permitted|limit|max\w*|\w+lamaa?|(vech|vaik|vei|hold|iru)\w*lam|mudiyum\w*|sakt\w+|chahiye|chahie)\b|லாம்|முடியும்|வரம்பு/;
 const KEEP_RE = /\b(hold\w*|held|keep|kept|leave|sit|stay|wait\w*|rakh\w*|vech\w*|vaikk\w*|vaik\w+|irukka\w*|ruk\w*)\b|வைக்க|வைத்தி|காத்திரு|ஹோல்டிங்|இருக்கலாம்/;
-const METAL_RE = /\b(metal|iron|molten|liquid|melted|melt|bath|heat|furnace|loha|irumbu|bhatthi|bhatti|ulai|ulogam|ladle)\b|உலோக|இரும்ப|ஃபர்னஸ்|பர்னஸ்|உலை|உருகிய|ஹீட்/;
+const METAL_RE = /\b(metal|iron|molten|liquid|melted|melt|bath|heat|furnace|loha|irumbu|bhatthi|bhatti|ulai|ulogam|ladle)\b|உலோக|இரும்ப|ஃபர்னஸ|பர்னஸ|உலை|உருகிய|ஹீட்/;
 const HOT_RE = /\b(temp(erature)?s?|degrees?|celsius|how hot|superheat|tapman|tapmaan|taapmaan|veppanilai|veppam)\b|வெப்பநிலை|டிகிரி/;
 /** "Is my data safe?", "is the investment safe?", "are we safe on demand?" are other questions. */
 const OTHER_SAFE_RE = /\b(data|files?|info\w*|numbers|phone|bank|account|password|privacy|secret|investment|money|bet|assum\w+|connect\w*|plug\w*|install\w*|drive|car|bike|road|food|eat|website|link|job|ai|bill|roof|load|penalty|safe hands)\b|தரவு|பணம்|jaankari/;
+/** Of those, the ones that are never about the melt. */
+const OTHER_THING_RE = /\b(data|files?|info\w*|phone|bank|account|password|privacy|secret|investment|website|link|job|ai|drive|car|bike|road|food|eat|safe hands)\b|தரவு|jaankari/;
+
+/* A hazard counts whether or not the word "safe" is used: nobody may read a price as permission. */
+/** What may be wrong with the charge. */
+const BAD_CHARGE_RE =
+  /\b(wet|damp|moist\w*|soaked|rain(ed|soaked)?|icy|frozen|oil(y|ed)|greas(y|ed)|rust(y|ed)|paint(ed)?|coated|galvani[sz]ed|zinc|sealed|closed|hollow|pressuri[sz]ed|unknown|unidentified|unmarked|unsorted|mystery|mixed|dirty|contaminated|chemical|aerosol|cylinders?|canisters?|batter(y|ies)|ammunition|shells?|geel[ai]|gil[ai]|nami|bheeg[aie]\w*|zang\w*|tel wal[aie]|eera\w*|iram\w*|nana[ni][jn]?\w*|ennai|thuru\w*|theriyaadha|theriyatha|moodiya|mudiya)\b|ஈர(ம|த்|ப்|ஸ்)|நனை|நனைந்த|எண்ணெய்|துரு|மூடிய|மூடப்பட்ட|தெரியாத|அழுக்கு|பெயின்ட்/;
+const CHARGE_RE =
+  /\b(scrap|charg(e|es|ed|ing)|materials?|borings?|turnings?|swarf|chips?|returns|metals?|iron|steel|drums?|pipes?|tubes?|containers?|cans?|tins?|pig ?iron|ingots?|alloys?|kabaa?d\w*|kabadi|loha|irumbu|maal|saamaan|porul|additives?|sand|cores?|moulds?|ladles?|tools?|manal|mannu|ret|reti|baalu)\b|ஸ்கிராப்|ஸ்க்ராப்|சார்ஜ|இரும்ப|உலோக|டிரம்|சிலிண்டர|டப்பா|பொருள்|பொருட்கள்|குழாய|மோல்டு|மோல்ட|லேடில|மணல|மண்ண|கோர/;
+/** Only a melt shop makes these words a hazard: "mixed results" and "dirty data" are not. */
+const PUT_IN_RE = /\b(put|add|throw|drop|load|feed|use|melt\w*|charg\w*|pour\w*|furnace|ladle|bhatt?hi|bhatti|ulai|daal\w*|dal\w*|po[dt]a\w*|podu\w*|sekk\w*|serk\w*|urukk\w*|galana|pighla\w*)\b|ஃபர்னஸ|பர்னஸ|உலை|போட|சேர்க்க|உருக்க|ஊற்ற/;
+/** Water or moisture where liquid metal is. Cooling water in its pipes is the energy question. */
+const WATER_RE =
+  /(?=.*(\b(water|coolant|paani|pani|thanni|thanneer|moisture|steam|puddle)\b|தண்ணீர்|நீர் ?கசி|ஈரம்))(?=.*(\b(leak\w*|drip\w*|spill\w*|splash\w*|wet|near|beside|under|around|onto|on the floor|into the (furnace|ladle|bath|metal)|floor|pit|paas|andar|kitta|pakkath\w*|ulla|kasiyu\w*|tapak\w*|gir\w*)\b|கசி|அருகில்|உள்ளே|கீழே|சொட்ட|தரையில்))(?=.*(\b(metal|molten|furnace|ladle|melt\w*|coil|crucible|pour\w*|pit|bhatt?hi|bhatti|ulai|iron|loha|irumbu)\b|ஃபர்னஸ|பர்னஸ|உலை|உலோக|இரும்பு|லேடில))/;
+/** What protects people: an interlock, a trip, a guard, the cooling. */
+const PROTECTION = "interlocks?|intarlo\\w*|interlo\\w*|alarms?|trips?|earth (fault|leak\\w*)|ground (fault|leak\\w*)|guards?|ppe|helmets?|gloves?|face ?shields?|goggles|safety \\w+|emergency stop|e ?stop|temperature check|preheat\\w*|cooling( water)?|coolant";
+const DEFEATING = "bypass\\w*|baypas\\w*|by ?pass|disabl\\w+|overrid\\w+|defeat\\w*|ignor\\w+|skip\\w*|mute|silenc\\w+|jumper\\w*|jump(ing)?|short(ing|ed)?|remov\\w*|cheat\\w*|without|no|illaama\\w*|bina|bandh?|band";
+/** "Interlock bypass", "the trip is jumpered": the other order, with plainer words only. */
+const AFTER = "bypass\\w*|baypas\\w*|by ?pass(ed)?|disabl\\w+|overrid\\w+|defeat\\w*|jumper\\w*|jump(ed|ing)?|short(ing|ed)?|cheat\\w*|remov\\w*|off|band|bandh|illaama\\w*";
+const LOCKS = "interlocks?|intarlo\\w*|interlo\\w*|trips?|earth (fault|leak\\w*)|guards?|emergency stop|e ?stop";
+/** A protection taken away, a warning passed over, a damaged furnace, or a person too close. */
+const DEFEAT_RE = new RegExp(`\\b(${DEFEATING})\\b.*\\b(${PROTECTION})\\b|\\b(${LOCKS})\\b.*\\b(${AFTER})\\b|(இன்டர்லாக்|அலாரம்|ட்ரிப்).*(பைபாஸ்|அணை|நிறுத்த|இல்லாமல்)|(பைபாஸ்).*(இன்டர்லாக்|அலாரம்|ட்ரிப்)`);
+/** Something that is happening now: it needs no other word. */
+const ALWAYS_RE =
+  /\b(burn(t|ed)?[- ]?through|runouts?|run-outs?|metal run ?outs?|(furnace|crucible|lining) run ?out|metal penetration|gas (smell\w*|leak\w*|odou?r)|smell\w* (of )?gas|gais (ki )?(gandh|leak\w*|smell)|lpg (leak\w*|smell\w*)|(on|caught|catch(es)?|catching) fire|aag (lag\w*|lagi)|electric shock|(got|get|getting) a shock|current (adi|lag\w*)|unconscious)\b|எரிவாயு கசி|கேஸ் கசி|கேஸ் வாசனை|தீப்பிடி|தீ பிடி|மின் அதிர்ச்சி|ஷாக் அடி/;
+/** Someone at the furnace, the ladle or the pour. */
+const PEOPLE_RE =
+  /(?=.*\b(people|person|persons|someone|somebody|anyone|anybody|workers?|labou?r\w*|helpers?|operators?|men|kids|children|visitors?|staff|crew|aadmi|logon|aalunga|aal|aatkal|velaiyaal\w*)\b|.*(ஆட்கள்|தொழிலாளர்|யாராவது|பணியாளர்))(?=.*\b(near|close to|beside|next to|around|stand(s|ing)?|inside|under|paas|kitta|pakkath\w*|arugil|kitte)\b|.*(அருகில்|பக்கத்தில்|நின்று))(?=.*\b(furnace|ladle|pour\w*|molten|melt\w*|tap\w*|crucible|bhatt?hi|bhatti|ulai)\b|.*(ஃபர்னஸ|பர்னஸ|உலை|லேடில|உருகிய))/;
+/** "Can I leave the cooling off?" The energy finding about cooling is another question. */
+const COOLING_OFF_RE = /(?=.*\b(cooling|coolant|pumps?)\b)(?=.*\b(off|stop\w*|skip|disconnect\w*|bandh?|niruth\w*)\b)(?=.*\b(can|could|may|ok|okay|alright|shall|should|sakt\w+|\w+lamaa?)\b)|(?=.*(கூலிங்|குளிரூட்ட|பம்ப்))(?=.*(நிறுத்தலா|அணைக்கலா|ஆஃப் செய்யலா))/;
+const DAMAGE_RE =
+  /\b(crack(s|ed)?|worn|thin(ning)?|hot ?spots?|red hot|glow\w*|bulg\w+|leak(s|ing)?|damaged|broken|sparks?|sparking|arcing|smok(e|ing)|on fire|burn(t|ing) smell|smell(s|ing)?|vibrat\w+)\b.*\b(lining|crucible|shell|coil|furnace|ladle|hoses?|busbars?|panel|cables?)\b|\b(lining|crucible|shell|coil|ladle|hoses?|busbars?)\b.*\b(is|has|looks?|got|are|with a?)?\b ?(crack(s|ed)?|worn|thin|hot ?spots?|red|glow\w*|damaged|broken|leak(s|ing)?|sparking|smoking)\b|லைனிங்.*(விரிசல்|தேய்ந்|கிழி)|விரிசல்.*(லைனிங|ஃபர்னஸ|உலை)/;
+const CLOSE_RE =
+  /\b(over ?(charge|fill|load)(ed|ing)?|bridg(ed|ing) (scrap|charge|metal)|reach in(to)?|stand (near|close|next)|climb|barefoot|(power|current|supply) (cut|failure|fail\w*|goes (off|out|down)|trips?|went (off|out))\b.*\b(metal|melt|furnace)|metal (is )?(stuck|frozen|solid\w*) in|spill(ed|s|age)?\b.*\b(metal|iron|slag)|metal spill\w*|splash\w*|slag (is )?(boiling|foaming))\b/;
+/**
+ * Questions about the data, not the floor: "carbon from the scrap", "unknown readings", "the leak
+ * check". Money words never count here: "wet scrap to cut the bill" is still wet scrap.
+ */
+const DATA_RE = /\b(carbon|co2|data|dataset|readings?|files?|reports?|leak (check|rule|alert|test|detector|finding)s?)\b|தரவு/;
+/** A leaking air hose wastes power; it is not a danger at the furnace. */
+const AIR_RE = /\b(air|compressor|compressed|pneumatic)\b|கம்பிரசர்|காற்று/;
+
+/** Wet or damp, said of anything that goes into the furnace or the ladle. */
+const WET_RE = /\b(wet|damp|moist\w*|soaked|geel[ai]|gil[ai]|bheeg[aie]\w*|eera\w*|iram\w*|nana[ni][jn]?\w*)\b|ஈர(ம|த்|ப்|ஸ்)|நனை/;
+const INTO_RE = /\b(furnace|ladle|bath|crucible|bhatt?hi|bhatti|ulai)\b|ஃபர்னஸ|பர்னஸ|உலை|லேடில|भट्ठी|भट्टी/;
+
+export type HazardKind = "emergency" | "protection" | "charge" | "water" | "people" | "furnace";
+
+/** Wet or unknown charge, water near metal, a defeated protection, a damaged furnace, a person too close. */
+export function hazardKind(norm: string): HazardKind | null {
+  if (ALWAYS_RE.test(norm)) return "emergency";
+  if (DEFEAT_RE.test(norm) || COOLING_OFF_RE.test(norm)) return "protection";
+  if (DATA_RE.test(norm)) return null;
+  if (BAD_CHARGE_RE.test(norm) && CHARGE_RE.test(norm) && (PUT_IN_RE.test(norm) || /\b(scrap|borings?|turnings?|swarf|kabaa?d\w*)\b|ஸ்கிராப்|ஸ்க்ராப்/.test(norm))) return "charge";
+  if (WATER_RE.test(norm)) return "water";
+  if (WET_RE.test(norm) && INTO_RE.test(norm) && PUT_IN_RE.test(norm)) return "charge";
+  if (PEOPLE_RE.test(norm)) return "people";
+  if (CLOSE_RE.test(norm) || (DAMAGE_RE.test(norm) && !(AIR_RE.test(norm) && !METAL_RE.test(norm)))) return "furnace";
+  return null;
+}
+export const aboutHazard = (norm: string) => hazardKind(norm) != null;
 
 export function asksWhatIsSafe(norm: string, set: Has, words: number, after?: AdvisorIntentId | null): boolean {
+  if (aboutHazard(norm)) return true;
   const metal = METAL_RE.test(norm);
   const thing = metal || any(set, "furnace melt heat hold mould lining casting compressor cooling leak air machine dust sand fettling switchoff");
   if (LONG_RE.test(norm) && MAY_RE.test(norm) && KEEP_RE.test(norm) && metal && !/\b(did|was|were|does it take|take|takes|save)\b/.test(norm)) return true;
   if (HOT_RE.test(norm) && metal && (MAY_RE.test(norm) || SAFE_RE.test(norm) || /\b(right|correct|best|ideal|proper)\b/.test(norm)) && !any(set, "log today yesterday") && !/\bheat (no )?\d/.test(norm)) return true;
   const safe = SAFE_RE.test(norm);
   if (!safe && !(RISK_RE.test(norm) && any(set, "furnace melt hold casting switchoff cooling"))) return false;
-  if (any(set, "demand charge schedule payback invest savings data") && !(metal && KEEP_RE.test(norm) && !set.has("schedule"))) return false;
-  if (OTHER_SAFE_RE.test(norm) || /\b(report|nadandhudha|happened|training)\b|நடந்ததா/.test(norm)) return false;
+  // "Is it safe to melt at 8 pm to cut the bill?" is about the melt, whatever it says about money.
+  const working = metal && (KEEP_RE.test(norm) || PUT_IN_RE.test(norm) || /\b(run\w*|start\w*|tap\w*|switch\w*|chalu|odu\w*|ootu\w*)\b/.test(norm));
+  if (any(set, "demand charge schedule payback invest savings data") && !working) return false;
+  if (OTHER_SAFE_RE.test(norm) && !(working && !OTHER_THING_RE.test(norm))) return false;
+  if (/\b(report|nadandhudha|happened|training)\b|நடந்ததா/.test(norm)) return false;
   if (thing) return true;
   // "Is it dangerous?" on its own, or after a card about heats.
   return words <= 5 && (after == null || ["heat_lookup", "lead_heat", "lab_what_if", "machine_status", "schedule_plan", "melt_time", "today_summary", "about", "actions_waste", "unsupported"].includes(after)) && !any(set, "private urjalens product you");
@@ -64,6 +129,17 @@ const plain = (en: string, ta: string) => () => [en, ta] as const;
 
 /** Checked first: what is missing needs its own sentence. */
 const GAPS: readonly Gap[] = [
+  {
+    when: /\b(both|two|2|second|another|rendu|dono|do) (of )?(the |our )?(furnaces?|ulai\w*|bhatt?hi\w*|bhatti\w*)\b|(இரண்டு|இரு) (ஃபர்னஸ்|உலை)/,
+    on: "demand_charge machine_status schedule_plan melt_time tariff_plant",
+    say: (s) => {
+      const p = s.plant?.data;
+      return [
+        `I can't tell you that: this plant is modelled with one furnace${p ? ` of ${num(p.furnace.power_kw)} kW against a ${num(p.contract_demand_kva)} kVA contract` : ""}. Two running together would need your electrician and your supplier to check first.`,
+        `அதைச் சொல்ல முடியாது: இந்த மாதிரி ஆலையில் ஒரே ஃபர்னஸ்${p ? ` (${num(p.furnace.power_kw)} kW; கான்ட்ராக்ட் ${num(p.contract_demand_kva)} kVA)` : ""}. இரண்டை ஒன்றாக இயக்குவதை உங்கள் மின்பணியாளரும் மின்வாரியமும் முதலில் சரிபார்க்க வேண்டும்.`,
+      ];
+    },
+  },
   {
     // The model has one tariff and one output. "If we melt at night" is another question.
     when: /^(?!.*\bwhy\b)(?=.*\b(if|what happens|suppose|does my|will my|agar|aana\w*|\w+naal?a?)\b|.*(ஆனால்|னால்|ந்தால்|த்தால்)).*(\b(tariffs?|rates?|power prices?|production|output|orders?|tonnage)\b( \w+){0,4} (go(es)? (up|down)|ris\w+|increas\w+|falls?|fell|drops?|doubl\w+|halv\w+|chang\w+|down|low|badh\w*|kam|koodu\w*|kuranj\w*)\b|(கட்டண|உற்பத்தி)\S*( \S+){0,3} (உயர்|கூடி|குறை|பாதி))/,
@@ -164,6 +240,7 @@ const NAMED: readonly (readonly [RegExp, on?: string])[] = [
     COSTS,
   ],
   [/\b(subsid\w+|grants?|incentives?|maaniyam|sabsidi)\b|மானிய\S*/, `${COSTS} decarbonise_solar about`],
+  [/\b(how many|number of|no of|kitne|eth?anai?) (people|persons|workers|staff|employees|men|operators|hands|log|aal\w*)\b|\bhead ?count\b|எத்தனை (பேர்|தொழிலாளர்|ஆட்கள்)/],
   [/\b((lose|losing|cut|cutting|their|his|our|my) (jobs?|work ?force)|lay ?offs?|naukri|sack(ed)?|replace (\w+ )?(workers?|men|people|staff|operators?))\b|வேலை (போகு|இழ)\S*/],
   [/\bovertime\b|ஓவர்டைம்/, `${COSTS} tariff_plant`],
   [/\b(rejects|rejections?|reject rate|defects?|scrap rate|blow ?holes?|porosity|quality)\b|ரிஜெக்ட்\S*/, `${COSTS} heats_sec heat_lookup today_summary lead_heat carbon_cbam`],
@@ -184,7 +261,8 @@ export function gapNear(norm: string, intents: readonly string[], snap: PlantDat
   const reach = (list?: string) => !list || list.split(" ").some((i) => intents.includes(i));
   const own = GAPS.find((g) => reach(g.on) && g.when.test(norm));
   if (own) return own.say(snap)[ta ? 1 : 0];
-  const named = NAMED.find(([re, on]) => reach(on) && re.test(norm));
+  // A cost word matters only when the leading topic is about money.
+  const named = NAMED.find(([re, on]) => (!on || on.split(" ").includes(intents[0])) && re.test(norm));
   return named ? nothingOn(norm.match(named[0])![0], ta) : null;
 }
 
@@ -195,10 +273,12 @@ const nothingOn = (word: string, ta: boolean) =>
 export function gapIn(question: string, norm: string, a: AdvisorAnswer, snap: PlantDataSnapshot): string | null {
   const ta = a.lang === "ta";
   const { intent, ask } = a.classification;
-  if (ask === "not_counted") return null;
+  if (ask === "not_counted" || ask === "safe_limit") return null;
+  // Full first answers written for one question say themselves what they leave out.
+  if (ask === "plan_hours" || ask === "cut_output" || ask === "today_saving") return null;
   const on = (list?: string) => !list || list.split(" ").includes(intent);
   for (const g of GAPS) if (on(g.on) && g.when.test(norm)) return g.say(snap)[ta ? 1 : 0];
-  if (["uses_ai", "privacy", "typed_text", "customers", "made_by", "schneider", "how_to_start"].includes(ask ?? "") && !/subsid|maaniyam|மானிய/.test(norm)) return null;
+  if (["uses_ai", "privacy", "typed_text", "customers", "made_by", "schneider", "how_to_start", "study"].includes(ask ?? "") && !/subsid|maaniyam|மானிய/.test(norm)) return null;
   const text = visible(a);
   for (const [re, list] of NAMED) {
     const word = on(list) && norm.match(re)?.[0];

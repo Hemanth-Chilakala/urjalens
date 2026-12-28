@@ -48,12 +48,12 @@ test("money figures follow the loaded data", () => {
 
 test("can I melt at <time>: answered from the tariff band of that hour", () => {
   const cases = [
-    ["can i melt at 7 pm", /^You can, but 19:00 is in the peak hours/],
-    ["can i melt at 11 am", /^Yes: 11:00 is outside the peak hours/],
-    ["can i melt at 2 am", /^Yes: 02:00 is in the cheap night hours/],
+    ["can i melt at 7 pm", /^19:00 is in the peak hours/],
+    ["can i melt at 11 am", /^11:00 is outside the peak hours/],
+    ["can i melt at 2 am", /^02:00 is in the cheap night hours/],
     ["can i melt at 7", /07:00 and 19:00 are peak hours/],
-    ["can i melt at 5", /05:00 is outside.*17:00 is outside|both 05:00 and 17:00 are outside/],
-    ["can i melt now", /^You can, but 20:00 is in the peak hours/],
+    ["can i melt at 5", /Both 05:00 and 17:00 are outside|05:00 is outside.*17:00 is outside|both 05:00 and 17:00 are outside/],
+    ["can i melt now", /^20:00 is in the peak hours/],
     ["இரவு 11 மணிக்கு உருக்கலாமா", /23:00.*இரவு/],
   ];
   for (const [q, want] of cases) assert.match(first(ask(q)), want, q);

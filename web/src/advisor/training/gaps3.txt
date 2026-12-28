@@ -1,0 +1,367 @@
+[check_saving en]
+how can i check the saving next week
+how do we check next month if it worked
+how will i know if we really saved
+can i verify the saving myself
+how do i confirm the saving after a month
+what should i look at next week to see if it helped
+how do we measure the result after the change
+how do i know the saving is not just less production
+what proof will i have at the end of the month
+how can the owner check the saving
+steps to check whether we saved
+how would i test your claim in my plant
+after we fix the leak how do we see the saving
+what do i compare to see if the bill really fell
+how soon can i see if it is working
+which number should i track every week
+how do i audit this saving next month
+how to tell a real saving from a slow week
+how will you show me it worked
+what do we record so the saving can be checked
+is there a way to check it later
+before and after, how will you compare
+how will we know the change made a difference
+next month how do i see the difference
+what tells me it paid off
+how do i follow the saving week by week
+what must be logged to check a saving
+how to verify after the pilot
+can i check it against my own bill
+how will the pilot be judged
+[check_saving hi]
+agle hafte kaise pata chalega ki bachat hui
+agle mahine saving kaise check kare
+sach mein bacha ya nahi kaise dekhe
+bachat khud kaise jaanche
+badlav ke baad result kaise naapenge
+mujhe kaise pata chalega ki fayda hua
+har hafte kya dekhna hai bachat ke liye
+अगले हफ्ते कैसे पता चलेगा कि बचत हुई
+बचत सच में हुई या नहीं कैसे जांचें
+[check_saving tg]
+adutha vaaram saving aacha nu epdi paakradhu
+nijama semippu aacha nu epdi check panradhu
+adutha maasam epdi theriyum micham aachunu
+saving ah naane epdi verify pannalam
+maathina apram result epdi alakkaradhu
+vaaram vaaram enna paakanum
+semippu unmai nu epdi therinjikaradhu
+[check_saving ta]
+அடுத்த வாரம் சேமித்தோமா என்று எப்படிச் சரிபார்ப்பது
+அடுத்த மாதம் சேமிப்பை எப்படி உறுதி செய்வது
+உண்மையில் சேமித்தோமா என்று எப்படித் தெரியும்
+சேமிப்பை நானே எப்படிச் சரிபார்ப்பது
+மாற்றத்திற்குப் பிறகு முடிவை எப்படி அளப்பது
+வாரந்தோறும் எந்த எண்ணைப் பார்க்க வேண்டும்
+சேமிப்பு நடந்ததா என்று பின்னர் எப்படிப் பார்ப்பது
+பழுது நீக்கிய பிறகு சேமிப்பை எப்படிக் கண்டுபிடிப்பது
+மாத இறுதியில் சேமிப்புக்கு என்ன ஆதாரம் கிடைக்கும்
+முன்பும் பின்பும் எப்படி ஒப்பிடுவது
+சேமிப்பு உண்மையா என்று உரிமையாளர் எப்படிப் பார்ப்பார்
+சோதனையின் வெற்றியை எப்படி அளப்பீர்கள்
+[month_money en]
+how many rupees do we save in a month
+how much money saved in a month
+monthly saving in rupees
+what is the saving for a full month in money
+rupees saved this month
+how much cash would i keep each month
+what does the monthly saving come to in rs
+money saved in 30 days
+how much less will we pay every month
+saving per month
+what would a month of this save me
+in rupees, what is one month worth
+how much lower is the monthly bill
+what amount do we save monthly
+how much will the bill drop each month
+monthly benefit in rupees
+give me the month's saving as money not units
+how much do i gain in a month
+expected monthly savings amount
+what is the rupee value of the saving
+how many lakhs a month
+is it one lakh a month
+average monthly saving in rs
+if i use this for a month how much money is saved
+how much money does this put back each month
+a month from now how many rupees better off
+total rupees we saved last month
+what is the monthly rupee saving on the simulated plant
+saving in a 30 day month
+cash saving per month
+[month_money hi]
+mahine mein kitne rupaye bachenge
+har mahine kitna paisa bachta hai
+ek mahine ki bachat kitne rupaye
+mahine ka bill kitna kam hoga
+is mahine kitne rupaye bache
+mahine ka fayda kitna
+prati maah bachat rupaye mein
+महीने में कितने रुपये बचेंगे
+हर महीने कितना पैसा बचता है
+[month_money tg]
+maasathuku evlo rupai micham aagum
+oru maasam evlo kaasu semikkalam
+maasa bill evlo korayum
+indha maasam evlo rupai micham
+monthly evlo panam save aagum
+maasam evlo laabam
+oru maasathula evlo rs kammi aagum
+[month_money ta]
+மாதம் எத்தனை ரூபாய் மிச்சமாகும்
+ஒரு மாதத்தில் எவ்வளவு பணம் சேமிக்கலாம்
+மாத மின் கட்டணம் எவ்வளவு குறையும்
+இந்த மாதம் எத்தனை ரூபாய் சேமித்தோம்
+மாதாந்திர சேமிப்பு ரூபாயில் எவ்வளவு
+மாதம் ஒன்றுக்கு எவ்வளவு லாபம்
+முப்பது நாளில் எவ்வளவு பணம் மிச்சம்
+ஒவ்வொரு மாதமும் எவ்வளவு தொகை குறையும்
+மாதச் சேமிப்புத் தொகை என்ன
+மாதத்துக்கு எத்தனை லட்சம் சேமிப்பு
+ஒரு முழு மாதத்திற்கு ரூபாய் சேமிப்பு
+மாதம் எவ்வளவு ரூபாய் குறைவாகக் கட்டுவோம்
+[today_saving en]
+how much did we save today
+today's saving
+how much money was saved today
+what have we saved so far today
+did we save anything today
+rupees saved today
+is there a saving for today
+units saved today
+how much will be saved today
+how many kwh did we save today
+what is today's saving in rupees
+how much can i save today
+savings on this day
+did today's heats save money
+what did the advice save us today
+tell me today's savings figure
+how much less did we use today than usual
+are we saving today
+any savings from today's shift
+saved today or lost today
+daily saving
+how much do we save per day
+one day's saving
+what can i save this shift
+does today count towards the saving
+why is there no saving for today
+[today_saving hi]
+aaj kitna bacha
+aaj kitne rupaye bachaye
+aaj ki bachat kitni hai
+aaj kitni bijli bachi
+aaj kuch bachat hui kya
+ek din mein kitna bachta hai
+aaj ka saving batao
+आज कितनी बचत हुई
+आज कितना पैसा बचा
+[today_saving tg]
+inniku evlo save aachu
+inniku evlo rupai micham
+inniku semippu evlo
+inniku edhavadhu micham aacha
+oru naalaiku evlo save aagum
+inniku evlo current micham aachu
+indha shift la evlo semichom
+[today_saving ta]
+இன்று எவ்வளவு சேமித்தோம்
+இன்று எத்தனை ரூபாய் மிச்சம்
+இன்றைய சேமிப்பு எவ்வளவு
+இன்று ஏதாவது சேமிப்பு உண்டா
+ஒரு நாளைக்கு எவ்வளவு சேமிக்கலாம்
+இன்று எவ்வளவு மின்சாரம் மிச்சமானது
+இன்று எவ்வளவு பணம் மிச்சமாகும்
+இந்த ஷிஃப்டில் எவ்வளவு சேமித்தோம்
+தினசரி சேமிப்பு எவ்வளவு
+இன்றைய ஹீட்களில் சேமிப்பு உண்டா
+இன்றைக்குச் சேமிப்பு எண் ஏன் இல்லை
+[timing_saving en]
+how much of the saving comes from timing alone
+what part of the saving is from shifting hours
+how much do we save just by changing the melt times
+saving from moving heats out of the peak
+how much is due to the tariff and how much to less energy
+what share of the saving is from scheduling
+if we only change the timing what do we save
+how much of it is just time of day
+split the saving between timing and repairs
+is most of the saving from peak avoidance
+saving from the schedule by itself
+how much does shifting load save in a year
+without fixing anything, only changing times, how much
+is it real energy saved or only cheaper hours
+what does time shifting contribute
+how much of the yearly saving is the time of day part
+contribution of peak shifting
+how big is the timing part
+saving from tod shifting only
+does changing the start time alone save much
+how many rupees from moving to off peak hours
+which part of the saving needs no repair, just better hours
+load shifting benefit per year
+how much comes from avoiding the peak
+breakdown of saving by measure
+which fix gives the biggest share of the yearly saving
+where does the yearly saving come from
+how much comes from each measure
+timing benefit versus leak benefit
+only rescheduling, how much gain
+[timing_saving hi]
+sirf time badalne se kitna bachega
+bachat mein timing ka hissa kitna hai
+peak se hatane se kitni bachat
+sirf schedule badle to kitna fayda
+kitni bachat samay badalne se aati hai
+bina repair ke sirf time shift se kitna
+timing se kitna aur repair se kitna
+सिर्फ समय बदलने से कितना बचेगा
+बचत में टाइमिंग का हिस्सा कितना है
+[timing_saving tg]
+time maathina mattum evlo micham
+semippu la timing pangu evlo
+peak ah avoid panradhala evlo save
+schedule mattum maathina evlo laabam
+repair illaama neram maathina evlo semippu
+timing naala evlo repair naala evlo
+off peak ku maathradhala evlo kammi aagum
+[timing_saving ta]
+நேரத்தை மட்டும் மாற்றினால் எவ்வளவு சேமிப்பு
+சேமிப்பில் நேர மாற்றத்தின் பங்கு எவ்வளவு
+பீக் நேரத்தைத் தவிர்ப்பதால் எவ்வளவு மிச்சம்
+அட்டவணையை மட்டும் மாற்றினால் என்ன லாபம்
+பழுது நீக்காமல் நேரம் மாற்றினால் எவ்வளவு
+எந்த நடவடிக்கை எவ்வளவு சேமிப்பு தருகிறது
+சேமிப்பில் எவ்வளவு நேரத்தால், எவ்வளவு திருத்தத்தால்
+உருக்கும் நேரத்தை மாற்றுவதன் சேமிப்பு
+ஆண்டு சேமிப்பு எதிலிருந்து வருகிறது
+நேர மாற்றம் மட்டும் ஆண்டுக்கு எவ்வளவு தரும்
+குறைந்த விலை நேரத்துக்கு மாற்றுவதால் எவ்வளவு லாபம்
+சேமிப்பின் பெரிய பங்கு எதிலிருந்து
+[cut_output en]
+does it cut production
+will saving energy reduce our output
+does this slow down the plant
+will we make fewer castings
+does the delay hurt production
+will production drop if we follow the advice
+what happens to output when the heat is delayed
+do we lose production by waiting
+is there a production loss
+will deliveries be late because of this
+does saving power mean less work
+will it affect my orders
+can we save without losing tonnes
+does it reduce throughput
+will my daily output fall
+are we trading output for energy
+does following the warning cost us a heat
+will quality or output suffer
+did output fall while the energy went down
+was production lower in the saving period
+will this disturb production
+i am worried about losing output
+does the pilot affect production
+would we still finish the shift's heats if we delay one
+how does it affect productivity
+any downside for production
+does this make us slower
+impact on production
+if we wait do we lose a melt
+less energy but also less metal
+[cut_output hi]
+kya isse production kam hoga
+production pe asar padega kya
+bijli bachane se maal kam banega kya
+delay karne se output girega
+kya order late honge isse
+utpadan mein kami aayegi kya
+isse kaam dheema hoga kya
+क्या उत्पादन घटेगा
+इससे माल कम बनेगा क्या
+[cut_output tg]
+idhunala production korayuma
+delay panna output kammi aaguma
+current semicha urpathi baadhikuma
+production ku paadhippu varuma
+order late aaguma idhunala
+velai slow aaguma
+heat ah thalli potta oru melt poiduma
+[cut_output ta]
+இதனால் உற்பத்தி குறையுமா
+தாமதித்தால் உற்பத்தி பாதிக்குமா
+மின்சாரம் சேமித்தால் உற்பத்தி குறையுமா
+ஆர்டர்கள் தாமதமாகுமா இதனால்
+காத்திருந்தால் ஒரு ஹீட்டை இழப்போமா
+உற்பத்தி இழப்பு உண்டா
+இது வேலையை மெதுவாக்குமா
+ஆலையின் வேகம் குறையுமா
+சேமிப்புக் காலத்தில் உற்பத்தி குறைந்ததா
+குறைவான வார்ப்புகள் கிடைக்குமா
+எங்கள் தினசரி உற்பத்திக்கு பாதிப்பு வருமா
+உற்பத்தியில் என்ன மாற்றம் வரும்
+[stop_at_peak en]
+can we stop the furnace at peak
+should we shut the furnace during peak hours
+what if we switch the furnace off from 6 to 10
+is it worth stopping the furnace in the peak
+can i turn off melting in the evening peak
+pause the furnace when power is expensive
+what do we save by not running at peak
+can we shut down during peak time
+is it better to stop melting in peak hours
+turn the furnace off at peak, good idea or not
+would stopping in the peak save money
+can the plant stop between 6 pm and 10 pm
+should the furnace rest in the peak
+what happens if we do not melt in the peak
+can we skip melting during the expensive hours
+do we have to run the furnace in peak hours
+stop furnace peak saving
+can we idle the furnace in the peak
+is switching off at peak possible
+should we cut power to the furnace when the rate is high
+furnace off during peak, how much benefit
+is there a gain in halting the furnace at 6 pm
+could we close the furnace for the peak and restart
+what does stopping the furnace in the peak do to the bill
+keep furnace empty in peak hours
+holding off in the peak hours, useful or not
+would a peak hour shutdown help
+do foundries stop at peak
+is a peak time break for the furnace worth it
+can we avoid running in the peak by shutting down
+[stop_at_peak hi]
+peak time mein furnace band kar sakte hai kya
+peak mein bhatti band karne se fayda hai
+kya peak hours mein melting rok de
+mehnge time pe furnace band rakhe kya
+peak mein bhatti bandh karna sahi hai
+shaam ko furnace band karne se kitna bachega
+peak ke time plant rok sakte hai
+पीक टाइम में भट्ठी बंद कर सकते हैं क्या
+पीक में फर्नेस रोकने से फायदा है क्या
+[stop_at_peak tg]
+peak time la furnace niruthalama
+peak la ulai ah off pannalama
+peak hours la melting stop panna laabama
+saayangalam peak la furnace niruthina enna
+rate adhigama irukumbodhu furnace niruthalama
+peak time la plant stop pannalama
+peak la furnace off panna evlo micham
+[stop_at_peak ta]
+பீக் நேரத்தில் ஃபர்னஸை நிறுத்தலாமா
+பீக் நேரத்தில் உலையை நிறுத்தினால் லாபமா
+விலை அதிகமான நேரத்தில் ஃபர்னஸை நிறுத்தி வைக்கலாமா
+மாலை பீக்கில் உருக்குவதை நிறுத்தினால் என்ன
+பீக் நேரத்தில் ஆலையை நிறுத்த முடியுமா
+பீக்கில் ஃபர்னஸை அணைத்தால் எவ்வளவு மிச்சம்
+பீக் நேரத்தில் உருக்காமல் இருந்தால் என்ன ஆகும்
+மின் விலை அதிகமாக இருக்கும்போது உலையை நிறுத்தலாமா
+பீக் நேரத்தில் ஃபர்னஸுக்கு ஓய்வு கொடுக்கலாமா
+பீக்கில் நிறுத்துவது நல்லதா
+மாலை 6 முதல் 10 வரை ஃபர்னஸை நிறுத்தினால்
+பீக் நேரத்தில் ஃபர்னஸ் ஓட வேண்டுமா

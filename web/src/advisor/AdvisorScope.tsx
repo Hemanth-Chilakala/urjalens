@@ -33,8 +33,14 @@ export function AdvisorScope({ isTa }: { isTa: boolean }) {
           <li>
             <strong>{isTa ? "கேள்வியைப் புரிந்துகொள்ளும் விதம்:" : "How it reads a question."}</strong>{" "}
             {isTa
-              ? "எங்கள் சொந்த மாதிரிக் கேள்விகளில் பயிற்சி பெற்ற ஒரு சிறிய உரை வகைப்படுத்தி தலைப்பைத் தேர்வு செய்கிறது; எண்கள் ஆலைத் தரவிலிருந்து வருகின்றன. அது தவறாகப் புரிந்துகொள்ளலாம்; உறுதியில்லாதபோது எப்படிப் புரிந்துகொண்டது என்று காட்டும்."
-              : "A small text classifier trained on our own example questions picks the topic; the figures come from the plant data. It can misread a question, so when it is unsure it shows how it read yours."}
+              ? "ஒரு சிறிய உரை வகைப்படுத்தி தலைப்பைத் தேர்வு செய்கிறது; நிலையான விதிகள் தயாரித்த பதிலைத் தேர்வு செய்கின்றன; எண்கள் ஆலைத் தரவிலிருந்து வருகின்றன. உறுதியில்லாதபோது எண் இல்லாமல் மூன்று கேள்விகளைக் காட்டி உங்களையே தேர்வு செய்யச் சொல்லும்."
+              : "A small text classifier picks the topic and fixed rules pick a prepared answer; the figures come from the plant data. When it is not sure what you mean, it shows three questions to choose from, with no figure."}
+          </li>
+          <li>
+            <strong>{isTa ? "பாதுகாப்பு முதலில்:" : "Safety first."}</strong>{" "}
+            {isTa
+              ? "ஆபத்து பற்றிய கேள்விக்கு ஒரே பதில்: நிறுத்துங்கள், ஆலை நடைமுறையைப் பின்பற்றுங்கள், பொறுப்பான மேற்பார்வையாளரைக் கேளுங்கள். அதனுடன் விலையோ எண்ணோ வராது."
+              : "A question about a hazard gets one answer: stop, follow the site procedure and ask the responsible supervisor. No price or figure comes with it."}
           </li>
           <li>
             <strong>{isTa ? "ஆபத்து ≠ சேமிப்பு:" : "A risk is not a saving."}</strong>{" "}

@@ -148,7 +148,6 @@ does installing need a shutdown
 who will install it
 who does the installation
 what comes in the kit
-which meters go where
 is it hard to install
 is it easy to use
 what happens after i say yes

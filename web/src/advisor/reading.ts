@@ -336,13 +336,13 @@ const HEAT_WORDS: readonly (readonly [order: string, count: string])[] = [
   ["twelfth|12th|baa?rah[vw][aei]n?", "twelve|baa?rah"],
 ];
 const HEAT_WORD_RE = HEAT_WORDS.map(([order, count]) =>
-  new RegExp(`\\b(${order}) (heat|batch|melt|run)\\b|\\b(heat|batch|melt)( number| no| nambar)? (${order}|${count})\\b(?! (heats?|hours?|times?|minutes?|days?))`));
+  new RegExp(`\\b(${order}) (heat|batch|melt|run)\\b|\\b(heat|batch|melt)( number| no| nambar)? (${order}|${count})\\b(?! (heats?|hours?|times?|minutes?|days?|ton\\w*|baje|mani|per|of|more|on))`));
 
 function heatNumber(question: string, norm: string): number | null {
   const plain =
-    norm.match(/\bheat (?:#|no|number)? ?(\d{1,2})\b(?! *(?:min|am|pm|baje|mani|kg|heats))/) ??
+    norm.match(/\bheat (?:#|no|number)? ?(\d{1,2})\b(?! *(?:min|am|pm|baje|mani|kg|heats|ton(?:n|s|\b)|per\b))/) ??
     norm.match(/(?:ஹீட்|உருகு) ?(?:#|எண்)? ?(\d{1,2})(?! *மணி)/) ??
-    norm.match(/(\d{1,2}) ?(?:வது|ஆம்|ஆவது)? ஹீட்(?!கள்)/);
+    norm.match(/(\d{1,2}) ?(?:வது|ஆம்|ஆவது)? ஹீட்(?!கள்|டும்|டுகள்|டையும்)/);
   if (plain) return Number(plain[1]);
   for (const [re, n] of TAMIL_ORDINAL_TO_HEAT_NO) if (re.test(question)) return n;
   const spoken = HEAT_WORD_RE.findIndex((re) => re.test(norm));

@@ -157,7 +157,6 @@ does it change plc settings
 is a human in charge
 can the owner say no
 does anything happen without approval
-will it interfere with production
 can your system break something
 is it read only
 can the ai control my factory
@@ -351,7 +350,6 @@ how is it different from a smart meter
 what does this do that a dashboard cannot
 integration with schneider
 advantage over other energy monitoring tools
-which schneider devices do you use
 does it support modbus
 [schneider tg]
 sadharana meter ku idhuku enna vidhyasam

@@ -624,7 +624,6 @@ is the plan ready
 why should i follow this schedule
 upcoming heats
 what is coming up next in the furnace
-does the new timetable produce the same tonnage
 when are we melting next
 [plan tg]
 naalaiku plan enna

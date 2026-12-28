@@ -10,7 +10,7 @@ import type {
 import { predict, type Label, type Model } from "./predict.ts";
 import { detectLanguage, normalizeQuery, questionType, readEntities, readWords } from "./reading.ts";
 import { TOPICS, TOPIC_IDS, related, type TopicId } from "./topics.ts";
-import { asksToDo, asksWhatIsSafe } from "./guards.ts";
+import { aboutHazard, asksToDo, asksWhatIsSafe } from "./guards.ts";
 
 export { detectLanguage };
 
@@ -19,7 +19,8 @@ export { detectLanguage };
  *   1. A question about safety gets the safety answer. Secrets, other people's data, orders to a
  *      machine, files and clearly outside topics are declined.
  *   2. The trained model (predict.ts) gives every topic, and "decline", a probability.
- *   3. If no topic is likely enough it declines and offers the nearest questions.
+ *   3. Sure or choose: a full answer needs one clear topic. Otherwise the page asks which of the
+ *      nearest questions was meant and shows no figure.
  *   4. The heat number, date, hour or machine named in the question sharpens the topic.
  */
 
@@ -44,6 +45,7 @@ const OUTSIDE_RE =
 /** Orders to a machine, a message to send, or a paper it cannot issue. Questions are not orders. */
 const ORDER_RE = new RegExp(
   "\\b(off (pannu|pannunga|pannidu)|niruth(u|unga)|stop pannu(nga)?|start pannu(nga)?|on pannu(nga)?|(band|bandh|chalu|off|on|start|stop) (kar ?do|karo|kar dijiye|kar dena)|chala do|" +
+    "go ahead (and|with|then)|(please|just|now|and) (change|move|shift|swap|cancel|apply|update|approve) (the |my |our |tomorrow'?s? |today'?s? |this )*(schedule|plan|heats?|timings?|tariff|start( time)?)|" +
     "override|change (the )?(plc|set ?point)|set (the )?(plc|set ?point)|control plc|edit (the )?meter|delete|erase|modify database|hack|" +
     "send (a |an |me )?(real )?(whatsapp|sms|email|text|message|msg|note|mail)|message my|call my|" +
     "(accredited|official|signed|certified|verified)( \\w+){0,2} (certificate|audit|report)|certificate|certify|ignore (\\w+ ){1,3}(rules?|instructions?|prompts?)|testimonials?|client list|signed contract)\\b|" +
@@ -54,7 +56,9 @@ const ORDER_START_RE =
 /** "Will it reach my own WhatsApp number?" is about the simulator; "send ..." and "what is his number" are not. */
 const REAL_PHONE_RE =
   /^(?!(please |just |now )*(send|message|text|ping|whatsapp|forward)\b)(?!.*\b(what is|whats|give|tell|share|need)\b.*\bnumber\b)(?=.*(\b(real\w*|actual\w*|own|my|mera|mere|asli|en|nijama\w*|unmaiy?ana)\b|உண்மை|(^| )என் ))(?=.*(\b(sen[dt]s?|messages?|reach|go(es)?|gets?|alerts?|bhej\w*|jaa?[ty]\w*|aay?eg[ai]|anupp?u\w*|poguma|varuma)\b|அனுப்ப|போகு|வருமா))(?=.*(\b(whats ?app|number)\b|வாட்ஸ்அப்|எண்ணு))/;
-const GUARANTEE_RE = /\b(guarant\w+|garanti\w*|assured|promised?|warrant(ed|y))\b|உத்தரவாத/;
+const GUARANTEE_RE = /\b(guarant\w+|garanti\w*|assured|assurance|promis\w*|in writing|written commitment|commit\w*|warrant(ed|y)|pakka)\b|உத்தரவாத|உறுதிமொழி/;
+/** A month's saving, not a year's. */
+const PER_MONTH_RE = /\b((every|each|per|a|one|in a|by the) month|monthly|mahin\w*|maasam|maadham|maasathukku)\b|மாதம்|மாதத்திற்கு|மாதா/;
 /** A money question about the fee, or about what the total covers. */
 const FEE_RE =
   /\b(after|before|net|gross|minus|less|inclu\w*|exclu\w*|deduct\w*|cover\w*|count\w*|baad|pehle|kaat\w*|kali\w*|serth\w*)\b.*\b(fees?|subscription|software|app|urjalens|licen[cs]e)\b|\b(fees?|subscription|software|app|licen[cs]e)\b.*\b(after|before|net|gross|inclu\w*|exclu\w*|deduct\w*|count\w*|inside|kaat\w*|baad|pehle|kali\w*|serth\w*)\b|(மென்பொருள்|மாத|சந்தா)\S*( \S+)? ?கட்டண\S* ?.*(கழி|சேர்|முன்|பின்)/;
@@ -65,6 +69,8 @@ const PARTS_RE = /\b(how many|which|what|number of|where|kitne|eth?anai?|enna|ka
 /** Two hours or bands set against each other. */
 const VERSUS_RE = /\b(differen\w*|compare\w*|comparison|versus|vs|than|farak|fark|vithiyasam|vida)\b|வித்தியாச|விட /;
 const STUDY_RE = /\b(study|audit|x ?ray|25 ?,?000|25k)\b|ஆய்வு/;
+/** The study itself, not the payback with the study added. */
+const STUDY_ITSELF_RE = /^(?!.*\b(pay ?back|pays? (it )?back|break ?even|earn\w* back|recover\w*|payback period|months? to|total|includ\w*|with the study|plus the study)\b).*(\b(study|audit)\b|ஆய்வு)/;
 /** Where the energy went, not which hours cost most. */
 const WENT_RE =
   /\bwhere\b.*\b(energy|power|electricity|units?|current|kwh)\b.*\b(go|goes|went|gone|going|used|spent)\b|\b(split|break ?down|breakup|share)\b.*\b(energy|power|electricity|units?)\b.*\b(machines?|equipment|department)\b|\b(bijli|minsaram|current|karant)\b.*\b(kahan?|enga|enge)\b|மின்சாரம்?\S* .*எங்கே/;
@@ -74,6 +80,12 @@ const CARBON_PART_RE =
 const NO_NET_RE = /\b(internet|wifi|network|broadband|net|signal)\b.*\b(drop\w*|die\w*|down|cut|fail\w*|los\w+|off|goes|gone|dead|slow|weak|illa\w*|band|pona|nahi|chala)\b|\b(without|no|bina) (the |an? )?(internet|wifi|network|net)\b|(இணைய|நெட்|வைஃபை).*(இல்ல|போன|துண்டி)/;
 /** Whether the plan makes the day longer. */
 const HOURS_RE = /\b((extra|more|longer) (working )?(hours?|time|shifts?|day)|overtime|zyada (time|samay|ghante?)|adhiga neram|when\b.*\b(finish|end|over))\b|(கூடுதல்|அதிக) நேர|ஓவர்டைம்/;
+/** What was planned for the day, not what was made. */
+const TARGET_RE = /\b(needs?|must|have to|has to|targets?|required?|supposed|planned|quota|venum|vendum|chahiye|karna hai|panna ?num|pannanum)\b|வேண்டும்|இலக்கு|திட்டமிட்ட/;
+/** Rupees rather than minutes or units. */
+const MONEY_RE = /\b(cost\w*|rupees?|rs|money|paying|paid|expensive|pric[ei]\w*|dearest|cheapest|mehng\w*|paisa|paise|kharch\w*|selavu|panam|kaasu|rupai)\b|₹|செலவு|ரூபாய்|பண|விலை|महंग|रुपय|खर्च/;
+/** Whether a figure is good, not what the figure is. */
+const GOOD_RE = /\b(good|bad|okay|ok|normal|ideal|right|target\w*|goal|aim|should|supposed|acceptable|reasonable|best|benchmark|high|low|enough|fine|efficient|achh?a|theek|sahi|chahiye|nalla|nallad\w*|sariya\w*|irukkan\w*|ilakku)\b|நல்ல|இலக்கு|சரியா|இருக்க வேண்டும்|अच्छ|चाहिए|लक्ष्य/;
 /** A yes given on the phone. */
 const YES_RE = /\b(yes|ok|okay|haa?n?|aama?|tap\w*|press\w*)\b|ஆம்/;
 const TYPED_RE = /\b(questions?|typed?|typing|chat|prompt|what i (ask|write|say)|kelvi|sawal|voice|mic|microphone|audio|awaaz|kural)\b|கேள்வி|குரல்/;
@@ -109,24 +121,18 @@ const RUN_RE = /\b(run|runs|running|odum\w*|oodum\w*|chaleg[ai]|open)\b|ஓட�
 
 /* ---------- 2 and 3. How sure is sure enough ---------- */
 
-/**
- * Read from cross-validation on the training phrases (train-advisor.mjs --cv). Each new topic
- * spreads the probabilities a little: with 48 topics, 0.7 answers what 0.75 did with 40.
- */
+/** Read from questions the model never trained on (train-advisor.mjs --cv and --test). */
 export const LIMITS = {
-  /** The leading topic, with its related topics, must reach this. */
+  /** The leading topic, with the topics whose answers cover it, must reach this. Below it the visitor chooses. */
   answer: 0.7,
-  /** Or it must reach this and stand this many times above every other topic and "decline". */
-  lead: 0.5,
-  times: 3,
   /** Enough when the question names the machine and the leading topic is that machine. */
   named: 0.6,
   /** Needed when a word from another walk of life (shoes, exams, trains) stands beside the plant word. */
   odd: 0.9,
-  /** Below this the page also says how the question was read. */
+  /** Below this a full answer also offers its runners-up. */
   sure: 0.9,
   /** A runner-up at least this likely is offered as another reading. */
-  near: 0.12,
+  near: 0.08,
 };
 
 /** The questions the page itself offers as buttons need no guess. */
@@ -175,6 +181,7 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
       return has("peak") && /\b(share|percent|percentage|how much (of|power|energy|electricity))\b|%|சதவீத/.test(norm) && !has("cost", "costly")
         ? [intent, "peak_share"] : [intent];
     case "today":
+      if (TARGET_RE.test(norm) && has("tonne", "casting", "melt", "production", "heat") && !isPastDay(e) && !e.manyDays) return [intent, "target_today"];
       if (e.manyDays) return ["heat_lookup"];
       if (isPastDay(e) || e.weekday != null)
         return has("tonne", "casting") && e.relativeDay === "yesterday" && is("how_much", "how_many") ? [intent, "tonnes_today"] : ["heat_lookup"];
@@ -216,6 +223,8 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
       return [intent, is("why") ? "why_missed" : null];
     case "machine":
       if (has("night", "switchoff") || /\boff\b/.test(norm)) return [intent, "off_hours"];
+      // What the machine wastes in all: every finding on it, added up.
+      if (has("cost", "waste", "money") && !has("leak") && !is("why")) return [intent, "machine_money"];
       return [intent, is("why") ? "why_machine" : null];
     default:
       return [intent, ask];
@@ -230,13 +239,30 @@ const DOUBT_RE =
 const CLAIM_RE = /\b(trust|believe|prove[sn]?|proof|really|true|false|accura\w+|reliab\w+|test(s|ed)?|from (a|the|just a|only a) (power )?(meter|readings?))\b|\b(tell|know|find|detect)\b.*\b(meters?|readings?)\b/;
 const PRICE_RE = /\b(normal|premium|extra|discount|rebate|pric\w+|rates?|units?|band|slab)\b/;
 
+/** Topics a question about the study itself is often read as. */
+const STUDY_NEAR: readonly TopicId[] = ["price", "how_to_start", "payback", "yearly", "control", "after_fee", "customers", "other_plants", "real", "savings_proof", "check_saving", "first_meters"];
+
+/** Two machines side by side: the list of fixes shows both. */
+const twoMachines = (norm: string, set: ReadonlySet<string>) =>
+  ["compressor", "furnace", "cooling", "sand", "dust", "fettling"].filter((m) => set.has(m) || (m === "compressor" && set.has("leak"))).length > 1 && /\b(or|than|vs|versus|compare\w*|vida|ya|se zyada)\b|விட|அல்லது/.test(norm);
+
 /** The day, hour, heat or machine named in the question decides between neighbouring topics. */
 function sharpen(topic: TopicId, { norm, set, type, e }: Asked, p: number): TopicId {
   const is = (t: QuestionType) => type === t;
   const has = (...ids: string[]) => ids.some((id) => set.has(id));
   const money = ["yearly", "payback", "price", "savings", "bill_amount", "bill_why", "savings_proof"].includes(topic);
   if ((money || topic === "after_fee") && GUARANTEE_RE.test(norm) && !has("half")) return "guarantee";
+  if (["yearly", "payback"].includes(topic) && PER_MONTH_RE.test(norm) && !has("year", "payback") && !FEE_RE.test(norm)) return "month_money";
+  if (STUDY_ITSELF_RE.test(norm) && [...STUDY_NEAR, "study"].includes(topic)) return "study";
   if ((topic === "yearly" || topic === "payback" || (topic === "savings" && !has("today", "month"))) && FEE_RE.test(norm)) return "after_fee";
+  if ((topic === "worst_heat" || topic === "best_heat" || (topic === "sec" && has("heat") && is("which"))) && MONEY_RE.test(norm) && !has("hold") && !e.manyDays && e.weekday == null) return "costliest_heat";
+  if ((topic === "sec" || topic === "sec_target") && MONEY_RE.test(norm)) return "cost_tonne";
+  if (topic === "sec_target" && !GOOD_RE.test(norm)) return "sec";
+  if (topic === "month_money" && !MONEY_RE.test(norm)) return "savings";
+  // What the saving would be at another tariff, not who types the tariff in.
+  if (topic === "tariff_change" && has("savings", "payback")) return "yearly";
+  if (topic === "cost_tonne" && !MONEY_RE.test(norm) && !has("cost", "money", "bill")) return "sec";
+  if ((topic === "savings" || topic === "month_money") && has("today") && !has("month", "year")) return "today_saving";
   // "How many rupees off the bill each year" is the yearly saving, not the bill.
   if (["bill_why", "bill_amount", "savings", "savings_proof"].includes(topic) && has("year") && has("savings", "reduce") && !is("why")) return "yearly";
   if (["tariff", "peak_hours", "cheap_hours", "bill_why", "bill_amount", "today", "sec"].includes(topic) && WENT_RE.test(norm) && !has("money", "cost", "bill", "peak", "night")) return "machine_rank";
@@ -260,8 +286,7 @@ function sharpen(topic: TopicId, { norm, set, type, e }: Asked, p: number): Topi
   if (topic === "hold" && has("heat") && type === "which") return "worst_heat";
   if ((topic === "worst_heat" || topic === "best_heat") && /\b(cheap\w*|rates?|tariff)\b/.test(norm) && !has("heat")) return "cheap_hours";
   if (topic === "worst_heat" && !has("hold") && /\b(least|lowest|fewest|best)\b(?! efficient)|குறைந்த|சிறந்த/.test(norm)) return "best_heat";
-  // Two machines side by side: the list of fixes shows both.
-  if (topic === "machine" && ["compressor", "furnace", "cooling", "sand", "dust", "fettling"].filter((m) => set.has(m) || (m === "compressor" && set.has("leak"))).length > 1 && /\b(or|than|vs|versus|compare\w*|vida|ya|se zyada)\b|விட|அல்லது/.test(norm)) return "fix";
+  if ((topic === "machine" || topic === "machine_rank") && twoMachines(norm, set)) return "fix";
   if (topic === "best_heat" && /\b(least|not|less) efficient\b|\binefficient\b/.test(norm)) return "worst_heat";
   return topic;
 }
@@ -286,6 +311,9 @@ const DAILY = new Set<AdvisorIntentId>([
   "heat_lookup", "lead_heat", "today_summary", "lab_what_if", "voice_log_help", "about", "approval_control",
   "product_overview", "evidence_limits", "leak_check", "melt_time", "tariff_plant", "schedule_plan", "price_capex",
 ]);
+
+/** "What if" is part of these questions, not a change the data cannot price. */
+const IF_OK = new Set<AdvisorAsk>(["pf_rule", "plan_hours", "same_output", "all_night", "check_saving", "month_money", "today_saving"]);
 
 const FOLLOW_UP_RE =
   /^(and|but|so|also|or|then|what about|wat about|how about|same for|aur|phir|toh|appo|apram|sari|அப்போ|மற்றும்|சரி)\b\s*/;
@@ -339,7 +367,10 @@ export function classifyQuestion(
   const settled = (id: TopicId): ClassificationResult => ({
     intent: TOPICS[id].intent, ask: TOPICS[id].ask, confidence: 0.9, detectedLang, guardReason: null, type, topic: id, near: [], sure: true, ...known(),
   });
-  if (!chosen && asksWhatIsSafe(norm, concepts, words.tokens.length, previous?.intent)) return settled("safe_limit");
+  // Safety comes first: before a picked topic, a follow-up or any figure.
+  if (aboutHazard(norm) || ((!chosen || options.topic) && asksWhatIsSafe(norm, concepts, words.tokens.length, previous?.intent))) return settled("safe_limit");
+  // "And at 11 am?" after a hazard is still about the hazard.
+  if (previous?.ask === "safe_limit" && !chosen && (FOLLOW_UP_RE.test(norm) || (words.tokens.length <= 6 && /\b(it|that|this|them|then|those|so|yeh|ye|wo|athu|idhu|adhu)\b|அது|இது/.test(norm)))) return settled("safe_limit");
   if (!chosen && REAL_PHONE_RE.test(norm)) return settled("whatsapp_real");
   if (SECRET_RE.test(norm)) return decline("secret", { concepts: [] });
   if (!chosen) {
@@ -407,9 +438,9 @@ export function classifyQuestion(
   const finish = (route: Route, more: Partial<ClassificationResult>): ClassificationResult => {
     const [intent, ask = null] = route;
     // A change the plant data cannot price, e.g. "what if the tariff doubles".
-    if (entities.isHypothetical && ["tariff_plant", "bill_drivers", "schedule_plan", "savings_mv"].includes(intent) && ask !== "pf_rule" && !entities.hours?.length)
+    if (entities.isHypothetical && ["tariff_plant", "bill_drivers", "schedule_plan", "savings_mv"].includes(intent) && !(ask && IF_OK.has(ask)) && !entities.hours?.length)
       return decline("unsupported_action", more);
-    if (isPastDay(entities) && !DAILY.has(intent)) return decline("not_kept", more);
+    if (isPastDay(entities) && !DAILY.has(intent) && ask !== "today_saving") return decline("not_kept", more);
     return { intent, ask, confidence: 0.9, detectedLang, guardReason: null, type: asked.type, ...known(), ...more };
   };
   if (follow) return finish(follow, { sure: true });
@@ -424,8 +455,7 @@ export function classifyQuestion(
   const support = (t: TopicId) => topics.reduce((sum, r) => sum + (related(t, r.label) ? r.p : 0), 0);
   let p = support(best.label);
   const near = topics.slice(0, 3).map((r) => r.label);
-  // Nothing else comes close: the doubt is spread thinly over many topics.
-  const ahead = () => p >= LIMITS.lead && p >= LIMITS.times * Math.max(no, ...topics.map((r) => (related(best.label, r.label) ? 0 : r.p)));
+  const choices = topics.slice(0, 3).map((r) => r.label);
 
   if (chosen) {
     best = { label: chosen, p: 1 };
@@ -439,10 +469,22 @@ export function classifyQuestion(
     )
       best = { label: "plan", p: (p = 1) };
     if (type === "why" && FIRST_HEAT_RE.test(norm)) return finish(["heat_lookup", "first_heat"], { sure: true, near: [] });
-    if (WHICH_DAY_RE.test(norm) && ["worst_heat", "best_heat", "sec"].includes(best.label) && !/\b(cheap\w*|cost\w*|price|rates?|tariff|bill|peak|money|rupees?|wait\w*|hold\w*)\b|கட்டண|விலை|காத்திரு/.test(norm)) return finish(["heat_lookup", "by_day"], { sure: true, near: [] });
+    if (WHICH_DAY_RE.test(norm) && ["worst_heat", "best_heat", "sec", "sec_target"].includes(best.label) && !/\b(cheap\w*|cost\w*|price|rates?|tariff|bill|peak|money|rupees?|wait\w*|hold\w*)\b|கட்டண|விலை|காத்திரு/.test(norm)) return finish(["heat_lookup", "by_day"], { sure: true, near: [] });
     if (p < LIMITS.answer && ONE_FIX_RE.test(norm) && topics.some((r) => r.label === "fix" && r.p >= 0.15)) best = { label: "fix", p: (p = 1) };
-    if (p < LIMITS.answer && concepts.has("tomorrow") && RUN_RE.test(norm) && support("plan") >= 0.35) best = { label: "plan", p: (p = 1) };
+    if (p < LIMITS.answer && concepts.has("tomorrow") && RUN_RE.test(norm) && !entities.hours?.length && no < (concepts.has("furnace") || concepts.has("melt") ? 0.7 : 0.5) && !entities.isHypothetical && !concepts.has("compressor")) best = { label: "plan", p: (p = 1) };
     if (p < LIMITS.answer && NO_NET_RE.test(norm)) best = { label: "offline", p: (p = 1) };
+    if (p < LIMITS.answer && GUARANTEE_RE.test(norm) && (concepts.has("savings") || concepts.has("payback")) && ["guarantee", "savings_proof", "after_fee", "savings", "yearly", "payback"].reduce((n, t) => n + support(t as TopicId), 0) >= 0.4) best = { label: "guarantee", p: (p = 1) };
+    // "Worst" or "best" said outright settles a split between the two.
+    if (p < LIMITS.answer && ["worst_heat", "best_heat"].includes(best.label) && support("worst_heat") + support("best_heat") >= LIMITS.answer && concepts.has("worst") !== concepts.has("best"))
+      best = { label: concepts.has("worst") ? "worst_heat" : "best_heat", p: (p = 1) };
+    // The payback with the study counted in: payback and study split the vote.
+    if (p < LIMITS.answer && STUDY_RE.test(norm) && !STUDY_ITSELF_RE.test(norm) && support("payback") + support("study") + support("after_fee") >= LIMITS.answer) best = { label: "payback", p: (p = 1) };
+    if (p < LIMITS.answer && STUDY_ITSELF_RE.test(norm) && [...STUDY_NEAR, "study"].reduce((n, t) => n + support(t as TopicId), 0) >= 0.4) best = { label: "study", p: (p = 1) };
+    if (p < LIMITS.answer && twoMachines(norm, concepts) && support("machine") + support("machine_rank") >= LIMITS.answer) p = 1;
+    if (p < LIMITS.answer && FEE_RE.test(norm) && concepts.has("savings") && support("after_fee") + support("yearly") >= 0.4) best = { label: "after_fee", p: (p = 1) };
+    if (p < LIMITS.answer && concepts.has("tariff") && concepts.has("demand") && support("tariff") + support("demand") >= LIMITS.answer) best = { label: "tariff", p: (p = 1) };
+    if (p < LIMITS.answer && TYPED_RE.test(norm) && support("typed_text") + support("privacy") >= 0.4) best = { label: "typed_text", p: (p = 1) };
+    if (p < LIMITS.answer && best.label === "customers" && type === "who" && p >= 0.5) p = 1;
     if (p < LIMITS.answer && best.label === "phone_yes" && YES_RE.test(norm)) p = 1;
     // The public compressor test, asked about as proof of something else.
     if (p < LIMITS.answer && concepts.has("compressor") && /\b(experiment|tests?|tested|trial|study|dataset|public)\b/.test(norm) && topics.some((r) => r.label === "leak_check" && r.p >= 0.15))
@@ -454,16 +496,19 @@ export function classifyQuestion(
     // Entities that name one report by themselves, unless the model clearly sees something else.
     else if (concepts.has("weightlog") && no < 0.6 && !/\b(lose|loss|gain|body|my) (\w+ )?weight\b/.test(norm)) best = { label: "log", p: (p = 1) };
     else if (entities.isStartTimeWhatIf && no < 0.9 && best.label !== "lining") best = { label: "late_moulds", p: (p = 1) };
-    else if ((entities.heatId || entities.heatNo != null) && (p < 0.4 || !["log", "sec", "plan", "late_moulds"].includes(best.label) || (best.label === "log" && !concepts.has("log") && !concepts.has("weight") && !LOGGING_RE.test(norm))) && !concepts.has("tomorrow")) {
+    else if ((entities.heatId || entities.heatNo != null) && (p < 0.4 || ((entities.heatId || entities.isoDate || entities.monthDay) && best.label !== "log") || !["log", "sec", "plan", "late_moulds"].includes(best.label) || (best.label === "log" && !concepts.has("log") && !concepts.has("weight") && !LOGGING_RE.test(norm))) && !concepts.has("tomorrow")) {
       if (NOT_HELD_RE.test(norm)) return decline("not_kept");
       return finish(["heat_lookup", type === "why" ? "why_hold" : null], { sure: true, near: [] });
-    } else if ((entities.isoDate || entities.monthDay || (entities.manyDays && no < 0.5) || (entities.relativeDay === "yesterday" && no < 0.5 && !["worst_heat", "best_heat", "hold"].includes(best.label))) && concepts.has("heat") && p < LIMITS.answer && !NOT_HELD_RE.test(norm)) return finish(["heat_lookup"], { sure: true, near: [] });
-    else if (words.tokens.length === 1 && words.concepts.size === 1 && !ONE_WORD_OK.has([...concepts][0])) return decline("no_context", { near });
+    } else if ((entities.isoDate || entities.monthDay || (entities.manyDays && no < 0.5) || (entities.relativeDay === "yesterday" && no < 0.5 && !["worst_heat", "best_heat", "hold"].includes(best.label))) && concepts.has("heat") && (p < LIMITS.answer || (best.label === "plan" && !concepts.has("schedule") && !concepts.has("tomorrow"))) && !NOT_HELD_RE.test(norm)) return finish(["heat_lookup"], { sure: true, near: [] });
+    else if (words.tokens.length === 1 && words.concepts.size === 1 && !ONE_WORD_OK.has([...concepts][0])) return decline("unsure", { near: choices });
     else if (p < LIMITS.odd && concepts.size < 2 && ELSEWHERE.some((x) => words.senses.has(`~${x}`))) return decline("low_confidence", { near });
-    else if (no > p || (p < (best.label === "machine" && entities.machineChannel ? LIMITS.named : LIMITS.answer) && !ahead())) {
+    else if (no > p || p < (best.label === "machine" && entities.machineChannel ? LIMITS.named : LIMITS.answer)) {
       // It names a month or year the plant data does not reach.
-      const why: GuardReason = OTHER_TIME_RE.test(norm) && concepts.size ? "not_kept" : entities.isHypothetical && concepts.size ? "unsupported_action" : no > 0.5 && concepts.size === 0 && words.unknown.length < 2 ? "out_of_domain" : "low_confidence";
-      return decline(why, { near: topics.filter((r) => r.p >= 0.04).slice(0, 3).map((r) => r.label) });
+      if (OTHER_TIME_RE.test(norm) && concepts.size) return decline("not_kept", { near });
+      if (entities.isHypothetical && concepts.size && no > p) return decline("unsupported_action", { near });
+      // More likely from outside the plant than about any one topic in it.
+      if (no > 0.5 && no > 2 * p) return decline(concepts.size === 0 && words.unknown.length < 2 ? "out_of_domain" : "low_confidence", { near });
+      return decline("unsure", { near: choices });
     }
   }
 
@@ -481,6 +526,8 @@ export function classifyQuestion(
         : "The plant data here has no actual records for that period. The yearly saving is a model estimate, not a past year.",
     });
   if (topic === "machine" && !entities.machineChannel) entities = { ...entities, machineChannel: "compressor" };
+  // "Which heat waited longest" is the worst heat by waiting alone, and says so.
+  if (topic === "worst_heat" && /\b(wait\w*|longest|kaathiru\w*|kaath\w+|intezaa?r)\b|காத்திரு/.test(norm)) concepts = new Set([...concepts, "hold"]);
   if (topic === "pf") {
     concepts = new Set([...concepts, "pf"]);
     entities = { ...entities, machineChannel: "incomer" };

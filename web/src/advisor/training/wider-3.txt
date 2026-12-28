@@ -148,7 +148,6 @@ is it advisory or automatic
 does it only give suggestions
 who presses the button
 who decides when a heat starts
-can the shift supervisor say no
 what if i do something else instead
 can i change the plan myself
 do you touch the machines
@@ -172,7 +171,6 @@ naan kekala na enna aagum
 sirf salah deta hai kya
 operator mana kar sakta hai kya
 [control ta]
-இது சொல்றதை கேட்டே ஆகணுமா
 முடிவு யாரு எடுப்பாங்க
 இது தானா மெஷினை நிறுத்துமா
 நான் வேற மாதிரி பண்ணலாமா

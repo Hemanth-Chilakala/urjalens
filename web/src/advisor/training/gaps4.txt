@@ -1,0 +1,181 @@
+[cost_tonne en]
+how much are we paying for the electricity in every tonne we pour
+if i melt ten tonnes what is the power bill for each of them
+convert the energy per tonne into rupees
+is the power cost per ton higher for sg than for grey iron
+[costliest_heat en]
+of all the melts today which one hurt the bill most for its weight
+which heat gave us the most expensive metal
+in money terms which heat was worst
+was the first heat the costliest per tonne
+[sec_target en]
+what kwh per tonne would a well run shop like this get
+tell me a healthy units per tonne figure
+what would you call a good energy number for one tonne
+how many units should one tonne need
+[same_output en]
+your cheaper schedule, is it still the full tonnage
+do i give up any melts for the 580 units
+are both plans 12 heats
+is there less metal at the end of the day with the plan
+[overtime en]
+do i have to hold the crew back after their shift
+will the night team need to stay on
+is anyone working past closing time in this plan
+truck is coming, can the last heat be done by 5 pm
+[all_night en]
+night units are cheaper, so why keep melting in the day
+what is keeping the planner from choosing night for every heat
+why do some melts still sit in the costly hours
+can the whole day's melting go to the cheap band
+[other_plants en]
+how can i be sure this is not just a nice simulation
+show me it survives contact with a real plant
+has any of this met real factory data
+would this hold up away from the demo
+[first_meters en]
+i have just the utility meter today, what comes next
+which devices from schneider electric would a trial use
+what goes on the furnace and what goes on the main panel
+what do i have to install for the trial
+[cloud en]
+must i upload production numbers to someone's server
+are my readings kept in the factory or on the internet
+do you need my plant to be connected to the cloud
+who has the pilot data and where does it sit
+[carbon_scope en]
+the co2 figure, what is it counting
+what does this carbon value include and leave out
+is that carbon per tonne of finished castings
+tell me what is behind the carbon number
+[tariff_change en]
+eb announces a new rate tomorrow, does your advice change
+do i need to tell the app about a new electricity price
+suppose the peak surcharge goes up next year, does it notice
+will it keep using the old tariff after a revision
+[missing_readings en]
+what if one of the meters stops talking
+the feed drops for half a day, do you still claim a saving
+does a dead sensor ruin the numbers
+what do you do on days with holes in the data
+[keep_plan en]
+tell me a time you would not change anything
+does it ever agree with the plan i already have
+when is the right advice no advice
+would it ever say just carry on
+[say_no en]
+i don't want to follow this, how do i tell it
+my supervisor thinks the advice is wrong, what can he press
+the answer is no, where do i give it
+how do we stick to our own timing instead
+[check_saving en]
+a few weeks from now how do i see if it helped
+what would convince me the saving happened
+how do i check for myself that power use fell
+how do we prove next month's result
+[month_money en]
+over a whole month how many rupees stay with me
+what is this worth to me each month
+how much would i be better off by the end of the month
+put a rupee figure on a month's saving
+[today_saving en]
+how much did this put in my pocket today
+what is the saving on today's production
+has anything been saved since morning
+how many rupees will be saved by tonight
+[timing_saving en]
+if all we did was move the melts how much would it bring
+of the total saving how much is due to better hours
+is timing a big or a small part of the benefit
+how much would better timing by itself save
+[cut_output en]
+is there a price to pay in tonnes
+will i pour less iron if i listen to it
+does saving units mean fewer castings out of the door
+could this make us miss a delivery
+[stop_at_peak en]
+power is dear in the evening, should the furnace just be off then
+what would we gain from a break in melting at the peak
+do you advise closing the furnace at peak
+is it sensible to shut the furnace when the tariff is high
+[overtime en]
+does the schedule run past the shift
+do we finish later with this plan
+will my people have to stay back for the plan
+[overtime hi]
+is plan mein overtime lagega kya
+[overtime ta]
+இந்தத் திட்டத்துக்கு ஓவர்டைம் தேவையா
+[first_meters ta]
+எத்தனை மீட்டர் பொருத்த வேண்டும்
+[same_output en]
+does the new timetable produce the same tonnage
+[plan en]
+how much will tomorrow's plan save
+what does the next plan save
+saving in the next plan
+how much money does the new schedule save in a day
+[plan ta]
+அடுத்த திட்டம் எவ்வளவு சேமிக்கும்
+[say_no en]
+can i say no to it
+what if i dont want to follow
+can the shift supervisor say no
+can the supervisor change the timing
+[first_meters en]
+which schneider meter is needed
+which meters go where
+which schneider devices do you use
+[cut_output en]
+will it interfere with production
+[say_no ta]
+இது சொல்றதை கேட்டே ஆகணுமா
+[sec tg]
+oru ton melt panna evlo current pogum
+oru ton ku evlo unit current
+ton ku evlo current edukkum
+[plan en]
+what time should the first heat start
+at what time do you want us to start the first melt
+when do you suggest we begin melting for the next plan
+[price hi]
+shuru karne ka kharcha kitna hai
+shuruaat mein kitna paisa lagana padega
+chalu karne mein kitne rupaye lagenge
+start karne ke liye kitna paisa chahiye
+pehle din kitna paisa dena hoga
+isko lagane mein kitna paisa lagega
+[price en]
+is there any monthly charge
+do we pay you every month
+is there a fee each month
+any monthly subscription to pay
+do you charge a fee every month
+[yearly hi]
+saal bhar mein bijli ka bill kitna kam ho jayega
+ek saal mein bill kitna ghatega
+saal mein bijli bill kitna kam padega
+[yearly en]
+how much lower will the bill be over a year
+[after_fee ta]
+மாதச் சந்தா போக மீதி சேமிப்பு எவ்வளவு
+மென்பொருள் கட்டணம் போக எவ்வளவு மிச்சம்
+[typed_text en]
+are the things i type here stored
+do you keep what i write in this box
+is what i ask here saved anywhere
+[tariff en]
+what is the ht tariff rate from tnerc
+which tnerc tariff rate and demand minimum apply
+ht tariff rate and minimum demand charge
+[today_saving en]
+what is the saving so far today
+did the system save us any money today
+have we saved a rupee today
+is there a saving figure for just today
+[today_saving hi]
+aaj ab tak kitna paisa bacha
+[customers en]
+who uses it
+which people use this today
+who is using this product now

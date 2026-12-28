@@ -1,0 +1,131 @@
+[study en]
+what does the 25000 study give me
+what is in the study
+what do i get from the study
+what does the study cost
+how much is the study
+how much for the first study
+what happens in the study
+what happens after the study
+can i stop after the study
+can we stop at the study and not buy anything
+is the study enough on its own
+what does the paid study add to the free check
+why pay for a study when the x ray is free
+what is the difference between the study and the free x ray
+who does the study
+how many days is the study work
+what do you need from me for the study
+what does the study end with
+do i have to buy meters after the study
+what if the study finds nothing
+is the study a proper energy audit
+does the study need a shutdown
+does the study need any hardware
+what will the study tell me
+what report do i get from the study
+is the study worth 25000
+tell me about the meter file study
+what comes out of the study
+after the study what next
+what does the audit cover
+[study tg]
+study la enna kidaikkum
+study mudinja apram enna
+study mattum pannalama
+study ku evlo selavu
+study pannitu niruthalama
+[study hi]
+study mein kya milega
+study ke baad kya hoga
+sirf study karke ruk sakte hain kya
+study ka kitna paisa lagega
+study se kya pata chalega
+[study ta]
+ஆய்வில் என்ன கிடைக்கும்
+ஆய்வுக்குப் பிறகு என்ன
+ஆய்வோடு நிறுத்தலாமா
+ஆய்வுக்கு எவ்வளவு செலவு
+ஆய்வு என்ன சொல்லும்
+[worst_heat hi]
+sabse bura heat aaj kaunsa tha
+aaj ka sabse bura heat
+sabse ghatiya heat kaunsa raha
+kaunsa heat sabse kharab gaya
+aaj kaun sa heat bigda
+[worst_heat tg]
+inniku romba mosamana heat edhu
+mosamana heat yaaru
+[overtime en]
+does this plan need a night shift
+will we need a night shift for the cheaper plan
+do we have to work late with this plan
+will anyone have to stay back after the shift
+do the heats finish before the shift ends
+does the plan run past 10 pm
+[machine en]
+how much is the leak costing a year
+what does the air leak cost us every year
+how much money does the leak waste in a month
+[today en]
+how many tonnes do we melt in a day
+how many tonnes did we pour today
+how much metal did we melt today
+[plan en]
+what is the plan for the next working day
+[study en]
+what will i learn from the study of my meter file
+what is the point of paying for the study
+does the study include a site visit
+what data do you need for the study
+how long does the study take to finish
+does somebody come to the plant for the study
+will the study check my electricity bill
+do i get a report at the end of the study
+is the study done by a person or by the software
+what can the study not tell me
+can the study tell which machine is wasting power
+what if i only want the study
+do i need the starter kit for the study
+is there a free version of the study
+what is the energy x ray study
+how is the study different from the website check
+what does 25000 rupees pay for
+is the 25000 for the study only
+what is the first paid step
+explain the study in simple words
+can i just get the report and stop
+what do you look at in the study
+[study hi]
+study mein aap kya dekhte ho
+25000 ka study kis cheez ka hai
+study ke liye kya data chahiye
+[study tg]
+study ku enna data venum
+25000 study edhukku
+[study ta]
+ஆய்வுக்கு என்ன தரவு வேண்டும்
+25000 ரூபாய் எதற்கு
+ஆய்வில் அறிக்கை கிடைக்குமா
+[plant_size en]
+what is the yield of good castings
+how much of the liquid metal becomes good castings
+how big is the furnace
+what size is the furnace in tonnes
+[machine_rank en]
+how much power goes into the furnace
+what share of the power does the furnace take
+how much of our electricity does the furnace use
+[carbon en]
+how much co2 will we cut in a year
+how many tonnes of co2 do we avoid each year
+what is the carbon saving per year
+[savings_proof en]
+what does 5.7% mean
+where does the 5.7 percent come from
+what is the 5.7 percent saving
+how is the 5.7% worked out
+[fix en]
+how much would we save by fixing the compressor
+what do we save if we fix the air leak
+what is it worth to repair the compressor

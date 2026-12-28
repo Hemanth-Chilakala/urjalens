@@ -1,0 +1,496 @@
+[other_plants en]
+does it work outside the demo
+will this work in a real foundry
+how do you know it works in real life
+would it work at my plant
+has it been tried in a real factory
+what happens when you take it out of the simulation
+can you prove it works beyond this simulated plant
+does it work with real data
+have you tested it on real factory data
+will it work for other foundries
+can it be used in a steel plant
+is there any real world test
+what makes you think this will work in practice
+is it only good in simulation
+would the results hold in an actual plant
+what did the real data tests show
+where did it fail on real data
+has the idea been checked anywhere real
+does the method hold up on a real site
+how would it do on a working shop floor
+what still has to be proven at a real plant
+can i trust it for a different foundry
+will the same savings happen at a real plant
+real plant results
+tested in the field or not
+is it proven outside this website
+does it only work for this example
+what if my foundry is different from this one
+would this transfer to a bigger plant
+how close is this to working for real
+[other_plants hi]
+kya ye asli foundry mein chalega
+demo ke bahar kaam karega kya
+hamare plant mein ye kaam karega
+asli factory mein test kiya hai kya
+real plant mein chalega iska kya saboot
+doosri foundry mein bhi chalega
+sirf simulation mein hi chalta hai kya
+क्या यह असली फैक्ट्री में काम करेगा
+डेमो के बाहर यह चलेगा क्या
+[other_plants tg]
+nijamana foundry la idhu velai seiyuma
+demo ku veliya work aaguma
+enga plant la idhu work aaguma
+real factory la test panniteengala
+simulation la mattum dhaan work aaguma
+vera foundry la um use aaguma
+nija plant la prove aagirukka
+[other_plants ta]
+இது உண்மையான ஆலையில் வேலை செய்யுமா
+டெமோவுக்கு வெளியே இது வேலை செய்யுமா
+எங்கள் ஆலையில் இது பயன்படுமா
+உண்மையான தொழிற்சாலையில் சோதித்தீர்களா
+மாதிரியில் மட்டும்தான் வேலை செய்யுமா
+வேறு ஆலைகளுக்கும் இது பொருந்துமா
+உண்மையான தரவில் சோதனை முடிவு என்ன
+நிஜ ஆலையில் வேலை செய்யும் என்று எப்படித் தெரியும்
+இது நடைமுறையில் வேலை செய்யும் என்பதற்கு என்ன ஆதாரம்
+களத்தில் சோதிக்கப்பட்டதா
+பெரிய ஆலையில் இது வேலை செய்யுமா
+உண்மையான ஆலையில் இதே முடிவு வருமா
+[first_meters en]
+which meters should i fit first
+which schneider products does this need
+what schneider devices are used
+what hardware do i need for a pilot
+which meters do we install first
+i only have the main meter, what should i add
+where do the meters go
+what is in the starter kit
+list the schneider parts in the kit
+do i need a powertag
+is the pm2230 enough
+what does the panel server do here
+which devices go on the furnace
+what do i need to buy from schneider
+what is the minimum metering to begin
+which feeders should be metered first
+what metering do you recommend for a small foundry
+what equipment is needed to run this
+which sensors go on the incomer
+bill of materials for the pilot
+what instruments would you fit in my plant
+how many meters do i need to start
+what do i add if i have only the eb meter
+model numbers of the meters
+which schneider electric meter do you suggest
+what gets installed in the pilot
+what is the smallest hardware set
+do i need submeters on every machine
+where should the first submeter go
+hardware list please
+[first_meters hi]
+pehle kaunsa meter lagana chahiye
+schneider ke kaunse product chahiye
+pilot ke liye kya hardware lagega
+sirf main meter hai to aur kya lagau
+starter kit mein kya kya hai
+meter kahan lagana hai
+kitne meter lagenge shuru mein
+पहले कौन सा मीटर लगाना चाहिए
+श्नाइडर के कौन से उपकरण चाहिए
+[first_meters tg]
+mudhalla endha meter podanum
+schneider la endha product venum
+pilot ku enna hardware thevai
+main meter mattum iruku vera enna podanum
+starter kit la enna enna iruku
+meter enga podanum
+ethana meter venum start panna
+[first_meters ta]
+முதலில் எந்த மீட்டர் பொருத்த வேண்டும்
+எந்த Schneider சாதனங்கள் தேவை
+கள சோதனைக்கு என்ன உபகரணம் வேண்டும்
+மெயின் மீட்டர் மட்டும் உள்ளது, வேறு எது பொருத்த வேண்டும்
+தொடக்க கிட்டில் என்ன உள்ளது
+மீட்டர்களை எங்கே பொருத்துவது
+தொடங்க எத்தனை மீட்டர் வேண்டும்
+ஃபர்னஸில் எந்த மீட்டர் வைப்பது
+உபகரணப் பட்டியல் என்ன
+ஷ்னைடரின் எந்தப் பொருட்கள் இதில் உள்ளன
+குறைந்தபட்சம் என்ன மீட்டர் தேவை
+எந்த இயந்திரத்திற்கு முதலில் மீட்டர்
+[cloud en]
+does pilot data go to the cloud
+does my production data go to the cloud
+where is the pilot data stored
+is the plant data uploaded to a server
+do the meter readings leave the plant
+is this cloud based or on site
+can it run without sending data to the cloud
+where do the meter readings go in a pilot
+do you host our data
+which server holds the plant data
+is it on premise
+can we keep our data inside the factory
+do i have to put my plant on the cloud
+does it need cloud access
+who hosts the pilot server
+will our heat logs be sent outside
+does the gateway send data out
+what data leaves my factory
+is my data stored online
+does everything stay on site
+what gets sent from the plant to you
+can the system run locally
+will production numbers be uploaded
+is there a cloud subscription
+do you store our data on google
+is the data kept in india
+are readings sent over the internet
+does the meter send data to schneider
+could we run this offline inside our plant network
+do we have to share production data online
+[cloud hi]
+kya hamara data cloud pe jayega
+pilot ka data kahan store hoga
+plant ka data bahar jata hai kya
+kya production data server pe bhejna padega
+meter ka data kahan jata hai
+data factory ke andar hi rahega kya
+cloud zaroori hai kya
+क्या हमारा डेटा क्लाउड पर जाएगा
+पायलट का डेटा कहाँ रखा जाएगा
+[cloud tg]
+enga data cloud ku poguma
+pilot data enga store aagum
+plant data veliya poguma
+production data server ku anuppanuma
+meter reading enga pogudhu
+data factory ulleye irukkuma
+cloud kandippa venuma
+[cloud ta]
+எங்கள் தரவு கிளவுடுக்குப் போகுமா
+கள சோதனைத் தரவு எங்கே சேமிக்கப்படும்
+ஆலைத் தரவு வெளியே போகுமா
+உற்பத்தித் தரவை சர்வருக்கு அனுப்ப வேண்டுமா
+மீட்டர் அளவீடுகள் எங்கே செல்கின்றன
+தரவு ஆலைக்குள்ளேயே இருக்குமா
+கிளவுட் கட்டாயமா
+எங்கள் தரவு எந்த சர்வரில் இருக்கும்
+இணையத்தில் தரவு சேமிக்கப்படுமா
+ஆலையிலிருந்து என்ன தரவு வெளியே அனுப்பப்படும்
+கிளவுட் இல்லாமல் இது இயங்குமா
+தரவு இந்தியாவுக்குள் இருக்குமா
+[carbon_scope en]
+what does the carbon number cover
+what is included in the carbon figure
+what does the carbon number measure
+which emissions are counted
+what is left out of the carbon number
+does the carbon figure include transport
+is scope 3 included
+what is this co2 figure per tonne made up of and for which product
+is the carbon for one tonne of castings or for the plant
+what does embedded emissions mean here
+is electricity included in the cbam number
+explain the carbon number
+how should i read the carbon figure
+what exactly is being measured in the carbon passport
+what is the boundary of the carbon calculation
+does it count the pig iron
+does it include raw materials
+carbon number means what exactly
+which period does the carbon figure cover
+is the carbon figure verified
+what goes into the footprint
+why are there two carbon numbers
+what is not counted in the footprint
+is the co2 number for good castings only
+does the footprint cover the supply chain
+scope of the carbon worksheet
+what is the carbon number about
+define the carbon figure on this page
+what does the co2 per tonne represent
+does the carbon value include diesel
+[carbon_scope hi]
+carbon number mein kya kya shamil hai
+ye carbon figure kya batata hai
+carbon mein transport gina hai kya
+kaunsa emission count hota hai
+carbon number ka matlab kya hai
+isme bijli ka carbon bhi hai kya
+footprint mein kya nahi gina gaya
+कार्बन नंबर में क्या शामिल है
+यह कार्बन आंकड़ा क्या बताता है
+[carbon_scope tg]
+carbon number la enna enna serndhu iruku
+indha carbon number enna solludhu
+carbon la transport um serndhadha
+enna emission count panreenga
+carbon figure na enna artham
+raw material carbon um iruka
+edhellam carbon la sekkala
+[carbon_scope ta]
+கார்பன் எண்ணில் என்னென்ன அடங்கும்
+இந்தக் கார்பன் எண் எதை அளக்கிறது
+கார்பன் கணக்கில் போக்குவரத்து உள்ளதா
+எந்த உமிழ்வுகள் கணக்கில் வருகின்றன
+கார்பன் எண்ணின் அர்த்தம் என்ன
+மின்சாரம் இந்தக் கார்பனில் சேர்ந்ததா
+எது கார்பன் கணக்கில் விடுபட்டுள்ளது
+மூலப்பொருள் கார்பனும் சேர்க்கப்பட்டதா
+கார்பன் அளவு எந்தக் காலத்திற்கு
+இந்த உமிழ்வு எண் எதைக் குறிக்கிறது
+கார்பன் எண் சரிபார்க்கப்பட்டதா
+கார்பன் கணக்கின் வரம்பு என்ன
+[tariff_change en]
+does a tariff change update by itself
+will it update when the tariff changes
+what if the electricity board changes the rate
+who enters the new tariff
+does it pick up new tariff orders automatically
+if tangedco revises rates will the plan change
+how do you update the unit price
+is the tariff live or typed in
+what happens when a new tariff order comes out
+do i have to change the tariff by hand
+if peak hours change does the app know
+does the advice follow the latest tariff
+will the recommendation refresh after a rate revision
+can i put my own tariff in
+how is the tariff kept up to date
+new tariff next year, what then
+does it fetch the tariff from the internet
+the rates went up, will the plan notice
+is the tariff hard coded
+which tariff is loaded and who updates it
+if the night rebate is removed will it adjust
+does the system track tariff changes
+can the tariff be edited
+if my state has another tariff can it be changed
+auto update of electricity rates
+when rates are revised who tells the app
+will the savings change by themselves if the price changes
+how quickly does a new tariff show up
+does it learn the new rate on its own
+is there an automatic tariff feed
+[tariff_change hi]
+tariff badalne par ye khud update hoga
+naya rate aayega to plan badlega kya
+tariff kaun update karta hai
+bijli board rate badle to kya hoga
+kya naya tariff apne aap aa jata hai
+rate manually dalna padta hai kya
+peak time badla to app ko pata chalega
+टैरिफ बदलने पर यह अपने आप अपडेट होगा
+नया रेट कौन डालता है
+[tariff_change tg]
+tariff maarina idhu thaana update aaguma
+pudhu rate vandha plan maaruma
+tariff yaaru update pannuvaanga
+eb rate maathina enna aagum
+pudhu tariff ah naama dhaan podanuma
+rate change aana app ku theriyuma
+tariff automatic ah maaruma
+[tariff_change ta]
+மின் கட்டணம் மாறினால் இது தானாக மாறுமா
+புதிய கட்டணம் வந்தால் திட்டம் மாறுமா
+கட்டணத்தை யார் புதுப்பிப்பார்கள்
+மின்வாரியம் விலையை மாற்றினால் என்ன ஆகும்
+புதிய கட்டணத்தை நாங்கள் பதிவிட வேண்டுமா
+கட்டண மாற்றம் தானாக வருமா
+அடுத்த மாதம் கட்டணம் மாறினால் ஆலோசனை மாறுமா
+பீக் நேரம் மாறினால் இதற்குத் தெரியுமா
+கட்டணம் கையால் பதிவிடப்படுகிறதா
+கட்டண ஆணை மாறும்போது என்ன செய்ய வேண்டும்
+எங்கள் சொந்தக் கட்டணத்தைப் பதிவிடலாமா
+கட்டணம் தானாகப் புதுப்பிக்கப்படுமா
+[missing_readings en]
+what if meter readings are missing
+what happens if a meter fails
+what if the meter goes dead
+how do you handle gaps in the data
+what do you do with missing minutes
+what if a sensor stops sending
+one meter is offline, what happens to the saving
+how are missing readings treated
+do you fill in missing data
+does a gap in readings spoil the result
+what if a heat was not weighed
+why are some days left out of the saving
+how many days were left out
+what if the panel server loses a meter
+meter not reporting, then what
+data gap handling
+do you guess the missing values
+what if the readings are wrong or stuck
+what if one feeder has no data for a day
+will it warn me if a meter stops
+does the saving count days with missing data
+what happens on a day with incomplete readings
+the meter froze for an hour, is the day counted
+how much missing data is allowed
+which days were dropped and why
+what if someone forgets to log a heat weight
+how does it cope with bad data
+if the reading is lost do you make one up
+is there a hole in the meter record
+missing weight for a heat, what happens
+[missing_readings hi]
+meter band ho jaye to kya hoga
+reading missing ho to kya karte ho
+data mein gap ho to kya hota hai
+meter kharab ho gaya to
+kya missing data khud bhar dete ho
+heat ka weight nahi likha to kya hoga
+kaunse din gine nahi gaye
+मीटर बंद हो जाए तो क्या होगा
+रीडिंग न आए तो क्या करते हो
+[missing_readings tg]
+meter reading varala na enna aagum
+meter fail aana enna pannum
+data la gap irundha enna seiveenga
+reading miss aana neengale poduveengala
+heat weight podala na enna aagum
+sensor velai seiyala na
+endha naal ellam kanakkula varala
+[missing_readings ta]
+மீட்டர் அளவீடு வராவிட்டால் என்ன ஆகும்
+மீட்டர் பழுதானால் என்ன ஆகும்
+தரவில் இடைவெளி இருந்தால் என்ன செய்வீர்கள்
+விடுபட்ட அளவீடுகளை எப்படிக் கையாளுகிறீர்கள்
+விடுபட்ட தரவை நீங்களே நிரப்புவீர்களா
+ஹீட்டின் எடை பதிவாகாவிட்டால் என்ன
+எந்த நாட்கள் கணக்கில் சேர்க்கப்படவில்லை
+சென்சார் வேலை செய்யாவிட்டால் என்ன
+ஒரு மீட்டர் நின்றுவிட்டால் சேமிப்புக் கணக்கு என்ன ஆகும்
+அளவீடு இல்லாத நாளைக் கணக்கில் எடுப்பீர்களா
+மீட்டர் அளவீடு தவறாக இருந்தால்
+எத்தனை நாட்கள் விடப்பட்டன
+[keep_plan en]
+when does it say keep the plan
+does it ever tell you not to change anything
+when does it stay silent
+in what case would you stick with the original plan
+does it always tell us to delay
+show me when the advice is to do nothing
+when is waiting not worth it
+does it ever say start as planned
+when would it not send a warning
+how often does it give no advice
+is there a situation where it leaves the schedule alone
+when does the advisor say go ahead with the old plan
+does it know when not to interfere
+what if delaying would not save money
+will it push a change every time
+when is the original schedule the right one
+how often does it warn and how often is it quiet
+does it nag the supervisor on every heat
+what if the furnace cannot be idled
+example of keeping the plan
+when do you recommend no change
+does it only speak up when it matters
+what if the wait would cost more than it saves
+when is no advice given
+could the best option be to change nothing
+does it send too many alerts
+how many warnings per shift
+what makes it decide not to warn
+when would you leave the heat time as it is
+is doing nothing ever the answer
+[keep_plan hi]
+kab bolta hai ki plan mat badlo
+kya har baar delay karne ko bolta hai
+kab ye chup rehta hai
+purana plan kab sahi hota hai
+kab warning nahi deta
+kya kabhi bolta hai ki kuch mat badlo
+kitni baar warning aati hai
+यह कब कहता है कि प्लान मत बदलो
+क्या हर बार देर करने को कहता है
+[keep_plan tg]
+eppo plan maathaadhanu sollum
+ella thadavaiyum delay panna solluma
+eppo idhu amaidhiya irukkum
+pazhaya plan eppo sari
+eppo warning varaadhu
+edhuvum maatha vendaam nu solluma
+evlo thadava warning varum
+[keep_plan ta]
+எப்போது திட்டத்தை மாற்ற வேண்டாம் என்று சொல்லும்
+எப்போதும் தாமதிக்கச் சொல்லுமா
+எப்போது எச்சரிக்கை வராது
+பழைய திட்டமே சரி என்று எப்போது சொல்லும்
+எதையும் மாற்ற வேண்டாம் என்று சொன்னதுண்டா
+எப்போது அது அமைதியாக இருக்கும்
+காத்திருப்பதால் பயன் இல்லை என்றால் என்ன சொல்லும்
+எத்தனை முறை எச்சரிக்கை வரும்
+திட்டப்படி தொடங்கு என்று எப்போது சொல்லும்
+ஒவ்வொரு ஹீட்டுக்கும் எச்சரிக்கை வருமா
+மாற்றம் தேவையில்லாத சூழல் எது
+ஃபர்னஸை நிறுத்தி வைக்க முடியாவிட்டால் என்ன சொல்லும்
+[say_no en]
+how does the supervisor say no
+how do i reject the advice
+can the supervisor refuse the change
+what if i don't agree with the suggestion
+can i say no to the plan
+how do i tell it we cannot wait
+what buttons does the supervisor get
+how do i keep the current plan
+what if the furnace can't wait
+where do i press no
+is there a penalty for saying no
+can the shift in charge overrule it
+how to decline the recommendation
+what if we want to start as planned
+can i choose a shorter delay
+how do i turn down the new schedule
+i disagree with the delay, what do i do
+what happens after a no
+can the crew ignore it and carry on
+does it respect a no from the supervisor
+reply options on the phone
+what can the supervisor answer
+is it possible to refuse the delay
+how to say this heat must start now
+can we reject a plan
+supervisor does not want the change
+what are the four buttons
+if i press no what happens
+who can turn down the advice
+can i say only half the wait
+[say_no hi]
+supervisor mana kaise karega
+advice ko reject kaise kare
+main plan nahi maanna chahta to
+na bolne ka tareeka kya hai
+kya supervisor mana kar sakta hai
+bhatti ruk nahi sakti to kya bataye
+no dabane se kya hoga
+सुपरवाइजर मना कैसे करेगा
+सलाह न माननी हो तो क्या करें
+[say_no tg]
+supervisor epdi no solluvaar
+indha advice ah epdi reject panradhu
+enaku indha maatram vendaam epdi solradhu
+no nu sonna enna aagum
+furnace wait panna mudiyadhu na epdi solradhu
+supervisor marukka mudiyuma
+plan vendaam na enna pannanum
+[say_no ta]
+மேற்பார்வையாளர் எப்படி மறுப்பார்
+இந்த ஆலோசனையை எப்படி நிராகரிப்பது
+எனக்கு இந்த மாற்றம் வேண்டாம், எப்படிச் சொல்வது
+இல்லை என்று சொன்னால் என்ன ஆகும்
+ஃபர்னஸ் காத்திருக்க முடியாது என்றால் எப்படிச் சொல்வது
+மேற்பார்வையாளர் மறுக்க முடியுமா
+பழைய திட்டத்தையே தொடர எப்படிச் சொல்வது
+போனில் என்ன பதில்கள் உள்ளன
+புதிய திட்டம் வேண்டாம் என்றால் என்ன செய்வது
+மறுத்தால் ஏதாவது அபராதமா
+ஆலோசனையை ஏற்கவில்லை என்றால்
+குறைவான நேரம் மட்டும் தாமதிக்க முடியுமா

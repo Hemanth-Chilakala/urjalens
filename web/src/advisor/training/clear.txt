@@ -759,13 +759,8 @@ en sambala slip enga
 [plan en]
 does the plan make the working day longer
 will the new plan need overtime
-does the schedule run past the shift
-do we finish later with this plan
-will my people have to stay back for the plan
 [plan hi]
-is plan mein overtime lagega kya
 [plan ta]
-இந்தத் திட்டத்துக்கு ஓவர்டைம் தேவையா
 [plan tg]
 plan follow panna overtime varuma
 [product en]
@@ -799,7 +794,6 @@ kit la enna enna irukku
 kitne meter lagane padenge
 kit mein kya kya aata hai
 [price ta]
-எத்தனை மீட்டர் பொருத்த வேண்டும்
 [demand en]
 how much kva can we draw without extra charge
 how high can the load go before we pay more

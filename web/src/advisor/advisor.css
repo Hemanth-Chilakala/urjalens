@@ -212,8 +212,90 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  font-size: 13px;
+  font-size: 12px;
   color: #465048;
+}
+
+.adv-answer-card.choosing {
+  border-color: #cbd8cc;
+  background: #fff;
+}
+
+.adv-answer-card:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Full questions to pick from: the choices on a card, and the list under the question box */
+.adv-choices,
+.adv-browse ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adv-browse-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d5dfd3;
+  border-radius: 8px;
+  background: #f6f8f4;
+  color: #173d2e;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.adv-browse-btn:hover {
+  background: #e8f3e9;
+  border-color: #9ec0a2;
+}
+
+.adv-browse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.adv-browse {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.adv-browse.short {
+  padding: 8px;
+  display: block;
+}
+
+.adv-browse h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #52584f;
+}
+
+.adv-browse p {
+  margin: 0;
+  font-size: 13px;
 }
 
 .adv-reading strong {
@@ -293,9 +375,13 @@
   font-size: 12px;
   color: #6d7069;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 2px 6px;
+}
+
+.adv-mini-metric-label > span:first-child {
+  flex: 1 1 100%;
 }
 
 .adv-mini-metric-val {

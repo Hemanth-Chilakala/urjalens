@@ -1,0 +1,501 @@
+[decision en]
+what decision does this help with
+which decision does this tool support
+what choice does it help the supervisor make
+what am i supposed to decide with this
+what is the one decision here
+so what do i do with this information
+what question does this answer for a foundry
+what problem does the user decide on
+start the next melt or wait, is that the decision
+who decides what using this screen
+what kind of decisions would i make from this page
+give me an example of a decision it improves
+what does a supervisor decide differently with this
+which call does it help me make on the shop floor
+when would i actually use this during a shift
+what action do i take after seeing this
+what is this meant to help me choose
+is it about when to start the furnace
+what would i do differently because of this
+what is the point of this for the person on shift
+in one line, what decision is being made
+how does this change what the crew decides
+what does it tell the supervisor before a melt
+help me understand the decision behind the demo
+what should i be deciding here
+how does it help decide whether to melt now
+i just opened this, what am i choosing between
+tell me the main decision this is built for
+what judgement call does it help with
+which daily decision gets better with this
+[decision hi]
+isse kaunsa faisla lene mein madad milti hai
+ye kis decision ke liye hai
+supervisor isse kya faisla karega
+isko dekh kar mujhe kya decide karna hai
+ye kaunsa nirnay lene mein help karta hai
+iska use karke kya faisla hota hai
+shift mein isse kya decide hota hai
+ye batata hai ki melt shuru kare ya ruke
+इससे कौन सा फैसला लेने में मदद मिलती है
+इसे देखकर क्या निर्णय लेना है
+[decision tg]
+idhu endha mudivu edukka help pannum
+idha vechu enna mudivu edukkanum
+supervisor idha paathu enna decide pannuvar
+endha decision ku idhu use aagum
+idhu paathu naan enna mudivu pannanum
+shift la idhu enna mudivukku udhavum
+melt start pannalama wait pannalama nu idhu solluma
+idhoda main decision enna
+[decision ta]
+இது எந்த முடிவை எடுக்க உதவுகிறது
+இதைப் பார்த்து நான் என்ன முடிவு செய்ய வேண்டும்
+மேற்பார்வையாளர் இதை வைத்து என்ன முடிவு எடுப்பார்
+எந்த முடிவுக்கு இது பயன்படும்
+இந்தப் பக்கம் என்ன முடிவுக்கு உதவும்
+ஷிஃப்டில் இது எந்த முடிவை மாற்றும்
+இதன் முக்கிய முடிவு என்ன
+அடுத்த ஹீட்டைத் தொடங்கலாமா காத்திருக்கலாமா என்று முடிவு செய்ய உதவுமா
+இதனால் யார் என்ன முடிவு எடுக்கிறார்கள்
+இது எதைத் தீர்மானிக்க உதவுகிறது
+முடிவு எடுக்க இது எப்படி உதவும்
+இந்தக் கருவி எந்தத் தேர்வுக்கு உதவுகிறது
+[plant_size en]
+what plant is modelled here
+what kind of foundry is this
+how big is the plant
+how large is this foundry
+what size is the furnace
+what is the furnace capacity
+how many tonnes can the furnace hold
+describe the plant in the demo
+tell me about the foundry you simulated
+how many furnaces does the plant have
+what does this foundry make
+which metals does the plant cast
+how much does the plant produce in a year
+how much iron does it melt in a day
+is it a small or a large foundry
+where is the plant located
+what is the name of the plant
+what are the shift timings of the plant
+how many shifts does it run
+what is the power rating of the furnace
+what type of furnace is used here
+what is the yearly output of the foundry
+how many heats a day does this plant run
+what is the scale of the plant you modelled
+what sort of factory is this based on
+give me the plant details
+is this an msme foundry
+what equipment does the modelled plant have
+plant profile
+how many tonnes per heat
+[plant_size hi]
+ye kaunsa plant hai
+plant kitna bada hai
+furnace kitne ton ki hai
+is foundry mein kitni bhatti hai
+plant kahan hai
+kitni shift chalti hai yahan
+saal mein kitna maal banta hai
+kis tarah ki foundry ka model banaya hai
+भट्ठी कितने टन की है
+यह फाउंड्री कितनी बड़ी है
+[plant_size tg]
+indha plant evlo perusu
+furnace size enna
+enna maadhiri foundry idhu
+ethana furnace iruku inga
+plant enga iruku
+oru naalaiku evlo ton melt pannuvaanga
+ethana shift odudhu
+varushathuku evlo ton production indha plant la
+[plant_size ta]
+இந்த ஆலை எவ்வளவு பெரியது
+இது எந்த வகையான ஆலை
+ஃபர்னஸின் கொள்ளளவு என்ன
+இங்கே எத்தனை ஃபர்னஸ் உள்ளன
+ஆலை எங்கே உள்ளது
+ஆண்டுக்கு எவ்வளவு டன் உற்பத்தி செய்யும் ஆலை
+எத்தனை ஷிஃப்ட் இயங்குகிறது
+இந்த ஆலை என்ன தயாரிக்கிறது
+மாதிரி ஆலையின் விவரம் என்ன
+ஒரு ஹீட்டுக்கு எத்தனை டன்
+எந்த அளவு ஆலையை மாதிரியாக எடுத்தீர்கள்
+ஆலையின் பெயர் என்ன
+[same_output en]
+does the cheaper plan make the same tonnage
+will we still get the same number of tonnes with the new plan
+do we lose any heats in the cheaper plan
+is the output the same in both plans
+does the optimised plan produce as much metal
+same tonnes or fewer with your schedule
+do both schedules melt the same amount
+does the plan drop a heat to save money
+is the saving because you make less
+how many heats in the cheaper plan versus the usual one
+will the new schedule still cover all 12 heats
+does the cheaper schedule meet the day's production
+are we giving up tonnage for the lower cost
+the cheap plan, does it finish all the melts
+is any production skipped in the recommended plan
+does the lower cost schedule pour the same metal
+compare tonnes in the two plans
+would the plan reduce how much we cast that day
+do i get all my castings with the cheaper plan
+is it the same work just at other times
+does moving the heats change the total tonnes
+will i still meet my target with this plan
+does the saving plan cut the number of melts
+equal output in both plans
+does the plan keep the full day's output
+same production with the shifted timings
+is the plan cheaper only because it melts less
+can the new timing deliver the same quantity
+no loss of tonnes in the plan right
+does the tariff plan keep all the heats
+[same_output hi]
+saste plan mein utna hi maal banega
+kya naye plan mein tonnage same rahega
+plan badalne se heat kam to nahi honge
+dono plan mein production barabar hai
+saste schedule mein bhi 12 heat honge
+kam kharche wale plan mein output wahi rahega
+naye time pe bhi utna hi loha pighlega
+सस्ते प्लान में उतना ही माल बनेगा
+क्या नए प्लान में भी उतने ही हीट होंगे
+[same_output tg]
+cheap plan la same tonnage varuma
+pudhu plan la heat korayuma
+rendu plan layum ore alavu metal ah
+indha plan potta production same ah irukuma
+selavu kammi plan la adhe ton varuma
+ella heat um mudinjiduma indha plan la
+ton korayaama plan pannirukaa
+[same_output ta]
+மலிவான திட்டத்தில் அதே டன் உற்பத்தி வருமா
+புதிய திட்டத்தில் ஹீட் எண்ணிக்கை குறையுமா
+இரண்டு திட்டத்திலும் உற்பத்தி ஒன்றா
+செலவு குறைந்த திட்டத்தில் எல்லா ஹீட்களும் முடியுமா
+திட்டத்தை மாற்றினால் டன் குறையுமா
+அதே அளவு உலோகம் கிடைக்குமா இந்தத் திட்டத்தில்
+குறைவாக உருக்குவதால்தான் சேமிப்பா
+திட்டத்தில் ஏதாவது ஹீட் விடுபடுகிறதா
+நாளின் முழு உற்பத்தி இந்தத் திட்டத்தில் வருமா
+மலிவுத் திட்டம் உற்பத்தியைக் குறைக்கிறதா
+இரண்டு அட்டவணையிலும் எத்தனை ஹீட்
+அதே எண்ணிக்கை ஹீட் புதிய நேரத்தில் முடியுமா
+[overtime en]
+does the plan need overtime
+will anyone have to stay late for this plan
+do we need extra hours for the cheaper plan
+does it finish within the shift
+what time does the last heat finish
+when does the plan end
+will the crew work longer with the new schedule
+is there a cheaper plan without overtime
+can all heats be done before the shift ends
+does the schedule run past 10 pm
+will it push us into a third shift
+do my people go home on time with this plan
+does the second shift have to stay back
+is the plan inside working hours
+can we finish all the melts by 5 pm
+can we finish by 6 in the evening
+is it possible to be done by 4 pm
+can the last pour be over by 7
+could the last tap be done before 8 pm
+how late will the furnace run in the plan
+extra shift needed or not
+will it make the working day longer
+do we have to call people early
+will there be overtime pay because of the plan
+does the plan add working hours
+is the day longer under your schedule
+finish time of the plan please
+at what time will we close the furnace that day
+no overtime option available
+can we wrap up earlier than planned
+[overtime hi]
+kya is plan mein overtime lagega
+plan kitne baje khatam hoga
+logon ko der tak rukna padega kya
+shift ke andar sab heat ho jayenge
+extra time chahiye kya is plan ke liye
+aakhri heat kab khatam hogi
+shaam 5 baje tak khatam ho sakta hai
+इस प्लान में ओवरटाइम लगेगा क्या
+क्या लोगों को शिफ्ट के बाद रुकना पड़ेगा
+[overtime tg]
+indha plan ku overtime thevaiya
+plan eppo mudiyum
+shift kulla mudinjiduma
+aalunga late ah irukkanuma
+kadaisi heat eppo mudiyum
+extra neram velai seiyanuma
+saayangalam 5 mani kulla mudikka mudiyuma
+OT illaama plan iruka
+[overtime ta]
+இந்தத் திட்டத்திற்கு ஓவர்டைம் தேவையா
+திட்டம் எத்தனை மணிக்கு முடியும்
+ஷிஃப்டுக்குள் முடிந்துவிடுமா
+ஆட்கள் கூடுதல் நேரம் இருக்க வேண்டுமா
+கடைசி ஹீட் எப்போது முடியும்
+மாலை 5 மணிக்குள் முடிக்க முடியுமா
+கூடுதல் ஷிஃப்ட் தேவைப்படுமா
+வேலை நேரம் நீளுமா இந்தத் திட்டத்தால்
+ஓவர்டைம் இல்லாத திட்டம் உள்ளதா
+ஷிஃப்ட் முடிந்த பிறகு யாரும் இருக்க வேண்டுமா
+திட்டம் வேலை நேரத்திற்குள் அடங்குமா
+கடைசி ஊற்று 6 மணிக்குள் முடியுமா
+[all_night en]
+why not do all the melts at night
+why don't you put every heat in the night hours
+night power is cheap so why not melt only at night
+why is the plan not using the night rate more
+why does the plan still melt in the peak
+why are there heats in the peak hours at all
+why not move everything to after 10 pm
+could we shift all production to the night
+wouldn't it be cheaper to run only at night
+what prevents all heats from going into the night band
+why not run a night shift instead
+why does it leave some melts in expensive hours
+why can't all 12 heats avoid the peak
+why not melt after midnight only
+what stops you from moving all heats out of the peak
+is a full night shift better for the bill
+why only a few units moved out of peak
+why isn't the whole plan at the cheap rate
+all melting at night, why not
+why does the optimiser keep daytime heats
+why not avoid the peak completely
+can the plan avoid all peak hours
+why not just work nights
+how come you did not schedule heats at 2 am
+reason the scheduler does not use the night
+why does the plan start at 6 when that is peak
+why not wait until peak is over to start
+is night only melting possible in this plant
+how much cheaper would all night melting be
+what limits moving heats to the night
+[all_night hi]
+saari melting raat mein kyun nahi karte
+raat ko bijli sasti hai to sab heat raat mein kyun nahi
+peak mein heat kyun rakhe hai plan mein
+sab kuch raat ki shift mein kyun nahi daalte
+sirf raat mein chalaye to kya dikkat hai
+plan peak se poora kyun nahi bachta
+saare heat 10 baje ke baad kyun nahi
+सारी मेल्टिंग रात में क्यों नहीं करते
+सब हीट रात में क्यों नहीं रखते
+[all_night tg]
+ella melt um night la yen pannala
+night la current cheap thaane apram yen ellam night la illa
+yen peak time la um heat vechirukeenga
+full ah night shift la pota enna
+night mattum odina enna problem
+ella heat aiyum raathiri ku maatha mudiyadha
+peak ah full ah avoid panna mudiyadha
+[all_night ta]
+எல்லா ஹீட்களையும் இரவில் ஏன் வைக்கவில்லை
+இரவில் மின்சாரம் மலிவு என்றால் ஏன் இரவில் மட்டும் உருக்கக்கூடாது
+பீக் நேரத்திலும் ஏன் ஹீட் வைத்திருக்கிறீர்கள்
+முழு உற்பத்தியையும் இரவுக்கு மாற்ற முடியாதா
+திட்டம் ஏன் பீக் நேரத்தை முழுவதும் தவிர்க்கவில்லை
+இரவு ஷிஃப்ட் மட்டும் நடத்தினால் என்ன
+ஏன் எல்லாவற்றையும் 10 மணிக்குப் பிறகு செய்யவில்லை
+இரவில் மட்டும் உருக்குவதைத் தடுப்பது எது
+ஏன் சில ஹீட்கள் விலை அதிகமான நேரத்தில் உள்ளன
+எல்லா உருக்கலும் இரவில் செய்தால் மலிவு தானே
+ஏன் இரவு நேரத்தைத் திட்டம் பயன்படுத்தவில்லை
+12 ஹீட்டும் இரவில் முடியுமா
+[cost_tonne en]
+what does a tonne of metal cost in electricity
+how many rupees of power per tonne
+electricity cost per tonne
+power cost for each tonne melted
+rupees per tonne please
+what do we pay in power for one tonne
+how much money goes into melting a tonne
+cost of electricity to melt one tonne of iron
+what is our energy cost per ton of castings
+power bill per tonne of good castings
+how much rs per ton for electricity
+melting cost per tonne
+what is the electricity spend per tonne of iron
+price of power in each tonne we make
+what does the electricity for a ton come to in money
+rs per tonne in peak and in normal hours
+how expensive is one tonne to melt
+per tonne energy cost in rupees
+unit cost of melting per ton
+tell me the cost per ton of liquid metal
+how much does power add to the cost of a tonne
+per ton rate of electricity in rupees
+how much am i spending on current per tonne
+cost of melting sg iron per tonne
+cost of melting grey iron per tonne
+average power cost per ton
+energy rupees for one tonne of castings
+what does it cost us to melt a ton in the peak
+what is the power bill divided by tonnes
+money per tonne not units
+[cost_tonne hi]
+ek ton pe bijli ka kharcha kitna
+prati ton bijli ka kharch kitna aata hai
+ek ton pighlane mein kitne rupaye lagte hai
+per ton kitna paisa bijli mein jata hai
+ton ke hisaab se bijli ka bill
+ek ton loha galane ka kharcha
+per tonne rupaye batao
+एक टन पर बिजली का खर्च कितना है
+प्रति टन बिजली की लागत कितनी
+[cost_tonne tg]
+oru ton ku current selavu evlo
+oru ton melt panna evlo rupai aagum
+ton ku evlo kaasu pogudhu current ku
+per ton electricity cost evlo
+oru ton irumbu urukka evlo panam
+tonnuku evlo rs aagudhu
+oru ton castings ku power selavu enna
+[cost_tonne ta]
+ஒரு டன்னுக்கு மின்சாரச் செலவு எவ்வளவு
+ஒரு டன் உருக்க எத்தனை ரூபாய் ஆகும்
+டன்னுக்கு எவ்வளவு ரூபாய் மின்சாரம்
+ஒரு டன் உலோகத்திற்கு மின் செலவு என்ன
+டன் கணக்கில் மின்சாரச் செலவு
+ஒரு டன் வார்ப்புக்கு எவ்வளவு பணம் மின்சாரத்துக்கு
+பீக் நேரத்தில் ஒரு டன் உருக்க என்ன செலவு
+டன்னுக்கு ஆகும் மின் கட்டணம் ரூபாயில்
+ஒரு டன் இரும்பு உருக்கும் செலவு
+ஒவ்வொரு டன்னுக்கும் நாங்கள் செலுத்தும் மின் தொகை
+டன்னுக்கு ரூபாய் எவ்வளவு
+உருக்கும் செலவு ஒரு டன்னுக்கு எவ்வளவு
+[costliest_heat en]
+which heat cost the most per tonne today
+which heat was the most expensive per tonne
+costliest heat today
+which melt cost us the most money for each tonne
+most expensive heat of the day
+which heat had the highest rupees per tonne
+rank the heats by cost per tonne
+which heat is worst on cost
+worst heat by money
+which heat burned the most rupees per ton
+heat with the highest electricity cost
+which batch was the dearest to melt
+which heat cost more, 1 or 2
+where did we pay the most per tonne today
+which melt had the highest power cost
+compare the heats by rupees per tonne
+which heat was cheapest per tonne
+cheapest heat of the day in rupees
+cost per tonne for each heat
+rupees per tonne heat by heat
+which heat was the priciest
+which heat was hardest on the wallet
+show today's heats by cost
+did the peak heats cost more per tonne
+heat wise electricity cost
+the heat that cost the most today
+which one of today's melts was most expensive to run
+what did each heat cost per tonne
+which heat gave the worst cost per ton
+most costly melt this day
+[costliest_heat hi]
+kaunsi heat sabse mehngi thi
+aaj ki sabse mehngi heat
+kis heat mein per ton sabse zyada paisa laga
+har heat ka kharcha kitna
+prati ton sabse mehnga heat kaunsa
+paise ke hisaab se sabse kharab heat
+aaj kaunsi melting mehngi padi
+आज सबसे महंगी हीट कौन सी थी
+किस हीट में प्रति टन सबसे ज्यादा पैसा लगा
+[costliest_heat tg]
+endha heat ku selavu adhigam
+inniku romba costly heat edhu
+ton ku adhiga kaasu aana heat edhu
+endha heat romba selavu vechudhu
+rupai kanakkula mosamana heat edhu
+heat wise selavu evlo
+ovvoru heat kum ton ku evlo selavu
+[costliest_heat ta]
+எந்த ஹீட்டுக்கு டன்னுக்கு அதிகச் செலவு
+இன்று அதிகச் செலவான ஹீட் எது
+எந்த ஹீட் விலை அதிகம்
+ரூபாய் கணக்கில் மோசமான ஹீட் எது
+ஒவ்வொரு ஹீட்டுக்கும் எவ்வளவு செலவு
+டன்னுக்கு அதிக ரூபாய் ஆன ஹீட் எது
+இன்று எந்த உருக்கல் அதிக பணம் எடுத்தது
+ஹீட் வாரியாக மின் செலவு
+செலவில் முதலிடம் பிடித்த ஹீட்
+மின்சாரச் செலவு அதிகமான ஹீட் எது
+இன்றைய ஹீட்களில் எது குறைந்த செலவு
+எந்த ஹீட்டில் அதிகப் பணம் போனது
+[sec_target en]
+what is a good kwh per tonne here
+what is the target energy per tonne
+what kwh per tonne should we aim for
+what number is good for energy per tonne
+what is a normal kwh per ton for this plant
+how do i know if kwh per tonne is good or bad
+what is the benchmark for this furnace
+what is the ideal units per ton for us
+what is our goal for units per tonne
+are we meeting the energy target per tonne
+target sec for each grade
+is 620 kwh a tonne good
+is 600 units per ton okay
+what should the furnace take per tonne
+what is an acceptable energy per tonne
+what does good look like for energy per ton
+which kwh per tonne counts as good practice
+practice target for fg260
+practice target for sg500
+how far are we from the target per tonne
+what is considered efficient here
+what should my specific energy be
+reasonable units per ton for this furnace
+is our kwh per tonne high or low
+do we beat the target kwh per tonne
+what level of energy per tonne are you comparing with
+what limit is set for kwh per tonne
+target units for grey iron per tonne
+best practice energy number for our melt
+is that a good energy per tonne figure
+[sec_target hi]
+ek ton ke liye kitna unit sahi hai
+kwh per ton ka target kya hai
+achha kwh per ton kitna hota hai
+hamara lakshya kitna unit per ton
+kitna unit per ton theek mana jata hai
+600 unit per ton achha hai kya
+hum target se upar hai ya neeche per ton
+प्रति टन कितनी यूनिट अच्छी मानी जाती है
+प्रति टन बिजली का लक्ष्य क्या है
+[sec_target tg]
+oru ton ku evlo unit nalladhu
+kwh per ton target enna
+namma target evlo unit ton ku
+ton ku evlo unit irundha ok
+nalla kwh per ton number enna
+600 unit per ton nalladha
+target ah vida adhigama edukkudha ton ku
+[sec_target ta]
+டன்னுக்கு எத்தனை யூனிட் நல்லது
+டன்னுக்கு மின்சார இலக்கு என்ன
+இந்த ஆலைக்கு நல்ல kWh அளவு எது
+டன்னுக்கு எவ்வளவு யூனிட் இருந்தால் சரி
+நாம் இலக்கை எட்டுகிறோமா டன்னுக்கு
+ஒரு டன்னுக்குச் சிறந்த மின்சார அளவு
+600 யூனிட் ஒரு டன்னுக்கு நல்லதா
+ஃபர்னஸ் ஒரு டன்னுக்கு எவ்வளவு எடுக்க வேண்டும்
+டன்னுக்கான இலக்கு அளவு எவ்வளவு
+எந்த அளவு மின்சாரம் நல்ல நடைமுறை
+இலக்கை விட எவ்வளவு அதிகம் டன்னுக்கு
+கிரேடு வாரியாக இலக்கு என்ன

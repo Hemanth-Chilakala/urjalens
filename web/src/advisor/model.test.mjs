@@ -8,6 +8,7 @@ import { fingerprint, phrases, train } from "../../scripts/train-advisor.mjs";
 import { classifyQuestion } from "./classifier.ts";
 import { HALF_A, HALF_B } from "./heldout.questions.mjs";
 import { MODEL, TRAINED_ON } from "./model.ts";
+import { answeredQuestion } from "./questions.ts";
 import { LABELS, loadModel, predict } from "./predict.ts";
 import { normalizeQuery, questionType, readEntities, readWords } from "./reading.ts";
 import { buildAdvisorAnswer } from "./responder.ts";
@@ -60,16 +61,17 @@ test("every topic is reached by its own question, in English and Tamil", () => {
   for (const id of TOPIC_IDS) for (const lang of ["en", "ta"]) assert.equal(classifyQuestion(TOPICS[id].question[lang], lang).topic, id, `${id}/${lang}`);
 });
 
-test("an unsure answer says how it read the question, and another reading is one tap away", () => {
+test("a question picked by hand is answered as picked, and a guess is either answered or put as a choice", () => {
   const q = "is it cheaper after ten at night";
   const other = ask(q, { topic: "tariff" });
   assert.equal(other.classification.topic, "tariff");
   assert.equal(other.classification.intent, "tariff_plant");
-  // Whatever the reading, an answer that is not sure always carries a topic to name.
+  // Every answer names the question it answers; an unsure reading is a choice of 3 questions.
   for (const r of phrases()) {
     const c = classifyQuestion(r.q);
-    if (c.intent !== "unsupported" && c.sure === false) assert.ok(c.topic && TOPICS[c.topic].reading.en, r.q);
-    assert.ok((c.near ?? []).length <= 3);
+    if (c.intent !== "unsupported") for (const lang of ["en", "ta"]) assert.ok(answeredQuestion(c, lang).length > 8, r.q);
+    if (c.guardReason === "unsure") assert.ok(c.near.length === 3 && new Set(c.near).size === 3, r.q);
+    else assert.ok((c.near ?? []).length <= 3);
     if (c.intent !== "unsupported") assert.ok(!(c.near ?? []).includes(c.topic), r.q);
   }
 });
@@ -102,10 +104,15 @@ test("the heat that used the most power is judged on units, not units per tonne"
   assert.ok(a.summary.includes(`${num(most.kwh)} kWh for`), a.summary);
 });
 
-test("AI is answered plainly: the helpers first, then what it does not do", () => {
-  const a = ask("Did AI build this?");
-  assert.match(a.summary, /^AI coding assistants helped build and test UrjaLens\. No generative AI writes these answers or calculates a saving\.$/);
-  assert.match(a.bullets.join(" "), /small text classifier, trained on our own example questions, picks the topic/);
+test("AI is answered with what is true of the product, and how it was developed is left to the entrant", () => {
+  for (const q of ["Did AI build this?", "Was this made with ChatGPT?", "is this answer written by ai", "AI se banaya hai kya", "இதை AI உருவாக்கியதா?"]) {
+    const a = ask(q);
+    assert.equal(a.classification.ask, "uses_ai", q);
+    const text = [a.title, a.summary, ...a.bullets].join(" ");
+    assert.match(a.summary, a.lang === "ta" ? /ஜெனரேட்டிவ் AI இல்லை/ : /^No generative AI writes these answers or works out a saving\. A small text classifier picks the topic, and fixed rules pick a prepared answer\.$/, q);
+    assert.match(text, a.lang === "ta" ? /Hemanth/ : /can't answer how the project was developed/, q);
+    assert.doesNotMatch(text, /coding|assistant|helped build|நிரல் உதவி/i, q);
+  }
 });
 
 test("doing better than before compares the two periods in the data", () => {

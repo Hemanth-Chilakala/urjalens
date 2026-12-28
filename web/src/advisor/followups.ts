@@ -1,6 +1,7 @@
 /** What a decline says, and which questions are offered after any answer. */
+import { answeredQuestion } from "./questions.ts";
 import { TOPICS, TOPIC_IDS, type TopicId } from "./topics.ts";
-import type { AdvisorFollowUp, AdvisorIntentId, AdvisorLang, ClassificationResult } from "./types.ts";
+import type { AdvisorAsk, AdvisorFollowUp, AdvisorIntentId, AdvisorLang, ClassificationResult } from "./types.ts";
 
 /** Every question here is checked by a test: it must get a real answer. */
 export const QUESTIONS = Object.fromEntries(TOPIC_IDS.map((id) => [id, TOPICS[id].question])) as Record<TopicId, Record<AdvisorLang, string>>;
@@ -34,9 +35,46 @@ const NEXT: Partial<Record<AdvisorIntentId, readonly TopicId[]>> = {
   voice_log_help: ["worst_heat", "today", "plan"],
 };
 
+/** After the questions people ask first, the natural next one. */
+const AFTER: Partial<Record<AdvisorAsk, readonly TopicId[]>> = {
+  decision: ["late_moulds", "keep_plan", "cut_output"],
+  plant_size: ["real", "today", "bill_amount"],
+  same_output: ["overtime", "all_night", "plan"],
+  plan_hours: ["same_output", "all_night", "plan"],
+  all_night: ["same_output", "stop_at_peak", "peak_hours"],
+  cost_tonne: ["costliest_heat", "sec_target", "sec"],
+  costliest_heat: ["cost_tonne", "worst_heat", "peak_hours"],
+  worst_heat: ["costliest_heat", "hold", "plan"],
+  sec_target: ["sec", "cost_tonne", "costliest_heat"],
+  other_plants: ["leak_check", "real", "first_meters"],
+  first_meters: ["price", "cloud", "how_to_start"],
+  study: ["price", "first_meters", "check_saving"],
+  how_to_start: ["study", "price", "first_meters"],
+  cloud: ["privacy", "typed_text", "first_meters"],
+  carbon_scope: ["carbon", "solar", "real"],
+  tariff_change: ["tariff", "peak_hours", "plan"],
+  missing_readings: ["check_saving", "savings", "real"],
+  keep_plan: ["say_no", "cut_output", "no_reply"],
+  say_no: ["no_reply", "keep_plan", "control"],
+  check_saving: ["missing_readings", "savings", "savings_proof"],
+  month_money: ["yearly", "check_saving", "payback"],
+  today_saving: ["month_money", "hold", "plan"],
+  timing_saving: ["yearly", "plan", "fix"],
+  cut_output: ["same_output", "keep_plan", "late_moulds"],
+  stop_at_peak: ["peak_hours", "all_night", "plan"],
+};
+
 /** Three questions near the one just asked. */
 export function followUpsFor(lang: AdvisorLang, intent: AdvisorIntentId, cls?: ClassificationResult): AdvisorFollowUp[] {
-  const ids = intent === "unsupported" ? [...new Set([...(cls?.near ?? []), ...START])] : (NEXT[intent] ?? START);
+  // A safety answer stands alone: no price or fix offered beside it.
+  if (cls?.ask === "safe_limit") return [];
+  if (intent === "unsupported") {
+    // Best first, three of them.
+    const ids = [...new Set([...(cls?.near ?? []), ...START])].slice(0, 3);
+    return ids.map((id) => ({ label: QUESTIONS[id][lang], question: QUESTIONS[id][lang] }));
+  }
+  const now = cls && answeredQuestion(cls, lang);
+  const ids = ((cls?.ask && AFTER[cls.ask]) || NEXT[intent] || START).filter((id) => id !== cls?.topic && QUESTIONS[id][lang] !== now);
   return ids.slice(0, 3).map((id) => ({ label: QUESTIONS[id][lang], question: QUESTIONS[id][lang] }));
 }
 
@@ -65,7 +103,7 @@ export function declineSentence(cls: ClassificationResult, lang: AdvisorLang): s
     case "no_context":
       return ta ? "எதைப் பற்றிக் கேட்கிறீர்கள் என்று தெரியவில்லை; இயந்திரம், ஹீட் அல்லது செலவைக் குறிப்பிட்டு முழுக் கேள்வியாகக் கேளுங்கள்." : "I can't tell what that refers to, so please name the machine, heat or cost you mean.";
   }
-  return cls.near?.length
-    ? ta ? "நீங்கள் கேட்டது எனக்கு உறுதியாகப் புரியவில்லை, அதனால் ஊகிக்க மாட்டேன்; அருகிலுள்ள கேள்விகள் கீழே." : "I'm not sure what you mean, so I won't guess; the closest questions I can answer are below."
-    : ta ? "இந்த ஆலைத் தரவில் அதற்கான பதில் எனக்குக் கிடைக்கவில்லை, அதனால் ஊகிக்க மாட்டேன்." : "I couldn't match that to anything in this plant's data, so I won't guess.";
+  if (cls.guardReason === "unsure")
+    return ta ? "நீங்கள் கேட்டது எனக்கு உறுதியாகப் புரியவில்லை. இவற்றில் ஒன்றைக் கேட்டீர்களா?" : "I am not sure what you mean. Did you mean one of these?";
+  return ta ? "இந்த ஆலைத் தரவில் அதற்கான பதில் எனக்குக் கிடைக்கவில்லை, அதனால் ஊகிக்க மாட்டேன்." : "I couldn't match that to anything in this plant's data, so I won't guess.";
 }

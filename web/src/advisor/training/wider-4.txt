@@ -60,7 +60,6 @@ can the operator say no
 must the operator follow what the screen says
 is following the plan compulsory
 what if the operator disagrees
-can the supervisor change the timing
 is it only giving suggestions
 is this just advice
 does the software switch anything by itself

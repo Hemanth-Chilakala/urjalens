@@ -1,4 +1,5 @@
-import { directAnswer, leakCheckLine, MEANINGS } from "./answers.ts";
+import { basicAnswer } from "./basics.ts";
+import { directAnswer, leakCheckLine, MEANINGS, shortFinding } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
 import { gapIn, gapNear } from "./guards.ts";
@@ -205,8 +206,8 @@ function buildSpecificHeatAnswer(
     const otherDatesText = others.slice(0, 4).map((h) => fmtShortDate(heatDayIso(h))).join(", ");
     bullets.push(
       lang === "ta"
-        ? `மற்ற தேதிகளிலும் ${heatName} உள்ளது (${otherDatesText}) — கீழே தேதியைத் தேர்ந்தெடுக்கலாம்.`
-        : `${heatName} also ran on ${otherDatesText} — pick another date below if you meant an earlier day.`,
+        ? `மற்ற தேதிகளிலும் ${heatName} உள்ளது (${otherDatesText}): கீழே தேதியைத் தேர்ந்தெடுக்கலாம்.`
+        : `${heatName} also ran on ${otherDatesText}: pick another date below if you meant an earlier day.`,
     );
   }
 
@@ -273,7 +274,7 @@ function buildDeclineAnswer(
     question,
     lang,
     classification,
-    title: lang === "ta" ? "இதற்கு என்னால் பதிலளிக்க முடியாது" : "I can't answer that",
+    title: classification.guardReason === "unsure" ? (lang === "ta" ? "எதைக் கேட்கிறீர்கள்?" : "Which question did you mean?") : lang === "ta" ? "இதற்கு என்னால் பதிலளிக்க முடியாது" : "I can't answer that",
     summary: sentence,
     bullets: [],
     metrics: [],
@@ -326,18 +327,17 @@ export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang,
   const cls = answer.classification;
   // Not sure enough to answer, but the question names what is missing: say that instead.
   const likely = [...(cls.topic ? [cls.topic] : []), ...(cls.near ?? [])];
-  if (likely.length && (cls.guardReason === "low_confidence" || (cls.guardReason === "unsupported_action" && cls.entities?.isHypothetical))) {
+  if (likely.length && (cls.guardReason === "low_confidence" || cls.guardReason === "unsure" || (cls.guardReason === "unsupported_action" && cls.entities?.isHypothetical))) {
     const missing = gapNear(normalizeQuery(question), likely.map((t) => TOPICS[t].intent), snapshot, answer.lang === "ta");
-    if (missing) return { ...answer, summary: missing, classification: { ...cls, gap: missing } };
+    if (missing) return { ...answer, title: answer.lang === "ta" ? "அந்த விவரம் இங்கே இல்லை" : "The plant data doesn't cover that", summary: missing, classification: { ...cls, guardReason: "not_covered", gap: missing } };
   }
   if (cls.intent === "unsupported" || cls.ask === "safe_limit" || answer.missingEndpoints.length) return answer;
   const norm = normalizeQuery(question);
   const { lang } = answer;
   if (options.topic) {
     if (classifyQuestion(question, preferredLang, options.previous).ask === "safe_limit") {
-      const safe = buildAnswer(question, preferredLang, snapshot, { ...options, topic: "safe_limit" });
-      const about = lang === "ta" ? "மின்சாரம் பற்றி மட்டும், பாதுகாப்பு பற்றி அல்ல" : "About energy only, not safety";
-      return { ...answer, title: safe.title, summary: safe.summary, metrics: [], bullets: [`${about}: ${answer.summary}`], uncertainty: safe.uncertainty };
+      // The safety answer alone: an energy figure beside it could be read as permission.
+      return buildAnswer(question, preferredLang, snapshot, { ...options, topic: "safe_limit" });
     }
   }
   const gap = gapIn(question, norm, answer, snapshot);
@@ -358,7 +358,8 @@ function buildAnswer(question: string, preferredLang: AdvisorLang, snapshot: Pla
 
   // "Why did heat 7 wait 36 minutes?" is checked against the heat log before any reason is given.
   const heatWhy = classification.intent === "heat_lookup" && classification.ask === "why_hold";
-  const direct = heatWhy ? null : directAnswer(classification, lang, snapshot, normalizeQuery(question));
+  const norm = normalizeQuery(question);
+  const direct = heatWhy ? null : (basicAnswer(classification, lang, snapshot, norm) ?? directAnswer(classification, lang, snapshot, norm));
   if (direct && "missing" in direct) {
     const slices = direct.missing.map((k) => snapshot[k]);
     return missingDataAnswer(
@@ -457,7 +458,7 @@ function topicAnswer(
     );
   const base = {
     id: nextId(), question, lang, classification, dataStamp, missingEndpoints: [],
-    suggestedFollowUps: followUpsFor(lang, classification.intent as Parameters<typeof followUpsFor>[1]),
+    suggestedFollowUps: followUpsFor(lang, classification.intent, classification),
   };
   switch (classification.intent) {
     case "lab_what_if": {
@@ -574,10 +575,10 @@ function topicAnswer(
           const sentence =
             lang === "ta"
               ? actualHold && actualHold.heat_no !== reqNo
-                ? `${reqLabel} ${num(claimed)} நிமிடம் ஹோல்டிங்கில் இல்லை — ${num(actualHold.hold_min)} நிமிட ஹோல்டிங் ${actualLabel} (${actualDay})-க்கு உரியது, அல்லது ${reqLabel}-க்கு கீழே தேதியைத் தேர்ந்தெடுக்கவும்.`
+                ? `${reqLabel} ${num(claimed)} நிமிடம் ஹோல்டிங்கில் இல்லை: ${num(actualHold.hold_min)} நிமிட ஹோல்டிங் ${actualLabel} (${actualDay})-க்கு உரியது, அல்லது ${reqLabel}-க்கு கீழே தேதியைத் தேர்ந்தெடுக்கவும்.`
                 : `${reqLabel}${targetDate ? ` (${fmtShortDate(targetDate)})` : ""} ${num(claimed)} நிமிடம் ஹோல்டிங்கில் இருந்த பதிவு இல்லை; சரியான தேதியை ஹீட்கள் பக்கத்தில் பார்க்கவும்.`
               : actualHold && actualHold.heat_no !== reqNo
-                ? `${reqLabel} did not hold for ${num(claimed)} minutes — the ${num(actualHold.hold_min)}-minute hold was ${actualLabel} (${actualDay}), or pick a date on the Heats page to check ${reqLabel}.`
+                ? `${reqLabel} did not hold for ${num(claimed)} minutes: the ${num(actualHold.hold_min)}-minute hold was ${actualLabel} (${actualDay}), or pick a date on the Heats page to check ${reqLabel}.`
                 : `${reqLabel}${targetDate ? ` on ${fmtShortDate(targetDate)}` : ""} did not hold for ${num(claimed)} minutes, so pick a date on the Heats page to inspect it.`;
 
           const followUps: AdvisorFollowUp[] = [
@@ -867,8 +868,8 @@ function topicAnswer(
       for (const f of openOpps.slice(0, 3)) {
         bullets.push(
           lang === "ta"
-            ? `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta")}: ${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta"))} — சுமார் ${rs(f.rs_per_month, false)}/மாதம்.`
-            : `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "en")}: ${cleanProse(f.title, lang)} — about ${rs(f.rs_per_month, false)}/month.`,
+            ? `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta")}: ${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "ta"))}: சுமார் ${rs(f.rs_per_month, false)}/மாதம்.`
+            : `${channelDisplayName(f.channel, snapshot.plant, snapshot.overview, "en")}: ${cleanProse(f.title, lang)}: about ${rs(f.rs_per_month, false)}/month.`,
         );
       }
       for (const qf of questionFindings.slice(0, 2)) bullets.push(openQuestion(qf, lang));
@@ -952,8 +953,8 @@ function topicAnswer(
       if (risk) {
         bullets.push(
           lang === "ta"
-            ? `காரணம்: ${findingTitle(risk, lang)} — ${findingBody(risk, lang)} ${actionText(risk, lang)}`
-            : `What happened: ${findingTitle(risk, lang)} — ${findingBody(risk, lang)} ${actionText(risk, lang)}`,
+            ? `காரணம்: ${findingTitle(risk, lang)}: ${findingBody(risk, lang)} ${actionText(risk, lang)}`
+            : `What happened: ${findingTitle(risk, lang)}: ${findingBody(risk, lang)} ${actionText(risk, lang)}`,
         );
       }
 
@@ -1041,8 +1042,8 @@ function topicAnswer(
       const bullets: string[] = ranked.map((r, idx) => {
         const name = channelDisplayName(r.channel, snapshot.plant, snapshot.overview, lang);
         return lang === "ta"
-          ? `${idx + 1}. ${name}: ${rs(r.rsMonth, false)}/மாதம் (${num(r.kwhMonth)} kWh/மாதம்) — ${r.titles[0]}.`
-          : `${idx + 1}. ${name}: ${rs(r.rsMonth, false)}/month (${num(r.kwhMonth)} kWh/month) — ${r.titles[0]}.`;
+          ? `${idx + 1}. ${name}: ${rs(r.rsMonth, false)}/மாதம் (${num(r.kwhMonth)} kWh/மாதம்): ${r.titles[0]}.`
+          : `${idx + 1}. ${name}: ${rs(r.rsMonth, false)}/month (${num(r.kwhMonth)} kWh/month): ${r.titles[0]}.`;
       });
       for (const w of warnOnly) {
         bullets.push(
@@ -1054,7 +1055,7 @@ function topicAnswer(
       if (risk) {
         bullets.push(
           lang === "ta"
-            ? `டிமாண்ட் உச்ச ஆபத்து (தனி): ${rs(risk.rs_per_month, false)}/மாதம் — மணல் ஆலை மற்றும் ஃபர்னஸ் ஒரே நேரத்தில் தொடங்குதல்.`
+            ? `டிமாண்ட் உச்ச ஆபத்து (தனி): ${rs(risk.rs_per_month, false)}/மாதம்: மணல் ஆலை மற்றும் ஃபர்னஸ் ஒரே நேரத்தில் தொடங்குதல்.`
             : `Separate demand-charge risk: ${rs(risk.rs_per_month, false)}/month from sand plant and furnace starting together.`,
         );
       }
@@ -1073,7 +1074,7 @@ function topicAnswer(
         summary:
           lang === "ta"
             ? top
-              ? `${topName} முதலிடத்தில் உள்ளது — மாதம் சுமார் ${rs(top.rsMonth, false)} (${num(top.kwhMonth)} kWh)${second ? `, அடுத்து ${secondName} (${rs(second.rsMonth, false)}/மாதம்)` : ""}.${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "ta")).join(", ")} ${warnOnly.length === 1 ? "இயந்திரத்திலும்" : "ஆகியவற்றிலும்"} எச்சரிக்கை உள்ளது.` : ""}`
+              ? `${topName} முதலிடத்தில் உள்ளது: மாதம் சுமார் ${rs(top.rsMonth, false)} (${num(top.kwhMonth)} kWh)${second ? `, அடுத்து ${secondName} (${rs(second.rsMonth, false)}/மாதம்)` : ""}.${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "ta")).join(", ")} ${warnOnly.length === 1 ? "இயந்திரத்திலும்" : "ஆகியவற்றிலும்"} எச்சரிக்கை உள்ளது.` : ""}`
               : "தற்போது அதிக வீண் எச்சரிக்கை எதுவும் திறந்த நிலையில் இல்லை."
             : top
               ? `${topName} wastes the most: about ${rs(top.rsMonth, false)} a month (${num(top.kwhMonth)} kWh)${second ? `, followed by ${secondName} at ${rs(second.rsMonth, false)}` : ""}.${warnOnly.length > 0 ? ` ${warnOnly.map((w) => channelDisplayName(w.channel, snapshot.plant, snapshot.overview, "en")).join(" and ")} also ${warnOnly.length === 1 ? "shows a warning" : "show warnings"}.` : ""}`
@@ -1156,6 +1157,26 @@ function topicAnswer(
         }
         links.push({ label: lang === "ta" ? "அனைத்து வேலைகள்" : "Open Actions", to: "/actions#action-inbox" });
 
+        // Asked what the machine wastes: the sum of its findings first, then each by name.
+        const sum = chFindings.reduce((n, f) => n + f.rs_per_month, 0);
+        const whole = classification.ask === "machine_money" && leakFinding && otherCompFindings.length > 0;
+        if (whole)
+          return {
+            ...base,
+            title: lang === "ta" ? `ஏர் கம்பிரசர்: மாதம் சுமார் ${rs(sum, false)} வீண்` : `Air compressor: about ${rs(sum, false)} a month of waste`,
+            summary:
+              lang === "ta"
+                ? `ஏர் கம்பிரசரின் ${num(chFindings.length)} கண்டறிதல்களும் சேர்த்து மாதம் சுமார் ${rs(sum, false)}: சந்தேகிக்கப்படும் காற்று கசிவு ${rs(leakFinding.rs_per_month, false)}, ${otherCompFindings.map((f) => `${shortFinding(f, lang)} ${rs(f.rs_per_month, false)}`).join(", ")}. கசிவை நேரடி ஆய்வுதான் உறுதி செய்யும்.`
+                : `The air compressor's ${num(chFindings.length)} findings add up to about ${rs(sum, false)} a month: ${rs(leakFinding.rs_per_month, false)} for a suspected air leak and ${otherCompFindings.map((f) => `${rs(f.rs_per_month, false)} for ${shortFinding(f, lang)}`).join(" and ")}. Only an inspection can confirm the leak.`,
+            bullets: [`${leakCheckLine(lang)}.`],
+            metrics: chFindings.map((f) => ({ label: shortFinding(f, lang).replace(/^\w/, (c) => c.toUpperCase()), value: lang === "ta" ? `${rs(f.rs_per_month, false)}/மாதம்` : `${rs(f.rs_per_month, false)}/month`, provenance: f.provenance })),
+            provenances: uniqueProvenances(chFindings.map((f) => f.provenance)),
+            uncertainty:
+              lang === "ta"
+                ? "காற்று ஓட்ட மீட்டர் இல்லாத மின்சார மதிப்பீடு; தள ஆய்வு மட்டுமே கசிவு உள்ளதா என்பதை உறுதி செய்யும்."
+                : "Estimated from power readings, with no airflow meter. Only an inspection can confirm a leak.",
+            evidenceLinks: links,
+          };
         return {
           ...base,
           title:
@@ -1164,16 +1185,16 @@ function topicAnswer(
                 ? `கம்பிரசர்: சுமார் ${rs(leakFinding.rs_per_month, false)}/மாதம் கசிவு அறிகுறி (ஆய்வு தேவை)`
                 : "கம்பிரசர் நிலை (தள ஆய்வு தேவை)"
               : leakFinding
-                ? `Air compressor: possible leak (~${rs(leakFinding.rs_per_month, false)}/month) — inspect to confirm`
-                : "Air compressor check — inspect to confirm",
+                ? `Air compressor: possible leak, about ${rs(leakFinding.rs_per_month, false)} a month, to confirm on site`
+                : "Air compressor: inspect on site to confirm",
           summary:
             lang === "ta"
               ? leakFinding
                 ? `கம்பிரசர் மின்சார அளவு சுமார் ${leakPct != null ? `${num(leakPct, 0)}%` : "அதிக"} கசிவு அறிகுறியைக் காட்டுகிறது (சுமார் ${rs(leakFinding.rs_per_month, false)}/மாதம்), ஆனால் மின் அளவீட்டை மட்டும் வைத்து உறுதியாகச் சொல்ல முடியாது. ${leakCheckLine(lang)}. எனவே நேரடி ஆய்வு தேவை.`
-                : "தற்போது கம்பிரசர் கசிவு எச்சரிக்கை இல்லை, ஆனால் மின்சார அளவால் மட்டும் கசிவு இல்லை என உறுதியாகச் சொல்ல முடியாது — தள ஆய்வில் சரிபார்க்கவும்."
+                : "தற்போது கம்பிரசர் கசிவு எச்சரிக்கை இல்லை, ஆனால் மின்சார அளவால் மட்டும் கசிவு இல்லை என உறுதியாகச் சொல்ல முடியாது: தள ஆய்வில் சரிபார்க்கவும்."
               : leakFinding
                 ? `The compressor's power draw points to a possible air leak of about ${leakPct != null ? `${num(leakPct, 0)}%` : "elevated no-demand load"} (~${rs(leakFinding.rs_per_month, false)}/month), but a power meter alone cannot confirm it. ${leakCheckLine(lang)}, so have it inspected on site.`
-                : "No air-leak alert is active right now, though electrical meters alone cannot rule out leaks — confirm with an on-site inspection.",
+                : "No air-leak alert is active right now, though electrical meters alone cannot rule out leaks: confirm with an on-site inspection.",
           bullets,
           metrics,
           provenances: uniqueProvenances([leakFinding?.provenance]),
@@ -1224,8 +1245,8 @@ function topicAnswer(
         } else {
           bullets.push(
             lang === "ta"
-              ? `${findingTitle(f, lang, name)} — ${rs(f.rs_per_month, false)}/மாதம் (${humanise(f.owner_role)}).`
-              : `${cleanProse(f.title, lang)} — ${rs(f.rs_per_month, false)}/month (${humanise(f.owner_role)}).`,
+              ? `${findingTitle(f, lang, name)}: ${rs(f.rs_per_month, false)}/மாதம் (${humanise(f.owner_role)}).`
+              : `${cleanProse(f.title, lang)}: ${rs(f.rs_per_month, false)}/month (${humanise(f.owner_role)}).`,
           );
         }
       }
@@ -1430,11 +1451,11 @@ function topicAnswer(
         ...base,
         title:
           lang === "ta"
-            ? `முக்கிய ஹோல்டிங் வீண்: ${heatName} (${heatDay}) — ${num(lead.hold_min)} நிமிடம்`
+            ? `முக்கிய ஹோல்டிங் வீண்: ${heatName} (${heatDay}): ${num(lead.hold_min)} நிமிடம்`
             : `Lead holding waste: ${heatName} (${heatDay}) held ${num(lead.hold_min)} min`,
         summary:
           lang === "ta"
-            ? `${heatName} (${heatDay}, ${lead.grade ?? "கிரேடு இல்லை"}) ${num(lead.practice_hold_min)} நிமிட இலக்கிற்குப் பதிலாக ${num(lead.hold_min)} நிமிடங்கள் ஹோல்டிங்கில் இருந்தது — ${rs(lead.excess_rs, false)} (${num(lead.excess_kwh, 1)} kWh) கூடுதல் செலவு. மீண்டும் நடந்தால் மாதம் சுமார் ${rs(lead.cause_rs_per_month, false)}; பொறுப்பாளர்: ${owner}.`
+            ? `${heatName} (${heatDay}, ${lead.grade ?? "கிரேடு இல்லை"}) ${num(lead.practice_hold_min)} நிமிட இலக்கிற்குப் பதிலாக ${num(lead.hold_min)} நிமிடங்கள் ஹோல்டிங்கில் இருந்தது: ${rs(lead.excess_rs, false)} (${num(lead.excess_kwh, 1)} kWh) கூடுதல் செலவு. மீண்டும் நடந்தால் மாதம் சுமார் ${rs(lead.cause_rs_per_month, false)}; பொறுப்பாளர்: ${owner}.`
             : `${heatName} (${heatDay}, ${lead.grade ?? "ungraded"}) held for ${num(lead.hold_min)} min instead of ${num(lead.practice_hold_min)} min, adding ${rs(lead.excess_rs, false)} (${num(lead.excess_kwh, 1)} kWh). If repeated, this cause runs about ${rs(lead.cause_rs_per_month, false)}/month; owner: ${owner}.`,
         bullets:
           lang === "ta"
@@ -1527,7 +1548,7 @@ function topicAnswer(
             : lang === "ta"
               ? "சேமிப்பு வாய்ப்பு"
               : "Saving fix";
-        return `${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, lang))} — ${rs(f.rs_per_month, false)}${lang === "ta" ? "/மாதம்" : "/month"} · ${tag} · ${humanise(f.owner_role)}`;
+        return `${findingTitle(f, lang, channelDisplayName(f.channel, snapshot.plant, snapshot.overview, lang))}: ${rs(f.rs_per_month, false)}${lang === "ta" ? "/மாதம்" : "/month"} · ${tag} · ${humanise(f.owner_role)}`;
       });
 
       const links: EvidenceLink[] = [
@@ -1598,7 +1619,7 @@ function topicAnswer(
           ? lang === "ta"
             ? "காட்டப்படவில்லை (வரம்பு மீறல்)"
             : "Not shown (schedule hits a limit)"
-          : `${rs(savingDay, false)}/day`;
+          : lang === "ta" ? `அன்று ${rs(savingDay, false)}` : `${rs(savingDay, false)} that day`;
 
       const metrics: AdvisorMetric[] = [
         {
@@ -1607,8 +1628,8 @@ function topicAnswer(
           provenance: "modelled",
         },
         {
-          label: lang === "ta" ? "தினசரி சேமிப்பு" : "Estimated saving / day",
-          value: savingLabel,
+          label: lang === "ta" ? "அந்த நாளுக்கான மதிப்பீடு" : "Estimated saving that day",
+          value: savingDay == null || infeasible || !refFeasible ? savingLabel : rs(savingDay, false),
           provenance: "modelled",
         },
         {
@@ -1627,13 +1648,14 @@ function topicAnswer(
       if (infeasible && sch?.infeasible) {
         bullets.push(cleanProse(sch.infeasible.reason, lang));
       } else if (napkin) {
-        bullets.push(cleanProse(napkin, lang));
+        // One modelled day: never written as a daily habit.
+        bullets.push(cleanProse(napkin, lang).replace(/\/day\b/g, " that day"));
       }
       if (sch) {
         bullets.push(
           lang === "ta"
-            ? `ஆண்டு மாடல் மதிப்பீடு: ${sch.annual_saving_rs != null ? `${rs(sch.annual_saving_rs, false)}/ஆண்டு` : "காட்டப்படவில்லை"} · மோல்டு: ${cleanProse(sch.inputs.mould_basis, lang)}`
-            : `Annualised figure: ${sch.annual_saving_rs != null ? `${rs(sch.annual_saving_rs, false)}/yr` : "Not shown"} · Mould supply: ${cleanProse(sch.inputs.mould_basis, lang)}`,
+            ? `இது மாதிரியான ஒரு நாள் மட்டுமே; தினசரி சேமிப்பு அல்ல. மோல்டு: ${cleanProse(sch.inputs.mould_basis, lang)}`
+            : `This is one simulated day, not a saving every day. Mould supply: ${cleanProse(sch.inputs.mould_basis, lang)}`,
         );
       }
 
@@ -1738,7 +1760,7 @@ function topicAnswer(
         summary:
           lang === "ta"
             ? `${v.days} பயன்படுத்தக்கூடிய நாட்களில் ${rs(m?.measured_rs ?? v.avoided_rs, false)} (${num(v.avoided_kwh)} kWh, ${pct(v.avoided_pct)}) சேமிக்கப்பட்டதாக மதிப்பிடப்பட்டுள்ளது (90% வரம்பு ${rangeStr}). 30-நாள் சமமான விகிதம் ${rs(m?.run_rate_rs_30d, false)} (பாதுகாப்பான மதிப்பு ${rs(m?.conservative_rs_month, false)}).`
-            : `Over ${v.days} usable reporting days, we saved an estimated ${rs(m?.measured_rs ?? v.avoided_rs, false)} — ${num(v.avoided_kwh)} kWh (${pct(v.avoided_pct)}), with a 90% range of ${rangeStr}. That equals ${rs(m?.run_rate_rs_30d, false)} per 30 days (or ${rs(m?.conservative_rs_month, false)} on the conservative basis).`,
+            : `Over ${v.days} usable reporting days, we saved an estimated ${rs(m?.measured_rs ?? v.avoided_rs, false)}: ${num(v.avoided_kwh)} kWh (${pct(v.avoided_pct)}), with a 90% range of ${rangeStr}. That equals ${rs(m?.run_rate_rs_30d, false)} per 30 days (or ${rs(m?.conservative_rs_month, false)} on the conservative basis).`,
         bullets,
         metrics,
         provenances: uniqueProvenances([mv.provenance, mv.real_data?.provenance]),
@@ -1861,8 +1883,8 @@ function topicAnswer(
         provenances: uniqueProvenances([c.provenance, "assumption"]),
         uncertainty:
           lang === "ta"
-            ? "சரிபார்க்கப்படாத மாதிரி பணித்தாள் (unverified) — அங்கீகரிக்கப்பட்ட CBAM சான்றிதழ் அல்ல. சார்ஜ் கலவை மற்றும் மகசூலை ஆலைப் பதிவேடுகளுடன் உறுதிப்படுத்தவும்."
-            : "Simulated and unverified worksheet — not an accredited third-party CBAM report. Confirm charge mix, casting yield, and CN code with your customs broker.",
+            ? "சரிபார்க்கப்படாத மாதிரி பணித்தாள் (unverified): அங்கீகரிக்கப்பட்ட CBAM சான்றிதழ் அல்ல. சார்ஜ் கலவை மற்றும் மகசூலை ஆலைப் பதிவேடுகளுடன் உறுதிப்படுத்தவும்."
+            : "Simulated and unverified worksheet: not an accredited third-party CBAM report. Confirm charge mix, casting yield, and CN code with your customs broker.",
         evidenceLinks: [
           {
             label: lang === "ta" ? "கார்பன் பணித்தாள்" : "Open Carbon worksheet",
@@ -2036,8 +2058,8 @@ function topicAnswer(
             : "What is real vs simulated here",
         summary:
           lang === "ta"
-            ? `கோயம்புத்தூர் ஆலையின் அனைத்து இயக்க எண்களும் மாதிரி டிஜிட்டல் ட்வின் தரவு (simulated) — எந்த இந்திய ஆலையிலும் இன்னும் கள சோதனை நடக்கவில்லை. உண்மையான அளவீடுகள் பொதுப் பதிவுகளிலிருந்து வருகின்றன: ஒரு கொரிய எஃகு ஆலையின் மீட்டர் (${num(rd.dataset.rows)} அளவீடுகள்), கசிவு சோதனைக்குப் பயன்படுத்திய ஒரு கம்பிரசர்.`
-            : `All Coimbatore foundry numbers here are simulated — no Indian foundry has run UrjaLens yet. The real readings come from public records: a Korean steel plant's meter (${num(rd.dataset.rows)} readings) and a compressor used to test the leak check.`,
+            ? `கோயம்புத்தூர் ஆலையின் அனைத்து இயக்க எண்களும் மாதிரி டிஜிட்டல் ட்வின் தரவு (simulated): எந்த இந்திய ஆலையிலும் இன்னும் கள சோதனை நடக்கவில்லை. உண்மையான அளவீடுகள் பொதுப் பதிவுகளிலிருந்து வருகின்றன: ஒரு கொரிய எஃகு ஆலையின் மீட்டர் (${num(rd.dataset.rows)} அளவீடுகள்), கசிவு சோதனைக்குப் பயன்படுத்திய ஒரு கம்பிரசர்.`
+            : `All Coimbatore foundry numbers here are simulated: no Indian foundry has run UrjaLens yet. The real readings come from public records: a Korean steel plant's meter (${num(rd.dataset.rows)} readings) and a compressor used to test the leak check.`,
         bullets: [
           lang === "ta"
             ? `அளவிடப்பட்ட UCI தரவு: PF ${num(rd.power_factor.energy_weighted_pf, 3)}, இரவு அடிப்படை சுமை ${num(rd.idle_baseload.night_median_kw, 1)} kW; உற்பத்தி டன்னேஜ் இல்லாததால் தினசரி பொருத்தம் (CV ${pct(rd.mv.cv_rmse)}) 25% இலக்கை எட்டவில்லை.`
@@ -2076,8 +2098,8 @@ function topicAnswer(
             : "What UrjaLens does for a foundry",
         summary:
           lang === "ta"
-            ? `UrjaLens ஆலையின் ${num(channelCount)} மின் மீட்டர் பிரிவுகளைப் பார்த்து வீணைக் கண்டறிகிறது (நீண்ட ஹோல்டிங், காற்று கசிவு, பம்ப் ஓட்டம், டிமாண்ட் உச்சம்). பீக் நேரத்தைத் தவிர்க்கும் நாளைய ஹீட் திட்டம், சேமிப்புக் கணக்கு, கார்பன் பணித்தாளையும் தருகிறது. இது தரவைப் படிக்க மட்டுமே செய்யும்; ஃபர்னஸை இயக்காது.`
-            : `UrjaLens reads ${num(channelCount)} power channels to find waste (long furnace holds, air leaks, idle pumps, demand spikes). It also plans the next day's heats around the peak hours, and keeps the savings and the export carbon worksheet. It is read-only and never controls the furnace.`,
+            ? `மோல்டுகள் தாமதமானால், ஃபர்னஸ் தொடங்கும் முன்பே ஷிஃப்ட் மேற்பார்வையாளருக்கு எச்சரிக்கை: உருகிய இரும்பு காத்திருந்து மின்சாரம் வீணாகாமல் இருக்க, தொடக்கத்தைச் சற்றுத் தள்ளலாமா என்று கேட்கிறது; அவரே முடிவு செய்கிறார். அதோடு ${num(channelCount)} மின் மீட்டர் பிரிவுகளைப் பார்த்து வீணைக் கண்டறிகிறது (நீண்ட ஹோல்டிங், காற்று கசிவு, பம்ப் ஓட்டம், டிமாண்ட் உச்சம்). பீக் நேரத்தைத் தவிர்க்கும் நாளைய ஹீட் திட்டம், சேமிப்புக் கணக்கு, கார்பன் பணித்தாளையும் தருகிறது. இது தரவைப் படிக்க மட்டுமே செய்யும்; ஃபர்னஸை இயக்காது.`
+            : `When the moulds are late, it warns the shift supervisor before the furnace starts, so melted iron does not sit waiting and wasting power; the supervisor decides. It also reads ${num(channelCount)} power channels to find waste (long furnace holds, air leaks, idle pumps, demand spikes), plans the next day's heats around the peak hours, and keeps the savings and the export carbon worksheet. It is advice only and never controls the furnace.`,
         bullets: [
           lang === "ta"
             ? `தற்போதைய டெமோ ஆலையில்: ${openCount != null ? `${num(openCount)} திறந்த சேமிப்பு வேலைகள்` : "திறந்த வேலைகள்"}${annualRs != null ? ` · நடு மதிப்பீட்டில் மென்பொருள் கட்டணத்திற்கு முன் ஆண்டுக்கு ${rs(annualRs)} சேமிப்பு (மாடல்)` : ""}.`
@@ -2107,7 +2129,7 @@ function topicAnswer(
         title:
           lang === "ta"
             ? "கட்டுப்பாடு இல்லை · மனித அனுமதி கட்டாயம்"
-            : "No furnace control — humans approve every plan and action",
+            : "No furnace control: humans approve every plan and action",
         summary:
           lang === "ta"
             ? `இல்லை: UrjaLens ஃபர்னஸையோ வேறு எந்த இயந்திரத்தையோ இயக்காது, நிறுத்தாது, மாற்றாது. அடுத்த ஹீட் திட்டத்தை ஆலை உரிமையாளர் அல்லது ஷிஃப்ட் மேற்பார்வையாளர் அனுமதித்த பிறகே தளத்தில் எதுவும் மாறும்.`
@@ -2145,10 +2167,10 @@ function topicAnswer(
         bullets: [
           lang === "ta"
             ? mode === "preview"
-              ? "தற்போது டெமோ முன்னோட்ட முறை — இந்த உலாவி அமர்வில் மட்டுமே தெரியும்."
+              ? "தற்போது டெமோ முன்னோட்ட முறை: இந்த உலாவி அமர்வில் மட்டுமே தெரியும்."
               : "தற்போது நேரடி பதிவு முறை."
             : mode === "preview"
-              ? "Currently in preview mode — logs stay in this browser session."
+              ? "Currently in preview mode: logs stay in this browser session."
               : "Currently in commit mode.",
         ],
         metrics: [],

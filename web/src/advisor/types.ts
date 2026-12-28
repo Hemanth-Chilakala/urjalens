@@ -101,6 +101,7 @@ export type AdvisorAsk =
   | "improving"
   | "why_saving"
   | "why_machine"
+  | "machine_money"
   | "off_hours"
   | "peak_share"
   | "contract"
@@ -116,6 +117,7 @@ export type AdvisorAsk =
   | "lining"
   | "no_app"
   | "how_to_start"
+  | "study"
   | "safe_limit"
   | "after_fee"
   | "guarantee"
@@ -126,7 +128,29 @@ export type AdvisorAsk =
   | "offline"
   | "carbon_split"
   | "energy_split"
-  | "with_study";
+  | "with_study"
+  | "decision"
+  | "plant_size"
+  | "same_output"
+  | "all_night"
+  | "cost_tonne"
+  | "costliest_heat"
+  | "sec_target"
+  | "other_plants"
+  | "first_meters"
+  | "cloud"
+  | "carbon_scope"
+  | "tariff_change"
+  | "missing_readings"
+  | "keep_plan"
+  | "say_no"
+  | "check_saving"
+  | "month_money"
+  | "today_saving"
+  | "timing_saving"
+  | "cut_output"
+  | "stop_at_peak"
+  | "target_today";
 
 export type GuardReason =
   | "empty"
@@ -141,6 +165,8 @@ export type GuardReason =
   | "no_files"
   | "no_context"
   | "heat_mismatch"
+  /** Several topics fit: the visitor chooses. */
+  | "unsure"
   | "low_confidence"
   | "ambiguous";
 

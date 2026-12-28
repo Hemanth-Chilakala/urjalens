@@ -1,10 +1,11 @@
-import { lazy, Suspense, useMemo, useState, type FormEvent } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
   ClipboardList,
   Globe,
   Info,
+  List,
   MessageCircle,
   RefreshCw,
   Send,
@@ -28,7 +29,8 @@ import { PageTitle, ProvenanceTag } from "../components/ui";
 import { openSimulator } from "../components/WhatsApp";
 import { SAMPLE_PROMPTS } from "../advisor/classifier.ts";
 import { buildAdvisorAnswer } from "../advisor/responder.ts";
-import { TOPICS, type TopicId } from "../advisor/topics.ts";
+import { answeredQuestion, browseMatches } from "../advisor/questions.ts";
+import { TOPICS } from "../advisor/topics.ts";
 import type {
   AdvisorAnswer,
   AdvisorIntentId,
@@ -77,35 +79,80 @@ interface AskedTurn {
   id: string;
   question: string;
   autoDetectLang: boolean;
-  /** Another reading the visitor picked for this question. */
-  topic?: TopicId;
+}
+
+/** Full questions the Advisor is sure to answer. Tab, the arrow keys and Escape all work. */
+function QuestionList({ id, text, lang, short, onAsk, onLeave }: {
+  id: string;
+  text: string;
+  lang: AdvisorLang;
+  /** While typing with the list closed: the few closest questions, without headings. */
+  short: boolean;
+  onAsk: (q: string) => void;
+  onLeave: () => void;
+}) {
+  const isTa = lang === "ta";
+  const groups = useMemo(() => browseMatches(text, lang), [text, lang]);
+  const move = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") { e.preventDefault(); return onLeave(); }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const all = [...e.currentTarget.querySelectorAll("button")];
+    const next = all.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowDown" ? 1 : -1);
+    if (next < 0) document.getElementById("adv-question-input")?.focus();
+    else all[Math.min(next, all.length - 1)]?.focus();
+  };
+  const ask = (t: keyof typeof TOPICS) => (
+    <li key={t}>
+      <button type="button" className="adv-browse-btn" onClick={() => onAsk(TOPICS[t].question[lang])}>
+        {TOPICS[t].question[lang]}
+      </button>
+    </li>
+  );
+  const closest = groups.flatMap((g) => g.topics).slice(0, 4);
+  if (short && !closest.length) return null;
+  return (
+    <div id={id} className={`adv-browse${short ? " short" : ""}`} role="group" aria-label={isTa ? "கேட்கக்கூடிய கேள்விகள்" : "Questions you can ask"} onKeyDown={move}>
+      {short ? (
+        <ul>{closest.map(ask)}</ul>
+      ) : groups.length ? (
+        groups.map((g) => (
+          <section key={g.group.en}>
+            <h3>{g.group[lang]}</h3>
+            <ul>{g.topics.map(ask)}</ul>
+          </section>
+        ))
+      ) : (
+        <p>{isTa ? "இந்தச் சொற்களுடன் பட்டியலில் கேள்வி இல்லை. உங்கள் கேள்வியை அப்படியே கேட்கலாம்." : "No listed question has those words. You can still ask yours."}</p>
+      )}
+    </div>
+  );
 }
 
 function AnswerCard({
   answer,
-  picked,
-  onPickReading,
   onAskFollowUp,
   onEvidenceClick,
   onWhatsAppClick,
 }: {
   answer: AdvisorAnswer;
-  picked: boolean;
-  onPickReading: (topic: TopicId) => void;
   onAskFollowUp: (q: string) => void;
   onEvidenceClick: () => void;
   onWhatsAppClick: (intent: { text?: string; button_id?: string }) => void;
 }) {
   const isUnsupported = answer.classification.intent === "unsupported";
   const isTa = answer.lang === "ta";
-  const { topic, near = [], sure } = answer.classification;
-  const reading = !isUnsupported && topic && (picked || sure === false) ? TOPICS[topic].reading[answer.lang] : null;
+  // Not sure what was meant: only the choices are shown, with no figure.
+  const choosing = answer.classification.guardReason === "unsure";
+  const { near = [], sure } = answer.classification;
+  const reading = isUnsupported ? null : answeredQuestion(answer.classification, answer.lang);
+  const others = sure === false ? near.map((t) => TOPICS[t].question[answer.lang]).filter((q) => q !== reading) : [];
 
   return (
     <article
       id={answer.id}
       tabIndex={-1}
-      className={`adv-answer-card${isUnsupported ? " unsupported" : ""}`}
+      className={`adv-answer-card${choosing ? " choosing" : isUnsupported ? " unsupported" : ""}`}
       aria-label={answer.title}
     >
       <div className="adv-answer-question">
@@ -115,9 +162,9 @@ function AnswerCard({
         </span>
         <span className="adv-classifier-meta">
           <span
-            className={`adv-intent-tag${isUnsupported ? " unsupported" : ""}`}
+            className={`adv-intent-tag${isUnsupported && !choosing ? " unsupported" : ""}`}
           >
-            {TOPIC_LABELS[answer.classification.intent][answer.lang]}
+            {choosing ? (isTa ? "தேர்வு செய்யுங்கள்" : "Pick one") : answer.classification.ask === "safe_limit" ? (isTa ? "பாதுகாப்பு" : "Safety") : TOPIC_LABELS[answer.classification.intent][answer.lang]}
           </span>
         </span>
       </div>
@@ -125,26 +172,31 @@ function AnswerCard({
       {reading && (
         <div className="adv-reading">
           <span>
-            {isTa ? "இப்படிப் புரிந்துகொண்டேன்: " : "Answering: "}
+            {isTa ? "இதற்கான பதில்: " : "Answering: "}
             <strong>{reading}</strong>
           </span>
-          {near.length > 0 && <span>{isTa ? "இல்லையெனில்:" : "Or did you mean"}</span>}
-          {near.map((t) => (
-            <button key={t} type="button" className="adv-chip-btn" onClick={() => onPickReading(t)}>
-              {TOPICS[t].reading[answer.lang]}
+          {others.length > 0 && <span>{isTa ? "அல்லது இதையா?" : "Or did you mean"}</span>}
+          {others.map((q) => (
+            <button key={q} type="button" className="adv-chip-btn" onClick={() => onAskFollowUp(q)}>
+              {q}
             </button>
           ))}
         </div>
       )}
 
-      <div className="adv-answer-head">
-        <h3>{answer.title}</h3>
-        <div className="adv-provenance-row">
-          {answer.provenances.map((p) => (
-            <ProvenanceTag key={p} value={p} />
-          ))}
+      {/* A choice is one line and three questions: no heading, no figure. */}
+      {!choosing && (
+        <div className="adv-answer-head">
+          <h3>{answer.title}</h3>
+          {!isUnsupported && answer.classification.ask !== "safe_limit" && (
+            <div className="adv-provenance-row">
+              {answer.provenances.map((p) => (
+                <ProvenanceTag key={p} value={p} />
+              ))}
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       <p className="adv-answer-summary">{answer.summary}</p>
 
@@ -213,7 +265,17 @@ function AnswerCard({
         </div>
       )}
 
-      {answer.suggestedFollowUps.length > 0 && (
+      {choosing ? (
+        <ul className="adv-choices">
+          {answer.suggestedFollowUps.map((f) => (
+            <li key={f.question}>
+              <button type="button" className="adv-browse-btn" onClick={() => onAskFollowUp(f.question)}>
+                {f.question}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : answer.suggestedFollowUps.length > 0 && (
         <div className="adv-followups">
           <span className="adv-evidence-label">
             {isUnsupported
@@ -237,9 +299,11 @@ function AnswerCard({
         </div>
       )}
 
-      <div className="adv-stamp-line">
-        <span>{answer.dataStamp}</span>
-      </div>
+      {!choosing && (
+        <div className="adv-stamp-line">
+          <span>{answer.dataStamp}</span>
+        </div>
+      )}
     </article>
   );
 }
@@ -260,7 +324,12 @@ export default function Advisor() {
   const [lang, setLang] = useState<AdvisorLang>("en");
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<AskedTurn[]>([]);
+  const [listOpen, setListOpen] = useState(false);
+  /** Escape hides the suggestions until the text changes. */
+  const [hushed, setHushed] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const [trialModeOpen, setTrialModeOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [trialActivity, setTrialActivity] = useState<TrialActivityCounters>({
     queries: 0,
     evidenceClicks: 0,
@@ -287,32 +356,39 @@ export default function Advisor() {
       const answer = buildAdvisorAnswer(turn.question, lang, snapshot, {
         autoDetectLang: turn.autoDetectLang,
         previous: done[0]?.classification,
-        topic: turn.topic,
       });
       done.unshift({ ...answer, id: turn.id });
     }
     return done;
   }, [turns, lang, snapshot]);
 
-  const submitQuestion = (raw: string, autoDetectLang = true) => {
+  const submitQuestion = (raw: string, autoDetectLang = true): string | null => {
     const cleaned = raw.trim();
-    if (!cleaned) return;
+    if (!cleaned) return null;
+    const id = `turn-${Date.now()}-${turns.length + 1}`;
     setTurns((prev) => [
       {
-        id: `turn-${Date.now()}-${prev.length + 1}`,
+        id,
         question: cleaned,
         autoDetectLang,
       },
       ...prev,
     ]);
     setInput("");
+    setListOpen(false);
     setTrialActivity((prev) => ({ ...prev, queries: prev.queries + 1 }));
+    return id;
   };
 
-  /** Answers the same question again under another reading, and keeps the keyboard on that card. */
-  const pickReading = (id: string, topic: TopicId) => {
-    setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, topic } : t)));
-    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  /** A tapped question goes away with its list or moves down, so the keyboard and the view go to the new answer. */
+  const askTapped = (question: string) => {
+    const id = submitQuestion(question, false);
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.focus());
+  };
+  const leaveList = () => {
+    setListOpen(false);
+    setHushed(input);
+    inputRef.current?.focus();
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -333,6 +409,7 @@ export default function Advisor() {
   };
 
   const isTa = lang === "ta";
+  const listShown = listOpen || (input.trim().length > 2 && input !== hushed);
 
   return (
     <div className="adv-page">
@@ -453,8 +530,8 @@ export default function Advisor() {
                 </h2>
                 <p>
                   {isTa
-                    ? "ஒரு கேள்வியைத் தேர்ந்தெடுங்கள் அல்லது தட்டச்சு செய்யுங்கள். பதிலளிக்க முடியாதபோது அப்படியே சொல்லும்."
-                    : "Pick a question or type your own. It says so when it cannot answer."}
+                    ? "ஒரு கேள்வியைத் தேர்ந்தெடுங்கள் அல்லது தட்டச்சு செய்யுங்கள். உறுதியாகப் புரியாவிட்டால் உங்களிடமே கேட்கும்."
+                    : "Pick a question or type your own. If it is not sure what you mean, it asks you."}
                 </p>
               </div>
               {turns.length > 0 && (
@@ -490,13 +567,21 @@ export default function Advisor() {
                 </label>
                 <input
                   id="adv-question-input"
+                  ref={inputRef}
                   type="text"
+                  autoComplete="off"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" && listShown) {
+                      e.preventDefault();
+                      document.querySelector<HTMLButtonElement>("#adv-browse button")?.focus();
+                    } else if (e.key === "Escape" && listShown) leaveList();
+                  }}
                   placeholder={
                     isTa
                       ? "ஆங்கிலம் அல்லது தமிழில் கேளுங்கள் (உதா: நாளைய திட்டம் எவ்வளவு சேமிக்கும்?)"
-                      : "Ask in English or Tamil (e.g. Can I melt at 7 pm?)"
+                      : "Ask in English or Tamil (e.g. What does power cost at 7 pm?)"
                   }
                 />
                 <button
@@ -508,6 +593,23 @@ export default function Advisor() {
                   {isTa ? "கேள்" : "Ask"}
                 </button>
               </form>
+
+              <div className="adv-browse-bar">
+                <button
+                  type="button"
+                  className="adv-browse-toggle"
+                  aria-expanded={listOpen}
+                  aria-controls="adv-browse"
+                  onClick={() => setListOpen((v) => !v)}
+                >
+                  <List size={14} aria-hidden="true" />
+                  {isTa ? "என்னென்ன கேட்கலாம்?" : "What can I ask?"}
+                </button>
+                {listOpen && <span>{isTa ? "பெட்டியில் எழுதினால் பட்டியல் சுருங்கும்." : "Type in the box to shorten the list."}</span>}
+              </div>
+              {listShown && (
+                <QuestionList id="adv-browse" text={input} lang={lang} short={!listOpen} onAsk={askTapped} onLeave={leaveList} />
+              )}
 
               <div className="adv-helper-line">
                 <span>
@@ -540,13 +642,11 @@ export default function Advisor() {
                 </div>
               ) : (
                 <div className="adv-thread" aria-live="polite">
-                  {answers.map((ans, i) => (
+                  {answers.map((ans) => (
                     <AnswerCard
                       key={ans.id}
                       answer={ans}
-                      picked={Boolean(turns[i]?.topic)}
-                      onPickReading={(topic) => pickReading(ans.id, topic)}
-                      onAskFollowUp={(q) => submitQuestion(q, false)}
+                      onAskFollowUp={askTapped}
                       onEvidenceClick={() =>
                         setTrialActivity((prev) => ({
                           ...prev,
@@ -572,18 +672,35 @@ export default function Advisor() {
         </div>
 
         <div className="adv-side-col">
-          <Suspense fallback={<section className="card adv-voice-card" aria-busy="true" />}>
-            <VoiceHeatLogger
-              lang={lang}
-              heatLogMode={health.data?.heat_log_mode ?? "preview"}
-              onSimulatorHandoff={() =>
-                setTrialActivity((prev) => ({
-                  ...prev,
-                  whatsappHandoffs: prev.whatsappHandoffs + 1,
-                }))
-              }
-            />
-          </Suspense>
+          {voiceOpen ? (
+            <Suspense fallback={<section className="card adv-voice-card" aria-busy="true" />}>
+              <VoiceHeatLogger
+                lang={lang}
+                heatLogMode={health.data?.heat_log_mode ?? "preview"}
+                onSimulatorHandoff={() =>
+                  setTrialActivity((prev) => ({
+                    ...prev,
+                    whatsappHandoffs: prev.whatsappHandoffs + 1,
+                  }))
+                }
+              />
+            </Suspense>
+          ) : (
+            // The logger is fetched only when someone opens it.
+            <section className="card adv-voice-card" aria-labelledby="adv-voice-heading">
+              <header className="card-header">
+                <div>
+                  <h2 id="adv-voice-heading">{isTa ? "குரல் & கைமுறை ஹீட் பதிவு" : "Log a heat by voice or by hand"}</h2>
+                  <p>{isTa ? "அனுப்பும் முன் நீங்களே சரிபார்க்கலாம்." : "You check it before it goes to the WhatsApp simulator"}</p>
+                </div>
+              </header>
+              <div className="card-body">
+                <button type="button" onClick={() => setVoiceOpen(true)}>
+                  {isTa ? "ஹீட் பதிவைத் திற" : "Open the heat logger"}
+                </button>
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>
