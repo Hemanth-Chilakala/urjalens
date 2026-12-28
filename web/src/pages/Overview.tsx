@@ -1,3 +1,4 @@
+import cluster from "../../../docs/cluster_case.json";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Play } from "lucide-react";
@@ -145,8 +146,10 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
       </ul>
       <p className="proofs-note">
         TERI&apos;s 2015 profile puts Coimbatore induction units at 1,000 to 1,200
-        kWh per good tonne; our simulated plant uses more, so your percentage may
-        differ.
+        kWh per good tonne; our simulated plant uses more. The same model for a
+        plant at {num(cluster.target_kwh_per_t_good)} saves about{" "}
+        {rs(cluster.a_all_side_loads.middle.bill_saved_rs)} a year and earns
+        everything back in {num(cluster.a_all_side_loads.middle.payback_months_all_capex, 1)} months.
       </p>
       {i && mid && (
         <details className="auditors">
