@@ -329,6 +329,10 @@
   .lab-page .lab-strip {
     padding: 8px 12px;
   }
+  /* The step bar wraps to five lines here. */
+  .lab-page #lab-chat {
+    scroll-margin-top: 156px;
+  }
   .lab-page .lab-strip li {
     justify-content: center;
   }
