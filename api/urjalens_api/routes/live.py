@@ -88,6 +88,7 @@ class Outcome(Strict):
 
 class Publish(Strict):
     run: Id
+    seq: int = Field(ge=1)
     state: State | None = None
     advisory: Advisory | None = None
     outcome: Outcome | None = None
@@ -279,6 +280,9 @@ async def read_text(request: Request):
 async def close(request: Request):
     h = hub(request)
     room = host_room(request)
+    # The lab wants to stop an unused room. If a phone joined since its last poll, the room stays open.
+    if request.query_params.get("unused") == "1" and room.joined_total:
+        return answer(h.host_view(room))
     room.close(h.clock())
     return answer({"closed": True})
 

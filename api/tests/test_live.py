@@ -585,7 +585,7 @@ async def test_full_story_over_http(c, app):
     waiting = asyncio.create_task(c.get(f"{base}/phone", params={"since": joined["v"]}, headers=phone))
     await asyncio.sleep(0.05)
     assert not waiting.done()
-    r = await c.post(f"{base}/publish", headers=host, json={"run": "r1", "state": {"phase": "alert", "clock": "08:42"}, "advisory": advisory()})
+    r = await c.post(f"{base}/publish", headers=host, json={"run": "r1", "seq": 1, "state": {"phase": "alert", "clock": "08:42"}, "advisory": advisory()})
     assert r.status_code == 200 and r.json()["present"] == 1
     seen = (await waiting).json()
     assert seen["round"]["advisory"]["id"] == "hold-2" and seen["state"]["phase"] == "alert"
@@ -598,14 +598,14 @@ async def test_full_story_over_http(c, app):
     assert time.monotonic() - started < 0.5
     # The next warning carries its reason and safety line; the lab carries on without a reply.
     nxt = {**advisory("hold-5"), "why": words("Most of it is the lower price after 10:00."), "safety": words("Only if hot, tapped and cleared.")}
-    assert (await c.post(f"{base}/publish", headers=host, json={"run": "r1", "advisory": nxt})).status_code == 200
+    assert (await c.post(f"{base}/publish", headers=host, json={"run": "r1", "seq": 2, "advisory": nxt})).status_code == 200
     r = await c.post(f"{base}/settle", headers=host, json={"advisory_id": "hold-5", "option": None, "decision_kind": "noreply", "summary": words("No reply. Plan unchanged.")})
     assert r.json()["round"]["decision"]["kind"] == "noreply"
     seen = (await c.get(f"{base}/phone", params={"hold": 0}, headers=phone)).json()["round"]
     assert seen["advisory"]["safety"]["en"].startswith("Only if") and seen["decision"]["summary"]["ta"] == "No reply. Plan unchanged."
     outcome = {"none": {"heats": 12, "kwh": 100, "rs": 1000}, "act": {"heats": 12, "kwh": 90, "rs": 900},
                "credited": True, "quiet": None, "checks": [{"id": "production", "ok": True}]}
-    await c.post(f"{base}/publish", headers=host, json={"run": "r1", "outcome": outcome})
+    await c.post(f"{base}/publish", headers=host, json={"run": "r1", "seq": 3, "outcome": outcome})
     final = (await c.get(f"{base}/phone", params={"hold": 0}, headers=phone)).json()
     assert final["outcome"]["act"]["kwh"] == 90
     await c.post(f"{base}/close", headers=host)
@@ -623,6 +623,39 @@ async def test_host_routes_refuse_phones_and_strangers(c, app):
             r = await c.request(method, f"{base}/{path}", headers=headers, json={} if method == "POST" else None)
             assert r.status_code == 403 and r.json()["error"] == "not_host"
     assert (await c.get(f"{base}/phone", headers={routes.PHONE_HEADER: room["host_token"]})).status_code == 403
+
+
+@http
+async def test_a_publication_that_arrives_late_changes_nothing(c, app):
+    room = await open_room(c)
+    base, host = f"/api/live/rooms/{room['code']}", host_of(room)
+    phones = [{routes.PHONE_HEADER: (await c.post(f"{base}/join")).json()["phone_token"]} for _ in range(2)]
+    first = {"run": "r1", "seq": 1, "state": {"phase": "alert", "clock": "08:42"}, "advisory": advisory("hold-2")}
+    second = {"run": "r1", "seq": 2, "state": {"phase": "alert", "clock": "11:10"}, "advisory": advisory("hold-5")}
+    assert (await c.post(f"{base}/publish", headers=host, json=first)).json()["seq"] == 1
+    await c.post(f"{base}/settle", headers=host, json={"advisory_id": "hold-2", "option": "reject"})
+    await c.post(f"{base}/publish", headers=host, json=second)
+    assert (await c.post(f"{base}/reply", headers=phones[0], json={"advisory_id": "hold-5", "option": "accept"})).status_code == 200
+    # The first copy of the first warning arrives only now, then the second is sent again after a reconnect.
+    for late in (first, second):
+        seen = (await c.post(f"{base}/publish", headers=host, json=late)).json()
+        assert seen["seq"] == 2 and seen["round"]["id"] == "hold-5" and seen["round"]["decision"]["option"] == "accept"
+    assert (await c.post(f"{base}/reply", headers=phones[1], json={"advisory_id": "hold-5", "option": "reject"})).status_code == 409
+
+
+@http
+async def test_an_unused_room_closes_only_while_nobody_joined(c, app):
+    room = await open_room(c)
+    base, host = f"/api/live/rooms/{room['code']}", host_of(room)
+    joined = (await c.post(f"{base}/join")).json()
+    kept = (await c.post(f"{base}/close", params={"unused": 1}, headers=host)).json()
+    assert kept["closed"] is False and kept["joined"] == 1
+    assert (await c.get(f"{base}/phone", params={"hold": 0}, headers={routes.PHONE_HEADER: joined["phone_token"]})).json()["closed"] is False
+    empty = await open_room(c)
+    base, host = f"/api/live/rooms/{empty['code']}", host_of(empty)
+    for _ in range(2):      # asking again after a lost answer is safe
+        assert (await c.post(f"{base}/close", params={"unused": 1}, headers=host)).json()["closed"] is True
+    assert (await c.post(f"{base}/join")).status_code == 404
 
 
 @http
@@ -648,7 +681,8 @@ async def test_bad_and_oversized_messages(c, app):
                       ("read", {"advisory_id": "a", "label": "Phone 1", "understood": False, "offer": {"label": words("x")}})):
         assert (await c.post(f"{base}/{path}", headers=host, json=bad)).status_code == 422
     # Every publication names its run, and every read names the typed attempt it read.
-    assert (await c.post(f"{base}/publish", headers=host, json={"state": {"phase": "waiting"}})).status_code == 422
+    for bad in ({"seq": 1}, {"run": "r1"}, {"run": "r1", "seq": 0}):
+        assert (await c.post(f"{base}/publish", headers=host, json={**bad, "state": {"phase": "waiting"}})).status_code == 422
     assert (await c.post(f"{base}/read", headers=host, json={"advisory_id": "a", "label": "Phone 1", "understood": False})).status_code == 422
 
 

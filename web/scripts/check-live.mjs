@@ -353,7 +353,7 @@ async function half(part) {
   const cut = (r) => r.abort();
   await desk.route("**/api/live/rooms/*/settle", cut);
   await deskButton("Continue without a reply").click();
-  await expect(desk.locator(".lab-reply-prompt[role=status]").last()).toContainText("Checking with the phones", { timeout: 3000 });
+  await expect(desk.locator(".lab-reply-prompt[role=status]").last()).toContainText("Checking the phone link", { timeout: 3000 });
   // While the answer is being settled the timeline cannot move back or start again, and the page says why.
   for (const name of ["Reset", "Back 15 minutes", "Load guided incident day", "See a warning that lost"]) await expect(deskButton(name)).toBeDisabled();
   await expect(desk.locator(".lab-scrub input")).toBeDisabled();

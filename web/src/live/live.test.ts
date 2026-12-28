@@ -755,16 +755,66 @@ test("S6: only a furnace start goes ahead without a reply; other requests record
 test("B5: a room nobody joined goes to sleep closed, so the lab's own answers cannot lose to a late phone", async () => {
   const clock = { t: 0 };
   await withServer(
-    (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("close") ? [200, { closed: true }] : [200, view(2)]),
+    (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.includes("/close") ? [200, { closed: true }] : [200, view(2)]),
     async (log) => {
       const store = memory();
       const link = new HostLink(() => undefined, store, () => clock.t, undefined, () => 0);
       void link.start();
       await until(() => link.state.status === "open");
       clock.t = 16 * 60_000;
-      await until(() => link.state.status === "idle" && log.includes("POST rooms/K7PQ4/close"));
+      await until(() => link.state.status === "idle" && log.includes("POST rooms/K7PQ4/close?unused=1"));
       assert.equal(store.get(), null);
       assert.equal(relayDecides(true, link.state), false, "the lab now answers at once");
+    },
+  );
+});
+
+test("B5: when a phone joined just before an unused room goes to sleep, the relay keeps deciding", async () => {
+  const clock = { t: 0 };
+  let closes = 0;
+  await withServer(
+    (path) => {
+      if (path === "rooms") return [201, { ...view(1), host_token: "s" }];
+      // The first request is lost; the relay answers the second with a room somebody joined.
+      if (path.includes("/close")) return ++closes === 1 ? [503, { error: "unavailable" }] : [200, view(5, { joined: 1, present: 1 })];
+      return path.includes("since=") ? never() : [200, view(2)];
+    },
+    async () => {
+      const seen: string[] = [];
+      const link = new HostLink((s) => seen.push(s.status), memory(), () => clock.t, undefined, () => 0);
+      void link.start();
+      await until(() => link.state.status === "open");
+      clock.t = 16 * 60_000;
+      await until(() => link.state.view?.joined === 1);
+      assert.equal(relayDecides(true, link.state), true);
+      assert.ok(!seen.includes("idle"), "never answered on its own in between");
+      link.stop();
+    },
+  );
+});
+
+test("each publication has its own rising number, kept on a retry and higher after a reload", async () => {
+  const got: number[] = [];
+  let fail = true;
+  await withServer(
+    (path, init) => {
+      if (path === "rooms") return [201, { ...view(1), host_token: "s" }];
+      if (path.startsWith("rooms/OLD33/host")) return [200, view(9, { code: "OLD33", seq: 7 })];
+      if (!path.endsWith("publish")) return never();
+      got.push(JSON.parse(String(init.body)).seq);
+      fail = !fail;
+      return fail ? [200, view(2)] : [503, { error: "unavailable" }];
+    },
+    async () => {
+      for (const room of [null, { code: "OLD33", token: "t" }]) {
+        const link = new HostLink(() => undefined, memory(room), undefined, undefined, () => 0);
+        void link.start();
+        await until(() => link.state.status === "open");
+        await link.publish({ run: "r1" });
+        await link.publish({ run: "r1" });
+        link.stop();
+      }
+      assert.deepEqual(got, [1, 1, 2, 2, 1008, 1008, 1009, 1009]);
     },
   );
 });

@@ -81,6 +81,8 @@ export interface HostView {
   closed: boolean;
   present: number;
   joined: number;
+  /** Number of the last publication the relay took. */
+  seq?: number;
   round: (Vote & { id: string; texts: { label: string; text: string; rev: number }[] }) | null;
   poll_after_ms?: number;
 }

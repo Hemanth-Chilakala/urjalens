@@ -1079,6 +1079,17 @@ test("\"no start\" without a pause asks again, with one it refuses the hold", ()
   for (const t of ["No, start now", "No. Start as planned", "nope, start on time", "no delay", "start now"]) assert.equal(readAs("H", t), "R", t);
 });
 
+test("a no that touches the start or the plan it names asks again", () => {
+  for (const t of ["not hot, no start today", "not hot no furnace start", "furnace not empty, start illa", "not hot, अभी नहीं", "furnace can't wait, no start now", "not hot, today no", "no no delay"])
+    assert.equal(readAs("H", t), "?", t);
+  for (const t of ["furnace can't wait", "No, the furnace can't wait", "no furnace can't wait", "furnace can't wait, start now", "not hot, start as planned", "No, furnace not empty, start now", "भट्टी रुक नहीं सकती", "உலை நிற்க முடியாது சார்"])
+    assert.equal(readAs("H", t), "R", t);
+  for (const t of ["no current plan", "No the old plan", "nope existing plan", "no pazhaya thittam", "no plan"]) assert.equal(readAs("R", t), "?", t);
+  for (const t of ["No, current plan", "no, keep the old plan", "no keep the current plan", "current plan", "illa pazhaya thittam", "no change"]) assert.equal(readAs("R", t), "R", t);
+  assert.equal(readAs("C", "no skip"), "?");
+  assert.equal(readAs("C", "no, skip it"), "R");
+});
+
 // 80 new replies, half of them traps. Every trap must ask again.
 const FRESH_MEANT = table(`
 H  R  no sir, do not delay

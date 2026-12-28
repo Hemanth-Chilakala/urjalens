@@ -519,6 +519,17 @@ REFUSE.compressor_idle = REFUSE.air_leak = REFUSE.meter_loss = [
   "(?:abhi|aaj) (?:nahi|nahin)", "mat karo",
 ].join("|");
 
+/** With no pause after it, "no start now" or "no current plan" may rule out the very thing it names. */
+const AMBIGUOUS_NO =
+  / (?:no|nope|nah) (?:(?:the|my|our|it|this|that|furnace|heat) )*(?:start|switch|power|on|as|now|today|time|right|skip|current|old|existing|present|same|original|plan|planned|pazhaya|palaya|pazaya|purana|purane|maujooda|pehle|no (?:delay|delays|waiting|holding))(?= )/;
+/** "Start illa", "अभी नहीं": the refusal comes after what it rules out. */
+const RULED_OUT = new RegExp(` (?:start|now|today|time|plan|planned|thittam|திட்டம்|अभी|तुरंत|प्लान|आज) (?:${alternatives(NO_WORDS)})(?= )`);
+/** Beside "the furnace can't wait", a "no" that touches the start may mean "do not start". */
+function rulesOutStart(s: string) {
+  const w = ` ${matchPhrases(` ${s.replace(/[,;.!।:()-]+/g, " , ").replace(/\s+/g, " ").trim()} `, CANNOT_WAIT_PHRASES).text.replace(/\s+/g, " ").trim()} `;
+  return AMBIGUOUS_NO.test(w) || RULED_OUT.test(w);
+}
+
 function isPlainRefusal(text: string, kind: Advisory["kind"], heat?: number) {
   const core = REFUSE[kind];
   if (core === undefined) return false;
@@ -539,8 +550,7 @@ function isPlainRefusal(text: string, kind: Advisory["kind"], heat?: number) {
   for (let before = ""; before !== w; ) [before, w] = [w, w.replace(polite, "")];
   w = w.replace(/^(?: ,)+/, "");
   if (!w.trim().replace(/,/g, "").trim()) return false;
-  // "No start now" with no pause may mean "do not start now".
-  if (/ (?:no|nope|nah) (?:start|switch|power|on|as) /.test(w)) return false;
+  if (AMBIGUOUS_NO.test(w)) return false;
   // Two refusals for the same question agree: "don't delay, start now".
   return new RegExp(`^ (?:(?:${alternatives(NO_WORDS)}|,) )*(?:(?:${core || "(?!)"})(?: ,)* )*$`).test(w);
 }
@@ -703,7 +713,7 @@ function readReply(
   // Explicit safety refusal wins as long as there is no conflicting yes/overtime/hesitation.
   if (kind === "prestart_hold" && cw.hit && !hasAccept && !ot.hit && !hes.hit && !hasClock && !hasLongDigits) {
     const okRest = besideSafety.every((t) => MINUTE_UNITS.has(t) || REJECT_WORDS.has(t) || NO_WORDS.includes(t));
-    if (okRest) return { decision: "reject", reason: "cannot_wait" };
+    if (okRest && !rulesOutStart(s)) return { decision: "reject", reason: "cannot_wait" };
   }
 
   if (hes.hit || hasHazard) return { decision: "unclear" };

@@ -150,6 +150,7 @@ class Room:
         self.round: Round | None = None
         self.outcome = None
         self.run = None         # the lab's shift this room shows; a new one starts empty
+        self.seq = 0            # number of the last publication taken; a lower one arrived late
         # Start at a random point so a version from an earlier server never matches.
         self.v_host = self.v_phone = secrets.randbelow(10**6) + 1
         self.changed = asyncio.Event()
@@ -302,14 +303,20 @@ class Hub:
         return room, phone
 
     # ---- host actions ----
-    def publish(self, room, state=None, advisory=None, outcome=None, run=None):
+    def publish(self, room, state=None, advisory=None, outcome=None, run=None, seq=None):
         """Replace any of the published parts. A different ``run`` starts a new shift.
 
         Sending the same message again, say after its answer was lost, keeps the round,
         its replies, its decision and its vote clock: only a new run id clears them.
+        A message is numbered once and keeps its number when it is sent again, so one that
+        was already taken, or that arrives after a newer one, changes nothing.
         """
         self.limits.take("host", room.code, 30, 5.0)
         self._open(room)
+        if seq is not None:
+            if seq <= room.seq:
+                return
+            room.seq = seq
         if run is not None and run != room.run:
             room.round = room.outcome = None
             room.run = run
@@ -448,7 +455,7 @@ class Hub:
     def host_view(self, room):
         now = self.clock()
         out = {"v": room.v_host, "code": room.code, "closed": room.closed_at is not None,
-               "present": room.present(now), "joined": room.joined_total, "round": None}
+               "present": room.present(now), "joined": room.joined_total, "seq": room.seq, "round": None}
         r = room.round
         if r:
             out["round"] = {
