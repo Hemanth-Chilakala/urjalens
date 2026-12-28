@@ -2,7 +2,7 @@ import { basicAnswer } from "./basics.ts";
 import { directAnswer, leakCheckLine, MEANINGS, shortFinding } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
-import { asksToRun, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement } from "./guards.ts";
+import { asksToRun, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement, unreadWords } from "./guards.ts";
 import { normalizeQuery } from "./reading.ts";
 import {
   channelDisplayName,
@@ -343,6 +343,7 @@ export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang,
       timed || (unsure && asksToRun(asked))
         ? (unreadStatement(question) ??
           (RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || unsure || RUN_NEXT_RE.test(asked)) ? unclearCondition(question) : null) ??
+          (timed ? unreadWords(question) : null) ??
           (namesFurnacePart(asked) ? [] : null))
         : null;
     if (odd) {
@@ -356,6 +357,9 @@ export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang,
         title: ta ? "கோளாறு என்றால் முதலில் நிறுத்துங்கள்" : "If something is wrong, stop first",
       };
     }
+    // Not sure what is asked, and words nothing here can read: still ask, with the stop line at the end.
+    if ((cls.guardReason === "unsure" || cls.guardReason === "low_confidence") && asksToRun(asked) && unreadWords(question))
+      return { ...answer, summary: `${answer.summary} ${answer.lang === "ta" ? "ஃபர்னஸில் ஏதாவது கோளாறு என்றால், நிறுத்தி உங்கள் ஆலை நடைமுறையைப் பின்பற்றுங்கள்." : "If something is wrong at the furnace, stop and follow your site procedure."}` };
   }
   // Not sure enough to answer, but the question names what is missing: say that instead.
   const likely = [...(cls.topic ? [cls.topic] : []), ...(cls.near ?? [])];

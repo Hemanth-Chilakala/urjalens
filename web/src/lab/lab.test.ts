@@ -1082,9 +1082,9 @@ test("\"no start\" without a pause asks again, with one it refuses the hold", ()
 });
 
 test("a no that touches the start or the plan it names asks again", () => {
-  for (const t of ["not hot, no start today", "not hot no furnace start", "furnace not empty, start illa", "not hot, अभी नहीं", "furnace can't wait, no start now", "not hot, today no", "no no delay", "no ippo start pannunga"])
+  for (const t of ["not hot, no start today", "not hot no furnace start", "furnace not empty, start illa", "not hot, अभी नहीं", "furnace can't wait, no start now", "not hot, today no", "no no delay", "no ippo start pannunga", "illa ippo start", "venam ippo start"])
     assert.equal(readAs("H", t), "?", t);
-  for (const t of ["furnace can't wait", "No, the furnace can't wait", "no furnace can't wait", "furnace can't wait, start now", "not hot, start as planned", "No, furnace not empty, start now", "भट्टी रुक नहीं सकती", "உலை நிற்க முடியாது சார்"])
+  for (const t of ["illa ippo start pannunga", "illa, ippo start pannunga", "furnace can't wait", "No, the furnace can't wait", "no furnace can't wait", "furnace can't wait, start now", "not hot, start as planned", "No, furnace not empty, start now", "भट्टी रुक नहीं सकती", "உலை நிற்க முடியாது சார்"])
     assert.equal(readAs("H", t), "R", t);
   for (const t of ["no current plan", "No the old plan", "nope existing plan", "no pazhaya thittam", "no plan", "nahi purana plan", "नहीं पुराना प्लान", "இல்லை பழைய திட்டம்", "illa pazhaya thittam"]) assert.equal(readAs("R", t), "?", t);
   for (const t of ["No, current plan", "no, keep the old plan", "no keep the current plan", "current plan", "illa, pazhaya thittam", "illa pazhaya thittame", "नहीं पुराना प्लान ही रखो", "no change"]) assert.equal(readAs("R", t), "R", t);

@@ -7,6 +7,7 @@
  */
 import { num, rs } from "../lib/format.ts";
 import type { AdvisorAnswer, AdvisorIntentId, PlantDataSnapshot } from "./types.ts";
+import { EVERYDAY_WORDS } from "./everyday.ts";
 import { normalizeQuery, readWords } from "./reading.ts";
 
 type Has = ReadonlySet<string>;
@@ -96,9 +97,9 @@ const SIGN_RE = new RegExp(
   "\\b(no (water |cooling |coolant )?flow|not flowing|flow (has |is )?(stopped|failed|lost|dropped|gone|low)|(lost|losing) (the )?(water |cooling )?(flow|pressure)|sparks?|sparking|arcing|" +
     "smok(e|es|ing|y)|fumes|smell\\w*|odou?rs?|stink\\w*|(is|are|something|its) burning|burning (smell|odou?r)|flames?|" +
     "blackout|power (has |is )?(failed|failure|fails|cut|outage|went off|went out|gone|tripped|lost)|(lost|no) power|" +
-    "dhuaa?n|dhamaka|risav|chingari\\w*|badbu|gandh|daraa?r|chhed|ched|jal (raha|rahi)|pugai\\w*|pogai\\w*|theepori|thee pori|vasanai|naath\\w*|" +
+    "steam\\w*|vapou?rs?|hiss\\w*|bubbl\\w*|nois[ey]\\w*|rattl\\w*|neeraavi|niraavi|bhaap|bhap|saththam|sattham|a+[wv]a+[jz]|dhuaa?n|dhamaka|risav|chingari\\w*|badbu|gandh|daraa?r|chhed|ched|jal (raha|rahi)|pugai\\w*|pogai\\w*|theepori|thee pori|vasanai|naath\\w*|" +
     "(thanni|paani|pani|water|coolant|flow)( \\w+)? (varala|varla|illa|illai|illama\\w*|nahi\\w*|bandh?|nikk\\w*)|kaam nahi\\w*|kam nahin|work aagala|work agala|velai seiyala|velai seyyala)\\b" +
-    "|வெடிச்ச|வெடிச்சி|வெடித்த|வெடித்து|பிளந்|விரிசல்|ஓட்டை|உடைந்|உடைஞ்|உடைச்|பழுது|பழுதா|ரிப்பேர்|வேலை செய்ய(வில்லை|ல|லை|ாது|ாம)|ஓடவில்லை|ஓடல|புகை|தீப்பொறி|ஸ்பார்க்|வாசனை|நாற்றம்|கருகு|எரியுது|எரிகிறது|" +
+    "|நீராவி|சத்தம்|வெடிச்ச|வெடிச்சி|வெடித்த|வெடித்து|பிளந்|விரிசல்|ஓட்டை|உடைந்|உடைஞ்|உடைச்|பழுது|பழுதா|ரிப்பேர்|வேலை செய்ய(வில்லை|ல|லை|ாது|ாம)|ஓடவில்லை|ஓடல|புகை|தீப்பொறி|ஸ்பார்க்|வாசனை|நாற்றம்|கருகு|எரியுது|எரிகிறது|" +
     "சிக்கி|அடைப்பு|அடைச்சு|சொட்ட|தேங்க|கிழி|நின்று ?(போச்சு|விட்டது|போனது)|நின்னு ?போச்சு|(தண்ணி|தண்ணீர்|நீர்|கூலிங்|ஓட்டம்)\\S*( \\S+)? (வரல|வரவில்லை|வருவதில்லை|இல்லை|நின்)",
 );
 /** A leak in the furnace's water, not the compressed air the energy report is about. */
@@ -215,6 +216,12 @@ export function unreadStatement(question: string): string[] | null {
   const told = parts.filter((x) => !x.endsWith("?") && !QUESTION_WORD_RE.test(normalizeQuery(x)));
   const odd = [...new Set(told.flatMap(strange))];
   return odd.length ? odd : null;
+}
+
+/** Said in one breath, "steam coming off the bucket can I melt at 11": two or more words nothing here can read. */
+export function unreadWords(question: string): string[] | null {
+  const odd = strange(question).filter((w) => !EVERYDAY_WORDS.has(w));
+  return odd.length > 1 ? odd : null;
 }
 
 const IF_RE = /\b(if|with|while|unless|since|because|though|although|provided|given|agar|jab|yadi)\b (.+)$/;

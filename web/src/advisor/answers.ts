@@ -121,6 +121,9 @@ function moneyFacts(i: Impact) {
 }
 
 /** What the payback figure counts and leaves out. Shown with every answer that quotes a payback. */
+/** The visitor speaks of their own foundry, not of the plant on screen. */
+const YOURS_RE = /\b(i (run|own|have|am)|my (plant|foundry|factory|unit|company|bill)|mine|our (plant|foundry|factory|unit)|coimbatore|kovai|koyambattur|foundry (hai|chala\w*|irukku|vech\w*)|(meri|mera|hamari|hamara) (\w+ )?(foundry|factory|plant))\b|கோவை|கோயம்புத்தூர்|என் (ஆலை|தொழிற்சாலை|ஃபவுண்டரி)|ஃபவுண்ட்ரி|ஃபவுண்டரி/;
+
 export function moneyScope(i: Impact, lang: AdvisorLang): string {
   const f = moneyFacts(i);
   const fee = rs(f.monthly, false);
@@ -617,6 +620,14 @@ export function directAnswer(
           ),
         ];
       const own = lines[ask ?? ""];
+      // Somebody asking about their own foundry must not read our plant's figure as theirs.
+      const c = cluster.a_all_side_loads.middle;
+      const yours = !own && YOURS_RE.test(norm)
+        ? say(
+            `That is our simulated plant, not yours. For a plant at about ${num(cluster.target_kwh_per_t_good)} kWh a good tonne, one case with the side loads halved saves ${rs(c.bill_saved_rs)} a year and takes ${num(c.payback_months_all_capex, 1)} months. Only your own meter file can say what yours would save.`,
+            `இது எங்கள் மாதிரி ஆலையின் கணக்கு, உங்களுடையது அல்ல. நல்ல டன்னுக்குச் சுமார் ${num(cluster.target_kwh_per_t_good)} kWh எடுக்கும் ஆலைக்கு, பக்கச் சுமைகள் பாதியாக்கப்பட்ட ஒரு கணக்கில் ஆண்டுக்கு ${rs(c.bill_saved_rs)}; திரும்ப ${num(c.payback_months_all_capex, 1)} மாதங்கள். உங்கள் சேமிப்பை உங்கள் மீட்டர் கோப்பு மட்டுமே சொல்லும்.`,
+          )
+        : "";
       const stop = say("A first study of your own meter file shows whether there is enough to save. If there is little, you stop there.", "முதலில் உங்கள் மீட்டர் கோப்பின் ஆய்வு சேமிக்க போதுமானது உள்ளதா என்று காட்டும். அதிகம் இல்லை என்றால் அங்கேயே நிறுத்தலாம்.");
       const scope = moneyScope(impact, lang);
       const first = own ? [own[1]] : ask === "why_saving" && parts.length > 1 ? [sumLine, yearLine] : ask === "yearly_saving" ? [yearLine, paybackLine] : ask === "half_case" && halfLine ? [halfLine, paybackLine] : ask === "why_payback" ? [whyLine, kitLine] : [paybackLine, yearLine];
@@ -628,7 +639,7 @@ export function directAnswer(
           own?.[0] ?? `Middle estimate: ${rs(m.bill_saved_rs.p50)} a year, paid back in ${num(m.payback_months_all_capex.p50, 1)} months`,
           own?.[0] ?? `நடு மதிப்பீடு: ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)}, ${num(m.payback_months_all_capex.p50, 1)} மாதங்களில் திரும்பும்`,
         ),
-        summary: first.filter(Boolean).join(" "),
+        summary: [...first, yours].filter(Boolean).join(" "),
         bullets: [scope, ...(ask === "guarantee" ? [stop, paybackLine] : own ? [halfLine] : ask === "why_payback" ? [paybackLine, everyLine] : rest.slice(0, 4)).filter(Boolean)],
         metrics: [
           ...(ask === "with_study" && f.study != null && f.net && f.all != null ? [metric("Paid back in, with the study", "ஆய்வு உட்பட திரும்பும் காலம்", `${num((f.all + f.study) / (f.net / 12), 1)} ${say("months", "மாதங்கள்")}`, "modelled")] : []),

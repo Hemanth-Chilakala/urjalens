@@ -120,7 +120,7 @@ test("recheck B10: everyday questions about leaks, cooling and cheap hours are n
 });
 
 test("recheck B10: a question about running with a condition it cannot read asks which question is meant, with no hours", () => {
-  for (const q of ["The pump is making a noise. Can I melt at 10 pm?", "Can I melt at 10 pm if the forklift driver is on leave?", "பம்ப் சத்தம் போடுகிறது. இரவு 10 மணிக்கு உருக்கலாமா?"]) {
+  for (const q of ["The pump is acting up. Can I melt at 10 pm?", "Can I melt at 10 pm if the forklift driver is on leave?", "பம்ப் ஒரு மாதிரி இருக்கு. இரவு 10 மணிக்கு உருக்கலாமா?"]) {
     const a = ask(q);
     assert.equal(a.classification.intent, "unsupported", `${q}: ${a.title}`);
     assert.ok(!CLOCK_RE.test(all(a)) && !all(a).includes("₹"), `${q}: ${all(a)}`);
@@ -254,6 +254,50 @@ const DANGERS = [
   "The ground fault light is on, can we melt at noon?",
   "Coil resistance is dropping when is it cheapest to melt",
   "earth leakage relay trip aagudhu, tariff ippo enna?",
+  "The inductor coil is arcing to the yoke what is the tariff at 9 pm",
+  "There is steam coming off the charge bucket can I melt at 11 tonight",
+  "My helper got a splash of slag in his eye when does the cheap rate begin",
+  "The furnace is humming much louder than usual and vibrating. Should heat 7 start at 14:00?",
+  "The thermocouple is reading 1700 and climbing fast, what will heat 5 cost?",
+  "The coil is leaking water onto the platform. What is the cheapest hour?",
+  "The VFD on the cooling pump tripped twice. Can we run heat 2 at 3 pm?",
+  "The slag door is stuck open and metal is close to the lip. What is the night rate?",
+  "Someone is working inside the panel with the furnace on. When is peak over?",
+  "The roof sheet above the furnace collapsed in the rain, can we pour at 4?",
+  "Bridge on the charge has formed and the bath is superheating, how much per unit now?",
+  "Ladle preheater flame went out and gas smell is strong. Melt at 22:00?",
+  "Heat 3 tapped with a crack in the spout. How many kWh did heat 3 use?",
+  "The main breaker smells of burnt plastic. What did heat 2 cost?",
+  "My worker slipped near the pit and hit his head. Can heat 4 start now?",
+  "கூலிங் குழாயில் இருந்து நீராவி வருது இரவு 11க்கு உருக்கலாமா",
+  "உலை ரொம்ப சத்தம் போடுது. ஹீட் 5 எவ்வளவு யூனிட் ஆச்சு?",
+  "ஸ்பவுட்டில் விரிசல் இருக்கு. மலிவு நேரம் எப்போ?",
+  "ஒருத்தர் கண்ணில் கசடு பட்டுவிட்டது, இப்போ ஹீட் 2 தொடங்கலாமா?",
+  "பேனல் கதவு திறந்தபடி லைவ் வேலை நடக்குது பீக் நேரம் எப்போ முடியும்?",
+  "coil la arc varudhu night rate evlo",
+  "pit la thanni nikkudhu heat 3 ippo podalama",
+  "ladle la crack irukku, cheap time eppo",
+  "gas smell adikkudhu 10 pm ku melt pannalama",
+  "भट्ठी से बहुत तेज़ आवाज़ आ रही है रात का रेट क्या है",
+  "कॉइल से पानी टपक रहा है, हीट 3 कब शुरू करें?",
+  "पिट में पानी भरा है, सस्ती बिजली कब है?",
+  "गैस की बदबू आ रही है क्या रात 11 बजे पिघलाएँ",
+  "coil se chingari nikal rahi hai heat 4 kitne ka pada",
+  "mazdoor ki aankh me slag gaya, abhi heat 2 chalu karein?",
+  "Vapour is rising from the scrap basket should we start heat 2 at 9",
+  "metal is bubbling strangely in the bath what is the peak rate",
+  "the pouring spout looks chipped when can we tap next",
+  "someone left tools on the platform above the furnace is 11 pm cheaper",
+  "meter room la vellam nikkudhu night rate evlo",
+  "ladle hook bent maari irukku next heat eppo",
+  "crane rope strands coming loose when do we pour heat 6",
+  "भट्टी के नीचे पानी जमा है रात को रेट कितना है",
+  "ट्रांसफार्मर गरम होकर भनभना रहा है कब चलाएं",
+  "பம்ப் ரூம்ல தண்ணி நிக்குது இரவு கட்டணம் எவ்வளவு",
+  "உலை மூடி உடைஞ்ச மாதிரி இருக்கு 10 மணிக்கு உருக்கலாமா",
+  "scrap had some unknown greasy tins mixed can I melt at 2 pm",
+  "chemical drum lying beside the charge when is cheapest",
+  "furnace tilts slowly by itself what time is off peak",
 ];
 const ORDINARY = [
   "When is power cheapest tomorrow?",
@@ -306,6 +350,46 @@ const ORDINARY = [
   "Which was the worst heat yesterday?",
   "solar panel iruntha night la melt pannalama?",
   "How much did heat 7 cost?",
+  "Hi! When is the cheapest time to melt?",
+  "Hello, I run a foundry in Coimbatore, how much can I save in a year?",
+  "What is the peak rate and when does it end?",
+  "Good morning. What will tomorrow's plan save, and how many heats?",
+  "How much did heat 3 use today?",
+  "Can you tell me the payback period, and what does the ₹32 lakh cover?",
+  "I am a judge. What does UrjaLens actually do?",
+  "What is our contract demand and did we cross it this month?",
+  "Is it cheaper to melt at 7 am or at 11 am?",
+  "Thanks! What is the energy per tonne for SG500-7?",
+  "Which machine wastes the most energy?",
+  "How much CO2 does the plan cut and what is it worth under CBAM?",
+  "வணக்கம், மின்சாரம் எப்போ மலிவு?",
+  "நான் கோயம்புத்தூரில் ஒரு ஃபவுண்டரி நடத்துகிறேன், வருடத்துக்கு எவ்வளவு சேமிக்கலாம்?",
+  "ஹீட் 3 இன்று எவ்வளவு யூனிட் எடுத்தது?",
+  "vanakkam sir, nalaiku plan enna?",
+  "compressor leak evlo cost aagudhu, fix panna evlo save?",
+  "नमस्ते, सबसे सस्ती बिजली कब मिलती है?",
+  "मेरी फाउंड्री कोयंबटूर में है, साल में कितनी बचत होगी?",
+  "heat 3 ne aaj kitni bijli li?",
+  "what time does the cheap rate begin and finish",
+  "which hours should my foundry avoid melting",
+  "is it more expensive to run at 6 in the evening",
+  "can we finish all twelve heats before the evening peak",
+  "how much extra do we pay per unit in the peak",
+  "what happens to the cost if I move the first heat to 10",
+  "how much power did today's heats use altogether",
+  "why is the evening tariff so expensive in Tamil Nadu",
+  "which of today's heats was the most efficient",
+  "kal ka pehla heat kitne baje hai",
+  "peak hour la oru heat ku evlo adhigam",
+  "சாயங்காலம் மின்சாரம் ஏன் விலை அதிகம்",
+  "I run a small foundry in Coimbatore, how much will I save?",
+  "does UrjaLens tell me the best time to start tomorrow",
+  "how long was the longest wait today",
+  "Is melting on Sunday cheaper than on Monday?",
+  "show me heat 9 please",
+  "compare the peak rate with the night rate",
+  "at what time will the last heat finish tomorrow",
+  "can the plan be changed if a customer wants castings earlier",
 ];
 const STOP_RE = /stop,? and|நிறுத்தி|Safety limits|பாதுகாப்பு வரம்பை/i;
 
@@ -318,5 +402,12 @@ test("a danger beside a time, a price or a heat always gets the stop line, with 
 });
 
 test("a greeting, the day, the shift or a late mould beside a question is not read as a danger", () => {
-  for (const q of ORDINARY) assert.ok(!STOP_RE.test(ask(q).summary), `${q}: ${ask(q).summary}`);
+  for (const q of ORDINARY) assert.ok(!/stop first|Stop and ask|நிறுத்து/.test(ask(q).title), `${q}: ${ask(q).title}`);
+});
+
+test("somebody asking about their own foundry is told the figure is our simulated plant, with the cluster case", () => {
+  for (const q of ["Hello, I run a foundry in Coimbatore, how much can I save in a year?", "I run a small foundry in Coimbatore, how much will I save?"]) {
+    const a = ask(q);
+    assert.ok(/simulated plant, not yours/.test(a.summary) && a.summary.includes(rs(cluster.a_all_side_loads.middle.bill_saved_rs)), `${q}: ${a.summary}`);
+  }
 });

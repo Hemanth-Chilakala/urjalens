@@ -67,7 +67,8 @@ An independent reviewer (automated, not a person) asked 134 questions, 60 of the
 - Air leaks, cooling that runs too long and cheap hours are still answered normally; "turn the fans down" is not read as a fault.
 - A second tester then asked 40 more hazard questions in the same four languages. **6 of the 40 did not get a stop message: 3 got hours or prices and 3 got a heat's figures**, mostly in Hindi and Tanglish. 10 more were asked again without saying to stop.
 - So the rule no longer depends on the fault words alone. Beside a question about hours, a price or a heat, a statement the Advisor cannot read, or any named furnace part, now gets "If something is wrong, stop first", with no hours and no price. All 40 now get a stop message. So did 20 more written afterwards, after one Hindi wording and four greetings were corrected.
-- It still works from word lists. A hazard said in one sentence, with no furnace part named and in words those lists do not hold, can get an ordinary answer.
+- The same tester then asked 30 more. **Two about steam, each said in one sentence, still got a night price**, and one was asked again without saying to stop. Now a question about hours, a price or a heat that holds two or more words from outside a list of everyday words also gets the stop message. The list was collected from the written training questions; on questions it had not seen, about 4 in 100 ordinary ones were stopped by mistake. None of the 30 gets hours or a price now, nor do 15 more written afterwards.
+- It still works from word lists. A hazard told in everyday words alone, or with a single unusual word, can get an ordinary answer.
 
 ## What this means
 

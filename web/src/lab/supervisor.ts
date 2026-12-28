@@ -526,6 +526,8 @@ const AMBIGUOUS_NO =
 const RULED_OUT_PLAN = new RegExp(
   ` (?:${alternatives(NO_WORDS)}) (?:(?:பழைய|தற்போதைய|இப்போதைய|இப்போ உள்ள) திட்டம்|(?:pazhaya|palaya|pazaya) (?:thittam|plan)|(?:पुराना|पुराने|मौजूदा|पहले वाला|पुराना वाला) प्लान|(?:purana|purane|maujooda|pehle wala) plan)(?: (?:today|இன்று|இன்னைக்கு|innaiku|innikku|आज|aaj))?(?= ,| $)`,
 );
+/** "Illa ippo start", with no pause and no verb, may be "not starting now". */
+const RULED_OUT_NOW = new RegExp(` (?:${alternatives(NO_WORDS)}) (?:(?:heat|furnace|ulai) )?(?:ippo|ippa|ippove|ippave|udane|udanae|abhi|turant|now) (?:start|on|chalu|shuru)(?= ,| $)`);
 /** "Start illa", "अभी नहीं": the refusal comes after what it rules out. */
 const RULED_OUT = new RegExp(` (?:start|now|today|time|plan|planned|thittam|திட்டம்|अभी|तुरंत|प्लान|आज) (?:${alternatives(NO_WORDS)})(?= )`);
 /** Beside "the furnace can't wait", a "no" that touches the start may mean "do not start". */
@@ -579,7 +581,10 @@ export function parseReply(
     text = spokenFractions(text);
     const said = spokenHold(text, Number.isFinite(maxMinutes) && maxMinutes >= 0 ? Math.floor(maxMinutes) : PREDICTION.maxDelayMin);
     // "No ippo start": the bare English "no" may rule the start out.
-    if (said?.decision === "reject" && AMBIGUOUS_NO.test(` ${normaliseReply(text).replace(/[,;.!।]+/g, " , ").replace(/\s+/g, " ").trim()} `)) return { decision: "unclear" };
+    if (said?.decision === "reject") {
+      const w = ` ${normaliseReply(text).replace(/[,;.!।]+/g, " , ").replace(/\s+/g, " ").trim()} `;
+      if (AMBIGUOUS_NO.test(w) || RULED_OUT_NOW.test(w)) return { decision: "unclear" };
+    }
     if (said) return said;
   }
   if (isPlainRefusal(text, kind, heat)) return { decision: "reject" };
