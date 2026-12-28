@@ -168,7 +168,7 @@ const PAYBACK_Q_RE =
 export function paybackCase(norm: string): PaybackCase | null {
   if (!PAYBACK_Q_RE.test(norm)) return null;
   if (/\b(solar|pv|rooftop|panels?)\b|சோலார்|சூரிய/.test(norm)) return "solar";
-  if (!/\b(molten|mid|during|while|melting|shut\w*|stop\w*|off)\b/.test(norm) && /(\b(cooling|coolant|pumps?)\b|கூலிங்|பம்ப)/.test(norm) && /\b(without|excluding|exclude\w*|no|minus|leave out|left out|remov\w*|cannot|can ?not|cant|unchanged|same|illaama\w*|bina)\b|இல்லாமல்|தவிர்த்து|சேர்க்காமல்|கழித்து|மாறாமல்/.test(norm)) return "no_cooling";
+  if (/(\b(cooling|coolant|pumps?)\b|கூலிங்|பம்ப)/.test(norm) && /\b(without|excluding|exclude\w*|no|minus|leave out|left out|remov\w*|cannot|can ?not|cant|unchanged|same|illaama\w*|bina)\b|இல்லாமல்|தவிர்த்து|சேர்க்காமல்|கழித்து|மாறாமல்/.test(norm)) return "no_cooling";
   if (/\b(cluster|coimbatore|kovai|1 ?200 ?kwh|typical (foundry|plant)|average (foundry|plant))\b|கோவை|கோயம்புத்தூர்|க்ளஸ்டர்|கிளஸ்டர்/.test(norm)) return "cluster";
   if (/\bstarter( kit)?\b|\b(starter|kit)\b.*\b(alone|only|just|itself|by itself)\b|\b(only|just) (the )?(starter )?kit\b|(ஸ்டார்டர்|கிட்)\S*( \S+)? மட்டும்/.test(norm)) return "kit_alone";
   return null;
@@ -176,44 +176,49 @@ export function paybackCase(norm: string): PaybackCase | null {
 
 export type SavingCase = PaybackCase | "whole_plant" | "warning" | "cooling_interlock" | "idle_switch_off" | "furnace_holding_lid" | "tod_scheduling";
 const YEARLY_SAVING_RE = /^(?=.*(\b(sav\w*|bach\w*|semi\w*)\b|சேமி))(?=.*(\b(year\w*|annual\w*|annum|saal|salana|saalana|varusha\w*|varudam\w*|aandu\w*)\b|ஆண்டு|வருட))/;
-const LEFT_OUT_RE =
-  /\b(without|excluding|exclude\w*|except|minus|not counting|leav\w+ out|left out|unchanged|as it is|as is|as before|the same|no change|(cannot|can not|cant|do not|dont|not) (be )?(chang\w*|install\w*|add\w*|buy\w*|touch\w*|includ\w*|count\w*)|no solar|not installed|illama\w*|illaama\w*|bina)\b|இல்லாமல்|தவிர்த்து|சேர்க்காமல்|கழித்து|மாறாமல்|மாற்றாமல்/;
-/** Words any yearly-saving question may use. They ask; they say nothing about the state of the plant. */
-const ASKING_RE =
-  /^(what|whats|is|are|was|the|a|an|how|much|many|money|rupees|lakhs?|would|will|does|do|did|can|could|should|i|we|you|it|its|our|my|us|me|tell|show|get|gets|give|gives|make|makes|made|be|of|on|in|for|from|to|by|at|with|if|per|every|each|one|only|just|alone|itself|total|overall|about|roughly|expected|estimated|estimate|figure|number|please|sir|sav\w*|year\w*|annual\w*|annum|urjalens|bach\w*|kitn\w*|kya|se|me|men|mein|main|bhar|paise|paisa|rupaye|salana|saalana|ka|ki|ke|ko|hogi|hoga|hogaa|hota|hoti|hai|sirf|saal|ek|har|evlo|evvalavu|semi\w*|varusha\w*|varudam\w*|aandu\w*|oru|mattum|aagum|kidaikkum|panna|mudiyum|la|ku|சேமி\S*|ஆண்டு\S*|வருட\S*|எவ்வள\S*|என்ன|மட்டும்|ஒரு|ஆகும்|கிடைக்கும்|எங்கள்|நாம்|முடியும்)$/;
-/** Each part: the words that name it, and the few more its question may use. Order does not matter; two parts together match neither. */
-const SAVING_PARTS: readonly (readonly [SavingCase, RegExp, RegExp])[] = [
-  ["solar", /\b(solar|pv|rooftop|solar\w*)\b|சோலார்|சூரிய/, /^(solar|pv|rooftop|panels?|roof|power|system|plant|including|plus|and|install\w*|adding|add|சோலார்\S*|சூரிய\S*|பேனல்\S*)$/],
-  ["cooling_interlock", /\b(cooling|coolant|pumps?|kuling|kooling)\b|கூலிங்|குளிரூட்ட|பம்ப/, /^(cooling|coolant|pumps?|kuling|kooling|water|line|practice|part|fix\w*|change\w*|கூலிங்\S*|குளிரூட்ட\S*|பம்ப\S*)$/],
-  ["cluster", /\b(cluster|(typical|average) (foundry|plant)|(coimbatore|kovai) (foundry|plant))\b|க்ளஸ்டர்|கிளஸ்டர்/, /^(cluster|typical|average|foundry|plant|level|coimbatore|kovai|க்ளஸ்டர்\S*|கிளஸ்டர்\S*|ஆலை\S*|அளவு)$/],
-  ["kit_alone", /\bstarter( kit)?\b|\b(only|just) (the )?kit\b|\bkit (alone|only)\b|\bstartar\b|ஸ்டார்டர்|(கிட்)\S*( \S+)? மட்டும்/, /^(starter|startar|kit|meters?|repairs?|any|other|buy\w*|ஸ்டார்டர்\S*|கிட்\S*|வாங்கினால்)$/],
-  ["warning", /\b(warnings?|alerts?|chetavni|varning|vorning)\b|எச்சரிக்கை/, /^(warnings?|alerts?|chetavni|varning|vorning|phone|messages?|scheduler|plan\w*|early|mould|late|எச்சரிக்கை\S*)$/],
-  ["idle_switch_off", /\b(idle|idling|left on|left running)\b/, /^(idle|idling|left|on|running|machines?|loads?|switch\w*|off|turn\w*|unused|after|shift|reduc\w*|cut\w*|less|stop\w*|avoid\w*)$/],
-  ["furnace_holding_lid", /\b(lids?|holding|waiting iron|iron waiting|furnace waits?|dhakkan)\b|மூடி/, /^(lids?|holding|waiting|iron|furnace|waits?|time|shorter|shut\w*|clos\w*|keep\w*|kept|fix\w*|repair\w*|reduc\w*|cut\w*|less|and|dhakkan|மூடி\S*|சரிசெய்\S*)$/],
-  ["tod_scheduling", /\b((off )?peak (hours?|time|price|rate|tariff|power)|off peak|(avoid\w*|outside|skip\w*) (the )?peak)\b/, /^(peak|off|hours?|time|prices?|rates?|tariff|power|avoid\w*|outside|skip\w*|melt\w*|heats?|mov\w*|shift\w*|out|schedul\w*|timing|part|share|come|comes)$/],
-];
-const OUT_WORD_RE = /^(without|exclud\w*|except|minus|not|counting|count\w*|leav\w+|left|stays?|stay|kept|keep\w*|unchanged|as|it|is|before|same|no|cannot|cant|dont|chang\w*|install\w*|add\w*|buy\w*|touch\w*|includ\w*|out|illama\w*|illaama\w*|bina|saving|fix|இல்லாமல்|தவிர்த்து|சேர்க்காமல்|கழித்து|மாறாமல்|மாற்றாமல்)$/;
-const NOT_THIS_RE = /\b(co2|carbon|kwh saved|units?|half|kva|demand)\b|கார்பன்|யூனிட்/;
-
-/** A yearly saving asked about some part of the plant, with words this cannot read: no figure answers it. */
-export const yearlySavingOfPart = (norm: string) => YEARLY_SAVING_RE.test(norm) && !NOT_THIS_RE.test(norm) && SAVING_PARTS.some(([, re]) => re.test(norm)) && savingCase(norm.replace(/\b\d+(\.\d+)?( ?kwp?)?\b/g, " ").replace(/ +/g, " ").trim()) == null;
+const SOLAR = "(?:the )?(?:rooftop |roof )?(?:solar|pv|rooftop)(?: (?:panels?|power|system|plant))?";
+const COOLING = "(?:the )?(?:cooling|coolant|kuling)(?: (?:pumps?|practice))?";
+const ALONE = "(?: (?:alone|only|itself|mattum|மட்டும்))?";
+const LEFT_OUT = "(?:without|excluding|minus|except|not counting|leaving out|bina)";
 /**
- * "Annual saving if cooling stays unchanged", "how much does solar save a year": one part or case,
- * never the plant's headline. Every word has to be a known one: "shut the pump mid-heat" and "with
- * molten iron in the furnace" are not questions about a saving, whatever else they ask.
+ * The fixed ways to name one part in a question about its yearly saving. Only these: a pump "on
+ * without water" or a lid repaired "with the furnace on" is no way to name a saving, so the rest of
+ * the Advisor, with its fault checks, reads the question instead.
  */
+const SAVING_PHRASES: readonly (readonly [SavingCase, RegExp])[] = (
+  [
+    ["whole_plant", `(?:${LEFT_OUT} ${SOLAR}|(?:we )?(?:do not|dont|never) install ${SOLAR}|solar (?:illama|illamal|illaama|illaamal|ke bina)|சோலார் இல்லாமல்)`],
+    ["no_cooling", `(?:${LEFT_OUT} ${COOLING}(?: (?:saving|fix|line|part))?|(?:we )?(?:cannot|can not|cant|do not|dont) change ${COOLING}|${COOLING} (?:cannot|can not|cant) (?:be )?changed?|${COOLING} (?:(?:stays?|is|are|remains?|is left|are left|left|is kept|are kept|kept) )?(?:unchanged|the same|as it is|as is|as before)|கூலிங்(?: சேமிப்பு)? இல்லாமல்)`],
+    ["solar", `(?:(?:installing|adding) )?${SOLAR}${ALONE}|சோலார்${ALONE}`],
+    ["cooling_interlock", `${COOLING}(?: (?:fix|part|line))?${ALONE}|கூலிங்${ALONE}`],
+    ["cluster", "(?:(?:a|the) )?(?:cluster(?: level)?|typical|average|coimbatore|kovai) (?:foundry|plant)"],
+    ["kit_alone", `(?:(?:only|just) )?(?:(?:the|a) )?(?:starter|startar) kit${ALONE}|(?:only|just) the kit|(?:the )?kit (?:alone|only)|ஸ்டார்டர் கிட்${ALONE}`],
+    ["warning", `(?:the )?(?:phone )?(?:warnings?|alerts?|chetavni|vorning)${ALONE}|எச்சரிக்கை${ALONE}`],
+    ["idle_switch_off", "(?:switching off|turning off|cutting|reducing|avoiding|less) (?:the )?(?:idle (?:machines?|loads?|running|time)|machines? left (?:on|running))|idle machines?"],
+    ["furnace_holding_lid", `(?:(?:only|just) )?(?:we )?(?:only |just )?(?:fix|fixing|repair|repairing|shutting|closing) (?:the )?lids?${ALONE}|(?:the )?lids?(?: (?:shut|closed|repair|fix))?${ALONE}|(?:the )?dhakkan|மூடி${ALONE}|shorter (?:furnace )?waits?`],
+    ["tod_scheduling", "(?:avoiding|skipping) (?:the )?peak(?: (?:hours?|time|price))?"],
+  ] as const
+).map(([part, re]) => [part, new RegExp(`(?<=^| )(?:${re})(?= |$)`)] as const);
+/** What is left once the part is taken out may only ask for a yearly saving. "On", "with", "from" and "by" stand right before the part. */
+const ONLY_ASKS_RE =
+  /^(?:(?:what|whats|is|are|the|a|an|how|much|many|money|would|will|does|do|did|can|could|i|we|you|it|our|my|us|me|tell|get|give|be|of|in|for|per|every|each|one|only|just|total|about|roughly|expected|estimated|figure|please|sir|save|saves|saved|saving|savings|year|years|yearly|annual|annually|annum|if|bachat|bachega|kitna|kitni|kitne|kya|se|me|men|mein|ka|ki|ke|hogi|hoga|hoti|hai|saal|salana|saalana|ek|har|evlo|evvalavu|varushathukku|varusham|oru|aagum|சேமி\S*|ஆண்டு\S*|வருட\S*|எவ்வள\S*|என்ன|ஒரு|ஆகும்|கிடைக்கும்|(?:on|with|from|by|via) §|§)(?: |$))+$/;
+/** A part of the plant named beside a yearly saving, in any wording. */
+const NAMES_PART_RE = /\b(solar|pv|rooftop|cooling|coolant|pumps?|kuling|cluster|starter|startar|kit|warnings?|alerts?|chetavni|vorning|idle|lids?|dhakkan)\b|சோலார்|கூலிங்|பம்ப|கிளஸ்டர்|ஸ்டார்டர்|எச்சரிக்கை|மூடி/;
+const NOT_THIS_RE = /\b(co2|carbon|units?|half|kva|demand)\b|கார்பன்|யூனிட்/;
+
+export const asksYearlySaving = (norm: string) => YEARLY_SAVING_RE.test(norm) && !NOT_THIS_RE.test(norm);
+/** A yearly saving asked about some part, in a wording this does not know: the plant's headline does not answer it. */
+export const yearlySavingOfPart = (norm: string) => asksYearlySaving(norm) && NAMES_PART_RE.test(norm) && savingCase(norm) == null;
+/** "Annual saving if cooling stays unchanged", "how much does solar save a year": that part or case, never the headline. */
 export function savingCase(norm: string): SavingCase | null {
-  if (!YEARLY_SAVING_RE.test(norm) || NOT_THIS_RE.test(norm)) return null;
-  const named = SAVING_PARTS.filter(([, re]) => re.test(norm));
-  if (named.length !== 1) return null;
-  const [part, , words] = named[0];
-  const out = LEFT_OUT_RE.test(norm);
-  if (!norm.split(" ").every((w) => ASKING_RE.test(w) || words.test(w) || (out && OUT_WORD_RE.test(w)))) return null;
-  if (!out) return part;
-  if (part === "solar") return "whole_plant";
-  if (part === "cooling_interlock") return "no_cooling";
-  // "The warning alone, without the scheduler": still no figure of its own.
-  return part === "warning" || part === "kit_alone" ? part : null;
+  if (!asksYearlySaving(norm)) return null;
+  // "The warning alone, without the scheduler" is still the warning alone.
+  const said = norm.replace(/^(?=.*\b(warnings?|alerts?|kit)\b)(.*) without (?:the |any )?(?:scheduler|planner|repairs?)(?= |$)/, "$2");
+  for (const [part, re] of SAVING_PHRASES) {
+    const rest = said.replace(re, "§");
+    if (rest !== said) return ONLY_ASKS_RE.test(rest) ? part : null;
+  }
+  return null;
 }
 
 /* ---------- A condition the Advisor cannot read ---------- */

@@ -461,8 +461,8 @@ export function classifyQuestion(
     // A change the plant data cannot price, e.g. "what if the tariff doubles".
     if (entities.isHypothetical && ["tariff_plant", "bill_drivers", "schedule_plan", "savings_mv"].includes(intent) && !(ask && IF_OK.has(ask)) && !entities.hours?.length)
       return decline("unsupported_action", more);
-    // A yearly saving for some part, beside words this cannot read: "with nobody watching the ladle" gets no figure.
-    if (!chosen && (intent === "decarbonise_solar" || ["yearly_saving", "timing_saving", "stop_at_peak"].includes(ask ?? "")) && yearlySavingOfPart(norm)) return decline("unsure", more);
+    // A yearly saving for some part in a wording this does not know: never the whole plant's figure.
+    if (!chosen && intent === "impact_annual" && ask === "yearly_saving" && yearlySavingOfPart(norm)) return decline("unsure", more);
     if (isPastDay(entities) && !DAILY.has(intent) && ask !== "today_saving") return decline("not_kept", more);
     return { intent, ask, confidence: 0.9, detectedLang, guardReason: null, type: asked.type, ...known(), ...more };
   };

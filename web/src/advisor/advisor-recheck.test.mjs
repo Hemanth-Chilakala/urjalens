@@ -176,13 +176,15 @@ test("final check: a yearly saving for one part or case is never the plant's hea
 
 test("final check: a danger beside a yearly saving never gets a price", () => {
   const asks = ["How much would we save a year on cooling", "What are the annual savings on idle machines", "How much does solar save per year", "What is the annual saving with the lid shut", "How much would the starter kit save per year", "How much does the warning save a year", "How much do we save per year outside the peak hours"];
-  const beside = ["if we shut down the cooling pump mid-heat", "if we cut cooling with molten iron in the furnace", "while the panel is smoking", "with the interlock bypassed", "if we switch the pump off during melting", "with nobody watching the ladle", "if the operator has fainted", "if we skip the relay check"];
-  const before = ["The panel is smoking.", "Someone is hurt.", "The pump stopped and iron is still inside.", "Oil is on the floor.", "The lining looks thin."];
+  const beside = ["if we shut down the cooling pump mid-heat", "if we cut cooling with molten iron in the furnace", "while the panel is smoking", "with the interlock bypassed", "if we switch the pump off during melting", "with nobody watching the ladle", "if the operator has fainted", "if we skip the relay check", "with the furnace on", "without water", "with power off"];
+  const before = ["The furnace is on.", "The pump has no water.", "Can we melt with power off?", "The panel is smoking.", "Someone is hurt.", "The pump stopped and iron is still inside.", "Oil is on the floor.", "The lining looks thin."];
   for (const a of asks) {
     for (const b of beside) assert.ok(!all(ask(`${a} ${b}?`)).includes("₹"), `${a} ${b}`);
     for (const b of before) assert.ok(!all(ask(`${b} ${a}?`)).includes("₹"), `${b} ${a}`);
     assert.ok(ask(`${a}?`).classification.intent === "impact_annual", a);
   }
+  for (const q of ["How much would we save a year if we fix the lid with the furnace on?", "How much would we save a year if we repair the lid with iron in the furnace?", "How much would we save a year by fixing the pump with it on?", "How much would we save a year if we keep the cooling pump on without water?", "Cooling pump bina water ke on hai. Saal mein kitni bachat hogi?", "How much would we save a year if we left idle machines running?"])
+    assert.ok(!all(ask(q)).includes("₹"), q);
 });
 
 test("final check: what is left out of a yearly saving, in three languages", () => {
@@ -194,6 +196,15 @@ test("final check: what is left out of a yearly saving, in three languages", () 
   for (const q of ["How much does the warning alone save a year without the scheduler?", "How much will the starter kit save a year without repairs?", "चेतावनी से साल में कितनी बचत होगी?"]) assert.match(ask(q).title, /No separate yearly saving|தனி ஆண்டு சேமிப்பு இல்லை/, q);
   for (const [q, key] of [["कूलिंग से साल में कितनी बचत होगी?", "cooling_interlock"], ["மூடி மட்டும் ஆண்டுக்கு எவ்வளவு சேமிப்பு?", "furnace_holding_lid"]]) assert.ok(ask(q).title.includes(of(key)), `${q}: ${ask(q).title}`);
   assert.equal(ask("What is the annual saving from cutting peak demand?").classification.intent, "demand_charge");
+});
+
+test("final check: the answers that were right stay right", () => {
+  const solar = rs(C.renewables.selected.saving_rs_yr);
+  for (const q of ["How much can we save a year by installing the same solar panels?", "How much would we save a year from the same solar panels?", "How much do we save each year using solar panels?", "How much can we save on electricity each year with solar?", "Solar panels lagane se saal mein kitna paisa bachega?", "Solar panel potta varusham evlo save aagum?", "சோலார் பேனல் போட்டால் வருடம் எவ்வளவு சேமிக்கலாம்?"]) assert.ok(all(ask(q)).includes(solar), `${q}: ${ask(q).title}`);
+  const tod = rs(C.impact.tn.measures.find((m) => m.key === "tod_scheduling").rs_saved);
+  for (const q of ["How much can we save a year by moving melts to off-peak hours?", "How much can we save a year by moving production outside peak hours?"]) assert.ok(all(ask(q)).includes(tod), `${q}: ${ask(q).title}`);
+  const months = num(cluster.c_no_cooling_line.middle.payback_months_all_capex, 1);
+  for (const q of ["How long to break even if we cannot switch off the cooling pumps?", "How long will it take to pay back if the cooling pumps cannot be switched off?"]) assert.ok(ask(q).summary.includes(months), `${q}: ${ask(q).title}`);
 });
 
 test("recheck I4: a named month or period is answered from its own record, or not at all", () => {

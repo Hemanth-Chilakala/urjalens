@@ -2,7 +2,7 @@ import { basicAnswer } from "./basics.ts";
 import { directAnswer, leakCheckLine, MEANINGS, shortFinding } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
-import { asksToRun, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement, unreadWords } from "./guards.ts";
+import { asksToRun, asksYearlySaving, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement, unreadWords } from "./guards.ts";
 import { normalizeQuery } from "./reading.ts";
 import {
   channelDisplayName,
@@ -325,6 +325,9 @@ interface AnswerOptions {
   topic?: TopicId | null;
 }
 
+/** Solar panels and putting them up, in the words people use. */
+const INSTALL_RE = /(?<![\p{L}\p{M}])(?:install\w*|fitting|lagan\w*|lagw\w*|lagay\w*|potta\w*|लगा\S*|போட்ட\S*|சோலார்|பேனல்\S*|வைத்த\S*|பொருத்தி\S*)/giu;
+
 /**
  * The answer, checked twice before it is shown. A safety question never leads with a figure, even
  * when another reading was picked by hand. A question that names something the answer leaves out
@@ -345,7 +348,10 @@ export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang,
           (RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || unsure || RUN_NEXT_RE.test(asked)) ? unclearCondition(question) : null) ??
           (timed ? unreadWords(question) : null) ??
           (namesFurnacePart(asked) ? [] : null))
-        : null;
+        : // A yearly figure for solar or for timing, asked beside something it cannot read.
+          asksYearlySaving(asked) && (cls.intent === "decarbonise_solar" || cls.ask === "timing_saving" || cls.ask === "stop_at_peak")
+          ? (unreadStatement(question) ?? unreadWords(question.replace(INSTALL_RE, " ")))
+          : null;
     if (odd) {
       const ta = answer.lang === "ta";
       const said = odd.slice(0, 6).join(" ");
