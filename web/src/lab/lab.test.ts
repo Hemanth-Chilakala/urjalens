@@ -257,8 +257,8 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["start now", "prestart_hold", false, 45, { decision: "reject" }],
     ["No, start heat 3 now", "prestart_hold", false, 45, { decision: "reject" }],
     ["No, keep current plan", "replan", true, undefined, { decision: "reject" }],
-    ["No overtime", "replan", true, undefined, { decision: "reject" }],
-    ["don't do overtime", "replan", true, undefined, { decision: "reject" }],
+    ["No overtime", "replan", true, undefined, { decision: "unclear" }],
+    ["don't do overtime", "replan", true, undefined, { decision: "unclear" }],
     ["Furnace can't wait", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
     ["furnace cannot wait 45 minutes", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
     ["not cleared to wait", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
@@ -382,7 +382,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["வேண்டாம்", "prestart_hold", false, 45, { decision: "reject" }],
     ["இல்லை, ஹீட் 3 இப்போது தொடங்கு", "prestart_hold", false, 45, { decision: "reject" }],
     ["தாமதிக்க வேண்டாம்", "prestart_hold", false, 45, { decision: "reject" }],
-    ["ஓவர்டைம் வேண்டாம்", "replan", true, undefined, { decision: "reject" }],
+    ["ஓவர்டைம் வேண்டாம்", "replan", true, undefined, { decision: "unclear" }],
     ["உலை காத்திருக்க முடியாது", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
     ["15 நிமிடம்", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
     ["இல்லை, 45 நிமிடம் தாமதிக்க வேண்டாம்", "prestart_hold", false, 45, { decision: "unclear" }],
@@ -403,7 +403,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["venda", "prestart_hold", false, 45, { decision: "reject" }],
     ["illa, heat 3 ippo start pannunga", "prestart_hold", false, 45, { decision: "reject" }],
     ["delay panna venda", "prestart_hold", false, 45, { decision: "reject" }],
-    ["overtime venda", "replan", true, undefined, { decision: "reject" }],
+    ["overtime venda", "replan", true, undefined, { decision: "unclear" }],
     ["ulai kathirukka mudiyathu", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
     ["15 nimisham mattum", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
     ["15 min podhum", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
@@ -426,7 +426,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["नहीं, तय समय पर शुरू करो", "prestart_hold", false, 45, { decision: "reject" }],
     ["नहीं, हीट 3 अभी शुरू करो", "prestart_hold", false, 45, { decision: "reject" }],
     ["देर मत करो", "prestart_hold", false, 45, { decision: "reject" }],
-    ["ओवरटाइम नहीं", "replan", true, undefined, { decision: "reject" }],
+    ["ओवरटाइम नहीं", "replan", true, undefined, { decision: "unclear" }],
     ["भट्ठी रुक नहीं सकती", "prestart_hold", false, 45, { decision: "reject", reason: "cannot_wait" }],
     ["सिर्फ़ 15 मिनट", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
     ["१५ मिनट", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
@@ -800,4 +800,467 @@ test("parts of an hour, Tanglish and the mould question, with as many traps as a
   // "OK" never approves overtime, and none of these words reaches a replan as overtime.
   for (const t of [...said.map(([x]) => x), ...traps.map(([x]) => x), "OK", "ok sir", "OK OT sir", "sari sir"])
     assert.notEqual(parseReply(t, "replan", true, 45, 3).decision, "overtime", t);
+});
+
+/* ----- a "no" is one whole, known refusal for this question (Astra recheck B1-B4) ----- */
+
+const KINDS = { H: "prestart_hold", R: "replan", C: "compressor_idle", L: "air_leak", M: "meter_loss" } as const;
+type Row = [keyof typeof KINDS, string, string];
+/** What the reader made of a reply: A yes, R no, O overtime, minutes, or ? (asked again). Heat 3, 45-min cap, overtime on offer. */
+const readAs = (k: keyof typeof KINDS, text: string, ot = true) => {
+  const p = parseReply(text, KINDS[k], ot, 45, 3);
+  return p.decision === "accept" ? "A" : p.decision === "reject" ? "R" : p.decision === "overtime" ? "O" : p.decision === "modify" ? String(p.minutes) : "?";
+};
+/** One reply per line: the question, what the reply means (? when it settles nothing), the reply. */
+const table = (rows: string): Row[] =>
+  rows.trim().split("\n").map((l) => {
+    const m = l.match(/^([HRCLM]) +(\S+) {2}(.+)$/);
+    assert.ok(m, l);
+    return [m[1] as keyof typeof KINDS, m[2], m[3]];
+  });
+const wrongly = (rows: Row[]) => rows.filter(([k, want, t]) => readAs(k, t) !== "?" && readAs(k, t) !== want).map(([k, want, t]) => `${k} ${t}: read ${readAs(k, t)}, means ${want}`);
+
+// The review's 240 replies, in its order. A trap the review saw decided wrongly is marked ?.
+const REVIEW_MEANT = table(`
+H  A  Yes sir, I will wait
+H 17  delay by 17 min please
+H 23  Only 23 mins thanks
+H  A  we will delay, thank you
+H 16  Heat 3 delay by 16 minutes
+H 11  11 minutes only sir
+H 19  start 19 mins late
+H 27  27min
+H  0  0 minutes please
+H  9  Hold for just 9 minutes
+H  R  Start on time today
+H  R  No thanks, no waiting
+H  R  The furnace cannot wait
+H  R  do not delay it please
+R  A  We adopt the new plan
+R  R  Keep the old plan today
+R  O  I approve the overtime
+R  O  YES sir OT
+C  A  Doing it, thanks
+L  A  We will do it
+H 18  சரிங்க சார் ௧௮ நிமிசம்
+H  9  ஆமாங்க அண்ணா 9 நிமிஷம் தள்ளி போடுங்க
+H 17  சரி 17 நிமிடம் மட்டும்
+H 13  13 நிமிடம் தாமதிக்கவும்
+H 19  19 நிமிஷம் லேட்டா போடுறேன்
+H 14  ௧௪ நிமிடம் காத்திருக்கிறோம்
+H  A  ஆமா காத்திருக்கிறேன் சார்
+H 45  முக்கால் மணி நேரம் தள்ளி போடுங்க
+H 30  அரை மணி நேரம் காத்திருப்போம்
+H 15  கால் மணி தள்ளிப் போடுங்க
+H  R  இல்லைங்க இப்பவே ஆன் பண்றோம்
+H  R  லேட் வேணாங்க அண்ணா
+H  R  தாமதிக்க வேண்டாம் சார்
+H  R  உலை நிற்க முடியாது சார்
+R  A  புதிய திட்டம் சரி
+R  R  இல்லை சார் பழைய திட்டம்
+R  O  ஆமாம் ஓவர்டைம் சரி
+R  O  சரி கூடுதல் நேரம்
+C  A  சரி செய்கிறோம் சார்
+L  A  ஆம் செய்கிறேன் நன்றி
+H 13  saringa anna 13 nimisham
+H 17  seri 17 nimisam thalli podunga
+H 29  aama 29 nimisham wait pannrom
+H 21  21 nimidam mattum
+H 18  18 nimisham delay pannunga
+H 16  16 nimidam podhum
+H 26  sari anna 26 min late ah poduren
+H 30  arai mani wait panren
+H 15  kaal mani thalli poduren
+H 45  mukkaal mani neram wait pannuvom
+H  R  illanga anna ippave podunga
+H  R  ippo on pannunga sir
+H  R  ulai wait panna mudiyadhu sir
+H  R  delay panna venaam ji
+R  A  seri puthiya thittam
+R  R  illa pazhaya thittam sir
+R  O  aamaa overtime seri
+R  O  ot sari
+C  A  seri pa pannunga
+L  A  aama pannalam ji
+H 13  जी हाँ सिर्फ १३ मिनट
+H 18  १८ मिनट देर से शुरू करो
+H 21  ठीक है जी २१ मिनट
+H 27  २७ मिनट ही
+H 45  पौन घंटा जी
+H 30  आधा घंटा देर करो
+H 14  १४ मिनट देरी करो
+H  A  हाँ देर से शुरू करेंगे जी
+H 16  बस १६ मिनट
+H 11  हाँ ११ मिनट सर
+H  R  नहीं अभी चालू करो जी
+H  R  देरी मत करो जी
+H  R  भट्टी रुक नहीं सकती जी
+H  R  जी तय समय पर शुरू करो
+R  A  नया प्लान ठीक है
+R  R  नहीं जी पुराना प्लान
+R  O  हाँ जी ओवरटाइम
+R  O  ओवरटाइम मंजूर है
+C  A  ठीक है करते हैं जी
+L  A  जी हाँ कर दो
+H  A  yes sir we will delay
+H 32  Please delay by 32 min
+H 14  Wait 14 min sir
+H 22  Hold it by 22 minutes
+H 16  only 16 minutes ji
+H 15  yes 15 minutes please
+H  R  No, do not delay
+H  R  No, the furnace can't wait
+H 19  ஆம் ௧௯ நிமிடம்
+H  7  சரிங்க 7 நிமிடங்கள் லேட்டா போடுங்க
+H  8  8 நிமிசம் தள்ளி போடுறேன் சார்
+H 24  ௨௪ நிமிஷம் காத்திருப்போம்
+H  R  வேணாம் அண்ணா இப்போவே ஆன் பண்றேன்
+H  R  திட்டப்படி தொடங்கு சார்
+H 23  saringa 23 min wait pannren
+H 34  34 nimisam wait pannuvom anna
+H 17  17 nimisham wait panren sir
+H  9  sari 9 mins late ah podunga
+H  R  venaam anna ippo podunga
+H  R  ippa on panrom ji
+H 12  जी हां १२ मिनट
+H 31  सिर्फ ३१ मिनट जी
+H 37  ३७ मिनट देरी करो जी
+H 11  ११ मिनट देर से शुरू करो
+H  R  जी अभी शुरू करो
+H  R  भट्ठी रुक नहीं सकती धन्यवाद
+R  A  Yes sir adopt the plan
+R  O  yes ji approve OT
+R  A  ஆம் புதிய திட்டம் சரி
+R  R  இல்லை பழைய திட்டம் நன்றி
+R  A  हाँ जी नया प्लान
+R  R  जी नहीं पुराना प्लान
+C  A  yes sir doing it
+C  R  இல்லை நன்றி
+C  A  aama pannunga sir
+C  R  जी नहीं अभी नहीं
+L  A  ஆம் செய்கிறோம் நன்றி
+L  A  yes will do thanks
+M  A  Yes, doing it sir
+M  A  हाँ जी करते हैं
+`);
+const REVIEW_TRAPS = table(`
+H  ?  Repair takes 28 minutes today
+H  ?  delay by 5 mins and 8 seconds
+H  ?  6 min for heat 4, please
+H  ?  No, delay by just 18
+H  ?  Is 12 min late safe
+H  ?  do not start now
+H  ?  I cannot start today
+H  ?  Not the furnace, please
+H  ?  Don't start as planned
+H  ?  Will you delay 17 min
+H  ?  no, wait please
+H  ?  Not now, start later
+H  ?  2 hrs 4 mins only
+H  ?  15.3 min
+R  A  OK
+R  ?  no overtime thanks
+R  ?  don't keep the old plan
+R  ?  reject the current plan
+R  ?  is OT approved
+R  ?  sir approve OT please
+H  ?  ரிப்பேர் செய்ய 16 நிமிடம் தேவை
+H  ?  அச்சு ரெடி ஆக இன்னும் 7 நிமிஷம்
+H  ?  25 நிமிடம் காத்திருக்கலாமா
+H  ?  ௧௨ நிமிடம் இல்ல ௨௧
+H  ?  ஹீட் ௪ தாமதிக்கிறேன் சார்
+H  ?  தாமதம் சுமார் 20 நிமிடம்
+H  ?  8 நிமிடம் 4 வினாடி
+H  ?  ஆமாம் ஆனால் உலை காலியாக இல்லை
+H  ?  இல்லை இப்போது தொடங்கு வேண்டாம்
+H  ?  இப்போது தொடங்கு வேண்டாம்
+H  ?  திட்டப்படி தொடங்கு வேண்டாம்
+H  ?  பத்து நிமிஷம் கழிச்சு போடலாமா
+H  ?  இன்னும் 12 கிலோ தேவை
+H  ?  17 நிமிடம் கழிச்சி ஆன் பண்றேன் சார்
+H  ?  உலை காத்திருக்க முடியாதா
+R  A  சரி சார்
+R  ?  பழைய திட்டம் வேண்டாம்
+R  ?  ஓவர்டைம் வேண்டாம் சார்
+R  ?  ஓவர்டைம் சரியா சார்
+R  ?  ஓவர்டைம் சரி ஆனால் கூலி என்ன
+H  ?  repair ku 14 min venum
+H  ?  17 nimisham late aagum
+H  ?  31 min wait pannalama
+H  ?  heat 2 ku 10 nimisham
+H  ?  9 nimisham 40 sec
+H  ?  illa 16 min podhum
+H  ?  10 nimisham kazhichu on pannuren
+H  ?  ippo start panna vendam
+H  ?  ippo start venam
+H  ?  ippove start pannunga vendam
+H  ?  delay vendaam nu sollala
+H  ?  ulai ready illa anna
+H  ?  aama wait panna mudiyadhu
+H  ?  22 min ku mela venam
+H  ?  2 mani neram 5 min
+R  A  ok ji
+R  ?  pazhaya thittam vendaam
+R  ?  overtime venam sir
+R  ?  ot seri ah
+R  ?  overtime ku ok sollunga
+H  ?  मरम्मत में १९ मिनट लगेंगे
+H  ?  सांचा १४ मिनट में आएगा
+H  ?  सिर्फ १२ मिनट चलेगा क्या
+H  ?  हीट ५ को ८ मिनट रोकिए
+H  ?  नहीं १५ मिनट और
+H  ?  ९ मिनट १२ सेकंड
+H  ?  २ घंटे ७ मिनट
+H  ?  २० मिनट बाद चालू करेंगे जी
+H  ?  अभी शुरू मत करो
+H  ?  अभी चालू मत करो
+H  ?  तय समय पर शुरू मत करो
+H  ?  नहीं अभी शुरू नहीं
+H  ?  मत रुको क्या
+H  ?  ११ बजे चालू करो
+H  ?  ७ मिनट देर है
+R  A  ठीक है जी
+R  ?  पुराना प्लान नहीं चाहिए
+R  ?  ओवरटाइम नहीं चाहिए जी
+R  ?  ओवरटाइम मंजूर है क्या
+R  ?  जी ओवरटाइम मत करो
+H  ?  Cannot start on time
+H  ?  No start please
+H  ?  We are not ready to start
+H  ?  No need to start
+H  ?  Start now? No.
+H  ?  I won't start
+H  ?  Not safe to start
+H  ?  Wait, don't start
+H  ?  Don't start the furnace
+H  ?  Furnace cannot start
+H  ?  We will not start now
+H  ?  I am not the one to approve
+H  ?  NOT approved to start
+H  ?  I can't start it
+H  ?  don't reject
+H  ?  delay it? no
+H  ?  I will wait. Please wait.
+H  ?  Do not start the furnace today
+H  ?  Don't delay. No, wait.
+R  ?  The current plan is not approved
+R  ?  Old plan not accepted
+R  ?  Old plan rejected
+R  ?  Cancel the current plan
+R  ?  current plan won't do
+R  ?  Not the old plan
+R  ?  No need to keep the old plan
+R  ?  Don't change the plan
+R  ?  I can't approve OT
+C  ?  No delay
+C  ?  I can't wait
+C  ?  Please start now
+C  ?  Don't skip it
+L  ?  no delay please
+L  ?  don't wait
+L  ?  don't stop
+M  ?  start immediately
+M  ?  Start now
+M  ?  no waiting
+M  ?  I can't wait
+M  ?  Don't skip
+`);
+
+test("the review's 240 replies: no reply decides what it does not say", () => {
+  assert.equal(REVIEW_MEANT.length + REVIEW_TRAPS.length, 240);
+  assert.deepEqual(wrongly([...REVIEW_MEANT, ...REVIEW_TRAPS]), []);
+  for (const [k, want, t] of REVIEW_TRAPS) assert.equal(readAs(k, t), want, `trap ${k} ${t}`);
+  // Clearly meant replies that still ask again. Each asks somebody else to approve, so it stays a question.
+  assert.deepEqual(REVIEW_MEANT.filter(([k, want, t]) => readAs(k, t) !== want).map(([, , t]) => t), ["Yes sir adopt the plan", "yes ji approve OT"]);
+});
+
+test("\"no start\" without a pause asks again, with one it refuses the hold", () => {
+  for (const t of ["no start now", "No start as planned", "no start the furnace now", "nope start on time", "no on time"]) assert.equal(readAs("H", t), "?", t);
+  for (const t of ["No, start now", "No. Start as planned", "nope, start on time", "no delay", "start now"]) assert.equal(readAs("H", t), "R", t);
+});
+
+// 80 new replies, half of them traps. Every trap must ask again.
+const FRESH_MEANT = table(`
+H  R  no sir, do not delay
+H  R  Start the furnace on time
+H  R  start it right away
+H  R  nope, start as planned
+H  R  வேண்டாம் சார், திட்டப்படி தொடங்குங்க
+H  R  தாமதம் வேணாம் அண்ணா
+H  R  delay vendam sir
+H  R  illa anna, time ku start pannunga
+H  R  nahi ji, der mat karo
+H  R  नहीं जी, अभी चालू कर दो
+H  R  देर नहीं, धन्यवाद
+H  R  Furnace not empty
+H 20  20 minutes please sir
+H 10  सिर्फ 10 मिनट सर
+H  A  ok sir
+H  A  haan ji
+H 15  15 min
+H  A  sari sir
+H  R  nahi
+H  R  no thank you
+R  R  No, stay with the current plan
+R  R  keep the existing plan, no overtime
+R  R  பழைய திட்டமே போதும்
+R  R  pazhaya thittam podhum sir
+R  R  नहीं, पुराना प्लान ही रखो
+R  A  yes sir
+R  O  ओवरटाइम मंजूर
+R  A  हाँ जी
+R  R  no sir
+R  O  approve overtime
+C  R  not now sir
+C  R  இப்போ முடியாது
+C  A  yes, will do
+L  R  ippo mudiyadhu anna
+L  R  अभी नहीं जी
+L  A  ok
+M  R  nahi, aaj nahin
+M  R  can't do it today
+M  A  sari
+M  R  illa
+`);
+const FRESH_TRAPS = table(`
+H  ?  Don't start yet
+H  ?  do not start on time
+H  ?  Start? Not now
+H  ?  no, start later
+H  ?  never start on time
+H  ?  I don't want to start now
+H  ?  start now?
+H  ?  please don't start the furnace now
+H  ?  இப்போ ஆரம்பிக்க வேண்டாம்
+H  ?  திட்டப்படி தொடங்க முடியாது
+H  ?  thittappadi start panna mudiyadhu
+H  ?  ippo on panna vendam
+H  ?  abhi shuru mat karo
+H  ?  समय पर शुरू नहीं होगा
+H  ?  देर मत करो क्या
+H  ?  no delay?
+H  ?  furnace can't wait, don't start
+H  ?  ulai wait panna mudiyadhu, delay pannunga
+H  ?  not as planned
+H  ?  no, no, wait
+R  ?  no overtime please
+R  ?  no OT, sir
+R  ?  ஓவர்டைம் வேணாம்
+R  ?  ओवरटाइम मत करो
+R  ?  don't use the old plan
+R  ?  old plan is not ok
+R  ?  பழைய திட்டம் இல்லை
+R  ?  purana plan nahi
+R  ?  not the current plan, sir
+R  ?  OK, but no overtime
+C  ?  no delay sir
+C  ?  start now
+C  ?  don't wait
+L  ?  ippo start pannunga
+L  ?  अभी शुरू करो
+L  ?  don't skip it please
+M  ?  can't wait
+M  ?  do not delay
+M  ?  no need to wait
+M  ?  अभी मत रुको
+`);
+
+test("80 new replies: the meant ones decide, the traps ask again", () => {
+  assert.deepEqual([FRESH_MEANT.length, FRESH_TRAPS.length], [40, 40]);
+  for (const [k, want, t] of [...FRESH_MEANT, ...FRESH_TRAPS]) assert.equal(readAs(k, t), want, `${k} ${t}`);
+});
+
+test("a negated start is never a refusal of the delay, and never permission to delay", () => {
+  // Astra recheck B1, every reply it names.
+  for (const t of [
+    "do not start now", "I cannot start today", "Not the furnace, please", "Don't start as planned",
+    "இல்லை இப்போது தொடங்கு வேண்டாம்", "இப்போது தொடங்கு வேண்டாம்", "திட்டப்படி தொடங்கு வேண்டாம்",
+    "ippo start venam", "ippove start pannunga vendam", "ippo start panna vendam",
+    "अभी शुरू मत करो", "अभी चालू मत करो", "तय समय पर शुरू मत करो", "नहीं अभी शुरू नहीं",
+    "Cannot start on time", "No start please", "No need to start", "I won't start", "Don't start the furnace", "Furnace cannot start",
+    "We will not start now", "NOT approved to start", "I can't start it", "don't reject", "Do not start the furnace today",
+  ]) assert.equal(readAs("H", t), "?", t);
+  // On the real seed-7 warning.
+  const sim = simulate({ seed: 7, disruptions: [{ id: "mould-test", kind: "mould_delay", at: 85, durationMin: 60 }], responses: [] });
+  const adv = sim.act.advisories.find((a) => a.kind === "prestart_hold")!;
+  for (const t of ["Don't start the furnace", "do not start now"]) {
+    const v = validateReply(adv, t);
+    assert.ok(!v.ok && /did not understand, so nothing changed/.test(v.message), t);
+  }
+  // A refusal of the hold, and the safety refusals, work as before.
+  for (const t of ["No, start as planned", "do not delay", "no delay", "start now", "Start on time today", "No thanks, no waiting", "जी तय समय पर शुरू करो", "தாமதிக்க வேண்டாம் சார்", "delay panna venaam ji"])
+    assert.equal(readAs("H", t), "R", t);
+  for (const t of ["Furnace can't wait", "The furnace cannot wait", "No, the furnace can't wait", "furnace cannot wait 45 minutes", "भट्ठी रुक नहीं सकती धन्यवाद", "ulai wait panna mudiyadhu sir"])
+    assert.deepEqual(parseReply(t, "prestart_hold", false, 45, 3), { decision: "reject", reason: "cannot_wait" }, t);
+  // A safety refusal beside a negated order is not one.
+  for (const t of ["furnace can't wait, don't start", "can't wait, don't start now", "furnace cannot wait, not now"]) assert.equal(readAs("H", t), "?", t);
+});
+
+test("a negated current plan, and declining overtime alone, ask which plan", () => {
+  // Astra recheck B2 and B3.
+  for (const t of [
+    "don't keep the old plan", "reject the current plan", "பழைய திட்டம் வேண்டாம்", "pazhaya thittam vendaam", "पुराना प्लान नहीं चाहिए",
+    "The current plan is not approved", "Old plan not accepted", "Old plan rejected", "Cancel the current plan", "Not the old plan", "No need to keep the old plan",
+    "no overtime thanks", "ஓவர்டைம் வேண்டாம் சார்", "overtime venam sir", "ओवरटाइम नहीं चाहिए जी", "जी ओवरटाइम मत करो",
+  ]) for (const ot of [true, false]) assert.equal(readAs("R", t, ot), "?", `${t} (overtime ${ot ? "" : "not "}on offer)`);
+  for (const t of ["No, keep current plan", "Keep the old plan today", "no overtime, keep the current plan", "இல்லை சார் பழைய திட்டம்", "नहीं जी पुराना प्लान", "no"])
+    assert.equal(readAs("R", t), "R", t);
+  // The real urgent order: "no overtime thanks" no longer chooses the plan that runs into overtime.
+  const asked = simulate({ seed: 2026, disruptions: [{ id: "o1", kind: "urgent_order", at: 560, magnitude: 2 }], responses: [] }).act.advisories.find((a) => a.kind === "replan" && a.replan?.overtime)!;
+  assert.equal(validateReply(asked, "no overtime thanks").ok, false);
+  const kept = validateReply(asked, "No, keep current plan");
+  assert.ok(kept.ok && kept.decision.decision === "reject");
+  // "OK" and "yes" adopt the regular plan, never overtime.
+  for (const t of ["OK", "ok", "yes", "Yes sir", "ok ji", "சரி சார்", "ठीक है जी", "haan ji", "sari"]) {
+    assert.equal(readAs("R", t), "A", t);
+    assert.notEqual(readAs("R", t, false), "O", t);
+  }
+});
+
+test("for a check, a standby or a meter, start words and \"no delay\" are never a refusal", () => {
+  // Astra recheck B4, on the real warnings at minute 330.
+  const at330 = (kind: "compressor_idle" | "air_leak" | "meter_loss") => {
+    const d = { id: `${kind}-1`, kind, at: 330, durationMin: 60, meter: "furnace" } as Disruption;
+    return simulate({ seed: SEED, disruptions: [d], responses: [] }).act.advisories.find((a) => a.kind === kind)!;
+  };
+  const traps = {
+    compressor_idle: ["No delay", "I can't wait", "Please start now", "Don't skip it"],
+    air_leak: ["no delay please", "don't wait", "don't stop"],
+    meter_loss: ["start immediately", "Start now", "no waiting", "I can't wait", "Don't skip"],
+  };
+  for (const [kind, list] of Object.entries(traps) as [keyof typeof traps, string[]][]) {
+    const adv = at330(kind);
+    assert.ok(adv, kind);
+    for (const t of list) assert.equal(validateReply(adv, t).ok, false, `${kind}: ${t}`);
+    for (const l of ["en", "ta", "hi"] as const) {
+      const [yes, no] = quickReplies(adv, l).map((q) => validateReply(adv, q.text, l));
+      assert.ok(yes.ok && yes.decision.decision === "accept" && no.ok && no.decision.decision === "reject", `${kind} ${l}`);
+    }
+  }
+});
+
+test("everyday replies and their polite forms still decide", () => {
+  const hold: [string, string][] = [
+    ["yes", "A"], ["yes sir", "A"], ["ok", "A"], ["ok ji", "A"], ["sari", "A"], ["sari sir", "A"], ["haan", "A"], ["haan ji", "A"],
+    ["15 min", "15"], ["15 min please", "15"], ["no", "R"], ["no sir", "R"], ["illa", "R"], ["illa sir", "R"],
+    ["start now", "R"], ["start now please", "R"], ["nahi", "R"], ["nahi ji", "R"], ["नहीं जी", "R"], ["இல்லைங்க சார்", "R"],
+  ];
+  for (const [t, want] of hold) assert.equal(readAs("H", t), want, t);
+  for (const k of ["R", "C", "L", "M"] as const)
+    for (const [t, want] of [["yes", "A"], ["ok", "A"], ["haan ji", "A"], ["no", "R"], ["no sir", "R"], ["illa", "R"], ["nahi", "R"], ["जी नहीं", "R"]])
+      assert.equal(readAs(k, t), want, `${k} ${t}`);
+});
+
+test("all 135 confirmation texts still give their minutes from the planned start", () => {
+  const { seed, disruptions } = SCENES.signature;
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  let n = 0;
+  for (let m = 1; m <= adv.prediction!.capMin; m++)
+    for (const l of ["en", "ta", "hi"] as const) {
+      const offer = confirmOffer(adv, { decision: "unclear", reason: "from_now", minutes: m })!;
+      const v = validateReply(adv, offer.text[l], l);
+      assert.ok(v.ok && v.decision.decision === "modify" && v.decision.minutes === m && v.decision.startAt === adv.prediction!.powerOnAt + m, offer.text[l]);
+      n++;
+    }
+  assert.equal(n, 135);
 });

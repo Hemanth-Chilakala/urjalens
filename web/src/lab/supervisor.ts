@@ -136,6 +136,7 @@ const REJECT_PHRASES = [
   "मत करो", "मत रुको", "मत बदलो", "मत",
   "नहीं चाहिए", "जरूरत नहीं", "बदलाव नहीं", "अभी नहीं",
   "रद्द", "नहीं", "नही", "ना", "मना", "इंकार", "नकार",
+  "nahi", "nahin", "mat karo",
 ];
 
 const ACCEPT_PHRASES = [
@@ -166,7 +167,7 @@ const NOTED_PHRASES = ["noted"];
 const NEUTRAL_WORDS = new Set([
   "please", "pls", "plz", "sir", "ji", "thanks", "thank", "you",
   "ஜி", "அய்யா", "சார்", "நன்றி", "தயவுசெய்து",
-  "जी", "धन्यवाद", "शुक्रिया", "कृपया",
+  "जी", "सर", "धन्यवाद", "शुक्रिया", "कृपया",
 ]);
 
 const DURATION_WORDS = new Set([
@@ -183,7 +184,7 @@ const ACCEPT_WORDS = new Set([
   "will", "do", "doing", "it", "this", "that", "the", "new", "plan", "adopt",
   "delay", "furnace", "start", "later", "late", "hold", "back", "we", "i", "am", "are",
   "to", "for", "of", "on", "a", "is", "let", "us", "go", "ahead", "wait",
-  "உலை", "புதிய", "திட்டம்", "பண்ணுங்க", "ulai", "भट्ठी", "भट्टी", "नया", "प्लान", "देर", "से", "शुरू",
+  "உலை", "புதிய", "திட்டம்", "பண்ணுங்க", "ulai", "भट्ठी", "भट्टी", "नया", "प्लान", "देर", "से", "शुरू", "है",
 ]);
 
 const REJECT_WORDS = new Set([
@@ -219,15 +220,15 @@ const WILL_DO: Record<Advisory["kind"], string[]> = {
     "thamadhikkiren", "thamathikkiren", "thamadhikkalam", "thamadhippom",
     "देर से शुरू करेंगे", "देर से शुरू करो", "देर करो", "रुकेंगे",
   ],
-  replan: [
-    "adopt", "adopt it", "adopt plan", "adopt the plan", "adopt new plan", "adopt the new plan",
-    "புதிய திட்டம்", "pudhusa thittam", "puthiya thittam", "नया प्लान",
-  ],
+  replan: ["", "i ", "we "].flatMap((who) =>
+    ["adopt", "adopt it", "adopt plan", "adopt the plan", "adopt new plan", "adopt the new plan"].map((x) => who + x),
+  ).concat(["புதிய திட்டம்", "pudhusa thittam", "puthiya thittam", "नया प्लान"]),
   compressor_idle: [], air_leak: [], meter_loss: [],
   solar_dip: ["noted"],
 };
 const DOING_IT = [
-  "will do", "doing it", "done", "go ahead", "செய்கிறேன்", "செய்கிறோம்", "pannunga", "pannalam",
+  "will do", "will do it", "we will do it", "i will do it", "doing it", "done", "go ahead",
+  "செய்கிறேன்", "செய்கிறோம்", "pannunga", "pannalam",
   "करते हैं", "करेंगे", "कर दो", "करो",
 ];
 
@@ -262,8 +263,8 @@ function madeOf(text: string, phrases: string[]) {
 const has = (text: string, phrases: string[]) => phrases.some((p) => text.includes(` ${p} `));
 
 /**
- * The gate in front of every reply that changes something. Guessing is allowed
- * for a "no", never for a "yes": the whole reply has to be on these short lists.
+ * The gate in front of every reply that changes something: the whole reply has to be on
+ * these short lists. `isPlainRefusal` does the same for a "no".
  */
 function isPlainApproval(text: string, kind: Advisory["kind"], decision: Decision, heat?: number) {
   const s = normaliseReply(text);
@@ -323,7 +324,7 @@ const any = (words: string[]) => `(?:${alternatives(words)})`;
 const SAID = {
   yes: any(["சரிங்க", "சரி", "ஆமாங்க", "ஆமா", "ஆமாம்", "ஆம்", "ஓகேங்க", "ஓகே", "saringa", "sari", "seri", "aamanga", "aama", "aamaa", "ok", "okay", "yes", "haan", "हाँ", "हां", "ठीक है"]),
   no: any(["வேணாம்", "வேணாங்க", "வேண்டாம்", "வேண்டாங்க", "இல்லை", "இல்ல", "இல்லைங்க", "இல்லங்க", "venam", "venaam", "vendam", "vendaam", "venda", "illa", "illai", "illanga", "no", "नहीं"]),
-  sir: `(?: ${any(["சார்", "அண்ணா", "sir", "anna", "ji", "जी"])})?`,
+  sir: `(?: ${any(["சார்", "அண்ணா", "sir", "anna", "ji", "जी", "सर"])})?`,
   unit: any(["நிமிஷம்", "நிமிசம்", "நிமிடம்", "நிமிடங்கள்", "nimisham", "nimisam", "nimidam", "minutes", "minute", "mins", "min", "मिनट"]),
   // "after N minutes" and "in N minutes": from now, or from the planned start?
   after: any(["கழிச்சு", "கழிச்சி", "கழித்து", "kazhichu", "kalichu", "kazhichi", "kalichi", "बाद में", "बाद", "baad"]),
@@ -367,7 +368,7 @@ const SPOKEN: [RegExp, "from_now" | "modify" | "accept" | "reject"][] = [
  * the whole reply is one of the shapes below, and asked again otherwise. Polite words, "I will" and
  * the right heat number never change which it is.
  */
-const POLITE_EDGE = ["please", "pls", "plz", "sir", "ji", "thanks", "thank you", "சார்", "ஜி", "தயவுசெய்து", "நன்றி", "जी", "कृपया", "धन्यवाद", "शुक्रिया"];
+const POLITE_EDGE = ["please", "pls", "plz", "sir", "ji", "thanks", "thank you", "சார்", "ஜி", "தயவுசெய்து", "நன்றி", "जी", "सर", "कृपया", "धन्यवाद", "शुक्रिया"];
 const OPENERS = [...YES, ...POLITE_EDGE, "i will", "we will", "i'll", "we'll", "will"];
 const RELATIVE = /(?:^| )(?:after|in|from|later|then|since|baad|बाद|से|kazhichu|kalichu|kazhichi|kalichi|கழிச்சு|கழிச்சி|கழித்து|பிறகு|அப்புறம்|apram|appuram|நிமிஷத்துல|நிமிடத்தில்|நிமிடத்துல|nimishathula|nimishathil)(?= |$)/;
 const UNIT = "(?:minutes|minute|mins|min|m|nimisham|nimidam|நிமிடம்|நிமிடங்கள்|நிமிஷம்|நிமிட|मिनट)";
@@ -450,6 +451,100 @@ function spokenHold(text: string, cap: number): Parsed | null {
   return null;
 }
 
+/*
+ * A "no" is read the same way as a "yes": the whole reply has to be one known refusal for THIS
+ * question, with polite and address words and a "no" in front. Looking for refusal words inside
+ * a sentence turned "don't start now" into "start as planned", so a refusal word that is negated,
+ * questioned or meant for another question now asks again. The safety refusals ("furnace can't
+ * wait") are read in `readReply`, as before.
+ */
+const NO_WORDS = [
+  "no", "nope", "nah",
+  "இல்லை", "இல்ல", "இல்லைங்க", "இல்லங்க", "வேண்டாம்", "வேணாம்", "வேண்டாங்க", "வேணாங்க",
+  "illa", "illai", "illanga", "illainga", "venda", "vendam", "vendaam", "venaam", "venam", "vena",
+  "नहीं", "नही", "ना", "nahi", "nahin", "nai",
+];
+const ADDRESS = [
+  ...POLITE, "anna", "அண்ணா", "அண்ணே", "annae", "ayya", "pa", "bhai", "bhaiya", "भाई", "भैया", "saab", "sahab", "साहब", "madam", "boss",
+];
+const NOT_NOW = "(?: (?:today|இன்று|இன்னைக்கு|innaiku|innikku|आज|aaj))?";
+const VENDAM = any(["வேண்டாம்", "வேணாம்", "வேண்டாங்க", "வேணாங்க"]);
+const VENDAM_EN = any(["venda", "vendam", "vendaam", "venaam", "venam", "vena", "vendaanga", "venaanga"]);
+const MUDIYATHU = any(["mudiyathu", "mudiyadhu", "mudiyaadhu"]);
+const IT = "(?: (?:it|the furnace|furnace|the heat|heat))?";
+const NO_OT = `(?:no ${any(["overtime", "over time", "ot"])}|${any(["overtime", "over time", "ot", "ஓவர்டைம்", "கூடுதல் நேரம்", "ओवरटाइम"])} ${any(["வேண்டாம்", "வேணாம்", "venda", "vendam", "vendaam", "venam", "venaam", "नहीं चाहिए", "नहीं", "मत करो", "nahi", "nahin"])})`;
+const KEEP_PLAN = [
+  `(?:(?:keep|stay with|stick with|stick to|continue with|go with|use) )?(?:the )?(?:current|old|existing|present|same|original) plan`,
+  "no change", "no changes",
+  `(?:பழைய|தற்போதைய|இப்போதைய|இப்போ உள்ள) (?:திட்டம்|திட்டமே)(?: போதும்| தொடரட்டும்)?`,
+  `(?:pazhaya|palaya|pazaya) (?:thittam|thittame|plan)(?: podhum| pothum)?`,
+  `(?:पुराना|पुराने|मौजूदा|पहले वाला|पुराना वाला) प्लान(?: ही)?(?: रखो| रखें| चलाओ| चलेगा| चलने दो)?`,
+  "पहले जैसा(?: ही)?",
+  `(?:purana|purane|maujooda|pehle wala) plan(?: hi)?(?: rakho| chalega)?`,
+].join("|");
+const REFUSE: Partial<Record<Advisory["kind"], string>> = {
+  // A pre-start hold: "do not delay", or a plain order to start as planned.
+  prestart_hold: [
+    `(?:do not|don't|dont) (?:delay|wait|hold)${IT}`,
+    "no (?:delay|delays|waiting|holding)(?: needed| required)?",
+    `no need to (?:delay|wait|hold)${IT}`,
+    `(?:start|switch on|power on)${IT} (?:as planned|as per plan|as per the plan|on time|now|right now|immediately|right away|at once)`,
+    "as planned", "on time",
+    `திட்டப்படி (?:தொடங்கு|தொடங்குங்கள்|தொடங்குங்க|ஆரம்பி|ஆரம்பிங்க|ஆன் பண்ணுங்க|போடுங்க)`,
+    `(?:இப்போதே|இப்போது|இப்பவே|இப்போவே|இப்போ|இப்ப|உடனே) (?:தொடங்கு|தொடங்குங்கள்|தொடங்குங்க|ஆரம்பி|ஆரம்பிங்க)`,
+    `(?:தாமதிக்க|தாமதம் செய்ய|காத்திருக்க) ${VENDAM}`,
+    `(?:தாமதம்|லேட்|டிலே) ${VENDAM}`,
+    `(?:delay|wait|late|thamadham|thamadha|thamadhikka|kathirukka|kaathirukka) (?:panna )?${VENDAM_EN}`,
+    `(?:ippo|ippove|ippave|ippa|udane|udanae) (?:start|on) (?:pannunga|pannu|panrom|panren|pannuren)`,
+    `(?:thittappadi|plan padi|time ku) (?:thodangu|start pannunga|on pannunga)`,
+    `(?:तय समय पर|समय पर|अभी|अभी ही|तुरंत|फौरन) (?:शुरू|चालू)(?: करो| करें| कीजिए| करिए| कर दो)`,
+    "तय समय पर (?:शुरू|चालू)",
+    `(?:देर|देरी|इंतजार) (?:मत करो|मत करें|मत कीजिए|न करें|न करो|नहीं करनी|नहीं करना|नहीं)`,
+    "मत रुको|रुको मत|मत रुकें|मत रोको|रोको मत",
+    `(?:der|deri|intezaar|intezar) (?:mat karo|mat karna|na karo|nahi|nahin)`,
+    `(?:abhi|turant|time par|samay par) (?:shuru|chalu|start) (?:karo|kar do|karein|karen)`,
+    "mat ruko|ruko mat",
+  ].map((x) => `(?:${x})${NOT_NOW}`).join("|"),
+  // A new plan: keep the current one. Declining overtime alone leaves two plans open, so it is not enough.
+  replan: `(?:${NO_OT}(?: ,)* )?(?:${KEEP_PLAN})${NOT_NOW}(?:(?: ,)* ${NO_OT})?`,
+  compressor_idle: "", air_leak: "", meter_loss: "",
+};
+// An inspection, a standby check or a manual reading: "not now", never "no delay" or "start now".
+REFUSE.compressor_idle = REFUSE.air_leak = REFUSE.meter_loss = [
+  "not now", "not today", "not right now", "not possible(?: now| today)?", "no time(?: now| today)?",
+  "(?:can't|cannot|can not|won't|will not) do it(?: now| today)?", "(?:don't|do not|dont) do it(?: now| today)?", "skip it(?: today| now)?", "skip",
+  `(?:இப்போது|இப்போ|இப்ப|இன்று|இன்னைக்கு) (?:முடியாது|${VENDAM})`, "முடியாது", `செய்ய (?:முடியாது|${VENDAM})`,
+  `(?:ippo|ippa|ippodhu|innaiku) (?:${MUDIYATHU}|${VENDAM_EN})`, MUDIYATHU, `panna (?:${MUDIYATHU}|${VENDAM_EN})`,
+  "(?:अभी|आज) नहीं(?: हो सकता| होगा)?", "मत करो|मत करें|नहीं करना|नहीं कर सकते|नहीं होगा",
+  "(?:abhi|aaj) (?:nahi|nahin)", "mat karo",
+].join("|");
+
+function isPlainRefusal(text: string, kind: Advisory["kind"], heat?: number) {
+  const core = REFUSE[kind];
+  if (core === undefined) return false;
+  const s = normaliseReply(text);
+  if (/[^\p{L}\p{M}\p{N}\s,.!।'#]/u.test(s) || /(?:^|\s)[,.!।']/.test(s)) return false;
+  let other = false;
+  // The pause stays as a "," so "No, delay" never reads as "no delay".
+  let w = ` ${s
+    .replace(/(^|\s)(?:heat|ஹீட்|हीट)\s*#?\s*(\d+)(?=[\s,.!।]|$)/g, (_m, gap: string, n: string) => {
+      if (Number(n) !== heat) other = true;
+      return `${gap} `;
+    })
+    .replace(/[,.!।]+/g, " , ")
+    .replace(/\s+/g, " ")
+    .trim()} `;
+  if (other || /\d/.test(w)) return false;
+  const polite = new RegExp(` (?:${alternatives(ADDRESS)})(?= )`, "g");
+  for (let before = ""; before !== w; ) [before, w] = [w, w.replace(polite, "")];
+  w = w.replace(/^(?: ,)+/, "");
+  if (!w.trim().replace(/,/g, "").trim()) return false;
+  // "No start now" with no pause may mean "do not start now".
+  if (/ (?:no|nope|nah) (?:start|switch|power|on|as) /.test(w)) return false;
+  // Two refusals for the same question agree: "don't delay, start now".
+  return new RegExp(`^ (?:(?:${alternatives(NO_WORDS)}|,) )*(?:(?:${core || "(?!)"})(?: ,)* )*$`).test(w);
+}
+
 /**
  * Reads a free-text reply strictly. Accepts only an unambiguous yes, an
  * unambiguous no, or a single integer duration inside 0..maxMinutes on a
@@ -471,8 +566,11 @@ export function parseReply(
     const said = spokenHold(text, Number.isFinite(maxMinutes) && maxMinutes >= 0 ? Math.floor(maxMinutes) : PREDICTION.maxDelayMin);
     if (said) return said;
   }
+  if (isPlainRefusal(text, kind, heat)) return { decision: "reject" };
   const parsed = readReply(text, kind, allowOvertime, maxMinutes, heat);
-  if (parsed.decision === "unclear" || parsed.decision === "reject") return parsed;
+  // Only the safety refusal is still read inside a sentence; any other "no" was settled just above.
+  if (parsed.decision === "reject") return parsed.reason === "cannot_wait" ? parsed : { decision: "unclear" };
+  if (parsed.decision === "unclear") return parsed;
   if (parsed.decision === "modify") {
     const shape = delayShape(text, heat);
     if (shape === "from_now" && parsed.minutes) return { decision: "unclear", reason: "from_now", minutes: parsed.minutes };
@@ -481,7 +579,7 @@ export function parseReply(
   return isPlainApproval(text, kind, parsed.decision, heat) ? parsed : { decision: "unclear" };
 }
 
-/** The first reading. It may only be trusted for a "no"; anything that changes the plan needs `isPlainApproval` too. */
+/** The first reading. Only its safety refusal stands alone; a plain "no" is `isPlainRefusal`, and anything that changes the plan needs `isPlainApproval` too. */
 function readReply(
   text: string,
   kind: Advisory["kind"],
@@ -588,6 +686,8 @@ function readReply(
 
   const ot = matchPhrases(work, OVERTIME_PHRASES);
   work = ot.text;
+  // Beside a safety refusal only a "no", the furnace, "start now" or "as planned" may stand: "can't wait, don't start" asks again.
+  const besideSafety = work.trim() ? work.trim().split(/\s+/).filter((t) => !NEUTRAL_WORDS.has(t)) : [];
   const rej = matchPhrases(work, REJECT_PHRASES);
   work = rej.text;
   const acc = matchPhrases(work, ACCEPT_PHRASES);
@@ -602,7 +702,7 @@ function readReply(
 
   // Explicit safety refusal wins as long as there is no conflicting yes/overtime/hesitation.
   if (kind === "prestart_hold" && cw.hit && !hasAccept && !ot.hit && !hes.hit && !hasClock && !hasLongDigits) {
-    const okRest = remaining.every((t) => MINUTE_UNITS.has(t) || REJECT_WORDS.has(t));
+    const okRest = besideSafety.every((t) => MINUTE_UNITS.has(t) || REJECT_WORDS.has(t) || NO_WORDS.includes(t));
     if (okRest) return { decision: "reject", reason: "cannot_wait" };
   }
 
