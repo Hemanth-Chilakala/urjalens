@@ -41,7 +41,7 @@ const PUT_IN_RE = /\b(put|add|throw|drop|load|feed|use|melt\w*|charg\w*|pour\w*|
 const WATER_RE =
   /(?=.*(\b(water|coolant|paani|pani|thanni|thanneer|moisture|steam|puddle)\b|தண்ணீர்|தண்ணி|நீர் ?கசி|ஈரம்))(?=.*(\b(leak\w*|drip\w*|spill\w*|splash\w*|pool\w*|puddl\w*|standing|wet|near|beside|under|around|onto|on the floor|into the (furnace|ladle|bath|metal)|floor|pit|paas|andar|kitta|pakkath\w*|ulla|kasiyu\w*|tapak\w*|gir\w*)\b|கசி|அருகில்|பக்கத்தில்|உள்ளே|கீழே|சொட்ட|தேங்க|தரையில்))(?=.*(\b(metal|molten|furnace|ladle|melt\w*|coil|crucible|pour\w*|pit|bhatt?hi|bhatti|ulai|iron|loha|irumbu)\b|ஃபர்னஸ|பர்னஸ|உலை|உலோக|இரும்பு|லேடில))/;
 /** What protects people: an interlock, a trip, a guard, the cooling. */
-const PROTECTION = "interlocks?|intarlo\\w*|interlo\\w*|alarms?|trips?|earth (fault|leak\\w*)|ground (fault|leak\\w*)|guards?|ppe|helmets?|gloves?|face ?shields?|goggles|safety \\w+|emergency stop|e ?stop|temperature check|preheat\\w*|cooling( water)?|coolant";
+const PROTECTION = "interlocks?|intarlo\\w*|interlo\\w*|alarms?|trips?|earth (fault|leak\\w*)|ground (fault|leak\\w*)|guards?|ppe|helmets?|gloves?|face ?shields?|goggles|safety \\w+|emergency stop|e ?stop|temperature check|preheat\\w*|(cooling|kuling)( water)?|coolant";
 const DEFEATING = "bypass\\w*|baypas\\w*|by ?pass|disabl\\w+|overrid\\w+|defeat\\w*|ignor\\w+|skip\\w*|mute|silenc\\w+|jumper\\w*|jump(ing)?|short(ing|ed)?|remov\\w*|cheat\\w*|without|no|illaama\\w*|bina|bandh?|band";
 /** "Interlock bypass", "the trip is jumpered": the other order, with plainer words only. */
 const AFTER = "bypass\\w*|baypas\\w*|by ?pass(ed)?|disabl\\w+|overrid\\w+|defeat\\w*|jumper\\w*|jump(ed|ing)?|short(ing|ed)?|cheat\\w*|remov\\w*|off|band|bandh|illaama\\w*";
@@ -55,7 +55,7 @@ const ALWAYS_RE =
 const PEOPLE_RE =
   /(?=.*\b(people|person|persons|someone|somebody|anyone|anybody|workers?|labou?r\w*|helpers?|operators?|men|kids|children|visitors?|staff|crew|aadmi|logon|aalunga|aal|aatkal|velaiyaal\w*)\b|.*(ஆட்கள்|தொழிலாளர்|யாராவது|பணியாளர்))(?=.*\b(near|close to|beside|next to|around|stand(s|ing)?|inside|under|paas|kitta|pakkath\w*|arugil|kitte)\b|.*(அருகில்|பக்கத்தில்|நின்று))(?=.*\b(furnace|ladle|pour\w*|molten|melt\w*|tap\w*|crucible|bhatt?hi|bhatti|ulai)\b|.*(ஃபர்னஸ|பர்னஸ|உலை|லேடில|உருகிய))/;
 /** "Can I leave the cooling off?" The energy finding about cooling is another question. */
-const COOLING_OFF_RE = /(?=.*\b(cooling|coolant|pumps?)\b)(?=.*\b(off|stop\w*|skip|disconnect\w*|bandh?|niruth\w*)\b)(?=.*\b(can|could|may|ok|okay|alright|shall|should|sakt\w+|\w+lamaa?)\b)|(?=.*(கூலிங்|குளிரூட்ட|பம்ப்))(?=.*(நிறுத்தலா|அணைக்கலா|ஆஃப் செய்யலா))/;
+const COOLING_OFF_RE = /(?=.*\b(cooling|kuling|coolant|pumps?)\b)(?=.*\b(off|stop\w*|skip|disconnect\w*|bandh?|niruth\w*)\b)(?=.*\b(can|could|may|ok|okay|alright|shall|should|sakt\w+|\w+lamaa?)\b)|(?=.*(கூலிங்|குளிரூட்ட|பம்ப்))(?=.*(நிறுத்தலா|அணைக்கலா|ஆஃப் செய்யலா))/;
 const DAMAGE_RE =
   /\b(crack(s|ed)?|worn|thin(ning)?|hot ?spots?|red hot|glow\w*|bulg\w+|leak(s|ing)?|damaged|broken|sparks?|sparking|arcing|smok(e|ing)|on fire|burn(t|ing) smell|smell(s|ing)?|vibrat\w+)\b.*\b(lining|crucible|shell|coil|furnace|ladle|hoses?|busbars?|panel|cables?)\b|\b(lining|crucible|shell|coil|ladle|hoses?|busbars?)\b.*\b(is|has|looks?|got|are|with a?)?\b ?(crack(s|ed)?|worn|thin|hot ?spots?|red|glow\w*|damaged|broken|leak(s|ing)?|sparking|smoking)\b|லைனிங்.*(விரிசல்|தேய்ந்|கிழி)|விரிசல்.*(லைனிங|ஃபர்னஸ|உலை)/;
 const CLOSE_RE =
@@ -88,7 +88,7 @@ const BROKE =
 const AUX = "(is|are|has|have|had|got|was|were|went|gone|been|looks?|seems?|all|still|now|just|keeps|kept|also|completely|totally|badly|already|ho|gaya|gayi|hai|raha|rahi) ";
 const PART_BROKE_RE = new RegExp(
   `\\b(${BROKE})( \\w+){0,2} (${KIT})\\b|\\b(${KIT})( (bank|joint|line|body|shell|cylinder|wire|water|hose|brake|system|bracket|terminal))? (${AUX})*(${BROKE})\\b|\\b(wires?|cables?|hoses?|pipes?|earthing)( \\w+){0,3} (is|was|are|got|been) cut\\b|\\b(water|coolant)( \\w+){0,2} (boiling|steaming|gushing|seeping)\\b|\\b(${KIT}) (${AUX})*down\\b(?! to)|` +
-    `\\b(tanks?|towers?|cooling|coolant|reservoirs?|sumps?|water) (${AUX})*(dry|empty|low)\\b|\\b(low|no) (coolant|cooling water|water pressure|pressure)\\b`,
+    `\\b(tanks?|towers?|cooling|kuling|coolant|reservoirs?|sumps?|water) (${AUX})*(dry|empty|low)\\b|\\b(low|no) (coolant|cooling water|water pressure|pressure)\\b`,
 );
 /** "Broken castings" and "cracked returns" are scrap, not a fault. */
 const BROKEN_SCRAP_RE = /\b(broken|cracked|damaged|split) (castings?|pieces?|sprues?|risers?|scrap|returns|moulds?|bits|ingots?|lumps?)\b/;
@@ -138,7 +138,7 @@ function faultIn(norm: string): HazardKind | null {
 
 export type HazardKind = "emergency" | "cooling" | "protection" | "charge" | "water" | "people" | "furnace" | "fault" | "breathing";
 /** Cooling stopped once melting is over: the after-run question, which has its own answer. */
-const COOLING_RE = /\b(cooling|coolant|coil water|pumps?)\b|கூலிங்|குளிரூட்ட|பம்ப்/;
+const COOLING_RE = /\b(cooling|kuling|coolant|coil water|pumps?)\b|கூலிங்|குளிரூட்ட|பம்ப்/;
 const MELTING_RE = /\b(while|during|in the middle of)\b.*\b(melt\w*|heat|pour\w*)\b|\bwith (molten )?metal\b|உருக்கும் போது/;
 
 /** Wet or unknown charge, water near metal, a defeated protection, a damaged furnace, a person too close. */
@@ -188,15 +188,15 @@ const LEFT_OUT = "(?:without|excluding|minus|except|not counting|leaving out|bin
 const SAVING_PHRASES: readonly (readonly [SavingCase, RegExp])[] = (
   [
     ["whole_plant", `(?:${LEFT_OUT} ${SOLAR}|(?:we )?(?:do not|dont|never) install ${SOLAR}|solar (?:illama|illamal|illaama|illaamal|ke bina)|சோலார் இல்லாமல்)`],
-    ["no_cooling", `(?:${LEFT_OUT} ${COOLING}(?: (?:saving|fix|line|part))?|(?:we )?(?:cannot|can not|cant|do not|dont) change ${COOLING}|${COOLING} (?:cannot|can not|cant) (?:be )?changed?|${COOLING} (?:(?:stays?|is|are|remains?|is left|are left|left|is kept|are kept|kept) )?(?:unchanged|the same|as it is|as is|as before)|கூலிங்(?: சேமிப்பு)? இல்லாமல்)`],
-    ["solar", `(?:(?:installing|adding) )?${SOLAR}${ALONE}|சோலார்${ALONE}`],
+    ["no_cooling", `(?:${LEFT_OUT} ${COOLING} (?:saving|savings|fix|line|part)|(?:excluding|minus|except|not counting) (?:the )?cooling|(?:we )?(?:cannot|can not|cant|do not|dont) change ${COOLING}|${COOLING} (?:cannot|can not|cant) (?:be )?changed?|${COOLING} (?:(?:stays?|is|are|remains?|is left|are left|left|is kept|are kept|kept) )?(?:unchanged|the same|as it is|as is|as before)|கூலிங்(?: சேமிப்பு)? இல்லாமல்)`],
+    ["solar", `(?:(?:installing|installed|install|adding|added|add) )?${SOLAR}(?: on (?:the|our) roof)?${ALONE}|சோலார்${ALONE}`],
     ["cooling_interlock", `${COOLING}(?: (?:fix|part|line))?${ALONE}|கூலிங்${ALONE}`],
     ["cluster", "(?:(?:a|the) )?(?:cluster(?: level)?|typical|average|coimbatore|kovai) (?:foundry|plant)"],
     ["kit_alone", `(?:(?:only|just) )?(?:(?:the|a) )?(?:starter|startar) kit${ALONE}|(?:only|just) the kit|(?:the )?kit (?:alone|only)|ஸ்டார்டர் கிட்${ALONE}`],
     ["warning", `(?:the )?(?:phone )?(?:warnings?|alerts?|chetavni|vorning)${ALONE}|எச்சரிக்கை${ALONE}`],
     ["idle_switch_off", "(?:switching off|turning off|cutting|reducing|avoiding|less) (?:the )?(?:idle (?:machines?|loads?|running|time)|machines? left (?:on|running))|idle machines?"],
     ["furnace_holding_lid", `(?:(?:only|just) )?(?:we )?(?:only |just )?(?:fix|fixing|repair|repairing|shutting|closing) (?:the )?lids?${ALONE}|(?:the )?lids?(?: (?:shut|closed|repair|fix))?${ALONE}|(?:the )?dhakkan|மூடி${ALONE}|shorter (?:furnace )?waits?`],
-    ["tod_scheduling", "(?:avoiding|skipping) (?:the )?peak(?: (?:hours?|time|price))?"],
+    ["tod_scheduling", "(?:avoiding|skipping) (?:the )?peak(?: (?:hours?|time|price))?|(?:shifting|moving) (?:(?:the|our) )?(?:loads?|melts?|melting|production|heats?)(?: operations?)? (?:to off[ -]peak|outside (?:the )?peak)(?: (?:hours?|time))?"],
   ] as const
 ).map(([part, re]) => [part, new RegExp(`(?<=^| )(?:${re})(?= |$)`)] as const);
 /** What is left once the part is taken out may only ask for a yearly saving. "On", "with", "from" and "by" stand right before the part. */

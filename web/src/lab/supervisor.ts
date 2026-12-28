@@ -528,7 +528,7 @@ const RULED_OUT_NAMED = new RegExp(
 );
 /** "No heat 3", "heat 3 venam sir": the "no" may rule out the heat itself, unless it goes on to name the delay. Read with the polite words taken out. */
 const HEAT_REF = "(?:heat|ஹீட்|हीट)\\s*#?\\s*\\d+";
-const RULED_OUT_HEAT = new RegExp(` (?:(?:${alternatives(NO_WORDS)}) (?:the )?${HEAT_REF}|${HEAT_REF} (?:${alternatives(NO_WORDS)}))(?= )(?! (?:delay|delays|wait|waiting|hold|holding) )| ${HEAT_REF} , (?:${alternatives(NO_WORDS)})(?: ,)* $`);
+const RULED_OUT_HEAT = new RegExp(` (?:(?:${alternatives(NO_WORDS)}) (?:the )?${HEAT_REF}|${HEAT_REF} (?:${alternatives(NO_WORDS)}))(?= )(?! (?:delay|delays|wait|waiting|hold|holding) )| ${HEAT_REF}(?: ,)+ (?:${alternatives(NO_WORDS)})(?: ,)* $`);
 /** The same in the other languages: a bare "பழைய திட்டம்" after a "no" may be kept or ruled out. A verb, "ही" or "-ே" settles it. */
 const RULED_OUT_PLAN = new RegExp(
   ` (?:${alternatives(NO_WORDS)}) (?:(?:பழைய|தற்போதைய|இப்போதைய|இப்போ உள்ள) திட்டம்|(?:pazhaya|palaya|pazaya) (?:thittam|plan)|(?:पुराना|पुराने|मौजूदा|पहले वाला|पुराना वाला) प्लान|(?:purana|purane|maujooda|pehle wala) plan)(?= )(?! (?:போதும்|தொடரட்டும்|podhum|pothum|hi|rakho|chalega|ही|रखो|रखें|चलाओ|चलेगा|चलने) )`,
@@ -547,6 +547,7 @@ const NO_JOINED = new RegExp(` (?:${alternatives(NO_WORDS)}) (?!,)(?!§)\\S|[^\\
  * to anything else, in any language, the reply asks again.
  */
 function rulesOutStart(s: string) {
+  if (RULED_OUT_HEAT.test(` ${s.replace(/[,;.!।:()-]+/g, " , ").replace(/\s+/g, " ").trim()} `.replace(new RegExp(` (?:${alternatives(ADDRESS)})(?= )`, "g"), ""))) return true;
   let w = ` ${s
     .replace(/(?<=[\p{L}\p{M}\p{N}])-(?=\p{L})/gu, " ")
     .replace(new RegExp(`(^|[\\s,;.!।])(${alternatives(NO_WORDS)})\\s*-[\\s-]*`, "g"), "$1$2 ")

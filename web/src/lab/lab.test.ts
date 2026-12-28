@@ -1111,7 +1111,7 @@ test("polite words and a refused overtime never settle what the no was about", (
     for (const h of ["heat 3", "ஹீட் 3", "हीट 3"]) for (const t of [`${n} ${h}${p}`, `${h} ${n}${p}`, `${n}${p} ${h}`, `sir ${n} ${h}${p}`]) assert.equal(readAs("H", t), "?", t);
     for (const h of ["current plan", "purana plan", "पुराना प्लान", "பழைய திட்டம்", "pazhaya thittam"]) for (const o of ["", " no overtime", " ஓவர்டைம் வேண்டாம்", " ओवरटाइम नहीं", " overtime venam"]) for (const t of [`${n} ${h}${p}${o}`, `${n} ${h}${o}${p}`]) assert.equal(readAs("R", t), "?", t);
   }
-  for (const t of ["ஹீட் 3, வேண்டாம் சார்", "Heat 3, venam sir", "not hot, no- start today", "not hot, no--start today"]) assert.equal(readAs("H", t), "?", t);
+  for (const t of ["ஹீட் 3, வேண்டாம் சார்", "Heat 3, venam sir", "not hot, no- start today", "not hot, no--start today", "Heat 3, sir, no", "not hot, heat 3, venam sir"]) assert.equal(readAs("H", t), "?", t);
   for (const t of ["No we can't wait", "No sir we cannot wait", "No the furnace can't wait", "No, we can't wait", "No, heat 3 as planned", "no heat 3 delay"]) assert.equal(readAs("H", t), "R", t);
   for (const t of ["keep current plan no overtime", "no, keep the old plan, no overtime", "current plan, no overtime"]) assert.equal(readAs("R", t), "R", t);
 });
