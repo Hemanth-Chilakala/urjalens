@@ -8,10 +8,12 @@ import { HORIZON, LATENCY, type Advisory, type Decision, type Disruption, type S
 import { compare, silence, sources } from "../lab/outcome.ts";
 import { SCENES } from "../lab/scenes.ts";
 import { verificationRows } from "../lab/verify.ts";
-import { LAST_POUR_SAME, NO_REPLY, SAFE_TO_WAIT, advisoryMessage, parseReply, quickReplies } from "../lab/supervisor.ts";
-import { HostLink, type LinkState } from "./host.ts";
+import { LAST_POUR_SAME, NO_REPLY, SAFE_TO_WAIT, advisoryMessage, parseReply, quickReplies, validateReply } from "../lab/supervisor.ts";
+import { HostLink, sameAnswer, type LinkState } from "./host.ts";
+import { fromRelay, keptKey, relayDecides, type Kept } from "./decision.ts";
+import { Seats, sendReply, takesView } from "./seat.ts";
 import { liveAdvisory, liveOutcome, optionText } from "./messages.ts";
-import { LANGS, type HostView, type Lang } from "./protocol.ts";
+import { LANGS, PROTOCOL, type HostView, type Lang, type PhoneView } from "./protocol.ts";
 import { formatBits, qrMatrix, qrPath, reedSolomon, versionBits } from "./qr.ts";
 import { speakable } from "./speech.ts";
 import { QUIET_WORDS, mostlyTiming, silentResult, verdict } from "./verdict.ts";
@@ -503,8 +505,12 @@ test("lab: the parts of the guided saving match the published study", () => {
 });
 
 test("link: this screen's answer stands only when the relay says it took it first", async () => {
-  const decided = (by: string) => view(5, { round: { id: "r1", mode: "first", no_votes: false, tally: {}, votes: 0, seconds_left: null, texts: [], decision: { by, option: "r0", text: null, label: "Phone 1", tie: false } } as HostView["round"] });
-  for (const [answer, ours] of [[decided("phone"), false], [decided("vote"), false], [decided("lab"), true]] as const) {
+  const decided = (by: string, d: object = { option: "r0" }) =>
+    view(5, { round: { id: "r1", mode: "first", no_votes: false, tally: {}, votes: 0, seconds_left: null, texts: [], decision: { by, text: null, label: "Phone 1", tie: false, ...d } } as unknown as HostView["round"] });
+  // The relay's lab decision counts as this answer only with the same content: an earlier Yes from
+  // this screen is not this "Continue without a reply" (Astra recheck B6; this case used to say "ours").
+  const skip = { option: null, kind: "noreply" };
+  for (const [answer, ours] of [[decided("phone"), false], [decided("vote"), false], [decided("lab"), false], [decided("lab", skip), true], [decided("phone", skip), false]] as const) {
     await withServer(
       (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("settle") ? [200, answer] : never()),
       async () => {
@@ -534,7 +540,7 @@ test("link: no relay means no phones, and nothing throws", async () => {
     const link = new HostLink(() => undefined, memory());
     await link.start();
     assert.equal(link.state.status, "unavailable");
-    await link.publish({ clear: true });
+    assert.equal(await link.publish({ run: "r1" }), false);
   });
 });
 
@@ -558,10 +564,207 @@ test("link: messages keep their order across a network failure", async () => {
       const link = new HostLink(() => undefined, memory());
       void link.start();
       await until(() => link.state.status === "open");
-      void link.publish({ state: { phase: "running" } });
-      await link.publish({ state: { phase: "alert" } });
+      void link.publish({ run: "r1", state: { phase: "running" } });
+      await link.publish({ run: "r1", state: { phase: "alert" } });
       assert.deepEqual(got, ["running", "alert"]);
       link.stop();
+    },
+  );
+});
+
+/* ---------- Astra recheck: the relay decides, and every screen shows that one decision ---------- */
+
+const holdAdvisory = () => run(7, [delay(60)]).adv!;
+const roundWith = (decision: NonNullable<HostView["round"]>["decision"], id = "r1") =>
+  ({ id, mode: "first", no_votes: false, tally: {}, votes: 0, seconds_left: null, texts: [], decision }) as NonNullable<HostView["round"]>;
+const lab = (d: object) => ({ by: "lab", text: null, label: null, tie: false, option: null, ...d }) as const;
+
+test("B5: with a room open and no phone known yet, the lab's answer still waits for the relay", async () => {
+  const at = (status: LinkState["status"], joined = 0): LinkState => ({ status, view: view(3, { joined }), at: 0 });
+  assert.equal(relayDecides(true, at("open")), true, "zero phones known, but one may join between polls");
+  assert.equal(relayDecides(true, at("reconnecting")), true);
+  for (const s of ["opening", "lost", "idle", "unavailable"] as const) assert.equal(relayDecides(true, { status: s, view: null, at: 0 }), false, s);
+  assert.equal(relayDecides(false, at("open", 1)), false, "the offline file has no relay");
+  // The race of the review: a phone joins after the last short poll and carries on without a reply;
+  // the lab taps Yes before its next poll. The relay keeps the phone's answer, and so does the lab.
+  const phoneFirst = view(4, { joined: 1, round: roundWith({ by: "phone", option: null, text: null, label: "Phone 1", tie: false, kind: "noreply" }) });
+  await withServer(
+    (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("settle") ? [200, phoneFirst] : never()),
+    async () => {
+      const link = new HostLink(() => undefined, memory());
+      void link.start();
+      await until(() => link.state.status === "open");
+      const { ref, applied } = referee();
+      const meta = { decision_kind: "accept" as const, summary: NO_REPLY };
+      ref.decide("r1", () => applied.push("lab yes"), () => link.settleFirst("r1", "r0", meta), relayDecides(true, link.state), true, (d) => sameAnswer(d, "r0", meta));
+      await until(() => ref.waiting() === null);
+      assert.deepEqual(applied, [], "the lab's Yes never applies");
+      const act = fromRelay(holdAdvisory(), phoneFirst.round!, "en", () => undefined);
+      assert.deepEqual(act, { skip: true }, "the lab applies the phone's no-reply instead");
+      link.stop();
+    },
+  );
+});
+
+test("B6: an answer the relay already holds is applied from its own content, never replaced", async () => {
+  const adv = holdAdvisory();
+  const yes = quickReplies(adv, "en")[0].text;
+  const res = validateReply(adv, yes, "en");
+  assert.ok(res.ok);
+  const meta = { decision_kind: res.decision.decision, minutes: res.decision.minutes, summary: res.decision.summary };
+  // The lab taps Yes; the relay commits it but its answer is late. Meanwhile the warning leaves the screen.
+  const { ref, applied, set } = referee();
+  const s = later("ours");
+  ref.decide("r1", () => applied.push("yes"), s.settle, true, true, (d) => sameAnswer(d, "r0", meta));
+  set(undefined);
+  s.give();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(applied, [], "not applied to another moment of the shift");
+  set("r1");
+  // Back at the warning, the relay still holds Yes: the lab shows Yes, with the words it typed.
+  const relay = roundWith(lab({ option: "r0", kind: res.decision.decision, minutes: res.decision.minutes ?? null, summary: res.decision.summary }));
+  const kept = new Map<string, Kept>([[keptKey.lab("r1"), { decision: res.decision, text: yes }]]);
+  const act = fromRelay(adv, relay, "en", (k) => kept.get(k));
+  assert.ok(act && !act.skip && act.decision.decision === res.decision.decision && act.text === yes && act.via === undefined);
+  // Continue without a reply now: the relay answers with that Yes, which is not this answer.
+  assert.equal(sameAnswer(relay.decision!, null, { decision_kind: "noreply", summary: NO_REPLY }), false);
+  assert.equal(sameAnswer(relay.decision!, "r0", meta), true);
+  const skip: string[] = [];
+  ref.decide("r1", () => skip.push("skip"), () => Promise.resolve("theirs"), true, true, (d) => sameAnswer(d, null, { decision_kind: "noreply" }));
+  await new Promise((r) => setTimeout(r, 0));
+  ref.seen(relay, true);
+  assert.deepEqual(skip, [], "the skip never applies over the Yes the relay holds");
+  // Without its own words the lab rebuilds the same decision from the relay's content.
+  const rebuilt = fromRelay(adv, relay, "en", () => undefined);
+  assert.ok(rebuilt && !rebuilt.skip && rebuilt.decision.decision === res.decision.decision);
+});
+
+test("I2: a typed safety refusal keeps its words and reason when the poll brings the decision first", () => {
+  const adv = holdAdvisory();
+  const typed = "The furnace cannot wait";
+  const res = validateReply(adv, typed, "en");
+  assert.ok(res.ok && res.decision.reason === "cannot_wait");
+  const d = { by: "phone", option: null, text: null, label: "Phone 1", tie: false, kind: res.decision.decision, summary: res.decision.summary, rev: 3 } as const;
+  const kept = new Map<string, Kept>([[keptKey.text("r1", "Phone 1", 3), { decision: res.decision, text: typed }]]);
+  const act = fromRelay(adv, roundWith(d), "en", (k) => kept.get(k));
+  assert.ok(act && !act.skip);
+  assert.deepEqual([act.text, act.decision.reason, act.via], [typed, "cannot_wait", "Phone 1"]);
+  // Another typed attempt of the same phone is not this one; the relay's own reason still travels.
+  const other = fromRelay(adv, roundWith({ ...d, rev: 4, reason: "cannot_wait" }), "en", (k) => kept.get(k));
+  assert.ok(other && !other.skip && other.decision.reason === "cannot_wait" && other.text === res.decision.summary.en);
+});
+
+test("I1: a publication counts only once the relay took it, and is sent again while it is current", async () => {
+  let fails = 7;
+  const got: string[] = [];
+  await withServer(
+    (path, init) => {
+      if (path === "rooms") return [201, { ...view(1), host_token: "s" }];
+      if (path.endsWith("publish")) {
+        if (fails-- > 0) return [503, { error: "unavailable" }];
+        got.push(JSON.parse(String(init.body)).run);
+        return [200, view(2)];
+      }
+      return never();
+    },
+    async () => {
+      const link = new HostLink(() => undefined, memory(), undefined, undefined, () => 0);
+      void link.start();
+      await until(() => link.state.status === "open");
+      assert.equal(await link.publish({ run: "k1.1", state: { phase: "alert" } }), true, "more than five failures, still published");
+      assert.deepEqual(got, ["k1.1"]);
+      // A message the lab no longer shows is not sent again.
+      fails = 99;
+      let current = true;
+      const done = link.publish({ run: "k1.1", state: { phase: "running" } }, () => current);
+      await new Promise((r) => setTimeout(r, 20));
+      current = false;
+      assert.equal(await done, false);
+      link.stop();
+    },
+  );
+});
+
+test("I12: the lab states its decision protocol when it opens or resumes a room", async () => {
+  const seen: string[] = [];
+  await withServer(
+    (path, init) => {
+      seen.push(`${path.split("?")[0]} ${(init.headers as Record<string, string>)["X-Live-Protocol"]}`);
+      if (path === "rooms") return [201, { ...view(1), host_token: "s" }];
+      if (path.startsWith("rooms/OLD33/host")) return [200, view(9, { code: "OLD33" })];
+      return path.endsWith("publish") ? [200, view(2)] : never();
+    },
+    async () => {
+      for (const room of [null, { code: "OLD33", token: "t" }]) {
+        const link = new HostLink(() => undefined, memory(room));
+        void link.start();
+        await until(() => link.state.status === "open");
+        await link.publish({ run: "r1" });
+        link.stop();
+      }
+      assert.ok(seen.length >= 4 && seen.every((l) => l.endsWith(` ${PROTOCOL}`)), seen.join(", "));
+    },
+  );
+});
+
+test("B9: a phone's reply belongs to the room and seat it was sent from", async () => {
+  // Tap, the answer is slow, the room closes and the phone joins a new code; then the first send fails.
+  const posts: string[] = [];
+  let answer!: (v: [number, unknown]) => void;
+  const phoneView = (code: string, v: number) => ({ v, code, closed: false, you: "Phone 1", lab_away: false, state: { phase: "alert" }, round: null, outcome: null }) as PhoneView;
+  await withServer(
+    (path, init) => {
+      posts.push(`${path} ${(init.headers as Record<string, string>)["X-Live-Phone"]}`);
+      return new Promise((r) => (answer = r));
+    },
+    async () => {
+      const seats = new Seats();
+      const first = seats.next();
+      const sent = sendReply(first, { code: "OLD33", token: "old" }, { advisory_id: "r1", option: "noreply" }, async () => undefined);
+      await until(() => posts.length === 1);
+      seats.next(); // the room ended, then the phone joined the new code
+      answer([503, { error: "unavailable" }]);
+      assert.deepEqual(await sent, { ok: false, error: "stale" });
+      await new Promise((r) => setTimeout(r, 20));
+      assert.deepEqual(posts, ["rooms/OLD33/reply old"], "never sent again, and never to the new room");
+      // A late success of the old room changes nothing either.
+      const again = seats.next();
+      const late = sendReply(again, { code: "OLD33", token: "old" }, { advisory_id: "r1", option: "r0" });
+      await until(() => posts.length === 2);
+      seats.next();
+      answer([200, phoneView("OLD33", 901)]);
+      assert.deepEqual(await late, { ok: false, error: "stale" });
+    },
+  );
+  // Room codes are compared before versions: the old room's v901 never replaces the new room's v102.
+  assert.equal(takesView("NEW44", phoneView("NEW44", 102), phoneView("OLD33", 901)), false);
+  assert.equal(takesView("NEW44", phoneView("NEW44", 102), phoneView("NEW44", 101)), false);
+  assert.equal(takesView("NEW44", phoneView("NEW44", 102), phoneView("NEW44", 103)), true);
+  assert.equal(takesView("NEW44", null, phoneView("NEW44", 5)), true);
+});
+
+test("S6: only a furnace start goes ahead without a reply; other requests record no reply and change nothing", () => {
+  const start = { en: /start as planned/, ta: /திட்டப்படி தொடங்கும்/, hi: /शुरू होगा/ };
+  for (const l of LANGS) {
+    assert.match(STRINGS[l].paused, start[l]);
+    assert.doesNotMatch(STRINGS[l].pausedOther, start[l]);
+    assert.ok(STRINGS[l].pausedOther.length > 20);
+  }
+});
+
+test("B5: a room nobody joined goes to sleep closed, so the lab's own answers cannot lose to a late phone", async () => {
+  const clock = { t: 0 };
+  await withServer(
+    (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("close") ? [200, { closed: true }] : [200, view(2)]),
+    async (log) => {
+      const store = memory();
+      const link = new HostLink(() => undefined, store, () => clock.t, undefined, () => 0);
+      void link.start();
+      await until(() => link.state.status === "open");
+      clock.t = 16 * 60_000;
+      await until(() => link.state.status === "idle" && log.includes("POST rooms/K7PQ4/close"));
+      assert.equal(store.get(), null);
+      assert.equal(relayDecides(true, link.state), false, "the lab now answers at once");
     },
   );
 });

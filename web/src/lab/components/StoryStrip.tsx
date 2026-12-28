@@ -91,7 +91,10 @@ export function StoryStrip({ lab, story, live }: { lab: Lab; story: StoryState; 
       {waiting && (
         <div className="lab-strip-wait">
           <p>
-            Demo clock paused at {hhmm(waiting.at)} for the supervisor's reply. In a real shift, no reply by {hhmm(waiting.deadline)} means start as planned.
+            Demo clock paused at {hhmm(waiting.at)} for the supervisor's reply.{" "}
+            {waiting.kind === "prestart_hold"
+              ? `In a real shift, no reply by ${hhmm(waiting.deadline)} means start as planned.`
+              : "Continuing without a reply records no reply and changes nothing."}
           </p>
           <button className={`lab-strip-skip${nudge ? " nudge" : ""}`} onClick={() => live.skipHere(waiting)} disabled={!!live.held}>
             Continue without a reply

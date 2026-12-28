@@ -1,13 +1,14 @@
 /** Connects the running lab to the phones: publishes what happens, applies replies. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HORIZON, hhmm, type Advisory } from "../lab/model.ts";
-import { NO_REPLY, confirmOffer, quickReplies, unclearWords, validateReply, type ValidatedDecision } from "../lab/supervisor.ts";
+import { NO_REPLY, confirmOffer, quickReplies, unclearWords, validateReply } from "../lab/supervisor.ts";
 import type { Lab } from "../lab/useLab.ts";
 import type { StoryState } from "../lab/useStory.ts";
 import { compare } from "../lab/outcome.ts";
-import { HostLink, type LinkState } from "./host.ts";
+import { HostLink, sameAnswer, type LinkState, type SettleMeta } from "./host.ts";
 import { Referee } from "./referee.ts";
-import { liveAdvisory, liveOutcome, optionText } from "./messages.ts";
+import { liveAdvisory, liveOutcome } from "./messages.ts";
+import { fromRelay, keptKey, relayDecides, type Kept } from "./decision.ts";
 import type { LivePhase } from "./protocol.ts";
 
 /** The offline HTML file has no server, and fixture builds have no relay. */
@@ -51,23 +52,29 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
           ? "result"
           : "running";
 
-  // Everything a phone needs is sent again after a reconnect or a new code;
-  // the relay keeps answers already given to the same warning.
-  const announced = useRef("");
+  // Everything a phone needs is sent again after a reconnect or a new code, and again while
+  // the relay does not take it, as long as it is still what the lab shows. The relay keeps the
+  // round, its answers and its clock for the same run and warning, so sending again is safe.
   const latest = useRef(lab);
   latest.current = lab;
   const pendingId = pending && idOf(pending);
   useEffect(() => {
-    if (!open || !code) return;
+    const h = host.current;
+    if (!open || !code || !h) return;
     const l = latest.current;
-    const run = `${code} ${l.run}`;
-    void host.current?.publish({
-      clear: announced.current !== run,
-      state: { phase, clock: hhmm(l.cursor) },
-      advisory: pending && pendingId ? { ...liveAdvisory(pending, pendingId), mode: vote ? "vote" : "first", vote_s: voteSeconds } : undefined,
-      outcome: phase === "result" ? liveOutcome(compare(l.sim, HORIZON)) : undefined,
-    });
-    announced.current = run;
+    let current = true;
+    void h.publish(
+      {
+        run: `${runKey}.${l.run}`,
+        state: { phase, clock: hhmm(l.cursor) },
+        advisory: pending && pendingId ? { ...liveAdvisory(pending, pendingId), mode: vote ? "vote" : "first", vote_s: voteSeconds } : undefined,
+        outcome: phase === "result" ? liveOutcome(compare(l.sim, HORIZON)) : undefined,
+      },
+      () => current && host.current === h,
+    );
+    return () => {
+      current = false;
+    };
     // `pending` is covered by its id; its object identity changes on every simulation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, code, lab.run, phase, pendingId, vote, voteSeconds]);
@@ -86,47 +93,30 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
   // Replies coming in: each reply is validated once, and the same decision drives
   // the relay, phone acknowledgement, engine, history and result screen.
   const reading = useRef(new Set<string>());
+  /** What this screen validated, by round and typed attempt or by its own answer, so a decision the poll brings first keeps its words and reason. */
+  const validated = useRef(new Map<string, Kept>());
   const { respond, respondValidated, lang } = lab;
   const round = link.view?.round;
+  const holding = !!round && referee.holding(round.id);
   useEffect(() => referee.seen(round, open), [referee, round, open]);
   useEffect(() => {
     if (!pending || !round || round.id !== pendingId) return;
     if (referee.applied.has(round.id)) return;
     const d = round.decision;
-    if (d && d.by !== "lab") {
-      const via = d.by === "vote" ? `Room vote (${round.tally[d.option ?? ""] ?? 0} of ${round.votes}${d.tie ? ", tie" : ""})` : (d.label ?? "Phone");
-      if (d.kind === "noreply") {
-        // A phone chose to carry on without answering: the same as the lab's own button.
-        referee.applied.add(round.id);
-        lab.skip(pending);
-      } else if (d.option) {
-        const text = optionText(pending, d.option, lang);
-        if (text) {
-          const res = validateReply(pending, text, lang);
-          if (res.ok) {
-            referee.applied.add(round.id);
-            respondValidated(pending, res.decision, text, lang, via);
-          }
-        }
-      } else if (d.kind && d.summary) {
-        const startAt =
-          pending.kind === "prestart_hold" && pending.prediction
-            ? pending.prediction.powerOnAt + (d.minutes ?? (d.kind === "accept" ? pending.prediction.recommendedDelay : 0))
-            : undefined;
-        const validated: ValidatedDecision = {
-          decision: d.kind,
-          minutes: d.minutes ?? undefined,
-          startAt,
-          summary: d.summary,
-        };
-        referee.applied.add(round.id);
-        respondValidated(pending, validated, d.summary[lang], lang, via);
-      }
+    // The relay holds the decision; this screen shows that one, whoever gave it. Only an answer
+    // of this screen still waiting for the relay is left to the referee.
+    if (d && !(d.by === "lab" && referee.holding(round.id))) {
+      const act = fromRelay(pending, round, lang, (k) => validated.current.get(k));
+      if (!act) return;
+      referee.applied.add(round.id);
+      if (act.skip) lab.skip(pending);
+      else respondValidated(pending, act.decision, act.text, lang, act.via);
       return;
     }
+    if (d) return;
     for (const t of round.texts) {
-      const key = `${round.id} ${t.label} ${t.rev ?? ""}`;
-      if (d || reading.current.has(key)) continue;
+      const key = `${round.id} ${t.label} ${t.rev}`;
+      if (reading.current.has(key)) continue;
       reading.current.add(key);
       const token = referee.token();
       const res = validateReply(pending, t.text, lang);
@@ -142,8 +132,10 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
         decision_kind: res.decision.decision,
         minutes: res.decision.minutes,
         start_clock: res.decision.startAt != null ? hhmm(res.decision.startAt) : undefined,
+        reason: res.decision.reason,
         rev: t.rev,
       };
+      validated.current.set(keptKey.text(round.id, t.label, t.rev), { decision: res.decision, text: t.text });
       const advisory = pending;
       void host.current?.readText(round.id, t.label, true, meta).then((view) => {
         reading.current.delete(key);
@@ -155,15 +147,23 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
         }
       });
     }
-  }, [round, pending, pendingId, respond, respondValidated, lang, referee, lab.skip]);
+  }, [round, pending, pendingId, respond, respondValidated, lang, referee, lab.skip, holding]);
 
-  /** Phones are in the room, so one of them may be answering this warning too. */
-  const remote = enabled && !!link.view?.joined && (link.status === "open" || link.status === "reconnecting");
+  /** A room is open, so a phone may answer this warning too, even before one is known: the relay decides. */
+  const remote = relayDecides(enabled, link);
   const decideHere = useCallback(
-    (a: Advisory, apply: () => void, option: string | null, meta?: Parameters<HostLink["settle"]>[2]) => {
+    (a: Advisory, apply: () => void, option: string | null, meta: SettleMeta, kept?: Kept) => {
       const rid = idOf(a);
       const h = host.current;
-      referee.decide(rid, apply, () => h?.settleFirst(rid, option, meta) ?? Promise.resolve("unknown" as const), remote, open);
+      if (kept && remote && !referee.applied.has(rid) && !referee.holding(rid)) validated.current.set(keptKey.lab(rid), kept);
+      referee.decide(
+        rid,
+        apply,
+        () => h?.settleFirst(rid, option, meta) ?? Promise.resolve("unknown" as const),
+        remote,
+        open,
+        (d) => sameAnswer(d, option, meta),
+      );
     },
     [idOf, referee, remote, open],
   );
@@ -174,12 +174,19 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
       const res = validateReply(a, text, lang);
       if (!res.ok) return respond(a, text, lang);
       const i = quickReplies(a, lang).findIndex((q) => q.text === text);
-      decideHere(a, () => respondValidated(a, res.decision, text, lang), i >= 0 ? `r${i}` : null, {
-        summary: res.decision.summary,
-        decision_kind: res.decision.decision,
-        minutes: res.decision.minutes,
-        start_clock: res.decision.startAt != null ? hhmm(res.decision.startAt) : undefined,
-      });
+      decideHere(
+        a,
+        () => respondValidated(a, res.decision, text, lang),
+        i >= 0 ? `r${i}` : null,
+        {
+          summary: res.decision.summary,
+          decision_kind: res.decision.decision,
+          minutes: res.decision.minutes,
+          start_clock: res.decision.startAt != null ? hhmm(res.decision.startAt) : undefined,
+          reason: res.decision.reason,
+        },
+        { decision: res.decision, text },
+      );
       return true;
     },
     [respond, respondValidated, lang, decideHere],
@@ -198,13 +205,18 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
     const t = window.setInterval(() => tick((n) => n + 1), 500);
     return () => window.clearInterval(t);
   }, [waitingMs === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** The relay normally answers in a blink; only a wait somebody can notice is explained on screen. */
+  const slow = waitingMs !== null && waitingMs > 700;
   const held: "waiting" | "unreachable" | null = waitingMs === null ? null : waitingMs > 8000 ? "unreachable" : "waiting";
+  // While this screen's answer is being settled the timeline may not move back or start again:
+  // the answer belongs to the warning on screen now.
+  lab.hold.current = held !== null;
   /** Retire this room for the run, then apply the answer here only. Phones see the room close. */
   const goSolo = useCallback(() => referee.goSolo(newCode), [referee, newCode]);
 
   return useMemo(
-    () => ({ enabled, link, vote, setVote, voteSeconds, setVoteSeconds, newCode, answerHere, skipHere, held, goSolo }),
-    [enabled, link, vote, voteSeconds, newCode, answerHere, skipHere, held, goSolo],
+    () => ({ enabled, link, vote, setVote, voteSeconds, setVoteSeconds, newCode, answerHere, skipHere, held, slow, goSolo }),
+    [enabled, link, vote, voteSeconds, newCode, answerHere, skipHere, held, slow, goSolo],
   );
 }
 export type LiveLab = ReturnType<typeof useLiveLab>;
@@ -221,3 +233,4 @@ export function useVoteSeconds(live: LiveLab) {
   }, [left]);
   return left === null ? null : Math.max(0, Math.ceil(left - (performance.now() - at) / 1000));
 }
+

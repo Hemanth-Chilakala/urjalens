@@ -89,10 +89,13 @@ export function AdvisoryChat({
       {pending ? (
         <div className="lab-reply">
           <p className="lab-reply-prompt" role="status">
-            Paused at {hhmm(pending.at)}: reply as the supervisor (deadline {hhmm(pending.deadline)}). In a real shift, no reply by {hhmm(pending.deadline)} means start as planned.
+            Paused at {hhmm(pending.at)}: reply as the supervisor (deadline {hhmm(pending.deadline)}).{" "}
+            {pending.kind === "prestart_hold"
+              ? `In a real shift, no reply by ${hhmm(pending.deadline)} means start as planned.`
+              : "The demo waits for a reply. Continuing without one records no reply and changes nothing."}
           </p>
           <VoteBoard live={live} seconds={seconds} labels={quickReplies(pending, lang).map((q) => q.label)} />
-          {live.held === "waiting" && <p className="lab-reply-prompt" role="status">Checking with the phones who answered first…</p>}
+          {live.held === "waiting" && live.slow && <p className="lab-reply-prompt" role="status">Checking the phone link for an earlier answer…</p>}
           {live.held === "unreachable" && (
             <p className="lab-reply-prompt" role="alert">
               The phones are not reachable.{" "}

@@ -40,6 +40,9 @@ export default function FactoryLab() {
   /** Any use of the clock controls takes over from the story. */
   const { leave } = story;
   const own = useCallback((f: () => void) => () => { leave(); f(); }, [leave]);
+  // An answer on its way to the relay belongs to the warning on screen: nothing may rewind or restart until it is settled.
+  const settling = !!live.held;
+  const settlingWhy = "Waiting for the phone link to confirm the answer. Rewind, reset and replays are off until then.";
   const injectReason = pending
     ? "Reply to the open advisory first."
     : !lab.atLiveEdge
@@ -64,14 +67,14 @@ export default function FactoryLab() {
             Decide, then see the same shift finish with and without that decision.
           </p>
           <div className="lab-hero-actions">
-            <button className="primary lab-go" onClick={() => void story.play("signature")}>
+            <button className="primary lab-go" onClick={() => void story.play("signature")} disabled={settling}>
               <Play size={18} aria-hidden="true" /> Replay a mould delay
             </button>
             {step === "result" && story.now?.advised && (
-              <button onClick={() => void story.play(story.now!.scene, true)}><Undo2 size={15} aria-hidden="true" /> Decide again</button>
+              <button onClick={() => void story.play(story.now!.scene, true)} disabled={settling}><Undo2 size={15} aria-hidden="true" /> Decide again</button>
             )}
-            <button onClick={() => void story.play("hard")}>Try a 90-minute repair</button>
-            <button onClick={() => void story.play("lost")}>See a warning that lost</button>
+            <button onClick={() => void story.play("hard")} disabled={settling}>Try a 90-minute repair</button>
+            <button onClick={() => void story.play("lost")} disabled={settling}>See a warning that lost</button>
           </div>
         </div>
         <PhonePanel live={live} />
@@ -96,16 +99,16 @@ export default function FactoryLab() {
               <Play size={14} /> {cursor === 0 ? "Run shift" : "Resume"}
             </button>
           )}
-          <button onClick={own(() => lab.stepBy(-15))} aria-label="Back 15 minutes" disabled={cursor === 0}>
+          <button onClick={own(() => lab.stepBy(-15))} aria-label="Back 15 minutes" disabled={cursor === 0 || settling} title={settling ? settlingWhy : undefined}>
             <SkipBack size={14} /> 15 min
           </button>
           <button onClick={own(() => lab.stepBy(15))} aria-label="Forward 15 minutes" disabled={!!pending}>
             15 min <SkipForward size={14} />
           </button>
-          <button onClick={own(lab.reset)}>
+          <button onClick={own(lab.reset)} disabled={settling} title={settling ? settlingWhy : undefined}>
             <RotateCcw size={14} /> Reset
           </button>
-          <button onClick={own(lab.loadScript)} title="Resets, then schedules six disruptions through the day">
+          <button onClick={own(lab.loadScript)} disabled={settling} title={settling ? settlingWhy : "Resets, then schedules six disruptions through the day"}>
             <Route size={14} /> Load guided incident day
           </button>
         </div>
@@ -118,7 +121,7 @@ export default function FactoryLab() {
         </div>
         <label className="lab-field lab-seed">
           <span>Seed</span>
-          <select value={lab.seed} onChange={(e) => { leave(); lab.setSeed(Number(e.target.value)); }}>
+          <select value={lab.seed} disabled={settling} onChange={(e) => { leave(); lab.setSeed(Number(e.target.value)); }}>
             {SEEDS.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -132,6 +135,7 @@ export default function FactoryLab() {
             max={HORIZON - 1}
             step={1}
             value={cursor}
+            disabled={settling}
             onChange={(e) => { leave(); lab.scrub(Number(e.target.value)); }}
             aria-valuetext={`${hhmm(cursor)}, live edge ${hhmm(lab.liveEdge)}`}
             style={{ "--live": `${(lab.liveEdge / (HORIZON - 1)) * 100}%` } as CSSProperties}
@@ -140,6 +144,7 @@ export default function FactoryLab() {
             <span>06:00</span><span>10:00</span><span>14:00</span><span>18:00</span><span>22:00</span><span>24:00</span>
           </span>
         </label>
+        {settling && live.slow && <p className="lab-settling" role="status">{settlingWhy}</p>}
       </section>
 
       <div className="lab-grid">

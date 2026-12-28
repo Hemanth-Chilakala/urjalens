@@ -13,6 +13,7 @@ import {
   type PhoneView,
 } from "./protocol.ts";
 import { alertParts } from "./alert.ts";
+import { Seats, sendReply, takesView, type Ticket } from "./seat.ts";
 import { speak, voiceFor } from "./speech.ts";
 import { STRINGS, type Key } from "./strings.ts";
 import { QUIET_WORDS, mostlyTiming, silentResult, verdict } from "./verdict.ts";
@@ -84,6 +85,9 @@ class Phone {
   private key = "";
   private poll: AbortController | null = null;
   private wake: (() => void) | null = null;
+  /** A new seat on every join and every end: a request sent from an earlier seat changes nothing. */
+  private seats = new Seats();
+  private seat: Ticket = this.seats.next();
 
   private main = h("main", { id: "main" });
   private notice = h("p", { class: "ph-notice", role: "status" });
@@ -139,15 +143,18 @@ class Phone {
   /* ---------- connection ---------- */
 
   private async join(token = "") {
+    const seat = (this.seat = this.seats.next());
+    const code = this.code;
     this.busy = "join";
     this.error = null;
     this.ended = false;
     this.render(true);
     try {
-      const v = await call<PhoneView & { phone_token: string }>(`rooms/${this.code}/join`, {
+      const v = await call<PhoneView & { phone_token: string }>(`rooms/${code}/join`, {
         method: "POST",
         headers: token ? { "X-Live-Phone": token } : {},
       });
+      if (seat.stale()) return;
       this.token = v.phone_token;
       write(SEAT_KEY, `${this.code} ${this.token}`);
       history.replaceState(null, "", `/phone/${this.code}`);
@@ -155,6 +162,7 @@ class Phone {
       this.accept(v);
       void this.follow();
     } catch (e) {
+      if (seat.stale()) return;
       const status = e instanceof LiveError ? e.status : 0;
       this.busy = null;
       if (token && status === 404) write(SEAT_KEY, null);
@@ -164,7 +172,7 @@ class Phone {
   }
 
   private accept(v: PhoneView) {
-    if (this.view && v.v < this.view.v) return;
+    if (!takesView(this.code, this.view, v)) return;
     this.view = v;
     this.viewAt = performance.now();
     if (v.closed) this.end();
@@ -180,6 +188,8 @@ class Phone {
   }
 
   private end() {
+    this.seat = this.seats.next();
+    this.busy = null;
     this.ended = true;
     this.view = null;
     this.token = "";
@@ -190,13 +200,13 @@ class Phone {
   }
 
   private async follow() {
-    const token = this.token;
+    const { token, code } = this;
     let failures = 0;
     while (this.token === token && this.view) {
       this.poll = new AbortController();
       try {
         // After a dropped connection, ask for an answer at once so the notice can go away.
-        const v = await call<PhoneView>(`rooms/${this.code}/phone?${this.slow ? "hold=0" : `since=${this.view.v}`}`, {
+        const v = await call<PhoneView>(`rooms/${code}/phone?${this.slow ? "hold=0" : `since=${this.view.v}`}`, {
           headers: { "X-Live-Phone": token },
           signal: this.poll.signal,
           timeoutMs: 30_000,
@@ -231,41 +241,28 @@ class Phone {
     this.renderNotice();
   }
 
-  /** Safe to repeat: the server keeps one reply per phone and warning. */
+  /**
+   * Safe to repeat: the server keeps one reply per phone and warning. The reply belongs to the room
+   * and seat it was tapped in: once the room ends or the phone joins again, its late answer, error
+   * or retry changes nothing, and it is never sent to another room.
+   */
   private async reply(answer: { option: string } | { text: string }, busy = "option" in answer ? answer.option : "text") {
     const round = this.view?.round;
     if (!round || this.busy) return;
+    const seat = this.seat;
     this.busy = busy;
     this.error = null;
     window.speechSynthesis?.cancel();
     this.render(true);
-    for (let tries = 1; ; tries++) {
-      try {
-        const v = await call<PhoneView>(`rooms/${this.code}/reply`, {
-          method: "POST",
-          headers: { "X-Live-Phone": this.token },
-          body: { advisory_id: round.advisory.id, ...answer },
-          timeoutMs: 8000,
-        });
-        this.busy = null;
-        navigator.vibrate?.(40);
-        if ("text" in answer) this.draft = "";
-        // A poll may already have brought something newer; either way draw the newest view with the controls enabled.
-        this.accept(v);
-        return this.render(true);
-      } catch (e) {
-        const status = e instanceof LiveError ? e.status : 0;
-        // 409: somebody was faster. The next poll shows who.
-        if (status === 409) break;
-        if ((status === 0 || status >= 500 || status === 429) && tries < 4) {
-          await sleep(backoffMs(tries));
-          continue;
-        }
-        this.error = "sendFailed";
-        break;
-      }
-    }
+    const sent = await sendReply(seat, { code: this.code, token: this.token }, { advisory_id: round.advisory.id, ...answer });
+    if (!sent.ok && sent.error === "stale") return;
     this.busy = null;
+    if (sent.ok) {
+      navigator.vibrate?.(40);
+      if ("text" in answer) this.draft = "";
+      // A poll may already have brought something newer; either way draw the newest view with the controls enabled.
+      this.accept(sent.view);
+    } else if (sent.error === "failed") this.error = "sendFailed";
     this.render(true);
   }
 
@@ -507,7 +504,8 @@ class Phone {
         !vote && a.allow_text && this.textForm(),
       ),
       // The demo waits for an answer; say so, and what a real shift does when nobody answers.
-      h("p", { class: "ph-paused" }, this.t("paused").replace("#", a.deadline)),
+      // Only a furnace start goes ahead on its own; any other request simply records no reply.
+      h("p", { class: "ph-paused" }, this.t(a.kind === "prestart_hold" ? "paused" : "pausedOther").replace("#", a.deadline)),
       !vote && h("button", { id: "ph-skip", class: "ph-link ph-skip", disabled: !!this.busy, onclick: () => void this.reply({ option: "noreply" }) },
         this.busy === "noreply" ? this.t("sending") : this.t("skip")),
       why && h("p", { class: "ph-why" }, why),

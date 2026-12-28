@@ -22,6 +22,7 @@ const en = {
   deadline: "Answer before #",
   more: "More",
   paused: "The demo clock waits for your answer. In a real shift, no answer by # means start as planned.",
+  pausedOther: "The demo clock waits for your answer. Continuing without a reply records no reply and changes nothing.",
   skip: "Continue without a reply",
   noReply: "No reply. Plan unchanged.",
   // The same as SAFE_TO_WAIT in lab/supervisor.ts, for a lab screen that does not send it.
@@ -103,6 +104,7 @@ const ta: Record<Key, string> = {
   deadline: "# மணிக்குள் பதில் சொல்லுங்கள்",
   more: "மேலும்",
   paused: "டெமோ நேரம் உங்கள் பதிலுக்காக நிற்கிறது. உண்மையான ஷிப்டில் #-க்குள் பதில் இல்லை என்றால் திட்டப்படி தொடங்கும்.",
+  pausedOther: "டெமோ நேரம் உங்கள் பதிலுக்காக நிற்கிறது. பதில் இல்லாமல் தொடர்ந்தால் \"பதில் இல்லை\" என்று பதிவாகும்; எதுவும் மாறாது.",
   skip: "பதில் இல்லாமல் தொடரவும்",
   noReply: "பதில் இல்லை. திட்டம் மாறவில்லை.",
   safeToWait: "உலை சூடாகவும், முழுவதும் காலியாகவும், காத்திருக்க அனுமதியுடனும் இருந்தால் மட்டுமே தாமதிக்கவும்.",
@@ -182,6 +184,7 @@ const hi: Record<Key, string> = {
   deadline: "# बजे से पहले जवाब दें",
   more: "और जानें",
   paused: "डेमो घड़ी आपके जवाब के लिए रुकी है। असली शिफ्ट में # तक जवाब न मिले तो तय समय पर शुरू होगा।",
+  pausedOther: "डेमो घड़ी आपके जवाब के लिए रुकी है। बिना जवाब के आगे बढ़ें तो \"जवाब नहीं\" दर्ज होगा; कुछ नहीं बदलेगा।",
   skip: "बिना जवाब के आगे बढ़ें",
   noReply: "जवाब नहीं आया। प्लान नहीं बदला।",
   safeToWait: "भट्ठी गरम हो, पूरी खाली हो और रुकने की मंज़ूरी हो, तभी देर करें।",

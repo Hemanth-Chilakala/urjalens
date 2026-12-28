@@ -11,11 +11,12 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from ..live import HOLD_S, MAX_BODY, Hub, LiveError
+from ..live import HOLD_S, MAX_BODY, PROTOCOL, Hub, LiveError
 
 router = APIRouter(prefix="/live")
 HOST_HEADER = "X-Live-Host"
 PHONE_HEADER = "X-Live-Phone"
+PROTOCOL_HEADER = "X-Live-Protocol"
 
 Id = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_.:-]+$")]
 Clock = Annotated[str, Field(max_length=5, pattern=r"^\d{2}:\d{2}$")]
@@ -86,7 +87,7 @@ class Outcome(Strict):
 
 
 class Publish(Strict):
-    clear: bool = False
+    run: Id
     state: State | None = None
     advisory: Advisory | None = None
     outcome: Outcome | None = None
@@ -104,6 +105,7 @@ class Settle(Strict):
     decision_kind: Literal["accept", "modify", "reject", "overtime", "noreply"] | None = None
     minutes: int | None = Field(default=None, ge=0, le=120)
     start_clock: Clock | None = None
+    reason: Literal["cannot_wait"] | None = None
 
 
 class ReadText(Strict):
@@ -116,7 +118,8 @@ class ReadText(Strict):
     start_clock: Clock | None = None
     note: Words | None = None
     offer: Offer | None = None
-    rev: int | None = Field(default=None, ge=1)
+    reason: Literal["cannot_wait"] | None = None
+    rev: int = Field(ge=1)
 
 
 class ReplyIn(Strict):
@@ -184,6 +187,7 @@ def hold(request: Request):
 @handled
 async def create_room(request: Request):
     h = hub(request)
+    protocol(request)
     room = h.create(client(request))
     return answer({**h.host_view(room), "host_token": room.host_token, "path": f"/phone/{room.code}"}, 201)
 
@@ -192,12 +196,24 @@ def _code(request):
     return request.path_params["code"]
 
 
+def protocol(request: Request):
+    """A lab screen from before the current decision protocol gets no room, so it runs without phones."""
+    if request.headers.get(PROTOCOL_HEADER) != str(PROTOCOL):
+        raise LiveError(403, "old_screen", "This lab screen is out of date. Reload the page to use phones.")
+
+
+def host_room(request: Request):
+    room = hub(request).host(_code(request), request.headers.get(HOST_HEADER))
+    protocol(request)
+    return room
+
+
 @router.get("/rooms/{code}/host")
 @handled
 async def host_poll(request: Request):
     h = hub(request)
     token = request.headers.get(HOST_HEADER)
-    room = h.host(_code(request), token)
+    room = host_room(request)
     h.limits.take("poll", token, 20, 5.0)
     held = await h.wait(room, since(request), "host", gone=request.is_disconnected, hold=hold(request))
     return answer({**h.host_view(room), "poll_after_ms": 0 if held else 500})
@@ -207,7 +223,7 @@ async def host_poll(request: Request):
 @handled
 async def publish(request: Request):
     h = hub(request)
-    room = h.host(_code(request), request.headers.get(HOST_HEADER))
+    room = host_room(request)
     msg = await body(request, Publish)
     ids = [o.id for o in msg.advisory.options] if msg.advisory else []
     if len(set(ids)) != len(ids):
@@ -220,7 +236,7 @@ async def publish(request: Request):
 @handled
 async def settle(request: Request):
     h = hub(request)
-    room = h.host(_code(request), request.headers.get(HOST_HEADER))
+    room = host_room(request)
     msg = await body(request, Settle)
     h.settle(
         room,
@@ -230,6 +246,7 @@ async def settle(request: Request):
         decision_kind=msg.decision_kind,
         minutes=msg.minutes,
         start_clock=msg.start_clock,
+        reason=msg.reason,
     )
     return answer(h.host_view(room))
 
@@ -238,20 +255,21 @@ async def settle(request: Request):
 @handled
 async def read_text(request: Request):
     h = hub(request)
-    room = h.host(_code(request), request.headers.get(HOST_HEADER))
+    room = host_room(request)
     msg = await body(request, ReadText)
     h.read_text(
         room,
         msg.advisory_id,
         msg.label,
         msg.understood,
+        msg.rev,
         summary=msg.summary.model_dump() if msg.summary else None,
         decision_kind=msg.decision_kind,
         minutes=msg.minutes,
         start_clock=msg.start_clock,
         note=msg.note.model_dump() if msg.note else None,
         offer=msg.offer.model_dump() if msg.offer else None,
-        rev=msg.rev,
+        reason=msg.reason,
     )
     return answer(h.host_view(room))
 
@@ -260,7 +278,7 @@ async def read_text(request: Request):
 @handled
 async def close(request: Request):
     h = hub(request)
-    room = h.host(_code(request), request.headers.get(HOST_HEADER))
+    room = host_room(request)
     room.close(h.clock())
     return answer({"closed": True})
 

@@ -8,7 +8,19 @@
  */
 import { TabClaim } from "../api/tab.ts";
 import type { Settled } from "./referee.ts";
-import { LiveError, backoffMs, call, type HostView, type LiveAdvisory, type LiveOutcome, type LivePhase, type Mode, type Words } from "./protocol.ts";
+import {
+  LiveError,
+  PROTOCOL,
+  backoffMs,
+  call,
+  type Decision,
+  type HostView,
+  type LiveAdvisory,
+  type LiveOutcome,
+  type LivePhase,
+  type Mode,
+  type Words,
+} from "./protocol.ts";
 
 export type LinkStatus =
   | "opening"
@@ -26,7 +38,8 @@ export interface LinkState {
 }
 
 export interface PublishBody {
-  clear?: boolean;
+  /** The lab's shift. The relay starts a new round only for a new run, so sending a message again keeps its answers. */
+  run: string;
   state?: { phase: LivePhase; clock?: string };
   advisory?: LiveAdvisory & { mode: Mode; vote_s: number };
   outcome?: LiveOutcome;
@@ -61,7 +74,23 @@ export const sessionStore: Store = {
 const roomClaim = new TabClaim();
 const claimRoom = (code: string) => roomClaim.take(`room-${code}`);
 
+/** Sent with every lab request: the relay refuses a screen from before this decision protocol. */
+const LAB = { "X-Live-Protocol": String(PROTOCOL) };
 const SHORT_POLL_MS = 2500;
+
+export type SettleMeta = {
+  summary?: Words;
+  decision_kind?: "accept" | "modify" | "reject" | "overtime" | "noreply";
+  minutes?: number;
+  start_clock?: string;
+  reason?: "cannot_wait";
+};
+/** The relay's decision is this screen's own answer: by the lab, with the same content. */
+export const sameAnswer = (d: Decision, option: string | null, meta?: SettleMeta) =>
+  d.by === "lab" &&
+  (d.option ?? null) === option &&
+  (d.kind ?? null) === (meta?.decision_kind ?? null) &&
+  (d.minutes ?? null) === (meta?.minutes ?? null);
 const IDLE_AFTER_MS = 15 * 60_000;
 
 export class HostLink {
@@ -73,12 +102,21 @@ export class HostLink {
   private store: Store;
   private now: () => number;
   private claim: (code: string) => Promise<boolean>;
+  /** How long a pause of `ms` really lasts; tests pass a controlled clock. */
+  private delay: (ms: number) => number;
 
-  constructor(onChange: (s: LinkState) => void, store: Store = sessionStore, now = () => performance.now(), claim = claimRoom) {
+  constructor(
+    onChange: (s: LinkState) => void,
+    store: Store = sessionStore,
+    now = () => performance.now(),
+    claim = claimRoom,
+    delay = (ms: number) => ms,
+  ) {
     this.onChange = onChange;
     this.store = store;
     this.now = now;
     this.claim = claim;
+    this.delay = delay;
   }
 
   private emit(status: LinkStatus, view = this.state.view) {
@@ -108,7 +146,7 @@ export class HostLink {
   private async pause(ms: number) {
     const signal = this.stopped.signal;
     await new Promise<void>((done) => {
-      const t = setTimeout(end, ms);
+      const t = setTimeout(end, this.delay(ms));
       function end() {
         clearTimeout(t);
         signal.removeEventListener("abort", end);
@@ -120,7 +158,7 @@ export class HostLink {
 
   private request<T>(path: string, o: { method?: "GET" | "POST"; body?: unknown; timeoutMs?: number } = {}) {
     const { code, token } = this.room!;
-    return call<T>(`rooms/${code}/${path}`, { ...o, headers: { "X-Live-Host": token }, signal: this.stopped.signal });
+    return call<T>(`rooms/${code}/${path}`, { ...o, headers: { "X-Live-Host": token, ...LAB }, signal: this.stopped.signal });
   }
 
   /** Resume this tab's room, or open a new one, then follow it until stopped. */
@@ -137,7 +175,7 @@ export class HostLink {
         }
       }
       if (!this.room) {
-        const made = await call<HostView & { host_token: string }>("rooms", { method: "POST", signal: this.stopped.signal });
+        const made = await call<HostView & { host_token: string }>("rooms", { method: "POST", headers: LAB, signal: this.stopped.signal });
         this.room = { code: made.code, token: made.host_token };
         this.store.set(this.room);
         void this.claim(made.code);
@@ -156,7 +194,11 @@ export class HostLink {
       const { view } = this.state;
       const used = !!view?.joined;
       if (used) quietSince = this.now();
-      else if (this.now() - quietSince > IDLE_AFTER_MS) return this.emit("idle");
+      else if (this.now() - quietSince > IDLE_AFTER_MS) {
+        // The lab now answers on its own, so close the room: a phone that joins later cannot win.
+        this.emit("idle");
+        return this.retire();
+      }
       try {
         const next = await this.request<HostView>(used ? `host?since=${view!.v}` : "host?hold=0", { timeoutMs: 30_000 });
         failures = 0;
@@ -174,58 +216,72 @@ export class HostLink {
 
   /** Send in order; retry while the connection is down, give up when the room is gone. */
   private send(path: string, body: unknown): Promise<HostView | undefined> {
+    return this.sendFor(path, body).then((r) => r.view);
+  }
+  /** As `send`, and says whether the relay took the message (`sent`) or it may help to send it again later (`again`). */
+  private sendFor(path: string, body: unknown): Promise<{ view?: HostView; sent: boolean; again: boolean }> {
     const job = this.queue.then(async () => {
       for (let tries = 1; this.room && !this.stopped.signal.aborted; tries++) {
         try {
-          return this.accept(await this.request<HostView>(path, { method: "POST", body }));
+          return { view: this.accept(await this.request<HostView>(path, { method: "POST", body })), sent: true, again: false };
         } catch (e) {
           const status = e instanceof LiveError ? e.status : 0;
           if (status === 404 || status === 403) {
             this.gone();
-            return undefined;
+            return { sent: false, again: false };
           }
           // 409: the round moved on, so the message no longer matters.
-          if ((status >= 400 && status < 500 && status !== 429) || tries >= 5) return undefined;
+          if (status >= 400 && status < 500 && status !== 429) return { sent: false, again: false };
+          if (tries >= 5) return { sent: false, again: true };
           await this.pause(backoffMs(tries));
         }
       }
-      return undefined;
+      return { sent: false, again: false };
     });
-    this.queue = job;
+    this.queue = job.then(() => undefined);
     return job;
   }
 
-  publish(body: PublishBody) {
-    return this.send("publish", body);
+  /**
+   * Publish, and keep trying while the relay is down and `current()` says this is still what
+   * the lab shows. Resolves true only once the relay took it, so the caller never counts a lost
+   * message as published. Sending it again is safe: the relay keeps the round of the same run.
+   */
+  async publish(body: PublishBody, current: () => boolean = () => true): Promise<boolean> {
+    for (let round = 0; ; round++) {
+      const r = await this.sendFor("publish", body);
+      if (r.sent) return true;
+      if (!r.again || !this.room || this.stopped.signal.aborted || !current()) return false;
+      await this.pause(Math.min(10_000, 1000 * 2 ** round));
+      if (!this.room || this.stopped.signal.aborted || !current()) return false;
+    }
   }
-  settle(
-    advisoryId: string,
-    option: string | null,
-    meta?: { summary?: Words; decision_kind?: "accept" | "modify" | "reject" | "overtime" | "noreply"; minutes?: number; start_clock?: string },
-  ) {
+  settle(advisoryId: string, option: string | null, meta?: SettleMeta) {
     return this.send("settle", { advisory_id: advisoryId, option, ...meta });
   }
   /**
-   * Settle on the relay before the lab changes anything. "ours": the relay took this answer.
-   * "theirs": a phone or a vote got there first. "unknown": no answer came back, so nobody knows yet.
+   * Settle on the relay before the lab changes anything. "ours": the relay took this very answer.
+   * "theirs": a phone, a vote or an earlier answer from this screen got there first; the caller
+   * applies that one from the relay's own content. "unknown": no answer came back, so nobody knows yet.
    */
-  async settleFirst(advisoryId: string, option: string | null, meta?: Parameters<HostLink["settle"]>[2]): Promise<Settled> {
+  async settleFirst(advisoryId: string, option: string | null, meta?: SettleMeta): Promise<Settled> {
     const view = await this.settle(advisoryId, option, meta);
     const d = view?.round?.id === advisoryId ? view.round.decision : null;
-    return !d ? "unknown" : d.by === "lab" ? "ours" : "theirs";
+    return !d ? "unknown" : sameAnswer(d, option, meta) ? "ours" : "theirs";
   }
   readText(
     advisoryId: string,
     label: string,
     understood: boolean,
-    meta?: {
+    meta: {
       summary?: Words;
       decision_kind?: "accept" | "modify" | "reject" | "overtime";
       minutes?: number;
       start_clock?: string;
+      reason?: "cannot_wait";
       note?: Words;
       offer?: { label: Words; text: Words };
-      rev?: number;
+      rev: number;
     },
   ) {
     return this.send("read", { advisory_id: advisoryId, label, understood, ...meta });
@@ -233,11 +289,16 @@ export class HostLink {
 
   /** Forget the room so the next link opens a new code. Phones see it close. */
   async close() {
-    const { room } = this;
-    this.store.set(null);
     this.stop();
+    await this.retire();
+  }
+
+  private async retire() {
+    const { room } = this;
+    this.room = null;
+    this.store.set(null);
     if (room)
-      await call(`rooms/${room.code}/close`, { method: "POST", headers: { "X-Live-Host": room.token } }).catch(() => undefined);
+      await call(`rooms/${room.code}/close`, { method: "POST", headers: { "X-Live-Host": room.token, ...LAB } }).catch(() => undefined);
   }
 
   stop() {

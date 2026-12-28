@@ -4,6 +4,9 @@ export type Lang = "en" | "ta" | "hi";
 export type Words = Record<Lang, string>;
 export const LANGS: Lang[] = ["ta", "en", "hi"];
 
+/** The decision protocol of this lab screen. The relay refuses a screen that states another one. */
+export const PROTOCOL = 2;
+
 export type LivePhase = "waiting" | "running" | "alert" | "finishing" | "result";
 export type Mode = "first" | "vote";
 
@@ -39,6 +42,10 @@ export interface Decision {
   kind?: "accept" | "modify" | "reject" | "overtime" | "noreply" | null;
   minutes?: number | null;
   start_clock?: string | null;
+  /** Why a refusal was given, when the reply said so ("the furnace cannot wait"). */
+  reason?: "cannot_wait" | null;
+  /** The typed attempt that decided, for a text read by the lab. */
+  rev?: number | null;
 }
 
 export interface BranchTotals {
@@ -74,7 +81,7 @@ export interface HostView {
   closed: boolean;
   present: number;
   joined: number;
-  round: (Vote & { id: string; texts: { label: string; text: string; rev?: number }[] }) | null;
+  round: (Vote & { id: string; texts: { label: string; text: string; rev: number }[] }) | null;
   poll_after_ms?: number;
 }
 

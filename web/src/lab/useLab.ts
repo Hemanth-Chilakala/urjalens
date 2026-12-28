@@ -69,6 +69,11 @@ export function useLab() {
   const [run, setRun] = useState(0);
   const glideTimer = useRef(0);
   const glideDone = useRef<((arrived: boolean) => void) | null>(null);
+  /**
+   * Set while an answer to the open warning is being settled with the phones. The timeline may
+   * then not move back, jump or start again, so the answer always lands on the warning it was for.
+   */
+  const hold = useRef(false);
 
   const sim = useMemo(
     () => simulate({ seed, disruptions, responses }),
@@ -157,6 +162,7 @@ export function useLab() {
   }, [stopGlide]);
 
   const reset = useCallback(() => {
+    if (hold.current) return false;
     stopGlide();
     counter.current!.reset();
     setRun((r) => r + 1);
@@ -168,10 +174,12 @@ export function useLab() {
     setCursor(0);
     setLiveEdge(0);
     exact.current = 0;
+    return true;
   }, [stopGlide]);
 
   const scrub = useCallback(
     (t: number) => {
+      if (hold.current) return;
       stopGlide();
       setPlaying(false);
       resumeAfterReply.current = false;
@@ -215,7 +223,7 @@ export function useLab() {
   );
 
   const loadScript = useCallback(() => {
-    reset();
+    if (!reset()) return;
     setDisruptions(
       GUIDED_SCRIPT.map((e, i) => ({ ...e, id: `script-${e.kind}-${i + 1}` })),
     );
@@ -224,7 +232,7 @@ export function useLab() {
   /** Start a prepared shift with the clock already at `from`. */
   const begin = useCallback(
     (nextSeed: number, events: Disruption[], from: number) => {
-      reset();
+      if (!reset()) return;
       setSeed(nextSeed);
       setDisruptions(events);
       exact.current = from;
@@ -280,7 +288,10 @@ export function useLab() {
     [lang, respondValidated],
   );
 
-  /** Nobody answered by the deadline: logged then, the plan stays, and a running shift goes on. */
+  /**
+   * Carry on without a reply: "no reply" is logged at the deadline and nothing changes. Before a
+   * furnace start that means it starts as planned; for any other request nothing is done.
+   */
   const skip = useCallback(
     (adv: Advisory) => {
       setResponses((r) => [
@@ -322,8 +333,7 @@ export function useLab() {
   return {
     seed,
     setSeed: (s: number) => {
-      reset();
-      setSeed(s);
+      if (reset()) setSeed(s);
     },
     disruptions,
     responses,
@@ -348,6 +358,7 @@ export function useLab() {
     begin,
     glide,
     run,
+    hold,
     respond,
     respondValidated,
     skip,

@@ -47,6 +47,11 @@ def error(code, fn, *args, **kwargs):
     return caught.value
 
 
+def rev(hub, room, label="Phone 1"):
+    """The typed attempt of ``label`` the lab is asked to read."""
+    return next(t["rev"] for t in hub.host_view(room)["round"]["texts"] if t["label"] == label)
+
+
 def room_with(hub, phones=1, **kw):
     room = hub.create("lab")
     members = [hub.join(room.code, "wifi")[1] for _ in range(phones)]
@@ -172,7 +177,7 @@ def test_reply_to_an_old_advisory_is_refused(hub):
     room, phone = room_with(hub)
     hub.publish(room, advisory=advisory("hold-5"))
     error("advisory_closed", hub.reply, room, phone, "hold-2", "accept")
-    hub.publish(room, clear=True)
+    hub.publish(room, run="shift-2")
     error("advisory_closed", hub.reply, room, phone, "hold-5", "accept")
 
 
@@ -180,14 +185,14 @@ def test_free_text_waits_for_the_lab_to_read_it(hub):
     room, a, b = room_with(hub, 2)
     hub.reply(room, a, "hold-2", text="hmm")
     assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "hmm", "rev": 1}]
-    hub.read_text(room, "hold-2", "Phone 1", False, note=words("Outside allowed range 0-45 min"))
+    hub.read_text(room, "hold-2", "Phone 1", False, rev(hub, room), note=words("Outside allowed range 0-45 min"))
     assert room.round.decision is None
     assert hub.phone_view(room, a)["round"]["mine"]["status"] == "unclear"
     assert hub.phone_view(room, a)["round"]["mine"]["note"]["en"] == "Outside allowed range 0-45 min"
     assert hub.phone_view(room, b)["round"]["mine"] is None
     hub.reply(room, a, "hold-2", text="only 15 minutes")
     summary = words("Delay 15 min (start 09:01)")
-    hub.read_text(room, "hold-2", "Phone 1", True, summary=summary, decision_kind="modify", minutes=15, start_clock="09:01")
+    hub.read_text(room, "hold-2", "Phone 1", True, rev(hub, room), summary=summary, decision_kind="modify", minutes=15, start_clock="09:01")
     # Other phones receive the normalised decision only, never the words typed by Phone 1.
     assert room.round.decision["text"] is None
     assert room.round.decision["summary"] == summary
@@ -200,13 +205,13 @@ def test_free_text_waits_for_the_lab_to_read_it(hub):
     # A fresh phone joining after the decision never sees typed words either.
     _, c = hub.join(room.code, "latecomer")
     assert "only 15 minutes" not in json.dumps(hub.phone_view(room, c))
-    error("reply_gone", hub.read_text, room, "hold-2", "Phone 1", True)
+    error("reply_gone", hub.read_text, room, "hold-2", "Phone 1", True, 2)
 
 
 def test_closing_a_room_blocks_joining_and_notifies_phones(hub, clock):
     room, phone = room_with(hub)
     hub.reply(room, phone, "hold-2", text="secret typed refusal")
-    hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Start as planned (08:46)"), decision_kind="reject")
+    hub.read_text(room, "hold-2", "Phone 1", True, rev(hub, room), summary=words("Start as planned (08:46)"), decision_kind="reject")
     room.close(clock())
     assert hub.phone_view(room, phone)["closed"] is True
     error("room_gone", hub.join, room.code, "fresh-phone")
@@ -256,8 +261,44 @@ def test_republishing_keeps_answers_but_a_new_shift_clears_them(hub):
     hub.reply(room, phone, "hold-2", "accept")
     hub.publish(room, advisory=advisory())
     assert room.round.decision
-    hub.publish(room, clear=True, advisory=advisory())
+    hub.publish(room, run="shift-2", advisory=advisory())
     assert room.round.decision is None and not room.round.replies
+
+
+@pytest.mark.parametrize("answer", ["accept", live.NO_REPLY])
+def test_the_first_publication_sent_again_keeps_the_round_its_replies_and_clock(hub, clock, answer):
+    # Astra recheck B8: the first alert of a new room arrives, its answer is lost, a phone answers,
+    # then the lab sends the same message again. The phone's decision must stand.
+    room = hub.create("lab")
+    first = {"run": "k3a9.1", "state": {"phase": "alert", "clock": "08:42"}}
+    hub.publish(room, advisory=advisory(), **first)
+    _, phone = hub.join(room.code, "wifi")
+    hub.reply(room, phone, "hold-2", answer)
+    hub.publish(room, advisory=advisory(), **first)
+    assert room.round.decision["by"] == "phone" and hub.phone_view(room, phone)["round"]["decision"]["yours"]
+    assert hub.settle(room, "hold-2", "reject")["by"] == "phone"
+    # A vote keeps its replies and its clock the same way.
+    room = hub.create("lab")
+    hub.publish(room, advisory=advisory(mode="vote"), run="k3a9.1")
+    _, a = hub.join(room.code, "wifi")
+    _, b = hub.join(room.code, "wifi")
+    hub.reply(room, a, "hold-2", "accept")
+    ends = room.round.ends_at
+    clock.t += 5
+    hub.publish(room, advisory=advisory(mode="vote"), run="k3a9.1")
+    assert room.round.ends_at == ends and room.round.tally()["accept"] == 1
+
+
+def test_a_typed_safety_reason_travels_with_the_decision(hub):
+    # Astra recheck I2: the poll may bring the decision before the lab's own read returns.
+    room, phone = room_with(hub)
+    hub.reply(room, phone, "hold-2", text="The furnace cannot wait")
+    n = rev(hub, room)
+    hub.read_text(room, "hold-2", "Phone 1", True, n, summary=words("Start as planned (08:46)"), decision_kind="reject", reason="cannot_wait")
+    seen = hub.host_view(room)["round"]["decision"]
+    assert seen["reason"] == "cannot_wait" and seen["rev"] == n and seen["label"] == "Phone 1"
+    room, _ = room_with(hub)
+    assert hub.settle(room, "hold-2", None, decision_kind="reject", reason="cannot_wait")["reason"] == "cannot_wait"
 
 
 NO_REPLY = words("No reply. Plan unchanged.")
@@ -284,7 +325,7 @@ def test_a_text_still_being_read_loses_to_continuing_without_a_reply(hub):
     hub.reply(room, phone, "hold-2", text="only 15 minutes")
     hub.settle(room, "hold-2", None, summary=NO_REPLY, decision_kind="noreply")
     # The lab finishes reading after it carried on: the reply is counted, the decision stays.
-    decision = hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Delay 15 min (start 09:01)"), decision_kind="modify", minutes=15)
+    decision = hub.read_text(room, "hold-2", "Phone 1", True, rev(hub, room), summary=words("Delay 15 min (start 09:01)"), decision_kind="modify", minutes=15)
     assert decision["by"] == "lab" and decision["kind"] == "noreply"
     assert hub.phone_view(room, phone)["round"]["decision"]["summary"] == NO_REPLY
 
@@ -293,14 +334,14 @@ def test_a_button_offered_after_an_unclear_text_reaches_only_its_sender(hub):
     room, a, b = room_with(hub, 2)
     hub.reply(room, a, "hold-2", text="10 nimisham kazhichu")
     offer = {"label": words("10 min after 08:46, so 08:56?"), "text": words("delay by 10 min")}
-    hub.read_text(room, "hold-2", "Phone 1", False, note=words("From now, or from 08:46?"), offer=offer)
+    hub.read_text(room, "hold-2", "Phone 1", False, rev(hub, room), note=words("From now, or from 08:46?"), offer=offer)
     assert room.round.decision is None
     mine = hub.phone_view(room, a)["round"]["mine"]
     assert mine["status"] == "unclear" and mine["offer"] == offer
     assert "08:56" not in json.dumps(hub.phone_view(room, b)) and "08:56" not in json.dumps(hub.host_view(room))
     # Tapping it sends its text like any typed reply; once understood the offer is gone.
     hub.reply(room, a, "hold-2", text=offer["text"]["en"])
-    hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Delay 10 min (start 08:56)"), decision_kind="modify", minutes=10, start_clock="08:56")
+    hub.read_text(room, "hold-2", "Phone 1", True, rev(hub, room), summary=words("Delay 10 min (start 08:56)"), decision_kind="modify", minutes=10, start_clock="08:56")
     mine = hub.phone_view(room, a)["round"]["mine"]
     assert "offer" not in mine and room.round.decision["minutes"] == 10
 
@@ -523,13 +564,20 @@ def http(test):
     return run
 
 
+LAB = {routes.PROTOCOL_HEADER: str(live.PROTOCOL)}
+
+
 def host_of(room):
-    return {routes.HOST_HEADER: room["host_token"]}
+    return {routes.HOST_HEADER: room["host_token"], **LAB}
+
+
+async def open_room(c):
+    return (await c.post("/api/live/rooms", headers=LAB)).json()
 
 
 @http
 async def test_full_story_over_http(c, app):
-    room = (await c.post("/api/live/rooms")).json()
+    room = await open_room(c)
     base, host = f"/api/live/rooms/{room['code']}", host_of(room)
     assert room["path"] == f"/phone/{room['code']}"
     joined = (await c.post(f"{base}/join")).json()
@@ -537,7 +585,7 @@ async def test_full_story_over_http(c, app):
     waiting = asyncio.create_task(c.get(f"{base}/phone", params={"since": joined["v"]}, headers=phone))
     await asyncio.sleep(0.05)
     assert not waiting.done()
-    r = await c.post(f"{base}/publish", headers=host, json={"state": {"phase": "alert", "clock": "08:42"}, "advisory": advisory()})
+    r = await c.post(f"{base}/publish", headers=host, json={"run": "r1", "state": {"phase": "alert", "clock": "08:42"}, "advisory": advisory()})
     assert r.status_code == 200 and r.json()["present"] == 1
     seen = (await waiting).json()
     assert seen["round"]["advisory"]["id"] == "hold-2" and seen["state"]["phase"] == "alert"
@@ -550,14 +598,14 @@ async def test_full_story_over_http(c, app):
     assert time.monotonic() - started < 0.5
     # The next warning carries its reason and safety line; the lab carries on without a reply.
     nxt = {**advisory("hold-5"), "why": words("Most of it is the lower price after 10:00."), "safety": words("Only if hot, tapped and cleared.")}
-    assert (await c.post(f"{base}/publish", headers=host, json={"advisory": nxt})).status_code == 200
+    assert (await c.post(f"{base}/publish", headers=host, json={"run": "r1", "advisory": nxt})).status_code == 200
     r = await c.post(f"{base}/settle", headers=host, json={"advisory_id": "hold-5", "option": None, "decision_kind": "noreply", "summary": words("No reply. Plan unchanged.")})
     assert r.json()["round"]["decision"]["kind"] == "noreply"
     seen = (await c.get(f"{base}/phone", params={"hold": 0}, headers=phone)).json()["round"]
     assert seen["advisory"]["safety"]["en"].startswith("Only if") and seen["decision"]["summary"]["ta"] == "No reply. Plan unchanged."
     outcome = {"none": {"heats": 12, "kwh": 100, "rs": 1000}, "act": {"heats": 12, "kwh": 90, "rs": 900},
                "credited": True, "quiet": None, "checks": [{"id": "production", "ok": True}]}
-    await c.post(f"{base}/publish", headers=host, json={"outcome": outcome})
+    await c.post(f"{base}/publish", headers=host, json={"run": "r1", "outcome": outcome})
     final = (await c.get(f"{base}/phone", params={"hold": 0}, headers=phone)).json()
     assert final["outcome"]["act"]["kwh"] == 90
     await c.post(f"{base}/close", headers=host)
@@ -567,7 +615,7 @@ async def test_full_story_over_http(c, app):
 
 @http
 async def test_host_routes_refuse_phones_and_strangers(c, app):
-    room = (await c.post("/api/live/rooms")).json()
+    room = await open_room(c)
     base = f"/api/live/rooms/{room['code']}"
     token = (await c.post(f"{base}/join")).json()["phone_token"]
     for headers in ({}, {routes.HOST_HEADER: token}, {routes.PHONE_HEADER: token}):
@@ -579,7 +627,7 @@ async def test_host_routes_refuse_phones_and_strangers(c, app):
 
 @http
 async def test_bad_and_oversized_messages(c, app):
-    room = (await c.post("/api/live/rooms")).json()
+    room = await open_room(c)
     base, host = f"/api/live/rooms/{room['code']}", host_of(room)
 
     async def chunks():
@@ -599,11 +647,28 @@ async def test_bad_and_oversized_messages(c, app):
                       ("read", {"advisory_id": "a", "label": "Phone 1", "understood": False, "offer": {"label": words("x" * 61), "text": words("y")}}),
                       ("read", {"advisory_id": "a", "label": "Phone 1", "understood": False, "offer": {"label": words("x")}})):
         assert (await c.post(f"{base}/{path}", headers=host, json=bad)).status_code == 422
+    # Every publication names its run, and every read names the typed attempt it read.
+    assert (await c.post(f"{base}/publish", headers=host, json={"state": {"phase": "waiting"}})).status_code == 422
+    assert (await c.post(f"{base}/read", headers=host, json={"advisory_id": "a", "label": "Phone 1", "understood": False})).status_code == 422
+
+
+@http
+async def test_a_lab_screen_without_the_decision_protocol_gets_no_room(c, app):
+    # Astra recheck I12: a tab left open across a release must not take answers it cannot apply.
+    for headers in ({}, {routes.PROTOCOL_HEADER: "1"}):
+        r = await c.post("/api/live/rooms", headers=headers)
+        assert r.status_code == 403 and r.json()["error"] == "old_screen"
+    room = await open_room(c)
+    base, old = f"/api/live/rooms/{room['code']}", {routes.HOST_HEADER: room["host_token"]}
+    for method, path in (("GET", "host"), ("POST", "publish"), ("POST", "settle"), ("POST", "read"), ("POST", "close")):
+        r = await c.request(method, f"{base}/{path}", headers=old, json={} if method == "POST" else None)
+        assert r.status_code == 403 and r.json()["error"] == "old_screen"
+    assert (await c.get(f"{base}/host", params={"hold": 0}, headers=host_of(room))).status_code == 200
 
 
 @http
 async def test_restart_sends_everyone_a_clear_answer(c, app):
-    room = (await c.post("/api/live/rooms")).json()
+    room = await open_room(c)
     base = f"/api/live/rooms/{room['code']}"
     phone = {routes.PHONE_HEADER: (await c.post(f"{base}/join")).json()["phone_token"]}
     app.state.live_hub = None               # a new process knows no rooms
@@ -630,7 +695,7 @@ def test_registered_in_the_app_and_free_of_the_request_lock(client):
         app.state.request_lock.release()
     client.portal.call(lock)
     try:
-        r = client.post("/api/live/rooms")
+        r = client.post("/api/live/rooms", headers=LAB)
         assert r.status_code == 201
         code = r.json()["code"]
         assert client.post(f"/api/live/rooms/{code}/join").status_code == 200

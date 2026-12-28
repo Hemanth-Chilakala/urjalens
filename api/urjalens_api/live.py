@@ -45,6 +45,7 @@ IDLE_TTL_S = 15 * 60.0     # no host contact
 MAX_AGE_S = 4 * 3600.0
 CLOSED_TTL_S = 90.0        # a closed room answers "closed" for this long, then 404
 NO_REPLY = "noreply"       # the reply id a phone sends to carry on without answering
+PROTOCOL = 2               # the decision protocol a lab screen must state; an older tab runs without phones
 
 
 class LiveError(Exception):
@@ -148,6 +149,7 @@ class Room:
         self.state = {"phase": "waiting"}
         self.round: Round | None = None
         self.outcome = None
+        self.run = None         # the lab's shift this room shows; a new one starts empty
         # Start at a random point so a version from an earlier server never matches.
         self.v_host = self.v_phone = secrets.randbelow(10**6) + 1
         self.changed = asyncio.Event()
@@ -300,12 +302,17 @@ class Hub:
         return room, phone
 
     # ---- host actions ----
-    def publish(self, room, state=None, advisory=None, outcome=None, clear=False):
-        """Replace any of the published parts. ``clear`` starts a new shift."""
+    def publish(self, room, state=None, advisory=None, outcome=None, run=None):
+        """Replace any of the published parts. A different ``run`` starts a new shift.
+
+        Sending the same message again, say after its answer was lost, keeps the round,
+        its replies, its decision and its vote clock: only a new run id clears them.
+        """
         self.limits.take("host", room.code, 30, 5.0)
         self._open(room)
-        if clear:
+        if run is not None and run != room.run:
             room.round = room.outcome = None
+            room.run = run
         if state is not None:
             room.state = state
             # The lab moved past the warning: nobody can answer it any more, so nothing can contradict
@@ -328,7 +335,7 @@ class Hub:
         room.bump()
         room.tick(self.clock())
 
-    def settle(self, room, advisory_id, option=None, summary=None, decision_kind=None, minutes=None, start_clock=None):
+    def settle(self, room, advisory_id, option=None, summary=None, decision_kind=None, minutes=None, start_clock=None, reason=None):
         """The lab screen answered the advisory, or carried on without a reply.
 
         Whatever reached the relay first stands: a phone's tap, a read text or this.
@@ -350,17 +357,22 @@ class Hub:
                 "kind": decision_kind,
                 "minutes": minutes,
                 "start_clock": start_clock,
+                "reason": reason,
             }
             room.bump()
         return r.decision
 
-    def read_text(self, room, advisory_id, label, understood, summary=None, decision_kind=None, minutes=None, start_clock=None, note=None,
-                  offer=None, rev=None):
-        """The lab validated a free-text reply: publish only the normalised decision."""
+    def read_text(self, room, advisory_id, label, understood, rev, summary=None, decision_kind=None, minutes=None, start_clock=None,
+                  note=None, offer=None, reason=None):
+        """The lab validated a free-text reply: publish only the normalised decision.
+
+        ``rev`` names the typed attempt that was read, so a read of an older attempt never
+        touches the text that replaced it.
+        """
         self.limits.take("host", room.code, 30, 5.0)
         r = self._round(room, advisory_id)
         reply = next((x for x in r.replies.values()
-                      if x.label == label and x.status == "reading" and (rev is None or x.rev == rev)), None)
+                      if x.label == label and x.status == "reading" and x.rev == rev), None)
         if not reply:
             raise LiveError(409, "reply_gone", "That reply is no longer waiting.")
         reply.status = "counted" if understood else "unclear"
@@ -378,6 +390,8 @@ class Hub:
                 "kind": decision_kind,
                 "minutes": minutes,
                 "start_clock": start_clock,
+                "reason": reason,
+                "rev": rev,
             }
         room.bump()
         return r.decision

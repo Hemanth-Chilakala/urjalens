@@ -270,3 +270,12 @@
     display: none;
   }
 }
+
+/* Shown under the clock controls while an answer is being settled with the phones. */
+.lab-page .lab-settling {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4b5a52;
+}

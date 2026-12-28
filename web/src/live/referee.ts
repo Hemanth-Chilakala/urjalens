@@ -1,9 +1,9 @@
 /**
- * One decision per room, run and warning. When phones are in the room, an answer given on the
- * lab screen waits until the relay says who answered first. Without phones it applies at once.
- * Plain class, so the order of events can be tested without React or a network.
+ * One decision per room, run and warning. While a room is open, even before any phone joined,
+ * an answer given on the lab screen waits until the relay says who answered first. With no room
+ * it applies at once. Plain class, so the order of events can be tested without React or a network.
  */
-import type { HostView } from "./protocol.ts";
+import type { Decision, HostView } from "./protocol.ts";
 
 export type Settled = "ours" | "theirs" | "unknown";
 type Round = NonNullable<HostView["round"]>;
@@ -13,6 +13,8 @@ interface Held {
   epoch: number;
   apply: () => void;
   settle: () => Promise<Settled>;
+  /** True when the relay's decision is this very answer. */
+  mine: (d: Decision) => boolean;
   since: number;
 }
 
@@ -48,8 +50,18 @@ export class Referee {
     return token === this.epoch && this.current() === rid && (roundId === undefined || roundId === rid) && !this.applied.has(rid);
   }
 
-  /** The lab screen answered. `remote`: phones may be answering the same warning. */
-  decide(rid: string, apply: () => void, settle: () => Promise<Settled>, remote: boolean, open: boolean) {
+  /**
+   * The lab screen answered. `remote`: a room is open, so a phone may be answering the same warning.
+   * `mine` tells this answer apart from an earlier one this screen gave to the same warning.
+   */
+  decide(
+    rid: string,
+    apply: () => void,
+    settle: () => Promise<Settled>,
+    remote: boolean,
+    open: boolean,
+    mine: (d: Decision) => boolean = (d) => d.by === "lab",
+  ) {
     if (this.applied.has(rid) || this.held?.rid === rid) return;
     if (!remote) {
       this.applied.add(rid);
@@ -57,9 +69,14 @@ export class Referee {
       if (open) void settle();
       return;
     }
-    this.held = { rid, epoch: this.epoch, apply, settle, since: this.now() };
+    this.held = { rid, epoch: this.epoch, apply, settle, mine, since: this.now() };
     this.onChange();
     if (open) void this.ask();
+  }
+
+  /** This screen's answer to `rid` is waiting for the relay. */
+  holding(rid: string) {
+    return this.held?.rid === rid && this.held.epoch === this.epoch;
   }
 
   /** How long the lab's own answer has been waiting for the relay, or null. */
@@ -84,7 +101,7 @@ export class Referee {
     const h = this.held;
     if (!h || !open) return;
     if (round?.id === h.rid && round.decision) {
-      if (round.decision.by === "lab") this.finish(h);
+      if (h.mine(round.decision)) this.finish(h);
       else this.drop();
     } else void this.ask();
   }
