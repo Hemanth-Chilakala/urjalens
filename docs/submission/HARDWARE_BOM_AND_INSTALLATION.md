@@ -18,7 +18,7 @@ Before any sensor is bought, UrjaLens can replay the **TNPDCL load-survey file**
 
 **M0, the TNPDCL tariff meter, is the bill boundary.** Its 15-minute (or 30-minute) load-survey file is the record the bill is computed from, and every site total and every rupee saving is reconciled to it. The UrjaLens meters add one-minute resolution and per-load detail; they do not replace M0.
 
-A PM2230 is a Class 0.5S meter, but wired to existing panel CTs of class 1 the measurement is **not bill-grade**. Use M1 for shape, minute data and PF/THD, and M0 for billed kWh and kVA.
+A PM2230 is a Class 0.5S meter, but wired to existing panel CTs of class 1 the measurement is **not bill-grade**. Use M1 for shape, minute data and PF, and as the plant's own view of distortion on the low-voltage side; use M0 for billed kWh and kVA. Harmonic compliance is judged at the point of common coupling on the HT side, not at M1 (§2.4).
 
 The boundary depends on how the furnace is fed. The integrator confirms which case applies at the survey.
 
@@ -122,7 +122,9 @@ The survey records the converter's **pulse number**, the converter transformer's
 
 Harmonics to check at commissioning: **5th/7th (6-pulse) or 11th/13th (12-pulse)**.
 
-**What the Rope can and cannot do here.** Its datasheet gives 173 to 480 V AC phase to phase, a 50 or 60 Hz network, and class 1 active energy to IEC 61557-12. It logs energy, power, current, voltage and power factor, and **no harmonics** (Sources [S7]). So it goes only on the 50 Hz input side of the converter, never on the medium-frequency output. Schneider states no accuracy for the strongly distorted current a converter draws, so the commissioning check compares M9 with M1 or a clamp meter, and the harmonics are measured by the PM2230 at M1.
+**What the Rope can and cannot do here.** Its datasheet gives 173 to 480 V AC phase to phase, a 50 or 60 Hz network, and class 1 active energy to IEC 61557-12. It logs energy, power, current, voltage and power factor, and **no harmonics** (Sources [S7]). So it goes only on the 50 Hz input side of the converter, never on the medium-frequency output. Schneider states no accuracy for the strongly distorted current a converter draws, so the commissioning check compares M9 with M1 or a clamp meter, and the harmonics are measured as below.
+
+**Meter placement, in one line for every document:** the PowerTag Rope goes on the 50 Hz input of the furnace converter, only where that input is 480 V or less (data sheet: 173 to 480 V between phases). Above 480 V the furnace needs a different meter, with its own price, chosen in the study. Harmonic compliance is judged at the point of common coupling on the HT side, by a class A power-quality meter, not at the low-voltage incomer: the TN Supply Code, regulation 4(1)(iv) as amended in 2022, has the utility measure there for a week (Sources [T3]).
 
 ### 2.5 Retrofits (sized from measured data, not in the kit)
 
@@ -136,9 +138,9 @@ UrjaLens does not install these; it measures before and after. All figures are p
 | Furnace lid repair and pour-ready signal | Savings bundle | 2,00,000 | Not Schneider | Holding minutes |
 | Lighting timers | Savings bundle | 50,000 | Not specified | Lighting channel |
 | APFC with detuned reactors | Compliance, not credited to TN savings | 6,00,000 | VarSet, 7% detuned | Measured kvar profile and THD at M1 |
-| Active harmonic filter | Compliance, only if measured THD fails | 11,00,000 | AccuSine PCS+ | THD at M1 and M9 against IEEE 519 at the point of common coupling |
+| Active harmonic filter | Compliance, only if the measured distortion fails | 11,00,000 | AccuSine PCS+ | Current distortion (TDD) at the point of common coupling on the HT side against IEEE 519, with a class A power-quality meter. M9 (Rope) measures no harmonics |
 
-On the TN kWh tariff, PF correction saves no bill money while the monthly PF stays at or above 0.90 (T.O. 7 of 2026 §3.1.1.6). The reason to budget APFC and a filter is compliance: §3.1.1.2 of the order makes IEEE 519-2014 harmonic limits statutory through the TN Electricity Supply Code, and TNPDCL HT bills carry a "Harmonics Compensation Charges" line (Sources [T1], [T2]). Plain capacitors on an induction-furnace bus can resonate with converter harmonics, so APFC is detuned and both items are sized only after THD is measured. Never stop coil cooling on UrjaLens advice alone.
+On the TN kWh tariff, PF correction saves no bill money while the monthly PF stays at or above 0.90 (T.O. 7 of 2026 §3.1.1.6). The reason to budget APFC and a filter is compliance: §3.1.1.2 of the order makes IEEE 519-2014 harmonic limits statutory through the TN Electricity Supply Code, and TNPDCL HT bills carry a "Harmonics Compensation Charges" line (Sources [T1], [T2]). Under the Supply Code, a plant above the limit gets a notice to fit filters within 6 months, then pays 1% to 10% of its monthly current consumption charges, stepped by how far it is over, for up to 12 months, and then faces disconnection (Sources [T3]). So the filter earns no modelled saving only for a plant that is within the limit; a plant already paying that penalty would save it. Plain capacitors on an induction-furnace bus can resonate with converter harmonics, so APFC is detuned and both items are sized only after THD is measured. Never stop coil cooling on UrjaLens advice alone.
 
 ### 2.6 Where Schneider EcoStruxure Energy Hub fits
 
@@ -172,7 +174,7 @@ Energy Hub receives Panel Server data when the cloud connection is enabled (show
 | 2 | **Mount the Panel Servers and the 4G router**, each PAS600 within 3 m of its PowerTags, in a spare compartment or a separate enclosure. Run each supply from a protected, labelled circuit. Lay Ethernet between groups and RS-485 from M1 to PAS600-A. | Only for connecting the supplies, unless the integrator permits a live spare way | No connection to any control circuit. |
 | 3 | **Rope coils.** Clip the PowerTag Energy Rope coils (M2, M9, M9b) around the cables. | Only where the product rating and the integrator's live-working rules allow; otherwise in step 4 | Only the Rope coils clip on. Rope voltage connections wait for step 4. |
 | 4 | **Planned shutdown** (typically a Sunday, 2–4 h, confirmed by the integrator): isolate, lock out and prove dead; connect M1 to the CT secondaries via shorting test blocks and its voltage inputs via fused taps; mount the PowerTag Energy F160 sensors (M3–M8) on the breaker terminals; make the Rope voltage connections; M9′ if needed. | **Yes** | Never open a CT secondary under load. The furnace and cooling circuits stay as the OEM designed them. |
-| 5 | **Re-energise and commission** (integrator): pair each PowerTag with its own group's Panel Server; set the PM2230 CT ratio, wiring type and Modbus address; check phase rotation, CT polarity, voltage phase mapping and the sign of kvar; compare M1 kW with a clamp meter. Measure THD at M1 (and at the furnace input) and record it against IEEE 519 at the point of common coupling. | No | Record results on the commissioning sheet. |
+| 5 | **Re-energise and commission** (integrator): pair each PowerTag with its own group's Panel Server; set the PM2230 CT ratio, wiring type and Modbus address; check phase rotation, CT polarity, voltage phase mapping and the sign of kvar; compare M1 kW with a clamp meter. Record THD at M1 as the plant's own reference, and the class A power-quality measurement at the point of common coupling on the HT side (the integrator's, or the utility's if available) against IEEE 519. | No | Record results on the commissioning sheet. |
 | 6 | **Edge adapter and ingest:** configure the register map (§3.3), the plant's ingest key and the gateway id; post one test minute and confirm `accepted` and the `measured` provenance label. The pilot server **starts from a clean store**: source-tagged data, per-channel completeness, and no seeded twin history. | No | The demo server uses `simulated`; a pilot server sets `INGEST_PROVENANCE=measured`. |
 | 7 | **Acceptance:** 7 days with ≥ 95% of minutes per channel; heat detection checked against the furnace logbook for 20 heats; the boundary reconciliation of §1 for the case found (M0 against M1, or against M1 + M9 / M9′, after the loss allowance, in M0's own 15/30-minute blocks). | No | Then start the pilot baseline (`PILOT_PLAN_AND_LOI_TEMPLATE.md`). |
 
@@ -228,7 +230,7 @@ Polling: every 5–10 s from each Panel Server over Modbus TCP; one-minute means
 | 4G signal at the panels | Store-and-forward copes with gaps, not with no signal | Phone test at each panel |
 | TNPDCL access to the load-survey file | M0 is the bill boundary | Plant authorisation; TNPDCL section office |
 | Coil-cooling after-run duration | Sets the cooling detective's threshold | Furnace OEM, in writing |
-| Existing harmonics (THD) | Sizes VarSet detuning or AccuSine; resonance risk | PM2230 THD at commissioning, against IEEE 519 at the point of common coupling |
+| Existing harmonics | Sizes VarSet detuning or AccuSine; resonance risk | Class A power-quality meter at the point of common coupling on the HT side, against IEEE 519; the utility's report if it has measured the plant |
 | Channel discount and installation cost | Moves the installed cost within §2.1–2.2 | Distributor and integrator quotes |
 
 ---
@@ -246,4 +248,5 @@ Content paraphrased. Full list with what each source confirms: [`SOURCES_R2.md`]
 - [S7] [PowerTag Rope 2000 A datasheet, A9MEM1593](https://www.se.com/in/en/product/download-pdf/A9MEM1593): 173–480 V AC phase to phase, 50/60 Hz, class 1 active energy (IEC 61557-12), no harmonic measurement.
 - Product pages: [PM2230D, India](https://www.se.com/in/en/product/METSEPM2230D/easylogic-pm2230-power-energy-meter-up-to-31sth-lcd-rs485-class-0-5s/); [A9MEM1593 (480 V rating)](https://www.se.com/uk/en/product/A9MEM1593/energy-sensor-powertag-rope-2000a-3p-3p%2Bn-top-and-bottom-position/); [PowerTag Rope instruction sheet GDE25175](https://download.se.com/files?p_Doc_Ref=GDE25175&p_File_Name=GDE25175-07.pdf&p_enDocType=Instruction+sheet); [AccuSine PCS brochure](https://download.se.com/files?p_Doc_Ref=DMEED108005EN_01&p_enDocType=Brochure).
 - [T1] TNERC Suo-motu T.O. No. 7 of 2026, §3.1.1.2 (harmonics) and §3.1.1.6 (PF), [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf).
+- [T3] TNERC, Amendment to the Tamil Nadu Electricity Supply Code, regulation 4(1)(iv) "Current Harmonic control", notified 15 Sep 2022, TN Government Gazette No. 38, 21 Sep 2022, pp. 270–271: [TNERC PDF](https://www.tnerc.tn.gov.in/Regulation/files/Reg-230920220628Eng.pdf).
 - [T2] TNPDCL HT bill, Aug 2025, with a Harmonics Compensation Charges line, [PRIST PDF](https://www.prist.ac.in/wp-content/uploads/2025/09/BillFor8-2025.pdf).

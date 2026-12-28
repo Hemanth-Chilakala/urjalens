@@ -344,10 +344,12 @@ CHARGE_MIX_BY_GRADE = {
 }
 CN_NOTE = "classification to be confirmed by a customs broker"
 # Default-value reference per 8-digit CN code (t CO2e per t of good). The file lists
-# 7307 11 (all non-malleable cast-iron fittings, incl. 11 90) and 7307 19 10.
+# 7307 11 (all non-malleable cast-iron fittings, incl. 11 90) and 7307 19 90. Ductile
+# (spheroidal graphite) fittings are not "malleable" (7307 19 10): Court of Justice of the
+# EU, 12 July 2018, recited in Regulation (EU) 2019/1259, recital 7.
 CBAM_DEFAULT_LABEL = EU_DEFAULTS_SOURCE
 CBAM_DEFAULTS = {
-    "7307 19 10": {"t_co2e_per_t": 3.859, "source": CBAM_DEFAULT_LABEL, "jurisdiction": "EU, country of origin India"},
+    "7307 19 90": {"t_co2e_per_t": 4.320, "source": CBAM_DEFAULT_LABEL, "jurisdiction": "EU, country of origin India"},
     "7307 11 90": {"t_co2e_per_t": 3.859, "source": CBAM_DEFAULT_LABEL + " (row 7307 11)", "jurisdiction": "EU, country of origin India"},
 }
 CBAM_RULES = {
@@ -381,14 +383,14 @@ class Carbon:
     cbam_precursors: tuple[str, ...] = ("pig_iron",)
     # One illustrative product per grade; heats are filtered by grade. 8-digit CN.
     products: dict = field(default_factory=lambda: {
-        "sg_fitting": {"product": "Ductile-iron pipe fitting (EN-GJS-500-7)", "cn_code": "7307 19 10",
+        "sg_fitting": {"product": "Ductile-iron pipe fitting (EN-GJS-500-7)", "cn_code": "7307 19 90",
                        "grade": "SG500-7", "cn_note": CN_NOTE},
         "grey_fitting": {"product": "Grey-iron pipe fitting", "cn_code": "7307 11 90", "grade": "FG260",
                          "cn_note": CN_NOTE},
     })
     default_product: str = "sg_fitting"
-    cbam_product: str = "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10"
-    cbam_cn_code: str = "7307 19 10"
+    cbam_product: str = "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 90"
+    cbam_cn_code: str = "7307 19 90"
     # Default-value reference per CN code and the CBAM definitive-period rules.
     cbam_defaults: dict = field(default_factory=lambda: {k: dict(v) for k, v in CBAM_DEFAULTS.items()})
     cbam_rules: dict = field(default_factory=lambda: dict(CBAM_RULES))
@@ -403,7 +405,7 @@ class Carbon:
         "7309", "7310", "7311", "7318", "7326")
 
 
-SCHNEIDER_PRICE_LIST = "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP; invoice = MRP - discount + GST)"
+SCHNEIDER_PRICE_LIST = "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP, taxes included)"
 NO_QUOTE = "planning assumption, no quote"
 SCHNEIDER_MRP = {
     "pm2230": {"ref": "METSEPM2230D", "item": "EasyLogic PM2230 power and energy meter", "mrp_rs": 40_550},

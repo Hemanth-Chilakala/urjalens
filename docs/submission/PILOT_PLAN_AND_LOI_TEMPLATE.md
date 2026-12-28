@@ -59,7 +59,7 @@ A question about a hazard (wet or damp charge, an interlock, cooling) always get
 | Energy X-Ray: replay 1–3 months of the TNPDCL load-survey file through `realdata.load_survey`; check against the bills (`ENERGY_XRAY_SAMPLE.md`) | Load profile, MD history, ToD split; first bill-based findings (base load, peak share, MD against the floor, PF tier) |
 | Confirm every tariff element on the plant's bills (`TN_TARIFF_SHEET.md` checklist) | Plant-specific tariff in `config.py` |
 | Survey and install metering in one planned shutdown (`HARDWARE_BOM_AND_INSTALLATION.md`) | Commissioned meters posting to the pilot server with `measured` provenance; the boundary reconciliation against M0 |
-| **Measure THD at commissioning** (PM2230 at M1, and at the furnace input) against **IEEE 519 at the point of common coupling**, as required through the TN Supply Code (T.O. 7 of 2026 §3.1.1.2) | THD record; decides whether APFC needs detuning and whether an active filter is needed |
+| **Harmonics at commissioning.** Compliance is judged at the point of common coupling on the HT side, with a class A power-quality meter, as the TN Supply Code sets out (T.O. 7 of 2026 §3.1.1.2). The integrator records that measurement, or the utility's own if it has one; the PM2230 at M1 only shows the plant's own distortion on the low-voltage side | Harmonics record at the HT supply point; decides whether APFC needs detuning and whether an active filter is needed |
 | **Obtain the furnace OEM's written coil-cooling after-run requirement** | Sets the cooling finding's threshold; no cooling advice before it exists |
 | Start the WhatsApp heat log (`H 7 SG 1450`) and a daily quality log | Heat-level SEC; good tonnes, rejects, tap temperature per heat |
 | Detectives run, but no actions are sent | False-alarm count per shift on an untouched plant |
@@ -108,7 +108,7 @@ A question about a hazard (wet or damp charge, an interlock, cooling) always get
 | Confirmed false alerts | Alerts the supervisor marked false, per shift | Supervisor replies | Limit agreed with the supervisor by day 30 |
 | Unanswered alerts | Alerts with no reply within the shift, per shift | Bot log | Reported separately; a high count is a usability finding, not a precision result |
 | Overrides | Plans or actions changed or rejected by the supervisor, with reasons | Bot log | Reported; no target |
-| THD | Voltage and current THD at M1 against IEEE 519 at the point of common coupling | PM2230, commissioning | Reported; sizes APFC/filter |
+| Harmonics | Current distortion (TDD) at the point of common coupling on the HT side against IEEE 519; THD at M1 as the plant's own trend | Class A power-quality meter at commissioning; PM2230 after | Reported; sizes APFC/filter |
 
 ## 5. Who signs off
 
@@ -138,6 +138,7 @@ Decisions taken at day 90 whatever the result:
 - **Contract-demand right-sizing.** With 3 months of measured MD, decide whether to apply to TNPDCL to lower the contract demand (billable demand is the higher of recorded kVA and 90% of contracted demand, T.O. 7 of 2026 §3.1.1.7). Check the TN Supply Code procedure for reducing demand and the excess-demand levy first. An owner option, not part of the UrjaLens saving.
 - **TN subsidy, if the plant wants it.** The TN PEACE implementation subsidy needs an energy audit by a BEE-empanelled auditor, at least 10% energy saved against the **preceding 12 months' average**, and an application no earlier than three months after implementation (TN single-window portal). So the plant **keeps 12 months of bills as its baseline** from now. BEE ADEETIE (interest subvention) needs at least 10% sustained savings and an eligible bank loan; Coimbatore foundries are listed among its target clusters in a TERI newsletter, to be confirmed with BEE. Neither is assumed in the business case.
 - **Metering:** keep, extend or remove the kit.
+- **Meter placement**, fixed in the study: PowerTag Rope on the 50 Hz input of the furnace converter, only where that input is 480 V or less (its data sheet: 173 to 480 V between phases). Above 480 V the furnace needs a different meter, with its own price, chosen in the study. Harmonic compliance is judged at the point of common coupling on the HT side, by the utility's power-quality meter, not at the low-voltage incomer.
 
 If a criterion fails, the report says so and the plant keeps the data and the findings.
 

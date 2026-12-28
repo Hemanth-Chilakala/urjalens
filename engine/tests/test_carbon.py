@@ -145,7 +145,7 @@ def test_passport_pdf_and_sample():
 
 def test_products_per_grade_and_other_upstream():
     assert [(p["key"], p["cn_code"], p["grade"]) for p in products()] == [
-        ("sg_fitting", "7307 19 10", "SG500-7"), ("grey_fitting", "7307 11 90", "FG260")]
+        ("sg_fitting", "7307 19 90", "SG500-7"), ("grey_fitting", "7307 11 90", "FG260")]
     assert all(p["cbam_covered"] for p in products())
     heats, readings = synthetic_period()
     sg = passport(heats, readings, DEFAULT, "2025-01-06", "2025-01-07")
@@ -153,7 +153,7 @@ def test_products_per_grade_and_other_upstream():
     # Each worksheet carries only its grade's heats (one each here).
     assert sg.good_t == pytest.approx(2 * DEFAULT.plant.casting_yield)
     assert grey.good_t == pytest.approx(1 * DEFAULT.plant.casting_yield)
-    assert sg.product.startswith("Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10")
+    assert sg.product.startswith("Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 90")
     assert grey.product.startswith("Grey-iron pipe fitting, CN 7307 11 90")
     assert sg.cn_note == "classification to be confirmed by a customs broker"
     assert "malleable" not in sg.product.lower()
@@ -199,9 +199,9 @@ def test_grade_mix_lever_defaults_inventory_and_pin():
     lever = pig_iron_lever(DEFAULT, "SG500-7")
     assert lever["t_co2_per_t_good"] == pytest.approx(0.10 * 2.53 / ((1 - MELT_LOSS_SHARE) * 0.65))
     d = sg.default_comparison
-    # EU default for India (Commission default-values file v2): 3.859 for both codes.
-    assert d["default_t_co2e_per_t"] == 3.859 and grey.default_comparison["default_t_co2e_per_t"] == 3.859
-    assert d["default_with_markup_t_co2e_per_t"] == pytest.approx(3.859 * 1.10)
+    # EU default for India (Commission default-values file v2): 4.320 for 7307 19 90, 3.859 for 7307 11.
+    assert d["default_t_co2e_per_t"] == 4.320 and grey.default_comparison["default_t_co2e_per_t"] == 3.859
+    assert d["default_with_markup_t_co2e_per_t"] == pytest.approx(4.320 * 1.10)
     assert d["free_allocation_adjustment"] == 0.975 and d["importer_threshold_t_per_year"] == 50
     assert d["certificate_sales_from"] == "2027-02-01" and d["first_declaration_by"] == "2027-09-30"
     assert d["caveat"] == "Actual values need verification; this worksheet is not one."
@@ -217,7 +217,7 @@ def test_grade_mix_lever_defaults_inventory_and_pin():
         pd.Timestamp("2026-10-29", tz="Asia/Kolkata"), pd.Timestamp("2026-11-28", tz="Asia/Kolkata"))
     assert "CEA CO2 Baseline Database v22.0, Table S" in sg.grid_ef_source and "verify" not in sg.grid_ef_source
     text = _pdf_text(passport_pdf(sg))
-    assert b"3.859" in text and b"mark-up" in text
+    assert b"4.32" in text and b"mark-up" in text
 
 
 def test_auxiliary_energy_of_a_month_without_matched_heats_is_unallocated():

@@ -111,7 +111,7 @@ Never added to the ₹29.8 lakh or the 235 t.
 | Tariff | TNERC HT Tariff I (T.O. 7 of 2026): ₹7.50 a unit, 25% more in peak hours, 5% less at night | Sourced | [TN_TARIFF_SHEET.md](TN_TARIFF_SHEET.md) |
 | Demand charge | ₹608 per kVA a month, billed on at least 90% of the contract | Sourced | same |
 | Grid carbon factor | 0.675 t CO₂ per MWh, FY 2025-26 | Sourced | [CEA CO₂ Baseline Database, Version 22.0, Table S](https://cea.nic.in/api/cdm-report-version/view-pdf/en/82); [VALIDATION.md](../VALIDATION.md), section 10 |
-| Ductile iron castings, emissions the EU rule counts | 1.017 t CO₂e per tonne, against the EU default for India of 3.859 | Simulated; the default is sourced | [api/carbon_passport_last_30d.json](../evidence/api/carbon_passport_last_30d.json) |
+| Ductile iron castings, emissions the EU rule counts | 1.017 t CO₂e per tonne, against the EU default for India of 4.320 for CN 7307 19 90 ([SOURCES_R2.md](SOURCES_R2.md), section 2) | Simulated; the default is sourced | [api/carbon_passport_last_30d.json](../evidence/api/carbon_passport_last_30d.json) |
 | The same castings, all emissions | 2.172 t CO₂e per tonne | Simulated | same |
 
 ## Market

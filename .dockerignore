@@ -24,6 +24,7 @@ docs/*
 !docs/paired_holds.json
 !docs/peak_holdout.json
 !docs/peak_holdout_2.json
+!docs/cluster_case.json
 diagrams
 gateway
 prototype

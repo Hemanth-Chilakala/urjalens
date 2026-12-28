@@ -94,6 +94,8 @@ There is one incomer meter (kW, kvar, PF) and 8 CT channels, held as a wide 1-mi
 | `incomer_kw` | Main incomer kW (= sum of channels + an unmetered residual of about 2%) |
 | `incomer_kvar` | Main incomer reactive power, which sets PF |
 
+**Where the meters go in a pilot.** The PowerTag Rope goes on the 50 Hz input of the furnace converter, only where that input is 480 V or less (its data sheet: 173 to 480 V between phases). Above 480 V the furnace needs a different meter, with its own price, chosen in the study. Harmonic compliance is judged at the point of common coupling on the HT side, by a class A power-quality meter, not at the low-voltage incomer. Details: [HARDWARE_BOM_AND_INSTALLATION.md](submission/HARDWARE_BOM_AND_INSTALLATION.md) §2.4.
+
 The timestamp index is tz-aware `Asia/Kolkata`, 1-minute, left-labelled (the value is the average kW over [ts, ts+1min)).
 
 ### Tariff

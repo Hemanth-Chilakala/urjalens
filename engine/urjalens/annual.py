@@ -654,7 +654,7 @@ def payback_scenarios(cfg: PlantConfig = DEFAULT, results: dict | None = None) -
             "full_kit_installed_rs": float(c.kit_capex_rs),
             "savings_retrofit_rs": float(c.savings_bundle_rs),
             "label": c.non_schneider_label,
-            "exclusions": "Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.",
+            "exclusions": "Excludes the Rs 25,000 meter-file study, maintenance, finance cost and tax.",
         },
         "inputs": {
             "furnace_sec_baseline_kwh_per_t_liquid": base_sec,

@@ -590,7 +590,7 @@ def test_bot_data_contract_session_store_and_bill(client):
 
 def test_carbon_products_and_per_grade_worksheets(client):
     products = strict(client.get("/api/carbon/products"))
-    assert [(p["key"], p["cn_code"], p["grade"]) for p in products] == [("sg_fitting", "7307 19 10", "SG500-7"), ("grey_fitting", "7307 11 90", "FG260")]
+    assert [(p["key"], p["cn_code"], p["grade"]) for p in products] == [("sg_fitting", "7307 19 90", "SG500-7"), ("grey_fitting", "7307 11 90", "FG260")]
     sg = strict(client.get("/api/carbon/passport"))
     grey = strict(client.get("/api/carbon/passport", params={"product": "grey_fitting"}))
     assert sg["product_key"] == "sg_fitting" and grey["product_key"] == "grey_fitting"

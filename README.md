@@ -31,6 +31,8 @@ One late mould is small. The rest of the plant is not: cooling pumps, idle machi
 
 No generative model writes an answer or calculates a saving. Savings come from signal processing, a mixed-integer planner (SciPy HiGHS) and least-squares regression. The Advisor page uses a small classifier and fixed rules to pick prepared answers ([how well it does](docs/ADVISOR_TEST.md)).
 
+**Where the meters go.** A PowerTag Rope on the 50 Hz input of the furnace converter, only where that input is 480 V or less (its data sheet: 173 to 480 V between phases). Above 480 V the furnace needs a different meter, with its own price, chosen in the study. Harmonic compliance is judged at the point of common coupling on the HT side, not at the low-voltage incomer. The gateway has read an [emulated PM2230](docs/evidence/gateway/README.md), not a real meter. A production system can feed the [daily heat-log file](docs/HEAT_LOG_IMPORT.md); that is not tested with a live ERP.
+
 The [architecture](docs/release/UrjaLens_Architecture.pdf) shows what runs today and what connects in a pilot. Detail: [DESIGN.md](docs/DESIGN.md), [hardware and installation](docs/submission/HARDWARE_BOM_AND_INSTALLATION.md).
 
 ## Results, with the misses
@@ -48,7 +50,7 @@ All from the simulated plant unless marked "real data". Every figure is traced i
 | Savings method, **real data** (a Korean steel plant) | **Missed**: 27.95% error on unseen days against a limit of 25%. That data has no production record |
 | Melting in peak hours, two tests on new simulated days | The first **failed**, so we changed the rule. The second, on fresh days, passed. The finding is now a question, and its rupees enter no total ([tests](docs/PEAK_HOLDOUT.md)) |
 
-The yearly figures come from a model on TNERC Tariff Order No. 7 of 2026 (HT I: ₹7.50 a unit, ₹608 per kVA a month). In 8 of 10 modelled cases the saving falls between ₹27.8 and 31.7 lakh. If every fix is kept up all year it is ₹33.7 lakh; if only half of that arrives, the money takes 23.8 months to come back. Cooling is the largest line, and it assumes coil cooling stops 2 hours after the last heat. At 4 or 6 hours the every-fix total is ₹32.7 or 31.7 lakh, and the furnace maker's written limit decides. Rooftop solar is a separate next step with its own cost, never added to these figures.
+The yearly figures come from a model on TNERC Tariff Order No. 7 of 2026 (HT I: ₹7.50 a unit, ₹608 per kVA a month). In 8 of 10 modelled cases the saving falls between ₹27.8 and 31.7 lakh. If every fix is kept up all year it is ₹33.7 lakh; if only half of that arrives, the money takes 23.8 months to come back. Cooling is the largest line, and it assumes coil cooling stops 2 hours after the last heat. At 4 or 6 hours the every-fix total is ₹32.7 or 31.7 lakh, and the furnace maker's written limit decides. Without the cooling line the middle estimate is ₹19.7 lakh and 20.2 months. A cluster-typical plant at TERI's 1,200 kWh per good tonne would save about ₹18.2 lakh a year and take 21.9 months ([how](docs/CLUSTER_CASE.md)). Rooftop solar is a separate next step with its own cost, never added to these figures.
 
 India has about 5,000 foundries, 90% of them MSMEs ([IIF](https://foundryinfo-india.org/profile_of_indian.aspx)). Coimbatore alone has about 535 ([TERI 2015](https://sameeeksha.org/pdf/clusterprofile/coimbatore-foundry-cluster.pdf)). We are looking for one foundry to try UrjaLens for 90 days, read-only first. The [pilot plan](docs/submission/PILOT_PLAN_AND_LOI_TEMPLATE.md) says who decides to go on, and by what test.
 

@@ -1,3 +1,4 @@
+import cluster from "../../../docs/cluster_case.json";
 import { useImpact } from "../api/client";
 import type {
   Impact as ImpactData,
@@ -20,10 +21,6 @@ import { AuditorFold } from "./AuditorFold";
 import { STUDY_RS } from "./ownerFacts";
 import { Link } from "react-router-dom";
 const PLANNING = "planning assumption, no quote";
-/** The ₹25,000 first step is the paid study; Energy X-Ray is the free browser check. */
-const exclusions = (t: string) => uiText(t).replace(/Energy X-Ray audit/i, "meter-file study");
-/** MRP already includes tax, so the price-list note must not add GST on top. */
-const priceList = (t: string) => uiText(t).replace(/\s*\(MRP;[^)]*\)/, ", list price (MRP)");
 function KitTable({ kit }: { kit: Kit }) {
   return (
     <section>
@@ -70,7 +67,7 @@ function Capex({ d }: { d: ImpactData }) {
   return (
     <Card
       title="What it costs"
-      sub={priceList(c.price_list)}
+      sub={uiText(c.price_list)}
       provenance="assumption"
       className="section-gap"
     >
@@ -238,7 +235,7 @@ function Cases({
         <p>
           {rs(p.capex_cases.all_in_rs)} is the Full kit, the repairs and possible
           compliance equipment that earns nothing back.{" "}
-          {exclusions(p.capex_cases.exclusions)}
+          {uiText(p.capex_cases.exclusions)}
         </p>
         {middle.payback_months_savings_bundle != null && (
           <p>
@@ -248,11 +245,7 @@ function Cases({
             same middle estimate.
           </p>
         )}
-        <p>
-          A plant already at the cluster&apos;s usual level should plan on the half
-          case: {rs(half.gross_saving_rs_yr)} a year and{" "}
-          {num(half.payback_months_all_in, 1)} months.
-        </p>
+        <OtherPlants />
         </>
       ) : (
       <p>
@@ -265,10 +258,44 @@ function Cases({
         {noFurnace &&
           (noFurnace.gross_saving_rs_yr ?? 0) > 0 &&
           ` Without that, the full case is ${rs(noFurnace.gross_saving_rs_yr)} a year and everything pays back in ${months(noFurnace.payback_months_all_in)}.`}{" "}
-        {exclusions(p.capex_cases.exclusions)}
+        {uiText(p.capex_cases.exclusions)}
       </p>
       )}
     </div>
+  );
+}
+/** The same yearly model for a plant that differs from ours, from scripts/cluster_case.py. */
+function OtherPlants() {
+  const rows: [string, typeof cluster.a_all_side_loads.middle][] = [
+    [
+      `Your plant uses about ${num(cluster.target_kwh_per_t_good)} kWh per good tonne, TERI's upper figure for Coimbatore. Ours uses more.`,
+      cluster.a_all_side_loads.middle,
+    ],
+    [
+      "The furnace maker allows no cut in coil cooling, so the largest line is lost. We found no published limit in hours.",
+      cluster.c_no_cooling_line.middle,
+    ],
+  ];
+  return (
+    <table className="section-gap">
+      <caption>If your plant is not like ours</caption>
+      <thead>
+        <tr>
+          <td />
+          <th scope="col">Saved a year</th>
+          <th scope="col">Months to earn back everything</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, m]) => (
+          <tr key={label}>
+            <th scope="row">{label}</th>
+            <td>{rs(m.bill_saved_rs)}</td>
+            <td>{num(m.payback_months_all_capex, 1)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 /** Cooling is the largest line; its after-run hours are the assumption an owner asks about. */

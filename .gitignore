@@ -43,6 +43,7 @@ api/static/
 engine/tests/fixtures/*.png
 engine/tests/fixtures/wp3_demo_results.json
 !engine/tests/fixtures/*.csv
+!docs/samples/*.csv
 .pytest_tmp/
 artifacts/
 .pytest_tmp*/

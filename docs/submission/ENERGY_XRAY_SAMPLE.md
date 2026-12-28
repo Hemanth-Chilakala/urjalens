@@ -48,7 +48,7 @@ The file goes through the offline replay path (`realdata.load_survey`), which ke
 | How long and how costly is a furnace hold? | A 15-minute block averages a 10–30 minute hold with other loads; there is no furnace channel | Rope 2000 A on the furnace input (M9), one-minute data, heat detection |
 | Does coil cooling run long after the last heat? | Cooling is a small load inside the site total | PowerTag on the cooling feeder (M8) and the OEM's written after-run requirement |
 | Which feeder caused a demand spike? | Only the site block is visible | Feeder sensors (M2–M8) |
-| What is the harmonic distortion? | The tariff meter file has no THD | PM2230 at the incomer (M1), measured at commissioning |
+| What is the harmonic distortion? | The tariff meter file has no THD | A class A power-quality measurement at the point of common coupling on the HT side, where compliance is judged; the PM2230 at M1 then tracks the plant's own distortion |
 
 ### Labour-days (planning assumption)
 
@@ -69,7 +69,7 @@ At ₹25,000 this is about ₹7,100 per labour-day before travel, with no hardwa
 | A large night/Sunday base load | Full kit, so the base load can be traced to feeders |
 | A small unexplained base load | A walk-round with the electrical in-charge first; equipment only if that does not explain it |
 | Site kWh per tonne varies widely between days with similar heats | Starter kit (furnace input + incomer): heat-level SEC and holding time |
-| PF near a tier boundary, or a harmonics compensation line on the bill | Starter kit (the PM2230 measures PF and THD); size APFC/filters after measurement |
+| PF near a tier boundary, or a harmonics compensation line on the bill | Starter kit (the PM2230 tracks PF and THD); size APFC and filters only after a power-quality measurement at the HT supply point |
 | Peak share of energy high and heats movable | Heat log plus the next-day plan; Starter kit to verify heat by heat |
 | Nothing material | Stop; the plant keeps the report and the data |
 

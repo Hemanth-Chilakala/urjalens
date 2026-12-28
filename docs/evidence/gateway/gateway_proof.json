@@ -1,0 +1,196 @@
+{
+ "emulated": true,
+ "minute": "2026-11-28T19:58:00+05:30",
+ "mapping": "Emulated PM2230 (published registers 3060, 3068) and emulated feeders",
+ "verified_against_datasheet": false,
+ "ingest": {
+  "ok": true,
+  "status": 200,
+  "accepted": 2,
+  "provenance": "simulated"
+ },
+ "emulator_reads_served": 40,
+ "emulator_writes_rejected": 0,
+ "rows": [
+  {
+   "channel": "incomer_kw",
+   "device": "M1-PM2230",
+   "unit_id": 1,
+   "function_code": 3,
+   "register": 3060,
+   "address_base": 1,
+   "pdu_address": 3059,
+   "data_type": "float32_be",
+   "scale": 1.0,
+   "raw_words": [
+    "0x44B7",
+    "0xAC6A"
+   ],
+   "value": 1469.387939453125,
+   "unit": "kW",
+   "stored": 1469.387939
+  },
+  {
+   "channel": "incomer_kvar",
+   "device": "M1-PM2230",
+   "unit_id": 1,
+   "function_code": 3,
+   "register": 3068,
+   "address_base": 1,
+   "pdu_address": 3067,
+   "data_type": "float32_be",
+   "scale": 1.0,
+   "raw_words": [
+    "0x43D6",
+    "0x4917"
+   ],
+   "value": 428.5710144042969,
+   "unit": "kvar",
+   "stored": 428.571014
+  },
+  {
+   "channel": "furnace",
+   "device": "M9-furnace-emu",
+   "unit_id": 9,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x498B",
+    "0x2900"
+   ],
+   "value": 1140.0,
+   "unit": "kW",
+   "stored": 1140.0
+  },
+  {
+   "channel": "sand_plant",
+   "device": "M2-sand-plant-emu",
+   "unit_id": 2,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x47D2",
+    "0xF000"
+   ],
+   "value": 108.0,
+   "unit": "kW",
+   "stored": 108.0
+  },
+  {
+   "channel": "fettling",
+   "device": "M3-fettling-emu",
+   "unit_id": 3,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x4762",
+    "0x9000"
+   ],
+   "value": 58.0,
+   "unit": "kW",
+   "stored": 58.0
+  },
+  {
+   "channel": "dust_collector",
+   "device": "M4-dust-collector-emu",
+   "unit_id": 4,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x472D",
+    "0xD400"
+   ],
+   "value": 44.5,
+   "unit": "kW",
+   "stored": 44.5
+  },
+  {
+   "channel": "lighting",
+   "device": "M5-lighting-emu",
+   "unit_id": 5,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x46BB",
+    "0x8000"
+   ],
+   "value": 24.0,
+   "unit": "kW",
+   "stored": 24.0
+  },
+  {
+   "channel": "office",
+   "device": "M6-office-emu",
+   "unit_id": 6,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x451C",
+    "0x4000"
+   ],
+   "value": 2.5,
+   "unit": "kW",
+   "stored": 2.5
+  },
+  {
+   "channel": "compressor",
+   "device": "M7-compressor-emu",
+   "unit_id": 7,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x4718",
+    "0x5800"
+   ],
+   "value": 39.0,
+   "unit": "kW",
+   "stored": 39.0
+  },
+  {
+   "channel": "cooling",
+   "device": "M8-cooling-emu",
+   "unit_id": 8,
+   "function_code": 3,
+   "register": 200,
+   "address_base": 0,
+   "pdu_address": 200,
+   "data_type": "float32_be",
+   "scale": 0.001,
+   "raw_words": [
+    "0x46BB",
+    "0x8000"
+   ],
+   "value": 24.0,
+   "unit": "kW",
+   "stored": 24.0
+  }
+ ]
+}

@@ -3130,6 +3130,11 @@ tr.history-row td {
 .two-cases .lead-row td {
   font-size: 19px;
 }
+.two-cases table + table,
+.two-cases p + table {
+  margin-top: 16px;
+  padding-top: 0;
+}
 .two-cases p {
   margin-top: 8px;
   font-size: 13px;

@@ -1,0 +1,241 @@
+{
+ "target_kwh_per_t_good": 1200.0,
+ "draws": 5000,
+ "seed": 7,
+ "provenance": "modelled",
+ "method": "Loads outside the melt scaled by one factor in before and after practices; furnace, yield, tariff, contract demand, costs and fee unchanged. Middle = Monte Carlo P50, as the headline.",
+ "control_default": {
+  "before_kwh_per_t_good": 1455.382173382173,
+  "after_kwh_per_t_good": 1345.1377018043684,
+  "annual_kwh_before": 5108391.428571427,
+  "bill_before_rs": 55242890.357142836,
+  "max_demand_kva_before": 1575.9398496240601,
+  "billable_kva_before": 1710.0,
+  "kwh_by_load_before": {
+   "induction_furnace": 3317220,
+   "sand_plant_moulding": 528000,
+   "fettling_shot_blast": 216000,
+   "dust_collector": 216000,
+   "lighting_fans_day": 120000,
+   "office_misc": 27000,
+   "compressors": 373851,
+   "cooling_water": 262800,
+   "standby_lighting": 47520
+  },
+  "middle": {
+   "bill_saved_rs": 2981309.768346656,
+   "bill_saved_pct": 0.05457895531838777,
+   "kwh_saved": 348135.5923810927,
+   "t_co2_saved": 234.99152485723766,
+   "payback_months_all_capex": 13.199007001552951
+  },
+  "middle_range_rs": [
+   2778486.5179672404,
+   3172761.715494614
+  ],
+  "prob_payback_under_12_months": 0.0176,
+  "every_fix": {
+   "bill_saved_rs": 3371002.232142836,
+   "kwh_saved": 386958.0952380942,
+   "t_co2_saved": 261.19671428571337,
+   "payback_months_all_capex": 11.639883000339056
+  },
+  "every_fix_lines_rs": {
+   "Switch off idle loads after shift": 955185,
+   "Compressed-air leak index + repair": 514286,
+   "Cooling-pump interlock + VFD": 1047431,
+   "Furnace holding-time & lid alerts": 492075,
+   "ToD-aware heat scheduling": 362025,
+   "Power-factor (APFC) tuning": 0
+  },
+  "cooling_after_run": [
+   {
+    "h": 2.0,
+    "cooling_rs": 1047431.25,
+    "bill_saved_rs": 3371002.232142836
+   },
+   {
+    "h": 4.0,
+    "cooling_rs": 944831.25,
+    "bill_saved_rs": 3268402.2321428433
+   },
+   {
+    "h": 6.0,
+    "cooling_rs": 842231.2500000075,
+    "bill_saved_rs": 3165802.232142836
+   }
+  ]
+ },
+ "a_all_side_loads": {
+  "factor": 0.4995501746662204,
+  "before_kwh_per_t_good": 1200.0,
+  "after_kwh_per_t_good": 1136.6121886386998,
+  "annual_kwh_before": 4212000.0,
+  "bill_before_rs": 47847399.67576087,
+  "max_demand_kva_before": 1398.3366033401926,
+  "billable_kva_before": 1710.0,
+  "kwh_by_load_before": {
+   "induction_furnace": 3317220,
+   "sand_plant_moulding": 263762,
+   "fettling_shot_blast": 107903,
+   "dust_collector": 107903,
+   "lighting_fans_day": 59946,
+   "office_misc": 13488,
+   "compressors": 186758,
+   "cooling_water": 131282,
+   "standby_lighting": 23739
+  },
+  "middle": {
+   "bill_saved_rs": 1822896.0886760354,
+   "bill_saved_pct": 0.03847308851421204,
+   "kwh_saved": 196893.50696983445,
+   "t_co2_saved": 132.90311720463865,
+   "payback_months_all_capex": 21.931627044389728
+  },
+  "middle_range_rs": [
+   1680010.3783456825,
+   1962125.0070804886
+  ],
+  "prob_payback_under_12_months": 0.0,
+  "every_fix": {
+   "bill_saved_rs": 2093515.3571834415,
+   "kwh_saved": 222491.2178781638,
+   "t_co2_saved": 150.1815720677605,
+   "payback_months_all_capex": 18.995650893052016
+  },
+  "every_fix_lines_rs": {
+   "Switch off idle loads after shift": 477163,
+   "Compressed-air leak index + repair": 256912,
+   "Cooling-pump interlock + VFD": 523244,
+   "Furnace holding-time & lid alerts": 492075,
+   "ToD-aware heat scheduling": 344121,
+   "Power-factor (APFC) tuning": 0
+  },
+  "cooling_after_run": [
+   {
+    "h": 2.0,
+    "cooling_rs": 523244.4638883546,
+    "bill_saved_rs": 2093515.3571834415
+   },
+   {
+    "h": 4.0,
+    "cooling_rs": 471990.6159675941,
+    "bill_saved_rs": 2042261.5092626885
+   },
+   {
+    "h": 6.0,
+    "cooling_rs": 420736.7680468485,
+    "bill_saved_rs": 1991007.661341928
+   }
+  ]
+ },
+ "b_cooling_kept": {
+  "factor": 0.41349896248107265,
+  "before_kwh_per_t_good": 1200.0000000000002,
+  "after_kwh_per_t_good": 1121.2090435668476,
+  "annual_kwh_before": 4212000.000000001,
+  "bill_before_rs": 47811229.93108912,
+  "max_demand_kva_before": 1386.3192134337303,
+  "billable_kva_before": 1710.0,
+  "kwh_by_load_before": {
+   "induction_furnace": 3317220,
+   "sand_plant_moulding": 218327,
+   "fettling_shot_blast": 89316,
+   "dust_collector": 89316,
+   "lighting_fans_day": 49620,
+   "office_misc": 11164,
+   "compressors": 154587,
+   "cooling_water": 262800,
+   "standby_lighting": 19649
+  },
+  "middle": {
+   "bill_saved_rs": 2213837.103544943,
+   "bill_saved_pct": 0.04678306660964477,
+   "kwh_saved": 248406.98557398003,
+   "t_co2_saved": 167.6747152624364,
+   "payback_months_all_capex": 17.928534311811163
+  },
+  "middle_range_rs": [
+   2048954.9576142088,
+   2367049.792825994
+  ],
+  "prob_payback_under_12_months": 0.0,
+  "every_fix": {
+   "bill_saved_rs": 2509155.9765121117,
+   "kwh_saved": 276556.2570803659,
+   "t_co2_saved": 186.67547352924703,
+   "payback_months_all_capex": 15.756069931541852
+  },
+  "every_fix_lines_rs": {
+   "Switch off idle loads after shift": 394968,
+   "Compressed-air leak index + repair": 212657,
+   "Cooling-pump interlock + VFD": 1047431,
+   "Furnace holding-time & lid alerts": 492075,
+   "ToD-aware heat scheduling": 362025,
+   "Power-factor (APFC) tuning": 0
+  },
+  "cooling_after_run": [
+   {
+    "h": 2.0,
+    "cooling_rs": 1047431.25,
+    "bill_saved_rs": 2509155.9765121117
+   },
+   {
+    "h": 4.0,
+    "cooling_rs": 944831.25,
+    "bill_saved_rs": 2406555.9765121117
+   },
+   {
+    "h": 6.0,
+    "cooling_rs": 842231.2499999925,
+    "bill_saved_rs": 2303955.9765121117
+   }
+  ]
+ },
+ "c_no_cooling_line": {
+  "before_kwh_per_t_good": 1455.382173382173,
+  "after_kwh_per_t_good": 1385.1377018043684,
+  "annual_kwh_before": 5108391.428571427,
+  "bill_before_rs": 55242890.357142836,
+  "max_demand_kva_before": 1575.9398496240601,
+  "billable_kva_before": 1710.0,
+  "kwh_by_load_before": {
+   "induction_furnace": 3317220,
+   "sand_plant_moulding": 528000,
+   "fettling_shot_blast": 216000,
+   "dust_collector": 216000,
+   "lighting_fans_day": 120000,
+   "office_misc": 27000,
+   "compressors": 373851,
+   "cooling_water": 262800,
+   "standby_lighting": 47520
+  },
+  "middle": {
+   "bill_saved_rs": 1970516.597782459,
+   "bill_saved_pct": 0.036094671234531035,
+   "kwh_saved": 215527.35613365006,
+   "t_co2_saved": 145.4809653902139,
+   "payback_months_all_capex": 20.226317780305436
+  },
+  "middle_range_rs": [
+   1802969.9277261563,
+   2130126.9291377896
+  ],
+  "prob_payback_under_12_months": 0.0,
+  "every_fix": {
+   "bill_saved_rs": 2287795.982142836,
+   "kwh_saved": 246558.09523809422,
+   "t_co2_saved": 166.4267142857134,
+   "payback_months_all_capex": 17.330115366877962
+  },
+  "every_fix_lines_rs": {
+   "Switch off idle loads after shift": 955185,
+   "Compressed-air leak index + repair": 514286,
+   "Cooling-pump interlock + VFD": 0,
+   "Furnace holding-time & lid alerts": 492075,
+   "ToD-aware heat scheduling": 326250,
+   "Power-factor (APFC) tuning": 0
+  },
+  "cooling_after_run": []
+ }
+}
