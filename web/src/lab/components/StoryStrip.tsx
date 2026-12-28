@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Smartphone } from "lucide-react";
 import { useVoteSeconds, type LiveLab } from "../../live/useLiveLab.ts";
 import { verdict } from "../../live/verdict.ts";
@@ -59,6 +59,9 @@ export function StoryStrip({ lab, story, live }: { lab: Lab; story: StoryState; 
   useEffect(() => setSpoken(story.now ? text : ""), [text, story.now]);
   const seconds = useVoteSeconds(live);
   const { view } = live.link;
+  // While a warning waits for its reply, the demo clock stands still. Say so here, where it is always in view.
+  const waiting = lab.pending && (!story.now || story.now.step === "warn") ? lab.pending : undefined;
+  const nudge = useIdle(waiting?.id, 90_000);
   return (
     <section className={`lab-strip${story.now ? " on" : ""}`} aria-label="Story progress">
       <ol>
@@ -85,7 +88,40 @@ export function StoryStrip({ lab, story, live }: { lab: Lab; story: StoryState; 
           )}
         </div>
       )}
+      {waiting && (
+        <div className="lab-strip-wait">
+          <p>
+            Demo clock paused at {hhmm(waiting.at)} for the supervisor's reply. In a real shift, no reply by {hhmm(waiting.deadline)} means start as planned.
+          </p>
+          <button className={`lab-strip-skip${nudge ? " nudge" : ""}`} onClick={() => live.skipHere(waiting)} disabled={!!live.held}>
+            Continue without a reply
+          </button>
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">{spoken}</p>
     </section>
   );
+}
+
+/** True once nobody has touched the page for `ms` while `key` is set. It never acts on its own. */
+function useIdle(key: string | undefined, ms: number) {
+  const [idle, setIdle] = useState(false);
+  const last = useRef(0);
+  useEffect(() => {
+    setIdle(false);
+    if (!key) return;
+    last.current = performance.now();
+    const touch = () => {
+      last.current = performance.now();
+      setIdle(false);
+    };
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const e of events) window.addEventListener(e, touch, { passive: true });
+    const t = window.setInterval(() => setIdle(performance.now() - last.current > ms), 1000);
+    return () => {
+      window.clearInterval(t);
+      for (const e of events) window.removeEventListener(e, touch);
+    };
+  }, [key, ms]);
+  return idle;
 }

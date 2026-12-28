@@ -158,6 +158,12 @@ async function half(part) {
   await shot(two, "08-phone-alert-listen");
   await shot(one, "08-phone-alert-full", { fullPage: true });
   await expect(desk.locator(".lab-strip-line")).toContainText("Start at 08:46 as planned, or at 09:31?");
+  // Silence must not look like a hang: the sticky bar and the phone both say the demo clock waits.
+  await expect(desk.locator(".lab-strip-wait")).toContainText("no reply by 08:46 means start as planned");
+  await inView(desk, ".lab-strip-skip");
+  await expect(one.locator(".ph-paused")).toContainText("08:46-க்குள் பதில் இல்லை என்றால் திட்டப்படி தொடங்கும்");
+  await expect(one.locator("#ph-skip")).toHaveText("பதில் இல்லாமல் தொடரவும்");
+  await expect(one.locator(".ph-pour")).toHaveText("கடைசி ஊற்றல் நேரம் மாறாது.");
   await shot(desk, "09-lab-warning");
   await inView(desk, ".lab-reply");
   await inView(desk, ".lab-strip-line");
@@ -273,6 +279,22 @@ async function half(part) {
   await expect(one.locator("h1")).toHaveText("உங்கள் பதிலே முடிவானது");
   await shot(one, "30-phone-refused");
   await expect(record).toContainText("Start as planned, 08:46", { timeout: 15000 });
+  // A refusal changes nothing: "no change", never "failed".
+  await expect(record.locator(".lab-record-checks li.lab-bad")).toHaveCount(0);
+  await expect(record.locator(".lab-record-checks")).toContainText("Lower energy charge: no change");
+  await expect(record).not.toContainText("had no reply");
+  await expect(one.locator(".ph-checks .same")).toHaveCount(1);
+  await expect(one.locator(".ph-checks .bad")).toHaveCount(0);
+  await expect(one.locator(".ph-checks")).not.toContainText("தோல்வி");
+  await shot(one, "30-phone-refused-result");
+
+  /* ----- a phone carries on without a reply ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Decide again").click();
+  await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 8000 });
+  await two.locator("#ph-skip").tap();
+  await expect(one.locator("h1")).toHaveText("பதில் இல்லை. திட்டம் மாறவில்லை.");
+  await expect(record).toContainText("No reply. Plan unchanged", { timeout: 15000 });
 
   /* ----- nobody answers: the host carries on, both screens say so, the story finishes ----- */
   await desk.evaluate(() => scrollTo(0, 0));

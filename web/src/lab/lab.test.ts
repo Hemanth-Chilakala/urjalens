@@ -743,3 +743,61 @@ test("overtime needs a complete approval in a fixed order, and never when there 
     assert.notEqual(replan(t, false), "overtime", `${t} without overtime on offer`);
   }
 });
+
+test("parts of an hour, Tanglish and the mould question, with as many traps as answers", () => {
+  const { seed, disruptions } = SCENES.signature;
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  const hold = (t: string) => parseReply(t, "prestart_hold", false, 45, 3);
+  const said: [string, ReturnType<typeof parseReply>][] = [
+    ["அரை மணி நேரம்", { decision: "modify", minutes: 30 }],
+    ["அரை மணி", { decision: "modify", minutes: 30 }],
+    ["arai mani neram", { decision: "modify", minutes: 30 }],
+    ["கால் மணி", { decision: "modify", minutes: 15 }],
+    ["கால் மணி நேரம்", { decision: "modify", minutes: 15 }],
+    ["முக்கால் மணி", { decision: "modify", minutes: 45 }],
+    ["முக்கால் மணி நேரம்", { decision: "modify", minutes: 45 }],
+    ["சரி, அரை மணி நேரம்", { decision: "modify", minutes: 30 }],
+    ["ok sir 15 nimisham wait pannrom", { decision: "modify", minutes: 15 }],
+    ["sari sir 20 nimisham wait panrom", { decision: "modify", minutes: 20 }],
+    ["15 நிமிஷம் காத்திருக்கிறோம்", { decision: "modify", minutes: 15 }],
+    ["आधा घंटा", { decision: "modify", minutes: 30 }],
+    ["aadha ghanta", { decision: "modify", minutes: 30 }],
+    ["पौना घंटा", { decision: "modify", minutes: 45 }],
+    ["paune ghante", { decision: "modify", minutes: 45 }],
+    ["wait half an hour", { decision: "modify", minutes: 30 }],
+    ["illa sir, metal ready, ippove start pannunga", { decision: "reject" }],
+    ["illa, ippove start pannunga", { decision: "reject" }],
+    ["வேணாம் சார், இப்பவே போடுங்க", { decision: "reject" }],
+    ["சரிங்க, அரை மணி நேரம் கழிச்சு ஆரம்பிக்கிறோம்", { decision: "unclear", reason: "from_now", minutes: 30 }],
+    ["arai mani neram kazhichu start pannrom", { decision: "unclear", reason: "from_now", minutes: 30 }],
+    ["after half an hour", { decision: "unclear", reason: "from_now", minutes: 30 }],
+    ["आधे घंटे बाद", { decision: "unclear", reason: "from_now", minutes: 30 }],
+  ];
+  for (const [t, want] of said) assert.deepEqual(hold(t), want, t);
+
+  // Traps: repair estimates, questions, beyond the limit, mixed and lost words. None may change anything.
+  const traps: [string, string?][] = [
+    ["மோல்டு எப்ப ரெடி?", "ready_when"], ["மோல்டு எப்ப ரெடி ஆகும்?", "ready_when"], ["mould eppo ready", "ready_when"],
+    ["When will the moulds be ready", "ready_when"], ["सांचे कब तैयार होंगे?", "ready_when"],
+    ["sawa ghanta", "out_of_range"], ["डेढ घंटा", "out_of_range"], ["ஒன்றரை மணி நேரம்", "out_of_range"],
+    ["அரை மணி நேரம் ஆகும்"], ["ரிப்பேர் அரை மணி நேரம்"], ["mould repair half an hour"], ["repair aadha ghanta lagega"],
+    ["அரை மணி நேரமா?"], ["arai mani neram ah?"], ["half an hour?"], ["அரை மணி இல்ல கால் மணி"],
+    ["illa sir, metal ready illa, ippove start pannunga"], ["ok sir 15 nimisham wait pannrom heat 4"], ["ok sir 15 nimisham wait pannalama"],
+    ["அரை மணி ஓவர்டைம்"], ["aadha ghanta 👎"], ["kaal mani mattum illa"], ["arai mani neram please confirm"],
+  ];
+  for (const [t, reason] of traps) {
+    const r = hold(t);
+    assert.equal(r.decision, "unclear", `${t}: ${JSON.stringify(r)}`);
+    if (reason) assert.equal((r as { reason?: string }).reason, reason, t);
+    const v = validateReply(adv, t);
+    assert.equal(v.ok, false, t);
+  }
+  assert.equal(said.length + traps.length >= 40 && traps.length * 2 >= said.length + traps.length, true);
+  // The question gets the forecast mould time, and nothing else happens.
+  const q = validateReply(adv, "மோல்டு எப்ப ரெடி?", "ta");
+  assert.ok(!q.ok && q.message.includes("09:54") && q.message.includes("எதுவும் மாறவில்லை"));
+  assert.match(unclearMessage(adv, "en", { decision: "unclear", reason: "ready_when" }), /^UrjaLens expects the moulds about 09:54 \(range \d\d:\d\d-\d\d:\d\d\)\. Nothing changed\./);
+  // "OK" never approves overtime, and none of these words reaches a replan as overtime.
+  for (const t of [...said.map(([x]) => x), ...traps.map(([x]) => x), "OK", "ok sir", "OK OT sir", "sari sir"])
+    assert.notEqual(parseReply(t, "replan", true, 45, 3).decision, "overtime", t);
+});

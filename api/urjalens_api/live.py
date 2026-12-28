@@ -44,6 +44,7 @@ EMPTY_TTL_S = 120.0        # no host contact and nobody ever joined
 IDLE_TTL_S = 15 * 60.0     # no host contact
 MAX_AGE_S = 4 * 3600.0
 CLOSED_TTL_S = 90.0        # a closed room answers "closed" for this long, then 404
+NO_REPLY = "noreply"       # the reply id a phone sends to carry on without answering
 
 
 class LiveError(Exception):
@@ -394,6 +395,15 @@ class Hub:
             return mine
         if r.decision:
             raise LiveError(409, "already_decided", "The decision was already made.")
+        if option == NO_REPLY:
+            # "Continue without a reply" from a phone: the plan stays, as when the lab carries on.
+            if r.mode == "vote":
+                raise LiveError(422, "vote_needs_option", "Tap one of the replies to vote.")
+            r.replies[phone.token] = Reply(phone.token, phone.label, None, "", "counted")
+            r.decision = {"by": "phone", "option": None, "text": None, "label": phone.label, "tie": False, "phone": phone.token,
+                          "kind": "noreply"}
+            room.bump()
+            return r.replies[phone.token]
         if option is not None:
             if option not in {o["id"] for o in r.advisory["options"]}:
                 raise LiveError(422, "unknown_option", "Choose one of the replies shown.")

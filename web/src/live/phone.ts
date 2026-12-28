@@ -478,7 +478,7 @@ class Phone {
     const a = round.advisory;
     const l = this.lang;
     const vote = round.mode === "vote";
-    const { safety, due, why, more, spoken } = alertParts(a, l);
+    const { safety, pour, due, why, more, spoken } = alertParts(a, l);
     const unclear = round.mine?.status === "unclear" ? round.mine : null;
     const offer = unclear?.offer;
     return [
@@ -487,6 +487,7 @@ class Phone {
       this.title(a.title[l]),
       h("h2", { class: "ph-ask" }, a.ask[l]),
       h("p", { class: "ph-due" }, due),
+      pour && h("p", { class: "ph-pour" }, pour),
       safety && h("p", { class: "ph-safe" }, safety),
       round.no_votes && h("p", { class: "ph-hint" }, this.t("noVotes")),
       unclear && h("p", { class: "ph-error", role: "alert" }, unclear.note?.[l] ?? this.t("unclear")),
@@ -505,6 +506,10 @@ class Phone {
         ),
         !vote && a.allow_text && this.textForm(),
       ),
+      // The demo waits for an answer; say so, and what a real shift does when nobody answers.
+      h("p", { class: "ph-paused" }, this.t("paused").replace("#", a.deadline)),
+      !vote && h("button", { id: "ph-skip", class: "ph-link ph-skip", disabled: !!this.busy, onclick: () => void this.reply({ option: "noreply" }) },
+        this.busy === "noreply" ? this.t("sending") : this.t("skip")),
       why && h("p", { class: "ph-why" }, why),
       more && h("details", { class: "ph-more" }, h("summary", {}, this.t("more")), h("p", {}, more)),
     ];
@@ -550,7 +555,7 @@ class Phone {
     // The host carried on without an answer: say so, not "answered on the lab screen".
     const none = d?.kind === "noreply";
     const head = none
-      ? chosen || this.t("labDecided")
+      ? chosen || this.t("noReply")
       : d
         ? d.yours ? this.t("youDecided") : d.by === "vote" ? this.t("roomDecided") : d.by === "lab" ? this.t("labDecided") : other || this.t("sentTitle")
         : this.t(round!.mode === "vote" ? "voted" : "sentTitle");
@@ -595,12 +600,14 @@ class Phone {
     }
     const { round } = this.view!;
     const d = round?.decision;
-    const chosen = d && (d.summary?.[this.lang] ?? (d.option ? this.optionLabel(d.option) : ""));
+    const chosen = d && (d.summary?.[this.lang] ?? (d.option ? this.optionLabel(d.option) : d.kind === "noreply" ? this.t("noReply") : ""));
     const row = (name: Key, a: string, b: string) => h("tr", {}, h("th", { scope: "row" }, this.t(name)), h("td", {}, a), h("td", {}, b));
     const line = verdict(o)[this.lang];
     const timing = mostlyTiming(o)?.[this.lang];
     // The same four checks as the lab screen, so a result that does not count shows why.
-    const checks = [...o.checks, { id: "charge" as const, ok: o.none.rs - o.act.rs > 0.005 }];
+    // A refusal or no reply changes nothing: that is "no change", not a failed check.
+    const same = Math.abs(o.none.rs - o.act.rs) < 0.5 && Math.abs(o.none.kwh - o.act.kwh) < 0.05;
+    const checks = [...o.checks, { id: "charge" as const, ok: o.none.rs - o.act.rs > 0.005, same }];
     return [
       h("p", { class: "ph-kicker" }, this.t("resultTitle")),
       h("h1", { tabindex: -1, class: `ph-verdict${o.credited ? " good" : ""}${line.length > 70 ? " long" : ""}` }, line.replace(/ kWh/g, "\u00a0kWh")),
@@ -616,7 +623,11 @@ class Phone {
         )),
       h("h2", { class: "ph-sub" }, this.t("checks")),
       h("ul", { class: "ph-checks" },
-        ...checks.map((c) => h("li", { class: c.ok ? "ok" : "bad" }, h("i", { "aria-hidden": "true" }, c.ok ? "✓" : "✗"), h("span", {}, this.t(c.id)), h("b", {}, this.t(c.ok ? "passed" : "failed"))))),
+        ...checks.map((c) => {
+          const state = c.ok ? "ok" : "same" in c && c.same ? "same" : "bad";
+          return h("li", { class: state }, h("i", { "aria-hidden": "true" }, { ok: "✓", same: "–", bad: "✗" }[state]), h("span", {}, this.t(c.id)),
+            h("b", {}, this.t(({ ok: "passed", same: "noChange", bad: "failed" } as const)[state])));
+        })),
       h("p", { class: "ph-lead" }, this.t("again")),
     ];
   }

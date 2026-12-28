@@ -309,6 +309,24 @@
   margin-top: 0;
   padding-top: 12px;
 }
+.ph .ph-pour {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 650;
+  color: #0b5e2a;
+}
+.ph .ph-paused {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #4b5a52;
+}
+.ph .ph-skip {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+}
 .ph .ph-why {
   margin-top: 16px;
   font-size: 16px;
@@ -529,6 +547,10 @@
 .ph-checks .bad i,
 .ph-checks .bad b {
   color: #a32020;
+}
+.ph-checks .same i,
+.ph-checks .same b {
+  color: #4b5a52;
 }
 
 .ph-pulse {

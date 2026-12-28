@@ -19,6 +19,8 @@ export interface LiveAdvisory {
   why?: Words;
   /** When waiting is safe at all. Shown before the replies and read aloud. */
   safety?: Words;
+  /** Set only when the forecast says the delay does not move the shift's last pour. */
+  pour?: Words;
   options: { id: string; label: Words }[];
   clock: string;
   deadline: string;

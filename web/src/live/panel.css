@@ -227,3 +227,49 @@
   line-height: 1.4;
   color: #4b5a52;
 }
+
+/* The story strip's waiting row: the demo clock stands still until somebody answers. */
+.lab-page .lab-strip-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e3e6df;
+}
+.lab-page .lab-strip-wait p {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4b5a52;
+}
+.lab-page .lab-strip-skip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.lab-page .lab-strip-skip.nudge {
+  border-color: #b26a00;
+  background: #fff3d3;
+  color: #5c3a00;
+  box-shadow: 0 0 0 3px rgba(178, 106, 0, 0.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-page .lab-strip-skip.nudge {
+    animation: lab-nudge 1.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes lab-nudge {
+  to {
+    box-shadow: 0 0 0 6px rgba(178, 106, 0, 0.12);
+  }
+}
+@media (max-width: 640px) {
+  .lab-page .lab-strip-wait {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lab-page .lab-strip-skip {
+    white-space: normal;
+  }
+}

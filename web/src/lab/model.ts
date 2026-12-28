@@ -263,6 +263,8 @@ export interface HoldPrediction {
   savingKwhP90: number;
   /** Minutes the furnace would stand empty with the advised delay. */
   emptyMin: number;
+  /** Share of forecast runs in which the advised delay makes the last pour of the shift later. */
+  pLastPourLater: number;
 }
 
 export interface PlannedHeat {

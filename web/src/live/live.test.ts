@@ -8,7 +8,7 @@ import { HORIZON, LATENCY, type Advisory, type Decision, type Disruption, type S
 import { compare, silence, sources } from "../lab/outcome.ts";
 import { SCENES } from "../lab/scenes.ts";
 import { verificationRows } from "../lab/verify.ts";
-import { NO_REPLY, SAFE_TO_WAIT, advisoryMessage, parseReply, quickReplies } from "../lab/supervisor.ts";
+import { LAST_POUR_SAME, NO_REPLY, SAFE_TO_WAIT, advisoryMessage, parseReply, quickReplies } from "../lab/supervisor.ts";
 import { HostLink, type LinkState } from "./host.ts";
 import { liveAdvisory, liveOutcome, optionText } from "./messages.ts";
 import { LANGS, type HostView, type Lang } from "./protocol.ts";
@@ -242,6 +242,25 @@ test("the phone asks first; the money line is only where the money really comes 
     const m = liveAdvisory(a, "run1.c");
     assert.equal(m.safety, undefined);
     assert.deepEqual(m.why, m.text);
+  }
+});
+
+test("\"last pour time unchanged\" is said only when no forecast run moves the last pour", () => {
+  const morning = simulate({ ...SCENES.signature, responses: [] }).act.advisories[0];
+  const evening = simulate({ ...SCENES.lost, responses: [] }).act.advisories[0];
+  assert.equal(morning.prediction!.pLastPourLater, 0);
+  assert.ok(evening.prediction!.pLastPourLater > 0.2, "the evening delay moves the last pour in some runs");
+  const [m, e] = [liveAdvisory(morning, "run1.a"), liveAdvisory(evening, "run1.b")];
+  assert.deepEqual(m.pour, LAST_POUR_SAME);
+  assert.equal(e.pour, undefined);
+  for (const l of LANGS) {
+    assert.ok(m.text[l].includes(LAST_POUR_SAME[l]) && advisoryMessage(morning, l).includes(LAST_POUR_SAME[l]));
+    assert.ok(!e.text[l].includes(LAST_POUR_SAME[l]) && !advisoryMessage(evening, l).includes(LAST_POUR_SAME[l]));
+    const p = alertParts(m, l);
+    assert.equal(p.pour, LAST_POUR_SAME[l]);
+    assert.ok(!p.more.includes(LAST_POUR_SAME[l]), "shown once, above the replies");
+    assert.equal(p.spoken.split(LAST_POUR_SAME[l]).length, 2);
+    assert.ok(STRINGS[l].paused.includes("#") && STRINGS[l].noChange && STRINGS[l].failed !== "தோல்வி");
   }
 });
 

@@ -2,7 +2,7 @@
 import { TARIFF, hhmm, type Advisory, type HoldPrediction } from "../lab/model.ts";
 import type { Outcome } from "../lab/outcome.ts";
 import { bandMult } from "../lab/plant.ts";
-import { SAFE_TO_WAIT, advisoryBody, quickReplies } from "../lab/supervisor.ts";
+import { LAST_POUR_SAME, SAFE_TO_WAIT, advisoryBody, keepsLastPour, quickReplies } from "../lab/supervisor.ts";
 import { LANGS, type Lang, type LiveAdvisory, type LiveOutcome, type Words } from "./protocol.ts";
 
 const grp = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(v));
@@ -34,6 +34,9 @@ function holdText(p: HoldPrediction): Words {
   const cheaper = cheaperAfter(p);
   const energy = grp(p.savingKwh * TARIFF.energyRsPerKwh);
   const timing = grp(p.savingRs - p.savingKwh * TARIFF.energyRsPerKwh);
+  const pour: Words = keepsLastPour(p)
+    ? { en: ` ${LAST_POUR_SAME.en}`, ta: ` ${LAST_POUR_SAME.ta}`, hi: ` ${LAST_POUR_SAME.hi}` }
+    : { en: "", ta: "", hi: "" };
   const split: Words = cheaper
     ? {
         en: ` Of that, about ₹${energy} is energy not used and about ₹${timing} is the lower price after ${cheaper}.`,
@@ -42,9 +45,9 @@ function holdText(p: HoldPrediction): Words {
       }
     : { en: "", ta: "", hi: "" };
   return {
-    en: `Moulds will be ready around ${ready}. If you start on plan, molten metal waits about ${wait} min and burns power. Starting ${d} min later is expected to save about ${saves}.${split.en} ${SAFE_TO_WAIT.en}`,
-    ta: `மோல்டுகள் சுமார் ${ready} மணிக்குத் தயாராகும். திட்டப்படி தொடங்கினால் உருகிய உலோகம் சுமார் ${wait} நிமிடம் காத்திருக்கும், மின்சாரம் வீணாகும். ${d} நிமிடம் தாமதித்தால் சுமார் ${saves} சேமிக்கும் என எதிர்பார்க்கப்படுகிறது.${split.ta} ${SAFE_TO_WAIT.ta}`,
-    hi: `सांचे लगभग ${ready} बजे तैयार होंगे। तय समय पर शुरू किया तो पिघली धातु लगभग ${wait} मिनट रुकेगी और बिजली बर्बाद होगी। ${d} मिनट बाद शुरू करने से लगभग ${saves} बचने की उम्मीद है।${split.hi} ${SAFE_TO_WAIT.hi}`,
+    en: `Moulds will be ready around ${ready}. If you start on plan, molten metal waits about ${wait} min and burns power. Starting ${d} min later is expected to save about ${saves}.${split.en}${pour.en} ${SAFE_TO_WAIT.en}`,
+    ta: `மோல்டுகள் சுமார் ${ready} மணிக்குத் தயாராகும். திட்டப்படி தொடங்கினால் உருகிய உலோகம் சுமார் ${wait} நிமிடம் காத்திருக்கும், மின்சாரம் வீணாகும். ${d} நிமிடம் தாமதித்தால் சுமார் ${saves} சேமிக்கும் என எதிர்பார்க்கப்படுகிறது.${split.ta}${pour.ta} ${SAFE_TO_WAIT.ta}`,
+    hi: `सांचे लगभग ${ready} बजे तैयार होंगे। तय समय पर शुरू किया तो पिघली धातु लगभग ${wait} मिनट रुकेगी और बिजली बर्बाद होगी। ${d} मिनट बाद शुरू करने से लगभग ${saves} बचने की उम्मीद है।${split.hi}${pour.hi} ${SAFE_TO_WAIT.hi}`,
   };
 }
 
@@ -104,6 +107,7 @@ export function liveAdvisory(a: Advisory, id: string): LiveAdvisory {
     text: p ? holdText(p) : each((l) => advisoryBody(a, l)),
     why: p ? holdWhy(p) : each((l) => advisoryBody(a, l)),
     safety: p ? SAFE_TO_WAIT : undefined,
+    pour: keepsLastPour(p) ? LAST_POUR_SAME : undefined,
     options,
     clock: hhmm(a.at),
     deadline: hhmm(a.deadline),

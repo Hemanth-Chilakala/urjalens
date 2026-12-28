@@ -22,9 +22,11 @@ export function DecisionCard({ sim, responses, disruptions, o, upTo }: {
 }) {
   const r = decisionRecord(sim, responses, disruptions, o);
   const later = Math.round(o.act.lastPour - o.none.lastPour);
+  // Nothing changed (a refusal, or no reply): the charge check reads "no change", not a failure.
+  const same = Math.abs(r.actual.rs) < 0.5 && Math.abs(r.actual.kwh) < 0.05;
   const checks = [
     ...o.checks,
-    { id: "charge", label: "Lower energy charge", ok: r.actual.rs > 0.005, detail: "" },
+    { id: "charge", label: "Lower energy charge", ok: r.actual.rs > 0.005, detail: "", same },
   ];
   const evidence = sim.act.advisories.length === 1 && r.replies.length === 1 ? verificationRows(sim, responses, upTo)[0]?.evidence : "";
   // With no forecast and no difference, a table would only say "none" four times.
@@ -47,7 +49,10 @@ export function DecisionCard({ sim, responses, disruptions, o, upTo }: {
             </div>
           ))}
           {r.replies.length > SHOWN && <p>{r.replies.length - SHOWN} more in the list of warnings below.</p>}
-          {r.unanswered > 0 && r.replies.length > 0 && <p>{r.unanswered} later warning{r.unanswered === 1 ? "" : "s"} had no reply.</p>}
+          {/* The replay runs on after the first decision, so later warnings were never shown on any screen. */}
+          {r.unanswered > 0 && r.replies.length > 0 && (
+            <p>{r.unanswered === 1 ? "1 later warning was" : `${r.unanswered} later warnings were`} not shown in this replay, so the plan stayed as it was.</p>
+          )}
         </div>
         {plain ? <div>
           <h3>Energy and cost</h3>
@@ -92,7 +97,9 @@ export function DecisionCard({ sim, responses, disruptions, o, upTo }: {
       </div>
       <ul className="lab-record-checks" aria-label="Checks before any saving counts">
         {checks.map((c) => (
-          <li key={c.id} className={c.ok ? "" : "lab-bad"}>{c.ok ? "✓" : "✗"} {c.label}{!c.ok && c.detail ? `: ${c.detail}` : ""}</li>
+          <li key={c.id} className={c.ok || ("same" in c && c.same) ? "" : "lab-bad"}>
+            {c.ok ? "✓" : "same" in c && c.same ? "–" : "✗"} {c.label}{"same" in c && c.same && !c.ok ? ": no change" : !c.ok && c.detail ? `: ${c.detail}` : ""}
+          </li>
         ))}
       </ul>
       {r.why.length > 0 && <p className="lab-record-why"><b>What really happened:</b> {r.why.join(" ")}</p>}

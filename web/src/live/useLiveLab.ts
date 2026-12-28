@@ -95,7 +95,11 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
     const d = round.decision;
     if (d && d.by !== "lab") {
       const via = d.by === "vote" ? `Room vote (${round.tally[d.option ?? ""] ?? 0} of ${round.votes}${d.tie ? ", tie" : ""})` : (d.label ?? "Phone");
-      if (d.option) {
+      if (d.kind === "noreply") {
+        // A phone chose to carry on without answering: the same as the lab's own button.
+        referee.applied.add(round.id);
+        lab.skip(pending);
+      } else if (d.option) {
         const text = optionText(pending, d.option, lang);
         if (text) {
           const res = validateReply(pending, text, lang);
@@ -104,7 +108,7 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
             respondValidated(pending, res.decision, text, lang, via);
           }
         }
-      } else if (d.kind && d.kind !== "noreply" && d.summary) {
+      } else if (d.kind && d.summary) {
         const startAt =
           pending.kind === "prestart_hold" && pending.prediction
             ? pending.prediction.powerOnAt + (d.minutes ?? (d.kind === "accept" ? pending.prediction.recommendedDelay : 0))
@@ -151,7 +155,7 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
         }
       });
     }
-  }, [round, pending, pendingId, respond, respondValidated, lang, referee]);
+  }, [round, pending, pendingId, respond, respondValidated, lang, referee, lab.skip]);
 
   /** Phones are in the room, so one of them may be answering this warning too. */
   const remote = enabled && !!link.view?.joined && (link.status === "open" || link.status === "reconnecting");

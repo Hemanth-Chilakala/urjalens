@@ -239,7 +239,7 @@ export function predictHold(ctx: PredictContext): HoldPrediction {
   const capMin = Math.min(slackCap, idleCap);
 
   const options: HoldPrediction["options"] = [];
-  const per: { kwh: Float64Array; meanKwh: number; rs: number; restart: number; tapDelays: Float64Array }[] = [];
+  const per: { kwh: Float64Array; meanKwh: number; rs: number; restart: number; tapDelays: Float64Array; lastLater: number }[] = [];
   // Each option shows the estimated rupee change relative to starting on time (delay 0).
   for (let d = 0; d <= capMin; d += 5) {
     const saved = new Float64Array(S);
@@ -250,8 +250,10 @@ export function predictHold(ctx: PredictContext): HoldPrediction {
     let sumRestart = 0;
     let sumWaitD = 0;
     let sumDelay = 0;
+    let lastLater = 0;
     for (let i = 0; i < S; i++) {
       play(i, d, false);
+      if (out.last > last0[i] + 0.5) lastLater++;
       saved[i] = total0[0][i] - out.kwh;
       tapDelays[i] = out.tap - tap0[i];
       const lateMin = Math.max(0, out.last - SHIFT_END) - Math.max(0, last0[i] - SHIFT_END);
@@ -271,7 +273,7 @@ export function predictHold(ctx: PredictContext): HoldPrediction {
       expectedWait: sumWaitD / S,
       expectedTapDelay: sumDelay / S,
     });
-    per.push({ kwh: saved, meanKwh: sumKwh / S, rs: sumRs / S, restart: sumRestart / S, tapDelays });
+    per.push({ kwh: saved, meanKwh: sumKwh / S, rs: sumRs / S, restart: sumRestart / S, tapDelays, lastLater: lastLater / S });
   }
 
   // The cheapest delay among those that are expected to save both energy and money.
@@ -336,5 +338,6 @@ export function predictHold(ctx: PredictContext): HoldPrediction {
     savingKwhP10: quantile(savedSorted, 0.1),
     savingKwhP90: quantile(savedSorted, 0.9),
     emptyMin: powerOn0 + rec - prevEnd0,
+    pLastPourLater: b.lastLater,
   };
 }

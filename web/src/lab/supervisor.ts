@@ -7,7 +7,7 @@ const grp = (v: number) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(v));
 
 /** "from_now": "after 10 minutes" may count from now or from the planned start, so it is asked as a button. */
-export type UnclearReason = "out_of_range" | "from_now";
+export type UnclearReason = "out_of_range" | "from_now" | "ready_when";
 
 export type Parsed =
   | { decision: Exclude<Decision, "noreply">; minutes?: number; reason?: "cannot_wait" }
@@ -330,8 +330,9 @@ const SAID = {
   within: any(["நிமிஷத்துல", "நிமிடத்தில்", "நிமிடத்துல", "nimishathula", "nimishathil"]),
   switchOn: any([
     "ஆன் பண்றேன்", "ஆன் பண்ணுறேன்", "ஆன் பண்றோம்", "ஆன் பண்ணுங்க", "ஆன் செய்கிறேன்", "போடுறேன்", "போடறேன்", "போடுறோம்", "போடுங்க",
-    "ஸ்டார்ட் பண்றேன்", "ஸ்டார்ட் பண்ணுங்க", "தொடங்குகிறேன்",
+    "ஸ்டார்ட் பண்றேன்", "ஸ்டார்ட் பண்ணுங்க", "தொடங்குகிறேன்", "தொடங்குறோம்", "ஆரம்பிக்கிறோம்", "ஆரம்பிக்கிறேன்", "ஆரம்பிப்போம்",
     "on panren", "on panrom", "on pannuren", "on pannunga", "poduren", "podren", "podunga", "start panren", "start pannunga",
+    "start panrom", "start pannrom", "start pannuvom", "aarambikkirom",
     "चालू करेंगे", "चालू करूंगा", "चालू करूँगा", "चालू करो", "चालू कर दो", "शुरू करेंगे", "शुरू करूंगा", "शुरू करूँगा", "शुरू करो",
     "switch on", "start",
   ]),
@@ -340,17 +341,23 @@ const SAID = {
     "லேட்டா போடுங்க", "லேட்டா போடுறேன்", "லேட்டா ஆன் பண்ணுங்க", "லேட்டா ஆன் பண்றேன்", "தள்ளி போடுங்க", "தள்ளிப் போடுங்க",
     "தள்ளி போடுறேன்", "தள்ளிப் போடுறேன்", "தாமதமா போடுங்க", "தாமதமா போடுறேன்", "தாமதிக்கிறேன்", "தாமதிக்கலாம்",
     "late ah podunga", "late ah poduren", "thalli podunga", "thalli poduren",
+    // "We will wait": a delay counted from the plan.
+    "wait pannrom", "wait panrom", "wait pannuvom", "wait panren", "wait pannren", "wait pannuren",
+    "வெயிட் பண்றோம்", "வெயிட் பண்றேன்", "காத்திருக்கிறோம்", "காத்திருக்கிறேன்", "காத்திருப்போம்",
   ]),
+  // Said in passing before a refusal: "no sir, metal ready, start now".
+  ready: "(?:(?:metal|ulogam|உலோகம்|மெட்டல்) (?:ready|ரெடி)(?: (?:aachu|ஆச்சு))? )?",
   now: any(["இப்பவே", "இப்போவே", "இப்போதே", "இப்ப", "இப்போ", "இப்போது", "ippave", "ippove", "ippa", "ippo"]),
 };
 const N = "(\\d{1,3})";
+const YES_FIRST = `(?:${SAID.yes}${SAID.sir} )?`;
 const SPOKEN: [RegExp, "from_now" | "modify" | "accept" | "reject"][] = [
-  [new RegExp(`^(?:${SAID.yes} )?${N} ?${SAID.unit} ${SAID.after}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
-  [new RegExp(`^(?:${SAID.yes} )?${N} ?${SAID.within}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
-  [new RegExp(`^(?:${SAID.yes} )?(?:start )?(?:in|after) ${N} ?${SAID.unit}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
-  [new RegExp(`^(?:${SAID.yes} )?${N} ?${SAID.unit}(?: ${SAID.later})?${SAID.sir}$`), "modify"],
+  [new RegExp(`^${YES_FIRST}${N} ?${SAID.unit} ${SAID.after}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
+  [new RegExp(`^${YES_FIRST}${N} ?${SAID.within}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
+  [new RegExp(`^${YES_FIRST}(?:start )?(?:in|after) ${N} ?${SAID.unit}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
+  [new RegExp(`^${YES_FIRST}${N} ?${SAID.unit}(?: ${SAID.later})?${SAID.sir}$`), "modify"],
   [new RegExp(`^${SAID.yes}(?: ${SAID.later})?${SAID.sir}$`), "accept"],
-  [new RegExp(`^(?:${SAID.no} )?${SAID.now} ${SAID.switchOn}${SAID.sir}$`), "reject"],
+  [new RegExp(`^(?:${SAID.no}${SAID.sir} )?${SAID.ready}${SAID.now} ${SAID.switchOn}${SAID.sir}$`), "reject"],
   [new RegExp(`^(?:${any(["தாமதம்", "டிலே", "லேட்", "delay", "late"])} )?${SAID.no}${SAID.sir}$`), "reject"],
 ];
 
@@ -403,6 +410,29 @@ function delayShape(text: string, heat?: number): "modify" | "from_now" | "uncle
   return DELAY_RE.test(w) ? "modify" : "unclear";
 }
 
+const WHEN = /(?:^|[\s,.?!])(?:எப்ப|எப்போ|எப்போது|எப்பொழுது|eppo|eppa|when|kab|कब)(?=$|[\s,.?!])/;
+const MOULD = /(?:மோல்டு|மோல்ட்|மோல்டுகள்|அச்சு|அச்சுகள்|mould|mold|moulds|molds|सांचे|साँचे|सांचा|sanche|saanche)/;
+function asksWhenReady(text: string) {
+  const s = normaliseReply(text);
+  return WHEN.test(s) && MOULD.test(s);
+}
+
+/** Parts of an hour as people say them, turned into minutes before any reading. */
+const FRACTIONS: [string[], number][] = [
+  [["முக்கால் மணி நேரம்", "முக்கால் மணி", "mukkaal mani neram", "mukkaal mani", "mukkal mani", "three quarters of an hour",
+    "पौने घंटे", "पौना घंटा", "पौन घंटा", "paune ghante", "pauna ghanta"], 45],
+  [["அரை மணி நேரம்", "அரை மணி", "arai mani neram", "arai mani", "half an hour", "half hour",
+    "आधा घंटा", "आधे घंटे", "aadha ghanta", "adha ghanta", "aadhe ghante"], 30],
+  [["கால் மணி நேரம்", "கால் மணி", "kaal mani neram", "kaal mani", "quarter of an hour", "a quarter hour", "quarter hour", "पाव घंटा"], 15],
+  [["ஒன்றரை மணி நேரம்", "डेढ घंटा", "डेढ घंटे", "dedh ghanta"], 90],
+  [["सवा घंटा", "सवा घंटे", "sawa ghanta", "sava ghanta"], 75],
+];
+function spokenFractions(text: string) {
+  let s = normaliseReply(text);
+  for (const [words, n] of FRACTIONS) s = s.replace(new RegExp(`(?<=^|[\\s,.!।])(?:${alternatives(words)})(?=$|[\\s,.!।?])`, "g"), `${n} min`);
+  return s;
+}
+
 function spokenHold(text: string, cap: number): Parsed | null {
   const s = normaliseReply(text);
   // Punctuation only right after a word, as in "சரிங்க, 10": never leading, never between digits.
@@ -435,6 +465,9 @@ export function parseReply(
   heat?: number,
 ): Parsed {
   if (kind === "prestart_hold") {
+    // "When will the moulds be ready?" is a question: it decides nothing, and the answer is the forecast.
+    if (asksWhenReady(text)) return { decision: "unclear", reason: "ready_when" };
+    text = spokenFractions(text);
     const said = spokenHold(text, Number.isFinite(maxMinutes) && maxMinutes >= 0 ? Math.floor(maxMinutes) : PREDICTION.maxDelayMin);
     if (said) return said;
   }
@@ -767,6 +800,14 @@ const GUARD: Record<"ta" | "hi", Record<string, string>> = {
   },
 };
 
+/** Said only when no forecast run moves the shift's last pour. */
+export const LAST_POUR_SAME: Record<Lang, string> = {
+  en: "Last pour time unchanged.",
+  ta: "கடைசி ஊற்றல் நேரம் மாறாது.",
+  hi: "आखिरी ढलाई का समय नहीं बदलेगा।",
+};
+export const keepsLastPour = (p?: { pLastPourLater: number; recommendedDelay: number }) => !!p && p.recommendedDelay > 0 && p.pLastPourLater === 0;
+
 /** Holding a hot furnace back is only safe under these conditions. */
 export const SAFE_TO_WAIT: Record<Lang, string> = {
   en: "Only wait if the furnace is hot, fully tapped and cleared to idle.",
@@ -803,10 +844,11 @@ export function advisoryBody(a: Advisory, lang: Lang): string {
       const r = p.mouldReady;
       const range = `${hhmm(r.p10)}-${hhmm(r.p90)}`;
       const saving = `${grp(p.savingKwh)} kWh / ₹${grp(p.savingRs)}`;
+      const pour = keepsLastPour(p) ? { en: ` ${LAST_POUR_SAME.en}`, ta: ` ${LAST_POUR_SAME.ta}`, hi: ` ${LAST_POUR_SAME.hi}` } : { en: "", ta: "", hi: "" };
       return say({
-        en: `Heat ${n}: moulds expected ${hhmm(r.p50)} (range ${range}). Starting as planned, metal would wait ~${Math.round(p.p50)} min. Delay furnace power-on by ${p.recommendedDelay} min to ${on}. Expected to save about ${saving}. ${SAFE_TO_WAIT.en}`,
-        ta: `ஹீட் ${n}: மோல்டுகள் சுமார் ${hhmm(r.p50)} மணிக்கு தயாராகும் (வரம்பு ${range}). திட்டப்படி தொடங்கினால் உருகிய உலோகம் ~${Math.round(p.p50)} நிமிடம் காத்திருக்கும். உலை மின்சாரத்தை ${p.recommendedDelay} நிமிடம் தாமதித்து ${on} மணிக்கு இயக்கவும். சுமார் ${saving} சேமிப்பு எதிர்பார்க்கப்படுகிறது. ${SAFE_TO_WAIT.ta}`,
-        hi: `हीट ${n}: सांचे लगभग ${hhmm(r.p50)} बजे तैयार होंगे (${range})। तय समय पर शुरू करने से पिघली धातु ~${Math.round(p.p50)} मिनट रुकेगी। भट्ठी की बिजली ${p.recommendedDelay} मिनट देर से, ${on} बजे चालू करें। लगभग ${saving} की बचत की उम्मीद। ${SAFE_TO_WAIT.hi}`,
+        en: `Heat ${n}: moulds expected ${hhmm(r.p50)} (range ${range}). Starting as planned, metal would wait ~${Math.round(p.p50)} min. Delay furnace power-on by ${p.recommendedDelay} min to ${on}. Expected to save about ${saving}.${pour.en} ${SAFE_TO_WAIT.en}`,
+        ta: `ஹீட் ${n}: மோல்டுகள் சுமார் ${hhmm(r.p50)} மணிக்கு தயாராகும் (வரம்பு ${range}). திட்டப்படி தொடங்கினால் உருகிய உலோகம் ~${Math.round(p.p50)} நிமிடம் காத்திருக்கும். உலை மின்சாரத்தை ${p.recommendedDelay} நிமிடம் தாமதித்து ${on} மணிக்கு இயக்கவும். சுமார் ${saving} சேமிப்பு எதிர்பார்க்கப்படுகிறது.${pour.ta} ${SAFE_TO_WAIT.ta}`,
+        hi: `हीट ${n}: सांचे लगभग ${hhmm(r.p50)} बजे तैयार होंगे (${range})। तय समय पर शुरू करने से पिघली धातु ~${Math.round(p.p50)} मिनट रुकेगी। भट्ठी की बिजली ${p.recommendedDelay} मिनट देर से, ${on} बजे चालू करें। लगभग ${saving} की बचत की उम्मीद।${pour.hi} ${SAFE_TO_WAIT.hi}`,
       });
     }
     case "compressor_idle":
@@ -986,6 +1028,15 @@ export function unclearWords(a: Advisory, parsed?: Extract<Parsed, { decision: "
       en: `${got !== undefined ? `${got} minutes is` : "That delay is"} outside the allowed range (${min}–${max} min). Tap a button, or reply with a delay from ${min} to ${max} minutes.`,
       ta: `${got !== undefined ? `${got} நிமிடம்` : "அந்த தாமதம்"} அனுமதிக்கப்பட்ட வரம்புக்கு (${min}–${max} நிமிடம்) வெளியே உள்ளது. ஒரு பொத்தானைத் தட்டவும் அல்லது ${min}–${max} நிமிடங்களுக்குள் பதிலளிக்கவும்.`,
       hi: `${got !== undefined ? `${got} मिनट` : "यह देरी"} अनुमत सीमा (${min}–${max} मिनट) से बाहर है। कोई बटन दबाएँ या ${min} से ${max} मिनट के बीच जवाब दें।`,
+    };
+  }
+  if (hold && a.prediction && parsed?.reason === "ready_when") {
+    const r = a.prediction.mouldReady;
+    const [at, range] = [hhmm(r.p50), `${hhmm(r.p10)}-${hhmm(r.p90)}`];
+    return {
+      en: `UrjaLens expects the moulds about ${at} (range ${range}). Nothing changed. Tap a reply to decide.`,
+      ta: `UrjaLens கணிப்பு: மோல்டுகள் சுமார் ${at}-க்குத் தயாராகும் (${range}). எதுவும் மாறவில்லை. முடிவு செய்ய ஒரு பதிலைத் தட்டவும்.`,
+      hi: `UrjaLens का अनुमान: सांचे लगभग ${at} बजे तैयार होंगे (${range})। कुछ नहीं बदला। फ़ैसले के लिए कोई जवाब दबाएँ।`,
     };
   }
   if (hold && a.prediction && parsed?.reason === "from_now" && parsed.minutes !== undefined) {

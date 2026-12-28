@@ -51,6 +51,7 @@ class Advisory(Strict):
     options: list[Option] = Field(min_length=1, max_length=4)
     why: Words | None = None
     safety: Words | None = None
+    pour: Words | None = None
     clock: Clock
     deadline: Clock
     allow_text: bool = True

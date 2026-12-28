@@ -362,6 +362,17 @@ def test_a_vote_nobody_joined_still_lets_the_lab_carry_on(hub, clock):
     assert room.round.no_votes and decision["by"] == "lab" and decision["kind"] == "noreply"
 
 
+def test_a_phone_can_carry_on_without_a_reply_but_not_in_a_vote(hub):
+    room, a, b = room_with(hub, 2)
+    hub.reply(room, a, "hold-2", live.NO_REPLY)
+    d = hub.host_view(room)["round"]["decision"]
+    assert d["by"] == "phone" and d["kind"] == "noreply" and d["option"] is None and d["label"] == "Phone 1"
+    error("already_decided", hub.reply, room, b, "hold-2", "accept")
+    assert hub.settle(room, "hold-2", "accept")["kind"] == "noreply"
+    room2, c = room_with(hub, 1, id="hold-5", mode="vote")
+    error("vote_needs_option", hub.reply, room2, c, "hold-5", live.NO_REPLY)
+
+
 # ---------- votes ----------
 
 def test_vote_counts_down_only_once_somebody_is_there(hub, clock):
