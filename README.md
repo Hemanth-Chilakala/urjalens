@@ -6,8 +6,8 @@ One late mould is small. The rest of the plant is not: cooling pumps, idle machi
 
 | | |
 |---|---|
-| **Try it** (no login) | [Run the shift in Factory Lab](https://urjalens-516836776248.asia-south1.run.app/lab): press **Replay a mould delay**, and scan the code to get the warning on your phone |
-| **Film** | [Watch, 3 min 53 s, English captions](https://urjalens-516836776248.asia-south1.run.app/demo.html). Its line on where the meters sit describes the Full kit |
+| **Try it** (no login) | [Run the shift in Factory Lab](https://hemanth-chilakala.github.io/urjalens/lab): press **Replay a mould delay**, and scan the code to get the warning on your phone |
+| **Film** | [Watch, 3 min 53 s, English captions](https://hemanth-chilakala.github.io/urjalens/demo.html). Its line on where the meters sit describes the Full kit |
 | **Deck and write-up** | [Prototype deck](docs/release/UrjaLens_Prototype_Deck.pdf) · [Write-up](docs/release/UrjaLens_Prototype_Writeup.pdf) · [Architecture](docs/release/UrjaLens_Architecture.pdf) |
 | **Five-minute tour** | [Judge guide](docs/submission/JUDGE_GUIDE.md) |
 

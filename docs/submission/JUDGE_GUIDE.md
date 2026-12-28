@@ -1,6 +1,6 @@
 # Try UrjaLens in five minutes
 
-**Start here: [open Factory Lab](https://urjalens-516836776248.asia-south1.run.app/lab).** No login. The first load can take a few seconds.
+**Start here: [open Factory Lab](https://hemanth-chilakala.github.io/urjalens/lab).** No login. The first load can take a few seconds.
 
 The foundry is simulated, and so is every saving in it. Nobody has installed UrjaLens yet. Each page says whether a figure is measured, simulated, modelled or assumed.
 
@@ -64,7 +64,7 @@ In 8 of 10 modelled cases the saving falls between ₹27.8 and 31.7 lakh. Most o
 | **WhatsApp**, top right | Set **Conversation language** to தமிழ் and press **Daily brief**. | The chat bot, in a simulator. Nothing goes to a real phone. The Tamil has not been checked by a native reader. |
 | **Carbon** | Press **Download PDF**. | A worksheet for one casting grade, marked as simulated and unverified. |
 
-The **Guided path** button at the top of the app walks the whole tour. The [film](https://urjalens-516836776248.asia-south1.run.app/demo.html) is 3 min 53 s.
+The **Guided path** button at the top of the app walks the whole tour. The [film](https://hemanth-chilakala.github.io/urjalens/demo.html) is 3 min 53 s.
 
 ## Good to know
 

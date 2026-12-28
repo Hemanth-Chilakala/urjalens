@@ -1,6 +1,6 @@
 # The film: script and sources
 
-[Watch the film](https://urjalens-516836776248.asia-south1.run.app/demo.html) · 3 minutes 53 seconds · English captions built in · [caption file](../release/UrjaLens_Demo.srt)
+[Watch the film](https://hemanth-chilakala.github.io/urjalens/demo.html) · 3 minutes 53 seconds · English captions built in · [caption file](../release/UrjaLens_Demo.srt)
 
 The foundry in the film is simulated. The lab and phone scenes are recorded from the real app. The chat messages are simulations and no real supervisor took part. The voice is a computer voice, Microsoft `en-IN-PrabhatNeural`.
 
