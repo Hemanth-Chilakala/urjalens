@@ -526,12 +526,12 @@ const AMBIGUOUS_NO =
 const RULED_OUT_NAMED = new RegExp(
   ` (?:${alternatives(NO_WORDS)}) (?:(?:the|my|our|this|that) )?(?:(?:heat|furnace) )?(?:(?:current|old|existing|present|same|original) plan|(?:start|switch on|power on)(?: (?:it|the (?:furnace|heat)|furnace|heat))? (?:as|on|now|right|immediately|at)|as planned|on time|no (?:delay|delays|waiting|holding))(?= )`,
 );
-/** "No heat 3", "heat 3 venam": the "no" may rule out the heat itself. */
+/** "No heat 3", "heat 3 venam sir": the "no" may rule out the heat itself, unless it goes on to name the delay. Read with the polite words taken out. */
 const HEAT_REF = "(?:heat|ஹீட்|हीट)\\s*#?\\s*\\d+";
-const RULED_OUT_HEAT = new RegExp(`(?:^|[\\s,.!।])(?:(?:${alternatives(NO_WORDS)})[\\s-]+(?:the\\s+)?${HEAT_REF}(?=\\s*(?:[,.!।]|$))|${HEAT_REF}\\s+(?:${alternatives(NO_WORDS)})(?=\\s*(?:[,.!।]|$)))`);
+const RULED_OUT_HEAT = new RegExp(` (?:(?:${alternatives(NO_WORDS)}) (?:the )?${HEAT_REF}|${HEAT_REF} (?:${alternatives(NO_WORDS)}))(?= )(?! (?:delay|delays|wait|waiting|hold|holding) )`);
 /** The same in the other languages: a bare "பழைய திட்டம்" after a "no" may be kept or ruled out. A verb, "ही" or "-ே" settles it. */
 const RULED_OUT_PLAN = new RegExp(
-  ` (?:${alternatives(NO_WORDS)}) (?:(?:பழைய|தற்போதைய|இப்போதைய|இப்போ உள்ள) திட்டம்|(?:pazhaya|palaya|pazaya) (?:thittam|plan)|(?:पुराना|पुराने|मौजूदा|पहले वाला|पुराना वाला) प्लान|(?:purana|purane|maujooda|pehle wala) plan)(?: (?:today|இன்று|இன்னைக்கு|innaiku|innikku|आज|aaj))?(?= ,| $)`,
+  ` (?:${alternatives(NO_WORDS)}) (?:(?:பழைய|தற்போதைய|இப்போதைய|இப்போ உள்ள) திட்டம்|(?:pazhaya|palaya|pazaya) (?:thittam|plan)|(?:पुराना|पुराने|मौजूदा|पहले वाला|पुराना वाला) प्लान|(?:purana|purane|maujooda|pehle wala) plan)(?= )(?! (?:போதும்|தொடரட்டும்|podhum|pothum|hi|rakho|chalega|ही|रखो|रखें|चलाओ|चलेगा|चलने) )`,
 );
 /** "Illa ippo start", with no pause and no verb, may be "not starting now". */
 const RULED_OUT_NOW = new RegExp(` (?:${alternatives(NO_WORDS)}) (?:(?:heat|furnace|ulai) )?(?:ippo|ippa|ippove|ippave|udane|udanae|abhi|turant|now) (?:start|on|chalu|shuru)(?= ,| $)`);
@@ -553,7 +553,7 @@ function rulesOutStart(s: string) {
     .replace(/\s+/g, " ")
     .trim()} `;
   for (const p of [...CANNOT_WAIT_PHRASES].sort((x, y) => y.length - x.length)) w = w.split(` ${p} `).join(" § ");
-  w = w.replace(new RegExp(` (?:${alternatives(ADDRESS)})(?= )`, "g"), "").replace(NO_DELAY, " ,").replace(/ (?:the )?(?:furnace|ulai|உலை|பட்டி|भट्टी|भट्ठी|bhatti) §/g, " §");
+  w = w.replace(new RegExp(` (?:${alternatives(ADDRESS)})(?= )`, "g"), "").replace(/ (?:i|we|it|the) §/g, " §").replace(NO_DELAY, " ,").replace(/ (?:the )?(?:furnace|ulai|உலை|பட்டி|भट्टी|भट्ठी|bhatti) §/g, " §");
   return AMBIGUOUS_NO.test(w) || RULED_OUT.test(w) || NO_JOINED.test(w);
 }
 
@@ -561,7 +561,7 @@ function isPlainRefusal(text: string, kind: Advisory["kind"], heat?: number) {
   const core = REFUSE[kind];
   if (core === undefined) return false;
   const s = normaliseReply(text);
-  if (RULED_OUT_HEAT.test(s)) return false;
+  if (RULED_OUT_HEAT.test(` ${s.replace(/[,.!।]+/g, " , ").replace(/\s+/g, " ").trim()} `.replace(new RegExp(` (?:${alternatives(ADDRESS)})(?= )`, "g"), ""))) return false;
   if (/[^\p{L}\p{M}\p{N}\s,.!।'#]/u.test(s) || /(?:^|\s)[,.!।']/.test(s)) return false;
   let other = false;
   // The pause stays as a "," so "No, delay" never reads as "no delay".

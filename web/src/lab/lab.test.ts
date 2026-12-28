@@ -1104,6 +1104,17 @@ test("beside a danger, a no joined to anything but the delay asks again, in ever
   for (const t of ["not hot, no", "no, not hot", "No sir, furnace not empty, start now", "can't wait, heat 3 as planned", "No. Heat 3 as planned", "venam, start now"]) assert.equal(readAs("H", t), "R", t);
 });
 
+test("polite words and a refused overtime never settle what the no was about", () => {
+  const no = ["no", "nope", "illa", "venam", "vendam", "nahi", "இல்லை", "வேண்டாம்", "नहीं"];
+  const polite = ["", " sir", " please", " anna", " சார்", " जी", " sir please"];
+  for (const n of no) for (const p of polite) {
+    for (const h of ["heat 3", "ஹீட் 3", "हीट 3"]) for (const t of [`${n} ${h}${p}`, `${h} ${n}${p}`, `${n}${p} ${h}`, `sir ${n} ${h}${p}`]) assert.equal(readAs("H", t), "?", t);
+    for (const h of ["current plan", "purana plan", "पुराना प्लान", "பழைய திட்டம்", "pazhaya thittam"]) for (const o of ["", " no overtime", " ஓவர்டைம் வேண்டாம்", " ओवरटाइम नहीं", " overtime venam"]) for (const t of [`${n} ${h}${p}${o}`, `${n} ${h}${o}${p}`]) assert.equal(readAs("R", t), "?", t);
+  }
+  for (const t of ["No we can't wait", "No sir we cannot wait", "No the furnace can't wait", "No, we can't wait", "No, heat 3 as planned", "no heat 3 delay"]) assert.equal(readAs("H", t), "R", t);
+  for (const t of ["keep current plan no overtime", "no, keep the old plan, no overtime", "current plan, no overtime"]) assert.equal(readAs("R", t), "R", t);
+});
+
 test("a no in any language beside an English plan name asks again", () => {
   for (const n of ["no", "nahi", "venam", "illa", "vendam", "இல்லை", "வேண்டாம்", "नहीं"]) for (const p of ["current plan", "the current plan", "old plan", "existing plan", "same plan"]) {
     for (const t of [`${n} ${p}`, `${n}-${p}`, `${p} ${n}`, `${n} ${p} sir`]) assert.equal(readAs("R", t), "?", t);

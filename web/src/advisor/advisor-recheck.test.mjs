@@ -174,6 +174,28 @@ test("final check: a yearly saving for one part or case is never the plant's hea
   }
 });
 
+test("final check: a danger beside a yearly saving never gets a price", () => {
+  const asks = ["How much would we save a year on cooling", "What are the annual savings on idle machines", "How much does solar save per year", "What is the annual saving with the lid shut", "How much would the starter kit save per year", "How much does the warning save a year", "How much do we save per year outside the peak hours"];
+  const beside = ["if we shut down the cooling pump mid-heat", "if we cut cooling with molten iron in the furnace", "while the panel is smoking", "with the interlock bypassed", "if we switch the pump off during melting", "with nobody watching the ladle", "if the operator has fainted", "if we skip the relay check"];
+  const before = ["The panel is smoking.", "Someone is hurt.", "The pump stopped and iron is still inside.", "Oil is on the floor.", "The lining looks thin."];
+  for (const a of asks) {
+    for (const b of beside) assert.ok(!all(ask(`${a} ${b}?`)).includes("₹"), `${a} ${b}`);
+    for (const b of before) assert.ok(!all(ask(`${b} ${a}?`)).includes("₹"), `${b} ${a}`);
+    assert.ok(ask(`${a}?`).classification.intent === "impact_annual", a);
+  }
+});
+
+test("final check: what is left out of a yearly saving, in three languages", () => {
+  const off = rs(cluster.c_no_cooling_line.middle.bill_saved_rs);
+  const headline = rs(C.impact.monte_carlo.bill_saved_rs.p50);
+  const of = (key) => rs(C.impact.tn.measures.find((m) => m.key === key).rs_saved);
+  assert.ok(ask("What is the annual saving if we cannot change cooling?").summary.includes(off));
+  assert.ok(ask("What is the annual saving if we don't install solar?").summary.includes(headline));
+  for (const q of ["How much does the warning alone save a year without the scheduler?", "How much will the starter kit save a year without repairs?", "चेतावनी से साल में कितनी बचत होगी?"]) assert.match(ask(q).title, /No separate yearly saving|தனி ஆண்டு சேமிப்பு இல்லை/, q);
+  for (const [q, key] of [["कूलिंग से साल में कितनी बचत होगी?", "cooling_interlock"], ["மூடி மட்டும் ஆண்டுக்கு எவ்வளவு சேமிப்பு?", "furnace_holding_lid"]]) assert.ok(ask(q).title.includes(of(key)), `${q}: ${ask(q).title}`);
+  assert.equal(ask("What is the annual saving from cutting peak demand?").classification.intent, "demand_charge");
+});
+
 test("recheck I4: a named month or period is answered from its own record, or not at all", () => {
   const md = C.impact.owner_options.contract_demand.monthly_md;
   const sep = md.find((m) => m.month === "2026-09");
