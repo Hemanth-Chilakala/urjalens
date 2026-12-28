@@ -14,7 +14,7 @@ import {
 } from "./protocol.ts";
 import { speak, voiceFor } from "./speech.ts";
 import { STRINGS, type Key } from "./strings.ts";
-import { mostlyTiming, verdict } from "./verdict.ts";
+import { QUIET_WORDS, mostlyTiming, silentResult, verdict } from "./verdict.ts";
 import "./phone.css";
 
 type Child = Node | string | null | false | undefined;
@@ -231,10 +231,10 @@ class Phone {
   }
 
   /** Safe to repeat: the server keeps one reply per phone and warning. */
-  private async reply(answer: { option: string } | { text: string }) {
+  private async reply(answer: { option: string } | { text: string }, busy = "option" in answer ? answer.option : "text") {
     const round = this.view?.round;
     if (!round || this.busy) return;
-    this.busy = "option" in answer ? answer.option : "text";
+    this.busy = busy;
     this.error = null;
     window.speechSynthesis?.cancel();
     this.render(true);
@@ -469,30 +469,44 @@ class Phone {
     return s === null ? null : h("p", { class: "ph-count" }, h("b", { id: "ph-seconds" }, String(s)), ` ${this.t("secondsLeft")}`);
   }
 
+  /** Question first: what to decide, by when, and when waiting is safe, then the replies. Only the long text folds. */
   private alert(): Child[] {
     const round = this.view!.round!;
     const a = round.advisory;
     const l = this.lang;
     const vote = round.mode === "vote";
+    const due = this.t("deadline").replace("#", a.deadline);
+    const why = a.why?.[l] ?? "";
+    const more = a.text[l] !== why ? a.text[l] : "";
+    const unclear = round.mine?.status === "unclear" ? round.mine : null;
+    const offer = unclear?.offer;
+    const spoken = `${a.title[l]}. ${a.ask[l]} ${due}. ${[a.safety?.[l], why, more].filter(Boolean).join(" ")}`;
     return [
       h("div", { class: "ph-flag" }, h("span", {}, h("i", { "aria-hidden": "true" }, "!"), ` ${this.t("alert")} · `, h("time", {}, a.clock)),
-        this.listen(`${a.title[l]}. ${a.text[l]} ${a.ask[l]}`)),
+        this.listen(spoken)),
       this.title(a.title[l]),
-      h("p", { class: "ph-body" }, a.text[l]),
+      h("h2", { class: "ph-ask" }, a.ask[l]),
+      h("p", { class: "ph-due" }, due),
+      a.safety && h("p", { class: "ph-safe" }, a.safety[l]),
       round.no_votes && h("p", { class: "ph-hint" }, this.t("noVotes")),
-      round.mine?.status === "unclear" && h("p", { class: "ph-error", role: "alert" }, round.mine.note?.[l] ?? this.t("unclear")),
+      unclear && h("p", { class: "ph-error", role: "alert" }, unclear.note?.[l] ?? this.t("unclear")),
       this.problem(),
-      h("div", { class: "ph-dock" },
-        h("h2", {}, a.ask[l]),
+      h("div", { class: "ph-dock tight" },
         vote && h("div", { class: "ph-vote" }, h("strong", {}, this.t("vote")), this.countdown()),
+        offer && h("button", {
+          id: "ph-offer", class: "ph-option first", disabled: !!this.busy,
+          onclick: () => void this.reply({ text: offer.text[l] }, "offer"),
+        }, h("span", {}, this.busy === "offer" ? this.t("sending") : offer.label[l])),
         ...a.options.map((o, i) =>
           h("button", {
-            id: `ph-${o.id}`, class: `ph-option${i === 0 ? " first" : ""}`, disabled: !!this.busy,
+            id: `ph-${o.id}`, class: `ph-option${i === 0 && !offer ? " first" : ""}`, disabled: !!this.busy,
             onclick: () => void this.reply({ option: o.id }),
           }, h("span", {}, this.busy === o.id ? this.t("sending") : o.label[l]), vote && round.votes > 0 && h("small", {}, String(round.tally[o.id] ?? 0))),
         ),
         !vote && a.allow_text && this.textForm(),
       ),
+      why && h("p", { class: "ph-why" }, why),
+      more && h("details", { class: "ph-more" }, h("summary", {}, this.t("more")), h("p", {}, more)),
     ];
   }
 
@@ -533,18 +547,22 @@ class Phone {
     const own = mine && (mine.option ? this.optionLabel(mine.option) : mine.text);
     const chosen = d && (d.summary?.[this.lang] ?? (d.option ? this.optionLabel(d.option) : ""));
     const other = d?.label && this.t("otherDecided").replace("#", d.label.replace(/\D/g, ""));
-    const head = d
-      ? d.yours ? this.t("youDecided") : d.by === "vote" ? this.t("roomDecided") : d.by === "lab" ? this.t("labDecided") : other || this.t("sentTitle")
-      : this.t(round!.mode === "vote" ? "voted" : "sentTitle");
+    // The host carried on without an answer: say so, not "answered on the lab screen".
+    const none = d?.kind === "noreply";
+    const head = none
+      ? chosen || this.t("labDecided")
+      : d
+        ? d.yours ? this.t("youDecided") : d.by === "vote" ? this.t("roomDecided") : d.by === "lab" ? this.t("labDecided") : other || this.t("sentTitle")
+        : this.t(round!.mode === "vote" ? "voted" : "sentTitle");
     return [
-      h("div", { class: "ph-icon ok", "aria-hidden": "true" }, "✓"),
+      h("div", { class: `ph-icon${none ? "" : " ok"}`, "aria-hidden": "true" }, none ? "–" : "✓"),
       this.title(head),
-      own && (!chosen || d?.by === "vote" || !d?.yours || (!mine?.option && chosen !== own)) && h("div", { class: "ph-said" }, h("small", {}, this.t("yourReply")), own),
-      chosen && h("div", { class: "ph-said chosen" }, h("small", {}, d.yours && mine?.option && !d.summary ? this.t("yourReply") : this.t("decision")), chosen),
+      own && (!chosen || none || d?.by === "vote" || !d?.yours || (!mine?.option && chosen !== own)) && h("div", { class: "ph-said" }, h("small", {}, this.t("yourReply")), own),
+      chosen && !none && h("div", { class: "ph-said chosen" }, h("small", {}, d.yours && mine?.option && !d.summary ? this.t("yourReply") : this.t("decision")), chosen),
       d?.tie && h("p", { class: "ph-hint" }, this.t("tie")),
       round!.mode === "vote" && this.tally(),
       !d && round!.mode === "vote" && this.countdown(),
-      h("p", { class: "ph-lead" }, this.t(d ? "finishing" : round!.mode === "vote" ? "voteWait" : "reading")),
+      h("p", { class: "ph-lead" }, this.t(none ? "runsOn" : d ? "finishing" : round!.mode === "vote" ? "voteWait" : "reading")),
     ];
   }
 
@@ -562,6 +580,19 @@ class Phone {
 
   private result(): Child[] {
     const o: LiveOutcome = this.view!.outcome!;
+    // No warning went out, so there is no decision to check: say why, when the shift ended and that nothing counts.
+    if (!o.advised) {
+      const why = o.quiet ? QUIET_WORDS[o.quiet][this.lang] : "";
+      const end = silentResult(o)[this.lang];
+      return [
+        h("p", { class: "ph-kicker" }, this.t("shiftResult")),
+        h("h1", { tabindex: -1, class: "ph-verdict long" }, this.t("noWarning")),
+        why && h("p", { class: "ph-lead" }, why),
+        h("p", { class: "ph-lead ph-end" }, end),
+        this.listen(`${this.t("noWarning")}. ${why} ${end}`),
+        h("p", { class: "ph-lead ph-again" }, this.t("again")),
+      ];
+    }
     const { round } = this.view!;
     const d = round?.decision;
     const chosen = d && (d.summary?.[this.lang] ?? (d.option ? this.optionLabel(d.option) : ""));

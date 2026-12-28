@@ -35,6 +35,7 @@ function narration(lab: Lab, story: StoryState["now"]) {
     case "decide": {
       const r = lab.responses[0];
       const heat = lab.sim.act.heats[adv?.heatIndex ?? 0];
+      if (r?.decision === "noreply") return `No reply. Plan unchanged.${heat ? ` Heat ${heat.index + 1} starts as planned.` : ""}`;
       const who = r?.via ? `${r.via} decided` : "Decision made";
       if (!r || !heat) return "Decision made.";
       return heat.delay > 0
@@ -68,7 +69,14 @@ export function StoryStrip({ lab, story, live }: { lab: Lab; story: StoryState; 
       </ol>
       {story.now && (
         <div className="lab-strip-line">
-          <p>{text}</p>
+          <p>
+            {text}
+            {(story.now.step === "fail" || story.now.step === "warn") && (
+              <small className="lab-strip-note">
+                The mould report is simulated. In a plant the moulding lead reports the stop, the repair estimate and the restart.
+              </small>
+            )}
+          </p>
           {seconds !== null && <strong className="lab-strip-vote">Vote: {seconds} s · {view?.round?.votes ?? 0} in</strong>}
           {!!view?.present && live.link.status === "open" && (
             <span className="lab-strip-phones"><Smartphone size={14} aria-hidden="true" /> {view.present} phone{view.present === 1 ? "" : "s"}</span>

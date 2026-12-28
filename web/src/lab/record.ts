@@ -31,7 +31,7 @@ export interface DecisionRecord {
 }
 
 function understood(r: SupervisorResponse) {
-  if (r.decision === "noreply") return "No reply, so the plan was kept";
+  if (r.decision === "noreply") return "No reply. Plan unchanged";
   const words = r.summary?.en;
   if (words) return words.replace(/ \((.*)\)$/, ", $1");
   return { accept: "Yes", modify: `Delay ${r.minutes ?? 0} min`, reject: "No", overtime: "Overtime approved" }[r.decision];

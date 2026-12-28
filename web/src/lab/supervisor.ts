@@ -6,7 +6,8 @@ import { PREDICTION, SHIFT_END, hhmm, type Advisory, type Decision, type Lang, t
 const grp = (v: number) =>
   new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(v));
 
-export type UnclearReason = "out_of_range";
+/** "from_now": "after 10 minutes" may count from now or from the planned start, so it is asked as a button. */
+export type UnclearReason = "out_of_range" | "from_now";
 
 export type Parsed =
   | { decision: Exclude<Decision, "noreply">; minutes?: number; reason?: "cannot_wait" }
@@ -296,6 +297,63 @@ const AROUND = [
 
 const MINUTE_UNITS = new Set(["minutes", "minute", "mins", "min", "m", "nimisham", "nimidam", "நிமிடம்", "நிமிடங்கள்", "நிமிஷம்", "நிமிட", "मिनट"]);
 
+/*
+ * Whole replies the way people say them, for the pre-start question only. They are never
+ * shared with overtime or a new plan, and "I'll switch on" alone matches nothing. Each
+ * pattern must cover the whole reply; anything else goes to the strict reading below.
+ */
+const any = (words: string[]) => `(?:${alternatives(words)})`;
+const SAID = {
+  yes: any(["சரிங்க", "சரி", "ஆமாங்க", "ஆமா", "ஆமாம்", "ஆம்", "ஓகேங்க", "ஓகே", "saringa", "sari", "seri", "aamanga", "aama", "aamaa", "ok", "okay", "yes", "haan", "हाँ", "हां", "ठीक है"]),
+  no: any(["வேணாம்", "வேணாங்க", "வேண்டாம்", "வேண்டாங்க", "இல்லை", "இல்ல", "இல்லைங்க", "இல்லங்க", "venam", "venaam", "vendam", "vendaam", "venda", "illa", "illai", "illanga", "no", "नहीं"]),
+  sir: `(?: ${any(["சார்", "அண்ணா", "sir", "anna", "ji", "जी"])})?`,
+  unit: any(["நிமிஷம்", "நிமிசம்", "நிமிடம்", "நிமிடங்கள்", "nimisham", "nimisam", "nimidam", "minutes", "minute", "mins", "min", "मिनट"]),
+  // "after N minutes" and "in N minutes": from now, or from the planned start?
+  after: any(["கழிச்சு", "கழிச்சி", "கழித்து", "kazhichu", "kalichu", "kazhichi", "kalichi", "बाद में", "बाद", "baad"]),
+  within: any(["நிமிஷத்துல", "நிமிடத்தில்", "நிமிடத்துல", "nimishathula", "nimishathil"]),
+  switchOn: any([
+    "ஆன் பண்றேன்", "ஆன் பண்ணுறேன்", "ஆன் பண்றோம்", "ஆன் பண்ணுங்க", "ஆன் செய்கிறேன்", "போடுறேன்", "போடறேன்", "போடுறோம்", "போடுங்க",
+    "ஸ்டார்ட் பண்றேன்", "ஸ்டார்ட் பண்ணுங்க", "தொடங்குகிறேன்",
+    "on panren", "on panrom", "on pannuren", "on pannunga", "poduren", "podren", "podunga", "start panren", "start pannunga",
+    "चालू करेंगे", "चालू करूंगा", "चालू करूँगा", "चालू करो", "चालू कर दो", "शुरू करेंगे", "शुरू करूंगा", "शुरू करूँगा", "शुरू करो",
+    "switch on", "start",
+  ]),
+  // Put it on later, put it back: an instruction to delay, counted from the plan.
+  later: any([
+    "லேட்டா போடுங்க", "லேட்டா போடுறேன்", "லேட்டா ஆன் பண்ணுங்க", "லேட்டா ஆன் பண்றேன்", "தள்ளி போடுங்க", "தள்ளிப் போடுங்க",
+    "தள்ளி போடுறேன்", "தள்ளிப் போடுறேன்", "தாமதமா போடுங்க", "தாமதமா போடுறேன்", "தாமதிக்கிறேன்", "தாமதிக்கலாம்",
+    "late ah podunga", "late ah poduren", "thalli podunga", "thalli poduren",
+  ]),
+  now: any(["இப்பவே", "இப்போவே", "இப்போதே", "இப்ப", "இப்போ", "இப்போது", "ippave", "ippove", "ippa", "ippo"]),
+};
+const N = "(\\d{1,3})";
+const SPOKEN: [RegExp, "from_now" | "modify" | "accept" | "reject"][] = [
+  [new RegExp(`^(?:${SAID.yes} )?${N} ?${SAID.unit} ${SAID.after}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
+  [new RegExp(`^(?:${SAID.yes} )?${N} ?${SAID.within}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
+  [new RegExp(`^(?:${SAID.yes} )?(?:start )?(?:in|after) ${N} ?${SAID.unit}(?: ${SAID.switchOn})?${SAID.sir}$`), "from_now"],
+  [new RegExp(`^(?:${SAID.yes} )?${N} ?${SAID.unit}(?: ${SAID.later})?${SAID.sir}$`), "modify"],
+  [new RegExp(`^${SAID.yes}(?: ${SAID.later})?${SAID.sir}$`), "accept"],
+  [new RegExp(`^(?:${SAID.no} )?${SAID.now} ${SAID.switchOn}${SAID.sir}$`), "reject"],
+  [new RegExp(`^(?:${any(["தாமதம்", "டிலே", "லேட்", "delay", "late"])} )?${SAID.no}${SAID.sir}$`), "reject"],
+];
+
+function spokenHold(text: string, cap: number): Parsed | null {
+  const s = normaliseReply(text);
+  // Punctuation only right after a word, as in "சரிங்க, 10": never leading, never between digits.
+  if (/[^\p{L}\p{M}\p{N}\s,.!।]/u.test(s) || /(?:^|\s)[,.!।]/.test(s) || /\d[,.!।]/.test(s)) return null;
+  const words = s.replace(/[,.!।]+/g, " ").replace(/\s+/g, " ").trim();
+  for (const [re, what] of SPOKEN) {
+    const m = words.match(re);
+    if (!m) continue;
+    if (what === "accept" || what === "reject") return { decision: what };
+    const minutes = Number(m[1]);
+    if (minutes > cap) return { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: cap, minutes };
+    if (what === "modify") return { decision: "modify", minutes };
+    return minutes > 0 ? { decision: "unclear", reason: "from_now", minutes } : { decision: "unclear" };
+  }
+  return null;
+}
+
 /**
  * Reads a free-text reply strictly. Accepts only an unambiguous yes, an
  * unambiguous no, or a single integer duration inside 0..maxMinutes on a
@@ -310,6 +368,10 @@ export function parseReply(
   maxMinutes: number = PREDICTION.maxDelayMin,
   heat?: number,
 ): Parsed {
+  if (kind === "prestart_hold") {
+    const said = spokenHold(text, Number.isFinite(maxMinutes) && maxMinutes >= 0 ? Math.floor(maxMinutes) : PREDICTION.maxDelayMin);
+    if (said) return said;
+  }
   const parsed = readReply(text, kind, allowOvertime, maxMinutes, heat);
   if (parsed.decision === "unclear" || parsed.decision === "reject") return parsed;
   return isPlainApproval(text, kind, parsed.decision, heat) ? parsed : { decision: "unclear" };
@@ -672,7 +734,7 @@ export function advisoryBody(a: Advisory, lang: Lang): string {
       const saving = `${grp(p.savingKwh)} kWh / ₹${grp(p.savingRs)}`;
       return say({
         en: `Heat ${n}: moulds expected ${hhmm(r.p50)} (range ${range}). Starting as planned, metal would wait ~${Math.round(p.p50)} min. Delay furnace power-on by ${p.recommendedDelay} min to ${on}. Saves about ${saving}. ${SAFE_TO_WAIT.en}`,
-        ta: `ஹீட் ${n}: அச்சுகள் சுமார் ${hhmm(r.p50)} மணிக்கு தயாராகும் (வரம்பு ${range}). திட்டப்படி தொடங்கினால் உருகிய உலோகம் ~${Math.round(p.p50)} நிமிடம் காத்திருக்கும். உலை மின்சாரத்தை ${p.recommendedDelay} நிமிடம் தாமதித்து ${on} மணிக்கு இயக்கவும். சுமார் ${saving} சேமிப்பு. ${SAFE_TO_WAIT.ta}`,
+        ta: `ஹீட் ${n}: மோல்டுகள் சுமார் ${hhmm(r.p50)} மணிக்கு தயாராகும் (வரம்பு ${range}). திட்டப்படி தொடங்கினால் உருகிய உலோகம் ~${Math.round(p.p50)} நிமிடம் காத்திருக்கும். உலை மின்சாரத்தை ${p.recommendedDelay} நிமிடம் தாமதித்து ${on} மணிக்கு இயக்கவும். சுமார் ${saving} சேமிப்பு. ${SAFE_TO_WAIT.ta}`,
         hi: `हीट ${n}: सांचे लगभग ${hhmm(r.p50)} बजे तैयार होंगे (${range})। तय समय पर शुरू करने से पिघली धातु ~${Math.round(p.p50)} मिनट रुकेगी। भट्ठी की बिजली ${p.recommendedDelay} मिनट देर से, ${on} बजे चालू करें। लगभग ${saving} की बचत। ${SAFE_TO_WAIT.hi}`,
       });
     }
@@ -794,7 +856,15 @@ export function ackMessage(
       hi: `${t} दर्ज: भट्ठी रुक नहीं सकती। हीट ${heat} तय समय${on ? ` (${on} बजे)` : ""} पर शुरू होगी। कोई बचत नहीं गिनी जाएगी।`,
     }[lang];
   }
-  if (decision === "reject" || decision === "noreply") {
+  if (decision === "noreply") {
+    const on = a.kind === "prestart_hold" && a.prediction ? hhmm(a.prediction.powerOnAt) : "";
+    return {
+      en: `${NO_REPLY.en}${on ? ` Heat ${heat} starts as planned at ${on}.` : ""}`,
+      ta: `${NO_REPLY.ta}${on ? ` ஹீட் ${heat} திட்டப்படி ${on} மணிக்கு தொடங்கும்.` : ""}`,
+      hi: `${NO_REPLY.hi}${on ? ` हीट ${heat} तय समय पर ${on} बजे शुरू होगी।` : ""}`,
+    }[lang];
+  }
+  if (decision === "reject") {
     const on = a.kind === "prestart_hold" && a.prediction ? hhmm(a.prediction.powerOnAt) : "";
     return {
       en: on
@@ -847,13 +917,44 @@ export function unclearWords(a: Advisory, parsed?: Extract<Parsed, { decision: "
       hi: `${got !== undefined ? `${got} मिनट` : "यह देरी"} अनुमत सीमा (${min}–${max} मिनट) से बाहर है। कोई बटन दबाएँ या ${min} से ${max} मिनट के बीच जवाब दें।`,
     };
   }
+  if (hold && a.prediction && parsed?.reason === "from_now" && parsed.minutes !== undefined) {
+    const n = parsed.minutes;
+    const on = hhmm(a.prediction.powerOnAt);
+    return {
+      en: `UrjaLens did not understand: ${n} min from now, or ${n} min after ${on}? Nothing changes until you tap.`,
+      ta: `UrjaLens-க்குப் புரியவில்லை: இப்போதிலிருந்து ${n} நிமிடமா, அல்லது ${on}-க்குப் பிறகு ${n} நிமிடமா? நீங்கள் தட்டும் வரை எதுவும் மாறாது.`,
+      hi: `UrjaLens को समझ नहीं आया: अभी से ${n} मिनट, या ${on} के ${n} मिनट बाद? आपके दबाने तक कुछ नहीं बदलेगा।`,
+    };
+  }
   const range = hold && a.prediction ? ` (0–${a.prediction.capMin} min)` : "";
   return {
-    en: `Sorry, I did not act on that. Please tap one of the buttons, or reply with a clear YES, NO${hold ? `, or a delay${range}` : ""}.`,
-    ta: `மன்னிக்கவும், செயல் எதுவும் எடுக்கவில்லை. ஒரு பொத்தானைத் தட்டவும், அல்லது தெளிவாக ஆம், இல்லை${hold ? ` அல்லது நிமிடங்கள்${range}` : ""} என்று பதிலளிக்கவும்.`,
-    hi: `माफ़ कीजिए, कोई बदलाव नहीं किया गया। कृपया कोई बटन दबाएँ, या साफ़ तौर पर हाँ, नहीं${hold ? ` या मिनट${range}` : ""} में जवाब दें।`,
+    en: `UrjaLens did not understand, so nothing changed. Tap one of the buttons, or reply with a clear YES, NO${hold ? `, or a delay${range}` : ""}.`,
+    ta: `UrjaLens-க்குப் புரியவில்லை, அதனால் எதுவும் மாறவில்லை. ஒரு பொத்தானைத் தட்டவும், அல்லது தெளிவாக ஆம், இல்லை${hold ? ` அல்லது நிமிடங்கள்${range}` : ""} என்று பதிலளிக்கவும்.`,
+    hi: `UrjaLens को समझ नहीं आया, इसलिए कुछ नहीं बदला। कोई बटन दबाएँ, या साफ़ तौर पर हाँ, नहीं${hold ? ` या मिनट${range}` : ""} में जवाब दें।`,
   };
 }
+
+/** The button that settles "after 10 minutes": counted from the planned start. Tapping it sends `text`. */
+export function confirmOffer(a: Advisory, parsed?: Extract<Parsed, { decision: "unclear" }>) {
+  if (a.kind !== "prestart_hold" || !a.prediction || parsed?.reason !== "from_now" || parsed.minutes === undefined) return undefined;
+  const n = parsed.minutes;
+  const [on, then] = [hhmm(a.prediction.powerOnAt), hhmm(a.prediction.powerOnAt + n)];
+  return {
+    label: {
+      en: `${n} min after ${on}, so ${then}?`,
+      ta: `${on}-க்குப் பிறகு ${n} நிமிடம், அதாவது ${then}?`,
+      hi: `${on} के ${n} मिनट बाद, यानी ${then}?`,
+    } as Record<Lang, string>,
+    text: { en: `delay by ${n} min`, ta: `${n} நிமிடம் தாமதிக்கவும்`, hi: `${n} मिनट देर करो` } as Record<Lang, string>,
+  };
+}
+
+/** Said on both screens when the host carries on without an answer. */
+export const NO_REPLY: Record<Lang, string> = {
+  en: "No reply. Plan unchanged.",
+  ta: "பதில் இல்லை. திட்டம் மாறவில்லை.",
+  hi: "जवाब नहीं आया। प्लान नहीं बदला।",
+};
 
 export function unclearMessage(a: Advisory, lang: Lang, parsed?: Extract<Parsed, { decision: "unclear" }>) {
   return unclearWords(a, parsed)[lang];

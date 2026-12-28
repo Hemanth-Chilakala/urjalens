@@ -9,7 +9,7 @@ import {
   type Lang,
   type SupervisorResponse,
 } from "./model.ts";
-import { ackMessage, validateReply, type ValidatedDecision } from "./supervisor.ts";
+import { ackMessage, confirmOffer, validateReply, type ValidatedDecision } from "./supervisor.ts";
 
 export const SPEEDS = [5, 15, 30, 60] as const;
 export const DEFAULT_SEED = 2026;
@@ -37,6 +37,8 @@ export interface ChatLine {
   advisoryId?: string;
   /** Set when the reply came from a phone or a vote. */
   via?: string;
+  /** A reply to tap that settles what the typed one left open. */
+  offer?: { label: string; text: string };
 }
 
 /** A scripted incident day the judge can load; events fire at their own times. */
@@ -263,10 +265,12 @@ export function useLab() {
     (adv: Advisory, text: string, replyLang: Lang = lang, via?: string) => {
       const result = validateReply(adv, text, replyLang);
       if (!result.ok) {
+        const o = confirmOffer(adv, result.parsed);
+        const offer = o && !via ? { label: o.label[replyLang], text: o.text[replyLang] } : undefined;
         setChatExtra((c) => [
           ...c,
           { id: `u-${c.length}`, at: adv.at, from: "supervisor", text, advisoryId: adv.id, via },
-          { id: `q-${c.length}`, at: adv.at, from: "urjalens", text: result.message, advisoryId: adv.id },
+          { id: `q-${c.length}`, at: adv.at, from: "urjalens", text: result.message, advisoryId: adv.id, offer },
         ]);
         return false;
       }
@@ -276,14 +280,20 @@ export function useLab() {
     [lang, respondValidated],
   );
 
+  /** Nobody answered by the deadline: logged then, the plan stays, and a running shift goes on. */
   const skip = useCallback(
     (adv: Advisory) => {
       setResponses((r) => [
-        ...r,
+        ...r.filter((x) => x.advisoryId !== adv.id),
         { advisoryId: adv.id, at: adv.deadline, decision: "noreply", text: "(no reply)", lang },
       ]);
+      if (resumeAfterReply.current) {
+        resumeAfterReply.current = false;
+        exact.current = cursor;
+        setPlaying(true);
+      }
     },
-    [lang],
+    [lang, cursor],
   );
 
   /** Chat transcript up to the cursor: advisory, reply, acknowledgement. */

@@ -1,7 +1,7 @@
 /** Connects the running lab to the phones: publishes what happens, applies replies. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HORIZON, hhmm, type Advisory } from "../lab/model.ts";
-import { quickReplies, unclearWords, validateReply, type ValidatedDecision } from "../lab/supervisor.ts";
+import { NO_REPLY, confirmOffer, quickReplies, unclearWords, validateReply, type ValidatedDecision } from "../lab/supervisor.ts";
 import type { Lab } from "../lab/useLab.ts";
 import type { StoryState } from "../lab/useStory.ts";
 import { compare } from "../lab/outcome.ts";
@@ -92,7 +92,7 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
             respondValidated(pending, res.decision, text, lang, via);
           }
         }
-      } else if (d.kind && d.summary) {
+      } else if (d.kind && d.kind !== "noreply" && d.summary) {
         const startAt =
           pending.kind === "prestart_hold" && pending.prediction
             ? pending.prediction.powerOnAt + (d.minutes ?? (d.kind === "accept" ? pending.prediction.recommendedDelay : 0))
@@ -115,8 +115,9 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
       const res = validateReply(pending, t.text, lang);
       if (!res.ok) {
         respond(pending, t.text, lang, t.label);
-        const note = res.parsed.reason === "out_of_range" ? unclearWords(pending, res.parsed) : undefined;
-        void host.current?.readText(round.id, t.label, false, note ? { note } : undefined).then(() => reading.current.delete(key));
+        const note = res.parsed.reason ? unclearWords(pending, res.parsed) : undefined;
+        const offer = confirmOffer(pending, res.parsed);
+        void host.current?.readText(round.id, t.label, false, note || offer ? { note, offer } : undefined).then(() => reading.current.delete(key));
         continue;
       }
       const meta = {
@@ -136,33 +137,52 @@ export function useLiveLab(lab: Lab, story: StoryState["now"], pending: Advisory
     }
   }, [round, pending, pendingId, respond, respondValidated, lang]);
 
+  // What this screen decides goes through the relay first, so a phone that answered a moment
+  // earlier wins, and the room, the run and the warning get exactly one decision.
+  const settling = useRef(new Set<string>());
+  const pendingNow = useRef(pendingId);
+  pendingNow.current = pendingId;
+  const decideHere = useCallback(
+    async (a: Advisory, apply: () => void, option: string | null, meta?: Parameters<HostLink["settle"]>[2]) => {
+      const rid = idOf(a);
+      if (applied.current.has(rid) || settling.current.has(rid)) return;
+      if (!open) {
+        applied.current.add(rid);
+        return apply();
+      }
+      settling.current.add(rid);
+      const ours = (await host.current?.settleFirst(rid, option, meta)) ?? true;
+      settling.current.delete(rid);
+      // A phone's answer was applied while this one travelled, or the shift moved on.
+      if (applied.current.has(rid) || pendingNow.current !== rid) return;
+      // Somebody else got there first; the reply effect above applies theirs.
+      if (!ours) return;
+      applied.current.add(rid);
+      apply();
+    },
+    [open, idOf],
+  );
+
   /** Answer from this screen; phones then see the normalised decision only. */
   const answerHere = useCallback(
     (a: Advisory, text: string) => {
       const res = validateReply(a, text, lang);
       if (!res.ok) return respond(a, text, lang);
-      const rid = idOf(a);
-      applied.current.add(rid);
-      respondValidated(a, res.decision, text, lang);
-      if (open) {
-        const i = quickReplies(a, lang).findIndex((q) => q.text === text);
-        void host.current?.settle(rid, i >= 0 ? `r${i}` : null, {
-          summary: res.decision.summary,
-          decision_kind: res.decision.decision,
-          minutes: res.decision.minutes,
-          start_clock: res.decision.startAt != null ? hhmm(res.decision.startAt) : undefined,
-        });
-      }
+      const i = quickReplies(a, lang).findIndex((q) => q.text === text);
+      void decideHere(a, () => respondValidated(a, res.decision, text, lang), i >= 0 ? `r${i}` : null, {
+        summary: res.decision.summary,
+        decision_kind: res.decision.decision,
+        minutes: res.decision.minutes,
+        start_clock: res.decision.startAt != null ? hhmm(res.decision.startAt) : undefined,
+      });
       return true;
     },
-    [respond, respondValidated, open, lang, idOf],
+    [respond, respondValidated, lang, decideHere],
   );
+  /** Continue without a reply: the plan stays as it is, on every screen. */
   const skipHere = useCallback(
-    (a: Advisory) => {
-      lab.skip(a);
-      if (open) void host.current?.settle(idOf(a), null);
-    },
-    [lab, open, idOf],
+    (a: Advisory) => void decideHere(a, () => lab.skip(a), null, { summary: NO_REPLY, decision_kind: "noreply" }),
+    [lab, decideHere],
   );
 
   return useMemo(

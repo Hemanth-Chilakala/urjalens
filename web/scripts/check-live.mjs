@@ -143,8 +143,17 @@ async function half(part) {
   await expect(one.locator("#ph-listen")).toHaveCount(0);
   await two.locator("#ph-listen").tap();
   expect((await two.evaluate(() => window.spoken))[0]).toMatch(/யூனிட்.*ரூபாய்/);
+  // Read aloud keeps the safety line.
+  expect((await two.evaluate(() => window.spoken))[0]).toContain("காத்திருக்க அனுமதியுடனும்");
   await fits(one, "alert");
   await inView(one, "#ph-r3");
+  // Question first: title, question, deadline and the safety line, then all four replies on one 360x780 screen in Tamil.
+  const order = await one.evaluate(() => ["h1", ".ph-ask", ".ph-due", ".ph-safe", "#ph-r0", "#ph-r3", ".ph-why", ".ph-more"].map((q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r ? [q, r.top, r.bottom] : [q, null]; }));
+  for (let i = 1; i < order.length; i++) if (!(order[i][1] > order[i - 1][1])) errors.push(`phone alert order: ${JSON.stringify(order)}`);
+  if (order.slice(0, 6).some(([, , bottom]) => bottom > 780)) errors.push(`phone alert needs scrolling before the replies: ${JSON.stringify(order)}`);
+  await expect(one.locator(".ph-due")).toHaveText("08:46 மணிக்குள் பதில் சொல்லுங்கள்");
+  await expect(one.locator(".ph-why")).toContainText("10:00");
+  await expect(one.locator(".ph-more p")).toBeHidden();
   await shot(one, "08-phone-alert");
   await shot(two, "08-phone-alert-listen");
   await shot(one, "08-phone-alert-full", { fullPage: true });
@@ -205,7 +214,7 @@ async function half(part) {
   await shot(two, "20-phone-no-saving");
   await expect(record).toContainText("Decided by: Room vote (1 of 2, tie)");
 
-  /* ----- typed reply: first unclear, then understood ----- */
+  /* ----- typed reply: first unclear, then spoken Tamil with a time to confirm ----- */
   await desk.evaluate(() => scrollTo(0, 0));
   await desk.getByLabel("Let the room vote").uncheck();
   await deskButton("Decide again").click();
@@ -213,15 +222,27 @@ async function half(part) {
   await expect(one.locator(".ph-privacy")).toBeVisible();
   await one.locator("#ph-text").fill("hmm");
   await one.locator(".ph-textform button").tap();
-  await expect(one.locator(".ph-error")).toContainText("புரியவில்லை");
+  await expect(one.locator(".ph-error")).toContainText("UrjaLens-க்குப் புரியவில்லை");
+  await expect(one.locator(".ph-error")).not.toContainText("லேப்");
+  // The replies come back directly above the text box.
+  const [last, box] = [await one.locator("#ph-r3").boundingBox(), await one.locator("#ph-text").boundingBox()];
+  if (!(box.y > last.y && box.y - (last.y + last.height) < 24)) errors.push(`after "unclear" the text box is not right under the replies: ${JSON.stringify([last, box])}`);
   await shot(one, "21-phone-unclear");
-  await one.locator("#ph-type").tap().catch(() => undefined);
-  await one.locator("#ph-text").fill("15 நிமிடம் மட்டும்");
+  if (await one.locator("#ph-type").count()) await one.locator("#ph-type").tap();
+  await one.locator("#ph-text").fill("சரிங்க, 10 நிமிஷம் கழிச்சு ஆன் பண்றேன்");
   await one.locator(".ph-textform button").tap();
-  await expect(desk.locator(".lab-bubble.out.via").last()).toContainText("15 நிமிடம் மட்டும்");
+  await expect(one.locator("#ph-offer")).toHaveText("08:46-க்குப் பிறகு 10 நிமிடம், அதாவது 08:56?");
+  await expect(one.locator(".ph-error")).toContainText("இப்போதிலிருந்து 10 நிமிடமா");
+  await inView(one, "#ph-offer");
+  await shot(one, "21-phone-ten-minutes");
+  // Nothing changed until it is tapped.
+  await expect(two.locator(".ph-flag")).toBeVisible();
+  await expect(desk.locator(".lab-reply")).toBeVisible();
+  await one.locator("#ph-offer").tap();
+  await expect(desk.locator(".lab-bubble.out.via").last()).toContainText("10 நிமிடம் தாமதிக்கவும்");
   // Other phone receives the normalised decision with the actual start time, never Phone 1's typed text.
-  await expect(two.locator(".ph-said.chosen")).toContainText("09:01");
-  await expect(two.locator("body")).not.toContainText("15 நிமிடம் மட்டும்");
+  await expect(two.locator(".ph-said.chosen")).toContainText("08:56");
+  await expect(two.locator("body")).not.toContainText("கழிச்சு");
 
   /* ----- a dropped connection, a reload ----- */
   await one.context().setOffline(true);
@@ -232,8 +253,50 @@ async function half(part) {
   await two.reload();
   await expect(two.locator(".ph-tagline")).toContainText("2");
   await expect(desk.locator(".lab-verdict")).not.toContainText("Finishing", { timeout: 15000 });
-  await expect(record).toContainText("Delay 15 min, start 09:01", { timeout: 15000 });
+  await expect(record).toContainText("Delay 10 min, start 08:56", { timeout: 15000 });
   await expect(record).not.toContainText("நிமிடம்");
+
+  /* ----- a plain spoken refusal keeps the plan ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Decide again").click();
+  await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 8000 });
+  await one.locator("#ph-type").tap();
+  await one.locator("#ph-text").fill("வேணாம், இப்பவே போடுங்க");
+  await one.locator(".ph-textform button").tap();
+  await expect(one.locator("h1")).toHaveText("உங்கள் பதிலே முடிவானது");
+  await shot(one, "30-phone-refused");
+  await expect(record).toContainText("Start as planned, 08:46", { timeout: 15000 });
+
+  /* ----- nobody answers: the host carries on, both screens say so, the story finishes ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Decide again").click();
+  await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 8000 });
+  await deskButton("Continue without a reply").click();
+  await expect(one.locator("h1")).toHaveText("பதில் இல்லை. திட்டம் மாறவில்லை.");
+  await expect(two.locator("h1")).toHaveText("பதில் இல்லை. திட்டம் மாறவில்லை.");
+  await shot(one, "31-phone-no-reply");
+  // The lab is in Tamil here, so its chat says it in Tamil.
+  await expect(desk.locator(".lab-bubble.sys").last()).toContainText("பதில் இல்லை. திட்டம் மாறவில்லை.");
+  await shot(desk, "31-lab-no-reply");
+  await expect(record).toContainText("No reply. Plan unchanged", { timeout: 15000 });
+  await expect(one.locator(".ph-verdict")).toBeVisible();
+
+  /* ----- a tap and "Continue without a reply" at the same moment: one winner on every screen ----- */
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Decide again").click();
+  await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 8000 });
+  // Both from inside the pages, so neither waits for the other's screen to settle.
+  await Promise.all([
+    one.evaluate(() => document.getElementById("ph-r0").click()),
+    desk.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Continue without a reply").click()),
+  ]);
+  await expect(record).toBeVisible({ timeout: 15000 });
+  await expect(one.locator(".ph-verdict")).toBeVisible({ timeout: 15000 });
+  const phoneWon = (await record.innerText()).includes("Delay 45 min, start 09:31");
+  if (!phoneWon) await expect(record).toContainText("No reply. Plan unchanged");
+  await expect(record.locator(".lab-record-reply")).toHaveCount(1);
+  for (const p of [one, two]) await expect(p.locator(".ph-said.chosen")).toContainText(phoneWon ? "ஆம், தாமதிக்கிறேன்" : "பதில் இல்லை. திட்டம் மாறவில்லை.");
+  console.log("simultaneous tap and skip: winner", phoneWon ? "phone" : "lab");
 
   /* ----- the server forgets the room: the lab carries on and offers a new code ----- */
   const gone = (r) => r.fulfill({ status: 404, contentType: "application/json", body: '{"error":"room_gone","detail":"gone"}' });
@@ -255,12 +318,18 @@ async function half(part) {
   await desk.evaluate(() => scrollTo(0, 0));
   await deskButton("Try a 90-minute repair").click();
   await expect(desk.locator(".lab-strip-line")).toContainText("No message sent", { timeout: 12000 });
+  await expect(desk.locator(".lab-strip-note")).toHaveText(/^The mould report is simulated\. In a plant the moulding lead reports the stop, the repair estimate and the restart\.$/);
   await expect(desk.locator(".lab-chat-empty")).toContainText("no message sent");
   await shot(desk, "23-lab-no-warning");
   await expect(desk.locator(".lab-verdict.held")).toContainText("No saving is credited", { timeout: 15000 });
   await inView(desk, ".lab-verdict");
   await shot(desk, "24-lab-honest-result");
-  await expect(one.locator(".ph-checks")).toBeVisible();
+  // No warning went out: say so and why, keep the late result and zero credit, and list no checks.
+  await expect(one.locator("h1")).toHaveText("எச்சரிக்கை தேவையில்லை");
+  await expect(one.locator(".ph-lead").first()).toContainText("மீதி நேரம் இல்லை");
+  await expect(one.locator(".ph-end")).toHaveText("இரண்டு ஷிப்டுகளும் 22:00-க்குப் பிறகு முடிந்தன. சேமிப்பு கணக்கில் இல்லை.");
+  await expect(one.locator(".ph-checks")).toHaveCount(0);
+  await expect(desk.locator(".lab-strip-note")).toHaveCount(0);
   await shot(one, "25-phone-honest-result");
   await expect(record).toContainText("No warning sent");
   await expect(record).toContainText("No change");

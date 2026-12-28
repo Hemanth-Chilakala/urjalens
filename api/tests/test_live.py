@@ -260,6 +260,70 @@ def test_republishing_keeps_answers_but_a_new_shift_clears_them(hub):
     assert room.round.decision is None and not room.round.replies
 
 
+NO_REPLY = words("No reply. Plan unchanged.")
+
+
+def test_continuing_without_a_reply_and_a_tap_have_one_winner(hub):
+    # The lab carries on first: the phone is told, and its late tap changes nothing.
+    room, phone = room_with(hub)
+    won = hub.settle(room, "hold-2", None, summary=NO_REPLY, decision_kind="noreply")
+    assert won["by"] == "lab" and won["kind"] == "noreply"
+    error("already_decided", hub.reply, room, phone, "hold-2", "accept")
+    seen = hub.phone_view(room, phone)["round"]["decision"]
+    assert seen["kind"] == "noreply" and seen["summary"] == NO_REPLY and not seen["yours"]
+    # The phone tapped first: the lab's "no reply" returns the phone's decision, and that is what it applies.
+    hub.publish(room, advisory=advisory("hold-5"))
+    hub.reply(room, phone, "hold-5", "accept")
+    won = hub.settle(room, "hold-5", None, summary=NO_REPLY, decision_kind="noreply")
+    assert won["by"] == "phone" and won["option"] == "accept" and won.get("kind") is None
+    assert hub.phone_view(room, phone)["round"]["decision"]["yours"]
+
+
+def test_a_text_still_being_read_loses_to_continuing_without_a_reply(hub):
+    room, phone = room_with(hub)
+    hub.reply(room, phone, "hold-2", text="only 15 minutes")
+    hub.settle(room, "hold-2", None, summary=NO_REPLY, decision_kind="noreply")
+    # The lab finishes reading after it carried on: the reply is counted, the decision stays.
+    decision = hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Delay 15 min (start 09:01)"), decision_kind="modify", minutes=15)
+    assert decision["by"] == "lab" and decision["kind"] == "noreply"
+    assert hub.phone_view(room, phone)["round"]["decision"]["summary"] == NO_REPLY
+
+
+def test_a_button_offered_after_an_unclear_text_reaches_only_its_sender(hub):
+    room, a, b = room_with(hub, 2)
+    hub.reply(room, a, "hold-2", text="10 nimisham kazhichu")
+    offer = {"label": words("10 min after 08:46, so 08:56?"), "text": words("delay by 10 min")}
+    hub.read_text(room, "hold-2", "Phone 1", False, note=words("From now, or from 08:46?"), offer=offer)
+    assert room.round.decision is None
+    mine = hub.phone_view(room, a)["round"]["mine"]
+    assert mine["status"] == "unclear" and mine["offer"] == offer
+    assert "08:56" not in json.dumps(hub.phone_view(room, b)) and "08:56" not in json.dumps(hub.host_view(room))
+    # Tapping it sends its text like any typed reply; once understood the offer is gone.
+    hub.reply(room, a, "hold-2", text=offer["text"]["en"])
+    hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Delay 10 min (start 08:56)"), decision_kind="modify", minutes=10, start_clock="08:56")
+    mine = hub.phone_view(room, a)["round"]["mine"]
+    assert "offer" not in mine and room.round.decision["minutes"] == 10
+
+
+def test_sending_the_same_unanswered_warning_again_keeps_its_vote_clock(hub, clock):
+    room, phone = room_with(hub, mode="vote", vote_s=20)
+    room.tick(clock())
+    clock.t += 5
+    hub.publish(room, advisory=advisory(mode="vote", vote_s=20))
+    assert hub.host_view(room)["round"]["seconds_left"] == 15
+    # Asking for a different way to answer it starts the round again.
+    hub.publish(room, advisory=advisory(mode="first"))
+    assert room.round.mode == "first" and room.round.ends_at is None
+    # A vote nobody joined falls back to "first"; sending it again does not restart the vote.
+    hub.publish(room, advisory=advisory("hold-7", mode="vote", vote_s=20))
+    room.tick(clock())
+    clock.t += 21
+    room.tick(clock())
+    assert room.round.no_votes and room.round.mode == "first"
+    hub.publish(room, advisory=advisory("hold-7", mode="vote", vote_s=20))
+    assert room.round.no_votes and room.round.mode == "first"
+
+
 # ---------- votes ----------
 
 def test_vote_counts_down_only_once_somebody_is_there(hub, clock):
@@ -435,8 +499,15 @@ async def test_full_story_over_http(c, app):
     assert sent.json()["round"]["decision"]["yours"]
     assert (await lab).json()["round"]["decision"]["option"] == "accept"
     assert time.monotonic() - started < 0.5
+    # The next warning carries its reason and safety line; the lab carries on without a reply.
+    nxt = {**advisory("hold-5"), "why": words("Most of it is the lower price after 10:00."), "safety": words("Only if hot, tapped and cleared.")}
+    assert (await c.post(f"{base}/publish", headers=host, json={"advisory": nxt})).status_code == 200
+    r = await c.post(f"{base}/settle", headers=host, json={"advisory_id": "hold-5", "option": None, "decision_kind": "noreply", "summary": words("No reply. Plan unchanged.")})
+    assert r.json()["round"]["decision"]["kind"] == "noreply"
+    seen = (await c.get(f"{base}/phone", params={"hold": 0}, headers=phone)).json()["round"]
+    assert seen["advisory"]["safety"]["en"].startswith("Only if") and seen["decision"]["summary"]["ta"] == "No reply. Plan unchanged."
     outcome = {"none": {"heats": 12, "kwh": 100, "rs": 1000}, "act": {"heats": 12, "kwh": 90, "rs": 900},
-               "credited": True, "checks": [{"id": "production", "ok": True}]}
+               "credited": True, "quiet": None, "checks": [{"id": "production", "ok": True}]}
     await c.post(f"{base}/publish", headers=host, json={"outcome": outcome})
     final = (await c.get(f"{base}/phone", params={"hold": 0}, headers=phone)).json()
     assert final["outcome"]["act"]["kwh"] == 90
@@ -474,6 +545,11 @@ async def test_bad_and_oversized_messages(c, app):
     phone = {routes.PHONE_HEADER: (await c.post(f"{base}/join")).json()["phone_token"]}
     for bad in ({"advisory_id": "a"}, {"advisory_id": "a", "option": "x", "text": "y"}, {"advisory_id": "a", "text": "y" * 201}):
         assert (await c.post(f"{base}/reply", headers=phone, json=bad)).status_code == 422
+    # The lab may not invent a decision kind, and an offered button is short and complete.
+    for path, bad in (("settle", {"advisory_id": "a", "decision_kind": "launch"}),
+                      ("read", {"advisory_id": "a", "label": "Phone 1", "understood": False, "offer": {"label": words("x" * 61), "text": words("y")}}),
+                      ("read", {"advisory_id": "a", "label": "Phone 1", "understood": False, "offer": {"label": words("x")}})):
+        assert (await c.post(f"{base}/{path}", headers=host, json=bad)).status_code == 422
 
 
 @http

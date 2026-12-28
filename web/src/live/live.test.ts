@@ -8,13 +8,13 @@ import { HORIZON, LATENCY, type Advisory, type Decision, type Disruption, type S
 import { compare, silence, sources } from "../lab/outcome.ts";
 import { SCENES } from "../lab/scenes.ts";
 import { verificationRows } from "../lab/verify.ts";
-import { SAFE_TO_WAIT, advisoryMessage, parseReply, quickReplies } from "../lab/supervisor.ts";
+import { NO_REPLY, SAFE_TO_WAIT, advisoryMessage, parseReply, quickReplies } from "../lab/supervisor.ts";
 import { HostLink, type LinkState } from "./host.ts";
 import { liveAdvisory, liveOutcome, optionText } from "./messages.ts";
 import { LANGS, type HostView, type Lang } from "./protocol.ts";
 import { formatBits, qrMatrix, qrPath, reedSolomon, versionBits } from "./qr.ts";
 import { speakable } from "./speech.ts";
-import { mostlyTiming, verdict } from "./verdict.ts";
+import { QUIET_WORDS, mostlyTiming, silentResult, verdict } from "./verdict.ts";
 import vectors from "./qr.vectors.json" with { type: "json" };
 import pairs from "../../../docs/paired_holds.json" with { type: "json" };
 
@@ -97,7 +97,7 @@ test("the warning says when waiting is safe, and \"can't wait\" keeps the plan w
   const last = m.options.length - 1;
   assert.equal(m.options[last].label.en, "Furnace can't wait");
   for (const l of LANGS) {
-    assert.ok(m.text[l].includes(SAFE_TO_WAIT[l]) && advisoryMessage(adv!, l).includes(SAFE_TO_WAIT[l]));
+    assert.ok(m.safety?.[l] === SAFE_TO_WAIT[l] && advisoryMessage(adv!, l).includes(SAFE_TO_WAIT[l]));
     assert.deepEqual(parseReply(m.options[last].label[l], "prestart_hold"), { decision: "reject", reason: "cannot_wait" });
   }
   assert.deepEqual(parseReply("furnace cannot wait 45 minutes", "prestart_hold"), { decision: "reject", reason: "cannot_wait" });
@@ -179,7 +179,7 @@ test("every advisory fits the relay limits and is complete in three languages", 
     assert.ok(m.options.length >= 1 && m.options.length <= 4);
     for (const l of LANGS) {
       for (const s of [m.title[l], ...m.options.map((o) => o.label[l])]) assert.ok(s && [...s].length <= 60, s);
-      for (const s of [m.ask[l], m.text[l], advisoryMessage(a, l)]) {
+      for (const s of [m.ask[l], m.text[l], m.why![l], ...(m.safety ? [m.safety[l]] : []), advisoryMessage(a, l)]) {
         assert.ok(s && s.length <= 700, s);
         assert.doesNotMatch(s, /undefined|NaN/);
       }
@@ -211,6 +211,49 @@ test("speech text has no symbols a voice would skip", () => {
   assert.equal(speakable("saves about 16 kWh (₹1,04,000).", "en"), "saves about 16 units, 104000 rupees.");
   assert.equal(speakable("~11 நிமிடம், ₹949", "ta"), "சுமார் 11 நிமிடம், 949 ரூபாய்");
   assert.equal(speakable("09:51-09:58", "hi"), "09:51 से 09:58");
+});
+
+test("the phone asks first; the money line is only where the money really comes from the cheaper hour", () => {
+  const morning = liveAdvisory(simulate({ ...SCENES.signature, responses: [] }).act.advisories[0], "run1.a");
+  assert.equal(morning.deadline, "08:46");
+  assert.deepEqual(morning.safety, SAFE_TO_WAIT);
+  assert.equal(morning.why!.en, "Most of the ₹944 comes from melting after 10:00, when the unit price drops. That is why 45 min, though the metal would wait only 11.");
+  for (const l of LANGS) {
+    for (const part of ["₹944", "10:00", "45", "11"]) assert.ok(morning.why![l].includes(part), morning.why![l]);
+    // The forecast, split so 33 kWh and ₹944 add up; never the result (₹913, 27.9 kWh).
+    for (const part of ["33 kWh", "₹944", "₹247", "₹697"]) assert.ok(morning.text[l].includes(part), morning.text[l]);
+    assert.doesNotMatch(morning.why![l] + morning.text[l], /913|27\.9/);
+    assert.ok(!morning.text[l].includes(SAFE_TO_WAIT[l]), "the safety line is shown once, above the replies");
+  }
+  // The evening warning that lost: the price does not drop, so no such line.
+  const evening = liveAdvisory(simulate({ ...SCENES.lost, responses: [] }).act.advisories[0], "run1.b");
+  for (const l of LANGS) {
+    assert.doesNotMatch(evening.why![l] + evening.text[l], /10:00|22:00|₹71-|Most of/);
+    assert.ok(evening.why![l].includes("10") && evening.safety![l] === SAFE_TO_WAIT[l]);
+  }
+  assert.match(evening.why!.en, /^Moulds ready about \d\d:\d\d\. Starting on plan, molten metal would wait about 10 min and burn power\.$/);
+  // Other warnings have no safety line, and their one line is their whole text.
+  for (const a of allAdvisories().filter((x) => x.kind !== "prestart_hold")) {
+    const m = liveAdvisory(a, "run1.c");
+    assert.equal(m.safety, undefined);
+    assert.deepEqual(m.why, m.text);
+  }
+});
+
+test("a shift with no warning says why, that it ran late and that nothing counts, and lists no checks", () => {
+  const hard = liveOutcome(compare(simulate({ ...SCENES.hard, responses: [] }), HORIZON));
+  assert.equal(hard.advised, false);
+  assert.equal(hard.quiet, "no_slack");
+  for (const l of LANGS) {
+    assert.match(silentResult(hard)[l], /22:00/);
+    assert.doesNotMatch(silentResult(hard)[l], /₹|kWh/);
+    for (const words of Object.values(QUIET_WORDS)) assert.ok(words[l].length > 10 && !/undefined/.test(words[l]));
+  }
+  assert.equal(silentResult(hard).en, "Both shifts finished after 22:00. No saving is credited.");
+  // A shift with a warning carries no silence reason.
+  const { outcome } = run(7, [delay(60)], "accept");
+  assert.equal(liveOutcome(outcome).quiet, null);
+  for (const l of LANGS) assert.ok(NO_REPLY[l] && [...NO_REPLY[l]].length <= 60);
 });
 
 /* ---------- lab link ---------- */
@@ -314,6 +357,33 @@ test("lab: the parts of the guided saving match the published study", () => {
   close(s.other, p.cooling + p.other);
   close(s.energyRs, p.flatRs);
   close(s.timingRs, p.timingRs);
+});
+
+test("link: this screen's answer stands only when the relay took it first", async () => {
+  const decided = (by: string) => view(5, { round: { id: "r1", mode: "first", no_votes: false, tally: {}, votes: 0, seconds_left: null, texts: [], decision: { by, option: "r0", text: null, label: "Phone 1", tie: false } } as HostView["round"] });
+  for (const [answer, ours] of [[decided("phone"), false], [decided("vote"), false], [decided("lab"), true]] as const) {
+    await withServer(
+      (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("settle") ? [200, answer] : never()),
+      async () => {
+        const link = new HostLink(() => undefined, memory());
+        void link.start();
+        await until(() => link.state.status === "open");
+        assert.equal(await link.settleFirst("r1", null, { decision_kind: "noreply", summary: NO_REPLY }), ours);
+        link.stop();
+      },
+    );
+  }
+  // Nothing reached the relay: the lab carries on alone.
+  await withServer(
+    (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("settle") ? [409, { error: "advisory_closed" }] : never()),
+    async () => {
+      const link = new HostLink(() => undefined, memory());
+      void link.start();
+      await until(() => link.state.status === "open");
+      assert.equal(await link.settleFirst("r1", "r0"), true);
+      link.stop();
+    },
+  );
 });
 
 test("link: no relay means no phones, and nothing throws", async () => {

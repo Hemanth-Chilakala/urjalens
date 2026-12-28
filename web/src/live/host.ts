@@ -200,9 +200,18 @@ export class HostLink {
   settle(
     advisoryId: string,
     option: string | null,
-    meta?: { summary?: Words; decision_kind?: "accept" | "modify" | "reject" | "overtime"; minutes?: number; start_clock?: string },
+    meta?: { summary?: Words; decision_kind?: "accept" | "modify" | "reject" | "overtime" | "noreply"; minutes?: number; start_clock?: string },
   ) {
     return this.send("settle", { advisory_id: advisoryId, option, ...meta });
+  }
+  /**
+   * Settle on the relay before the lab changes anything. True when this screen's answer stands:
+   * the relay took it, or could not be reached. False when a phone or a vote got there first.
+   */
+  async settleFirst(advisoryId: string, option: string | null, meta?: Parameters<HostLink["settle"]>[2]) {
+    const view = await this.settle(advisoryId, option, meta);
+    const d = view?.round?.id === advisoryId ? view.round.decision : null;
+    return !d || d.by === "lab";
   }
   readText(
     advisoryId: string,
@@ -214,6 +223,7 @@ export class HostLink {
       minutes?: number;
       start_clock?: string;
       note?: Words;
+      offer?: { label: Words; text: Words };
     },
   ) {
     return this.send("read", { advisory_id: advisoryId, label, understood, ...meta });

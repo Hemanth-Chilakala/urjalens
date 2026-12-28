@@ -217,3 +217,13 @@
     transition: none;
   }
 }
+
+/* The story strip's note that the mould report is simulated; the strip itself is styled with the page. */
+.lab-page .lab-strip-note {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #4b5a52;
+}

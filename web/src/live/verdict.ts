@@ -1,5 +1,5 @@
 /** The one sentence that says what the decision did, in all three languages. */
-import { TARIFF } from "../lab/model.ts";
+import { TARIFF, type QuietReason } from "../lab/model.ts";
 import type { LiveOutcome, OutcomeReason, Words } from "./protocol.ts";
 
 const grp = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(v));
@@ -100,4 +100,53 @@ export function mostlyTiming(o: LiveOutcome): Words | null {
     ta: "இதில் பெரும்பகுதி, மின் கட்டணம் குறைந்த நேரத்தில் உருக்கியதால் வந்தது.",
     hi: "इसका बड़ा हिस्सा सस्ते समय में पिघलाने से आया।",
   };
+}
+
+/** Why UrjaLens sent no warning, for the phone. The lab says the same in English. */
+export const QUIET_WORDS: Record<QuietReason, Words> = {
+  low_risk: {
+    en: "A long wait for moulds was unlikely.",
+    ta: "மோல்டுக்காக நீண்ட நேரம் காத்திருக்க வாய்ப்பு குறைவாக இருந்தது.",
+    hi: "सांचों के लिए लंबा इंतज़ार होने की संभावना कम थी।",
+  },
+  furnace_unknown: {
+    en: "Nobody confirmed that the furnace was hot, fully tapped and cleared to idle.",
+    ta: "உலை சூடாக, முழுவதும் காலியாக, காத்திருக்க அனுமதியுடன் உள்ளது என்று யாரும் உறுதி செய்யவில்லை.",
+    hi: "किसी ने पक्का नहीं किया कि भट्ठी गरम है, पूरी खाली है और रुकने की मंज़ूरी है।",
+  },
+  furnace_not_ready: {
+    en: "The furnace was not cleared to idle.",
+    ta: "உலை காத்திருக்க அனுமதி இல்லை.",
+    hi: "भट्ठी को रुकने की मंज़ूरी नहीं थी।",
+  },
+  no_slack: {
+    en: "The shift had no spare time, so a later start would only have delayed delivery.",
+    ta: "ஷிப்டில் மீதி நேரம் இல்லை. தாமதமாகத் தொடங்கினால் டெலிவரி மட்டுமே தாமதமாகியிருக்கும்.",
+    hi: "शिफ्ट में खाली समय नहीं था, इसलिए देर से शुरू करने से सिर्फ़ डिलीवरी देर होती।",
+  },
+  idle_limit: {
+    en: "The furnace would have stood empty for too long.",
+    ta: "உலை நீண்ட நேரம் காலியாக நின்றிருக்கும்.",
+    hi: "भट्ठी बहुत देर तक खाली खड़ी रहती।",
+  },
+  no_net_saving: {
+    en: "Waiting would have cost more than it saved, counting the power to reheat the lining.",
+    ta: "லைனிங்கை மீண்டும் சூடாக்கும் மின்சாரத்தையும் சேர்த்தால், காத்திருப்பது சேமிப்பை விட அதிகம் செலவாகியிருக்கும்.",
+    hi: "लाइनिंग को फिर गरम करने की बिजली गिनें तो रुकने में बचत से ज़्यादा खर्च होता।",
+  },
+};
+
+/** What happened to a shift that got no warning: when it ended, and that nothing is credited. */
+export function silentResult(o: LiveOutcome): Words {
+  return o.reason === "late"
+    ? {
+        en: "Both shifts finished after 22:00. No saving is credited.",
+        ta: "இரண்டு ஷிப்டுகளும் 22:00-க்குப் பிறகு முடிந்தன. சேமிப்பு கணக்கில் இல்லை.",
+        hi: "दोनों शिफ्ट 22:00 के बाद खत्म हुईं। कोई बचत नहीं गिनी गई।",
+      }
+    : {
+        en: "Both shifts are the same. No saving is credited.",
+        ta: "இரண்டு ஷிப்டுகளும் ஒன்றே. சேமிப்பு கணக்கில் இல்லை.",
+        hi: "दोनों शिफ्ट एक जैसी रहीं। कोई बचत नहीं गिनी गई।",
+      };
 }

@@ -286,8 +286,55 @@
   text-align: center;
   line-height: 24px;
 }
-.ph-body {
-  font-size: 17px;
+.ph .ph-ask {
+  margin: 2px 0 6px;
+  font-size: 20px;
+  line-height: 1.35;
+  color: #0b3d2e;
+}
+.ph-due {
+  font-weight: 700;
+  color: #7a3d00;
+}
+.ph .ph-safe {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-left: 4px solid #a32020;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.ph .ph-dock.tight {
+  margin-top: 0;
+  padding-top: 12px;
+}
+.ph .ph-why {
+  margin-top: 16px;
+  font-size: 16px;
+  color: #36483f;
+}
+.ph-more {
+  margin-top: 6px;
+  font-size: 16px;
+  color: #36483f;
+}
+.ph-more summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: #0b5e2a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ph .ph-end {
+  margin-top: 12px;
+  font-weight: 650;
+}
+.ph .ph-again {
+  margin-top: 18px;
 }
 .ph .ph-listen {
   align-self: flex-start;

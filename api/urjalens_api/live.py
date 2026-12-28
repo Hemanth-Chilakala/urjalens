@@ -108,6 +108,7 @@ class Reply:
     text: str
     status: str             # counted | reading | unclear
     note: dict | None = None  # sender-only feedback when unclear (e.g. allowed range)
+    offer: dict | None = None  # sender-only reply to tap that settles what the text left open
 
 
 @dataclass
@@ -122,6 +123,7 @@ class Round:
     ends_at: float | None = None
     decision: dict | None = None
     no_votes: bool = False
+    asked: tuple = ()       # (mode, vote_s) the lab asked for; a vote may fall back to "first"
 
     def tally(self):
         counts = {o["id"]: 0 for o in self.advisory["options"]}
@@ -306,10 +308,13 @@ class Hub:
         if advisory is not None:
             mode, vote_s = advisory.pop("mode"), advisory.pop("vote_s")
             current = room.round
-            if current and current.advisory["id"] == advisory["id"] and (current.replies or current.decision):
+            # The same warning sent again keeps its answers and its vote clock. Only a new warning,
+            # or a different way of answering one nobody has answered yet, starts a new round.
+            if current and current.advisory["id"] == advisory["id"] and (
+                    current.replies or current.decision or current.asked == (mode, vote_s)):
                 current.advisory = {**advisory, "options": current.advisory["options"]}  # answers stand
             else:
-                room.round = Round(advisory, mode, vote_s)
+                room.round = Round(advisory, mode, vote_s, asked=(mode, vote_s))
             room.outcome = None
         if outcome is not None:
             room.outcome = outcome
@@ -317,7 +322,11 @@ class Hub:
         room.tick(self.clock())
 
     def settle(self, room, advisory_id, option=None, summary=None, decision_kind=None, minutes=None, start_clock=None):
-        """The lab screen answered, or skipped, the advisory itself."""
+        """The lab screen answered the advisory, or carried on without a reply.
+
+        Whatever reached the relay first stands: a phone's tap, a read text or this.
+        The lab applies the decision this returns, never its own guess.
+        """
         self.limits.take("host", room.code, 30, 5.0)
         r = self._round(room, advisory_id)
         if not r.decision:
@@ -336,7 +345,8 @@ class Hub:
             room.bump()
         return r.decision
 
-    def read_text(self, room, advisory_id, label, understood, summary=None, decision_kind=None, minutes=None, start_clock=None, note=None):
+    def read_text(self, room, advisory_id, label, understood, summary=None, decision_kind=None, minutes=None, start_clock=None, note=None,
+                  offer=None):
         """The lab validated a free-text reply: publish only the normalised decision."""
         self.limits.take("host", room.code, 30, 5.0)
         r = self._round(room, advisory_id)
@@ -345,6 +355,7 @@ class Hub:
             raise LiveError(409, "reply_gone", "That reply is no longer waiting.")
         reply.status = "counted" if understood else "unclear"
         reply.note = None if understood else note
+        reply.offer = None if understood else offer
         if understood and not r.decision:
             r.decision = {
                 "by": "phone",
@@ -429,6 +440,7 @@ class Hub:
                     "text": mine.text,
                     "status": mine.status,
                     **({"note": mine.note} if mine.status == "unclear" and mine.note else {}),
+                    **({"offer": mine.offer} if mine.status == "unclear" and mine.offer else {}),
                 } if mine else None,
                 "present": room.present(now),
             }

@@ -1,4 +1,5 @@
 /** Messages of /api/live, shared by the lab screen and the phone page. */
+import type { QuietReason } from "../lab/model.ts";
 export type Lang = "en" | "ta" | "hi";
 export type Words = Record<Lang, string>;
 export const LANGS: Lang[] = ["ta", "en", "hi"];
@@ -12,7 +13,12 @@ export interface LiveAdvisory {
   title: Words;
   /** The decision as one short question. */
   ask: Words;
+  /** The whole explanation, folded away on the phone. */
   text: Words;
+  /** One line of reason, shown under the replies. */
+  why?: Words;
+  /** When waiting is safe at all. Shown before the replies and read aloud. */
+  safety?: Words;
   options: { id: string; label: Words }[];
   clock: string;
   deadline: string;
@@ -28,7 +34,7 @@ export interface Decision {
   yours?: boolean;
   /** Normalised summary shared with all phones (never raw typed words). */
   summary?: Words | null;
-  kind?: "accept" | "modify" | "reject" | "overtime" | null;
+  kind?: "accept" | "modify" | "reject" | "overtime" | "noreply" | null;
   minutes?: number | null;
   start_clock?: string | null;
 }
@@ -47,6 +53,8 @@ export interface LiveOutcome {
   advised: boolean;
   reason: OutcomeReason | null;
   checks: { id: "production" | "delivery" | "qa"; ok: boolean }[];
+  /** Why no warning was sent, when none was. */
+  quiet?: QuietReason | null;
 }
 
 interface Vote {
@@ -84,6 +92,8 @@ export interface PhoneView {
           text: string;
           status: "counted" | "reading" | "unclear";
           note?: Words;
+          /** A reply to tap that settles what the typed one left open. */
+          offer?: { label: Words; text: Words };
         } | null;
       })
     | null;

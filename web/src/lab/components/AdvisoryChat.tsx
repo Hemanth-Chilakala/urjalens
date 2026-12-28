@@ -40,6 +40,9 @@ export function AdvisoryChat({
     if (!pending || !text.trim()) return;
     if (onReply(pending, text.trim())) setDraft("");
   };
+  // Only the latest answer to the open warning may offer a button.
+  const last = pending ? chat.filter((c) => c.advisoryId === pending.id && c.from !== "system").at(-1) : undefined;
+  const offer = last?.offer;
   return (
     <section className="card lab-chat" id="lab-chat" aria-labelledby="lab-chat-title">
       <header className="lab-chat-head">
@@ -90,13 +93,18 @@ export function AdvisoryChat({
           </p>
           <VoteBoard live={live} seconds={seconds} labels={quickReplies(pending, lang).map((q) => q.label)} />
           <div className="button-row">
+            {offer && (
+              <button className="primary" onClick={() => send(offer.text)} lang={lang}>
+                {offer.label}
+              </button>
+            )}
             {quickReplies(pending, lang).map((q) => (
               <button key={q.text} onClick={() => send(q.text)} lang={lang}>
                 {q.label}
               </button>
             ))}
             <button className="lab-ghost" onClick={() => onSkip(pending)}>
-              No reply
+              Continue without a reply
             </button>
           </div>
           <form

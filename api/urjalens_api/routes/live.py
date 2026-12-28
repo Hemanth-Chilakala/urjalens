@@ -49,6 +49,8 @@ class Advisory(Strict):
     ask: Words
     text: Words
     options: list[Option] = Field(min_length=1, max_length=4)
+    why: Words | None = None
+    safety: Words | None = None
     clock: Clock
     deadline: Clock
     allow_text: bool = True
@@ -78,6 +80,7 @@ class Outcome(Strict):
     credited: bool
     advised: bool = True
     reason: Id | None = None
+    quiet: Id | None = None
     checks: list[Check] = Field(max_length=6)
 
 
@@ -88,11 +91,16 @@ class Publish(Strict):
     outcome: Outcome | None = None
 
 
+class Offer(Strict):
+    label: Label
+    text: Label
+
+
 class Settle(Strict):
     advisory_id: Id
     option: Id | None = None
     summary: Label | None = None
-    decision_kind: Literal["accept", "modify", "reject", "overtime"] | None = None
+    decision_kind: Literal["accept", "modify", "reject", "overtime", "noreply"] | None = None
     minutes: int | None = Field(default=None, ge=0, le=120)
     start_clock: Clock | None = None
 
@@ -106,6 +114,7 @@ class ReadText(Strict):
     minutes: int | None = Field(default=None, ge=0, le=120)
     start_clock: Clock | None = None
     note: Words | None = None
+    offer: Offer | None = None
 
 
 class ReplyIn(Strict):
@@ -239,6 +248,7 @@ async def read_text(request: Request):
         minutes=msg.minutes,
         start_clock=msg.start_clock,
         note=msg.note.model_dump() if msg.note else None,
+        offer=msg.offer.model_dump() if msg.offer else None,
     )
     return answer(h.host_view(room))
 

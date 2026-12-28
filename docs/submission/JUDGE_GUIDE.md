@@ -8,8 +8,6 @@ The foundry is simulated, and so is every saving in it. Nobody has installed Urj
 
 ## The five minutes
 
-<!-- VERIFY after D (lab and phone): button labels, the phone layout, the no-reply control and the "08:56?" button. -->
-
 | Minute | Do this | What you should see |
 |---|---|---|
 | 0:00 | In Factory Lab, press **Replay a mould delay**. | The moulding line stops at 07:25. At 08:42 the clock pauses and the supervisor gets one question: the moulds will be late, so start heat 3 at 09:31 instead of 08:46. The question, the reply-by time and the check "hot, fully tapped and cleared to idle" come first. The long explanation folds away. |
@@ -19,9 +17,7 @@ The foundry is simulated, and so is every saving in it. Nobody has installed Urj
 | 3:15 | Open the home page. | What UrjaLens is, the yearly saving, and the first step: a ₹25,000 study of the plant's own meter file, before any hardware. |
 | 4:00 | Open **Impact**. | The middle estimate, ₹29.8 lakh a year, and 13.2 months to earn back ₹32 lakh. The other ways of stating it sit one click away. |
 
-<!-- VERIFY after E (owner path): the three-step ladder under the main tiles, the "Start here" block and the folded "For auditors" section on Impact. -->
-
-**You can disagree.** Reply **No, start as planned**, **Only 20 minutes** or **Furnace can't wait**, or type a reply in your own words. If it is not a clear yes, a clear no or an allowed delay, UrjaLens asks again and changes nothing. If you type "10 நிமிஷம்" (10 minutes), it offers "10 min after 08:46, so 08:56?" as a button, and nothing moves until you tap it. If you refuse, both shifts are the same and the saving is zero.
+**You can disagree.** Reply **No, start as planned**, **Only 20 minutes** or **Furnace can't wait**, or type a reply in your own words. If it is not a clear yes, a clear no or an allowed delay, UrjaLens asks again and changes nothing. If you type "10 நிமிஷம் கழிச்சு" (after 10 minutes), it cannot tell from when, so it offers "10 min after 08:46, so 08:56?" as a button, and nothing moves until you tap it. If you refuse, both shifts are the same and the saving is zero.
 
 **You can stay silent.** On the laptop, press **Continue without a reply**. Both screens say "No reply. Plan unchanged." and the shift runs on.
 

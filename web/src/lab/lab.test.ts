@@ -22,7 +22,7 @@ import {
 } from "./model.ts";
 import { bandMult, meterOk, priceArrays, prefix } from "./plant.ts";
 import { predictHold } from "./predict.ts";
-import { ackMessage, parseReply, validateReply } from "./supervisor.ts";
+import { NO_REPLY, ackMessage, confirmOffer, parseReply, unclearMessage, validateReply } from "./supervisor.ts";
 import { compare } from "./outcome.ts";
 import { decisionRecord } from "./record.ts";
 import { SCENES, type SceneId } from "./scenes.ts";
@@ -364,7 +364,7 @@ test("supervisor reply parser: 80+ phrases across English, Tamil, Tanglish and H
     ["I will wait", "prestart_hold", false, 45, { decision: "accept" }],
     ["ok sir", "prestart_hold", false, 45, { decision: "accept" }],
     ["Yes.", "prestart_hold", false, 45, { decision: "accept" }],
-    ["start after 15 minutes", "prestart_hold", false, 45, { decision: "modify", minutes: 15 }],
+    ["start after 15 minutes", "prestart_hold", false, 45, { decision: "unclear", reason: "from_now", minutes: 15 }],
     ["start 20 min late", "prestart_hold", false, 45, { decision: "modify", minutes: 20 }],
     ["yes, 9 min", "prestart_hold", false, 45, { decision: "modify", minutes: 9 }],
     ["delay by 25", "prestart_hold", false, 45, { decision: "modify", minutes: 25 }],
@@ -624,7 +624,7 @@ test("asking somebody else to approve is not an approval, and a clock or furnace
   ]) assert.equal(hold(t).decision, "unclear", t);
   for (const t of ["yes, delay", "Delay it", "yes, wait", "yes, please wait", "approve", "I accept", "haan ji", "please delay"])
     assert.equal(hold(t).decision, "accept", t);
-  for (const t of ["15", "15.", "delay by 15", "delay heat 3 by 15", "start after 15 minutes", "after 15 min", "wait for 15 minutes", "15 mins sir", "ok please, 15 min", "start 15 min late", "delay heat 3 by 15 min please", "हाँ, १५ मिनट देर करो", "15 நிமிடம் தாமதிக்கவும்"])
+  for (const t of ["15", "15.", "delay by 15", "delay heat 3 by 15", "wait for 15 minutes", "15 mins sir", "ok please, 15 min", "start 15 min late", "delay heat 3 by 15 min please", "हाँ, १५ मिनट देर करो", "15 நிமிடம் தாமதிக்கவும்"])
     assert.deepEqual(hold(t), { decision: "modify", minutes: 15 }, t);
 
   const replan = (t: string) => parseReply(t, "replan", true, 45, 3);
@@ -632,4 +632,80 @@ test("asking somebody else to approve is not an approval, and a clock or furnace
     assert.equal(replan(t).decision, "unclear", t);
   for (const t of ["Approve overtime", "I approve overtime", "OT is approved", "Allow overtime", "yes, approve the overtime", "OT ok", "yes sir, OT approved", "ஓவர்டைம் சரி", "ओवरटाइम मंज़ूर"])
     assert.equal(replan(t).decision, "overtime", t);
+});
+
+/* ----- spoken Tamil before a start ----- */
+
+test("spoken Tamil before a start: whole replies only, and \"after 10 minutes\" is asked as a button", () => {
+  const { seed, disruptions } = SCENES.signature;
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  const hold = (t: string) => parseReply(t, "prestart_hold", false, 45, 3);
+  // The judge's own words.
+  assert.deepEqual(hold("சரிங்க, 10 நிமிஷம் கழிச்சு ஆன் பண்றேன்"), { decision: "unclear", reason: "from_now", minutes: 10 });
+  assert.deepEqual(hold("ஆமா, 10 நிமிஷம்"), { decision: "modify", minutes: 10 });
+  assert.deepEqual(hold("வேணாம், இப்பவே போடுங்க"), { decision: "reject" });
+
+  // "After N minutes" may count from now: nothing changes, and one button settles it from the planned start.
+  for (const t of ["10 நிமிஷம் கழிச்சு", "ஆமா 10 நிமிடம் கழித்து போடுங்க", "10 நிமிஷத்துல ஆன் பண்ணுங்க", "sari 10 nimisham kazhichu on panren", "10 मिनट बाद चालू करेंगे", "हाँ 10 मिनट बाद में", "in 10 minutes", "ok in 10 min sir", "after 10 min", "start after 10 minutes", "yes, after 10 mins"])
+    assert.deepEqual(hold(t), { decision: "unclear", reason: "from_now", minutes: 10 }, t);
+  const asked = validateReply(adv, "சரிங்க, 10 நிமிஷம் கழிச்சு ஆன் பண்றேன்", "ta");
+  assert.equal(asked.ok, false);
+  if (asked.ok) return;
+  assert.match(asked.message, /^UrjaLens-க்குப் புரியவில்லை: .*08:46/);
+  assert.match(unclearMessage(adv, "en", asked.parsed), /^UrjaLens did not understand: 10 min from now, or 10 min after 08:46\? Nothing changes until you tap\.$/);
+  const offer = confirmOffer(adv, asked.parsed)!;
+  assert.equal(offer.label.en, "10 min after 08:46, so 08:56?");
+  for (const l of ["en", "ta", "hi"] as const) {
+    assert.ok([...offer.label[l]].length <= 60 && offer.label[l].includes("08:56"), offer.label[l]);
+    const tapped = validateReply(adv, offer.text[l], l);
+    assert.ok(tapped.ok && tapped.decision.decision === "modify" && tapped.decision.minutes === 10 && tapped.decision.startAt === adv.prediction!.powerOnAt + 10, offer.text[l]);
+  }
+  assert.equal(confirmOffer(adv, { decision: "unclear" }), undefined);
+  assert.deepEqual(hold("60 நிமிஷம் கழிச்சு"), { decision: "unclear", reason: "out_of_range", minMinutes: 0, maxMinutes: 45, minutes: 60 });
+
+  // Plain refusals keep the plan.
+  for (const t of ["இப்பவே போடுங்க", "வேணாம் இப்பவே ஆன் பண்ணுங்க", "வேணாங்க", "இல்லைங்க சார்", "தாமதம் வேணாம்", "venam ippave podunga", "ippo start pannunga"])
+    assert.deepEqual(hold(t), { decision: "reject" }, t);
+  const kept = simulate({ seed, disruptions, responses: [{ advisoryId: adv.id, at: adv.at + 2, text: "வேணாம், இப்பவே போடுங்க", lang: "ta", ...(validateReply(adv, "வேணாம், இப்பவே போடுங்க") as { ok: true; decision: object }).decision } as SupervisorResponse] });
+  assert.equal(kept.act.heats[adv.heatIndex!].delay, 0);
+  // Yes and a delay counted from the plan.
+  for (const t of ["சரிங்க", "ஆமா", "ஆமாங்க சார்", "சரிங்க, தாமதிக்கிறேன்"]) assert.deepEqual(hold(t), { decision: "accept" }, t);
+  for (const t of ["சரிங்க 10 நிமிஷம்", "10 நிமிஷம் தள்ளிப் போடுங்க", "ஆமா 10 நிமிஷம் லேட்டா போடுங்க", "aama 10 nimisham"]) assert.deepEqual(hold(t), { decision: "modify", minutes: 10 }, t);
+
+  // Everything else asks again: "switch on" alone, negation, questions, two numbers, clocks, wrong heat, overtime, lost symbols.
+  for (const t of [
+    "ஆன் பண்றேன்", "சரிங்க ஆன் பண்றேன்", "on panren", "चालू करूँगा", "போடுங்க",
+    "10 நிமிஷம் கழிச்சு வேணாம்", "வேணாம் 10 நிமிஷம்", "இப்பவே போடுங்க 10 நிமிஷம்", "சரிங்க வேணாம்", "ஆமா இல்லை",
+    "10 நிமிஷம் கழிச்சு போடலாமா", "10 நிமிஷம் கழிச்சு?", "சரிங்க?", "ஆமா 10 நிமிஷம்?",
+    "10 அல்லது 15 நிமிஷம் கழிச்சு", "சரிங்க 10 நிமிஷம் கழிச்சு 15 நிமிஷம்", "10 15 நிமிஷம்",
+    "சரிங்க 9:30க்கு ஆன் பண்றேன்", "9 மணிக்கு போடுங்க", "08:56-க்கு ஆன் பண்றேன்", "10 மணிக்கு கழிச்சு",
+    "ஹீட் 4 10 நிமிஷம் கழிச்சு", "heat 4 in 10 minutes", "ஹீட் 4 சரிங்க",
+    "சரிங்க ஓவர்டைம் 10 நிமிஷம்", "ஆமா ஓவர்டைம்", "ஓவர்டைம் சரிங்க",
+    "சரிங்க 👎 10 நிமிஷம்", "!10 நிமிஷம் கழிச்சு", "10.5 நிமிஷம் கழிச்சு", "ஆமா\u200b 10 நிமிஷம்", "−10 நிமிஷம் கழிச்சு", "சரிங்க 🚫",
+    "please சரிங்க", "சரிங்க please 10 நிமிஷம்", "10 நிமிஷம் லேட்", "ஹீட் 3 10 நிமிஷம் லேட்",
+  ]) {
+    const r = hold(t);
+    assert.ok(r.decision === "unclear" || (r.decision === "reject" && !/\d/.test(t)), `${JSON.stringify(t)} was read as ${JSON.stringify(r)}`);
+  }
+  for (const t of ["சரிங்க வேணாம்", "ஆமா இல்லை", "10 நிமிஷம் கழிச்சு வேணாம்", "வேணாம் 10 நிமிஷம்"]) assert.equal(hold(t).decision, "unclear", t);
+
+  // None of this reaches other questions: no new yes for overtime, a new plan or a repair.
+  for (const t of ["சரிங்க", "ஆமா", "ஆமாங்க", "சரிங்க 10 நிமிஷம்", "ஆமா ஓவர்டைம்", "ஓவர்டைம் சரிங்க", "சரிங்க ஓவர்டைம் போடுங்க", "ஆமா புதிய திட்டம்", "10 நிமிஷம் கழிச்சு", "இப்பவே போடுங்க", "in 10 minutes"]) {
+    assert.equal(parseReply(t, "replan", true, 45, 3).decision, "unclear", `replan: ${t}`);
+    assert.equal(parseReply(t, "compressor_idle").decision, "unclear", `compressor: ${t}`);
+  }
+});
+
+test("continuing without a reply says so, keeps the plan and is not a decision anybody typed", () => {
+  const { seed, disruptions } = SCENES.signature;
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  assert.equal(ackMessage(adv, "noreply", "en", adv.deadline), "No reply. Plan unchanged. Heat 3 starts as planned at 08:46.");
+  for (const l of ["ta", "hi"] as const) assert.ok(ackMessage(adv, "noreply", l, adv.deadline).startsWith(NO_REPLY[l]));
+  const responses: SupervisorResponse[] = [{ advisoryId: adv.id, at: adv.deadline, decision: "noreply", text: "(no reply)", lang: "en" }];
+  const sim = simulate({ seed, disruptions, responses });
+  assert.equal(sim.act.heats[adv.heatIndex!].delay, 0);
+  const o = compare(sim, HORIZON);
+  const record = decisionRecord(sim, responses, disruptions, o);
+  assert.deepEqual([record.replies[0].what, record.replies[0].who], ["No reply. Plan unchanged", "Nobody"]);
+  assert.equal(o.credited, false);
 });

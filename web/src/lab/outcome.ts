@@ -12,6 +12,8 @@ export interface Outcome {
   advised: boolean;
   /** Why no saving is credited; null when it is. */
   reason: OutcomeReason | null;
+  /** Why no warning was sent, when none was. */
+  quiet: QuietReason | null;
 }
 
 /**
@@ -36,13 +38,15 @@ export function compare(sim: SimResult, upTo: number): Outcome {
               : none.rs - act.rs <= 0.005
                 ? "no_saving"
                 : null;
+  const advised = sim.act.advisories.some((a) => a.at <= upTo);
   return {
     none,
     act,
     checks: gate.checks,
     credited: reason === null,
-    advised: sim.act.advisories.some((a) => a.at <= upTo),
+    advised,
     reason,
+    quiet: advised ? null : (silence(sim, upTo)?.quiet ?? null),
   };
 }
 
