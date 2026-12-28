@@ -27,7 +27,7 @@ One late mould is small. The rest of the plant is not: cooling pumps, idle machi
 2. **Where "moulds ready" comes from.** A meter cannot see moulds. In the lab the moulding report is simulated. In a pilot the moulding lead reports a stop with a repair estimate, then the restart and the sets ready against the heat queue, and the supervisor confirms the furnace state. Missing, old or conflicting information means no timing advice.
 3. **The rest of the plant.** Heats are found from the furnace power alone (99.8% of 1,211 simulated heats) and matched to a one-line WhatsApp heat log. Eight kinds of waste are checked; each finding names who should act and gives its price on the Tamil Nadu tariff. Separately, a planner sets tomorrow's heats from mould readiness, floor space, the demand limit and hourly prices.
 4. **Honest savings.** Each detected heat needs an accepted weight. Gaps of up to five minutes in the meter record are interpolated; a day with a longer gap is left out, and UrjaLens says what is missing.
-5. **Safety first.** A question about a hazard or an interlock gets the site-procedure answer and nothing else.
+5. **Safety first.** The Advisor is built to answer a question that mentions a hazard with the site-procedure message only; it can still miss one.
 
 No generative model writes an answer or calculates a saving. Savings come from signal processing, a mixed-integer planner (SciPy HiGHS) and least-squares regression. The Advisor page uses a small classifier and fixed rules to pick prepared answers ([how well it does](docs/ADVISOR_TEST.md)).
 
@@ -42,8 +42,8 @@ All from the simulated plant unless marked "real data". Every figure is traced i
 | Test | Result |
 |---|---|
 | The same shift, run twice | Same 12 heats, same last pour at 21:24. Waiting uses 27.9 kWh less and costs ₹913 less: ₹703 from melting outside the peak hours, ₹209 from the electricity itself. A good case, not a usual one |
-| That morning, 120 times | Breakdown at 07:25, repairs from none to 90 minutes: 35 warnings, all 35 paid off. 15 shifts ran late either way and got no credit |
-| The breakdown at other hours | 540 more shifts: 173 warnings. 161 cost less. **12 cost more**, by at most ₹65, and got no credit. Median saving ₹147 |
+| That morning, 120 times | Breakdown at 07:25, repairs from none to 90 minutes: a warning in 35 shifts. Taking the first one, all 35 cost less. 15 shifts ran late either way and got no credit |
+| The breakdown at other hours | 540 more shifts, with a warning in 173. Taking the first one, 161 cost less. **12 cost more**, by at most ₹65, and got no credit. Median saving ₹147 |
 | Energy per tonne of good castings, whole plant | 1,469 to 1,385 kWh (5.7% less), 12 production days against 33 before, at an assumed 65% yield. Both figures are above the 1,000 to 1,200 kWh that TERI (2015) gives for Coimbatore induction foundries, so an efficient plant should expect less |
 | One simulated next day | The same 12 heats with 580 kWh less melting in the peak hours: ₹1,088 less than the same plan with the tariff ignored |
 | Air leaks, **real data** (metro-train compressors) | Caught 4 of 4 leaks in the 2020 data the rule was built on, and **0 of 2** in 2022 data it had never seen. A leak alert only asks for an inspection ([study](docs/AIR_LEAK_STUDY.md)) |

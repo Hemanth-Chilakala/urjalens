@@ -1,10 +1,10 @@
-# A cluster-typical plant: the yearly model at 1,200 kWh per good tonne
+# One case at the cluster level: the yearly model at 1,200 kWh per good tonne
 
-Our simulated plant uses more power per tonne than a typical Coimbatore foundry. TERI (2015) gives about 1,000 to 1,200 kWh per tonne of good castings for induction foundries in the cluster ([source](https://sameeeksha.org/pdf/clusterprofile/coimbatore-foundry-cluster.pdf), printed page 5). This page re-runs the same yearly model for a plant at TERI's upper figure, 1,200, to show what a plant like that might save. It is modelled, like the headline, and no plant has measured it.
+Our simulated plant uses more power per tonne than a typical Coimbatore foundry. TERI (2015) gives about 1,000 to 1,200 kWh per tonne of good castings for induction foundries in the cluster ([source](https://sameeeksha.org/pdf/clusterprofile/coimbatore-foundry-cluster.pdf), printed page 5). This page re-runs the same yearly model for a plant at TERI's upper figure, 1,200, to show what one such plant might save. The answer depends on which loads are smaller, so two mixes are shown. It is modelled, like the headline, and no plant has measured it.
 
 ## Result
 
-| | Our simulated plant | Cluster-typical plant (asked for) | Cluster-typical, coil cooling kept |
+| | Our simulated plant | 1,200 kWh, all side loads halved | 1,200 kWh, coil cooling kept |
 |---|---:|---:|---:|
 | Electricity per good tonne, before | 1,455 kWh | 1,200 kWh | 1,200 kWh |
 | Middle estimate of the yearly saving | ₹29.8 lakh (5.5% of the bill) | **₹18.2 lakh (3.8%)** | ₹22.1 lakh (4.7%) |
@@ -15,7 +15,7 @@ Our simulated plant uses more power per tonne than a typical Coimbatore foundry.
 
 The first column is the control: the script reproduces the published headline exactly before it changes anything.
 
-**The figure to quote:** a cluster-typical plant at 1,200 kWh per good tonne would save about **₹18 lakh a year** in the middle estimate and earn back ₹32 lakh in about **22 months**. Our plant's ₹29.8 lakh and 13.2 months are for a plant that wastes more.
+**The figure to quote:** with its side loads halved, a plant at 1,200 kWh per good tonne would save about **₹18 lakh a year** in the middle estimate and earn back ₹32 lakh in about **22 months**. Our plant's ₹29.8 lakh and 13.2 months are for a plant that wastes more.
 
 ## Method
 

@@ -180,7 +180,7 @@ function ScheduleCard({ d }: { d: OverviewData }) {
           ? `Heat plan for ${dayLabel(s.day)}`
           : "Today’s heat plan"
       }
-      sub="The usual plan above, the plan that avoids peak hours below"
+      sub="The usual plan above, the plan with less melting in peak hours below"
       provenance="modelled"
       className="overview-schedule"
     >

@@ -51,9 +51,9 @@ Never added to the ₹29.8 lakh or the 235 t.
 | Forecast on the phone, before the shift runs | about 33 kWh and ₹944 less | Simulated | [paired_holds.json](../paired_holds.json), `guided.forecast` |
 | Guided shift, with and without the later start (the result) | 27.9 kWh and ₹913 less, same 12 heats. A good case, not a usual one | Simulated | same, `guided` |
 | Where the ₹913 comes from | ₹703 from melting outside peak hours, ₹209 from less electricity | Simulated | same, `guided.parts` |
-| 120 repeats, breakdown at 07:25 | 35 warnings, all 35 paid off; 15 shifts ran late either way and get no credit | Simulated | same, `summary` |
-| 540 more shifts, breakdown every 15 minutes from 06:00 to 20:45 | 173 warnings: 161 cost less, 12 cost more by at most ₹65 and got no credit | Simulated | same, `wide` |
-| Median saving across all 173 warnings | ₹147 | Simulated | same, `wide.medianRs` |
+| 120 repeats, breakdown at 07:25 | A warning in 35 shifts, first one taken, all 35 cost less; 15 shifts ran late either way and get no credit | Simulated | same, `summary` |
+| 540 more shifts, breakdown every 15 minutes from 06:00 to 20:45 | A warning in 173 shifts, first one taken: 161 cost less, 12 cost more by at most ₹65 and got no credit | Simulated | same, `wide` |
+| Median saving across the 173 warned shifts | ₹147 | Simulated | same, `wide.medianRs` |
 | 60-minute repair at 07:25 | 28 of 30 shifts warned; median 24.7 kWh and ₹571 less | Simulated | same, `summary` |
 | Possible outcomes tried for each warning | 400 | Assumption | [WORKBENCH.md](../WORKBENCH.md) |
 

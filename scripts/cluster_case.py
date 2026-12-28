@@ -5,8 +5,8 @@ the melt scaled by one factor, in the before and the after practices alike, so
 that the before plant uses 1,200 kWh per good tonne (TERI 2015, upper figure for
 Coimbatore induction foundries). Furnace energy, yield, tariff, contract demand,
 costs and the software fee stay as they are. A last case keeps our plant and
-removes the cooling line, for the question of the coil-cooling after-run. The middle estimate is made exactly
-as the headline is: the seeded Monte Carlo P50 over the same draws.
+removes the cooling line, for the question of the coil-cooling after-run. The middle estimate is made as the
+headline is: the seeded Monte Carlo P50, with the same seed and number of draws.
 
     python scripts/cluster_case.py [--out docs/cluster_case.json] [--draws 5000]
 """

@@ -50,7 +50,7 @@ Each forecast also states its break-even. In the walkthrough it expects 33.0 kWh
 | 60 min | 28 | 28 | 2 | 0 | 24.7 kWh, ₹571 |
 | 90 min | 6 | 6 | 9 | 15 | 8.6 kWh, ₹118 |
 
-That is 120 shifts, 35 warnings, and all 35 paid off. The breakdown always came at 07:25, so this does not show what happens at other hours.
+That is 120 shifts with a warning in 35, and all 35 cost less. A shift can bring later warnings too; this study takes only the first. The breakdown always came at 07:25, so this does not show what happens at other hours.
 
 ### The breakdown at other times of day
 
@@ -58,12 +58,12 @@ We then moved the breakdown through the shift: 60 start times from 06:00 to 20:4
 
 | Result | Shifts |
 |---|---:|
-| UrjaLens warned | 173 |
+| UrjaLens warned (first warning taken) | 173 |
 | Warned, and the energy charge fell | 161 |
 | Warned, and the energy charge rose | 12, by at most ₹65 |
 | Losing shifts that got credit | 0 |
 
-The median saving across all 173 warnings is ₹147. So the ₹913 walkthrough is well above the middle. When a warning loses, the check after the shift finds no fall in the energy charge and credits nothing.
+The median saving across the 173 warned shifts is ₹147. So the ₹913 walkthrough is well above the middle. When a warning loses, the check after the shift finds no fall in the energy charge and credits nothing.
 
 ### What changed when we corrected the furnace model
 

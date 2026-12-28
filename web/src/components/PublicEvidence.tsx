@@ -86,12 +86,12 @@ export function PairedSimulationSection() {
               These are correlated scenarios, not a field failure rate.
             </p>
             <p>
-              Of {wide.advised} warnings sent, {wide.costLess} cost less and {wide.costMore} cost more ({wide.moreKwh}{" "}
+              UrjaLens warned in {wide.advised} of them, and we took the first warning in each: {wide.costLess} cost less and {wide.costMore} cost more ({wide.moreKwh}{" "}
               used more electricity and {wide.laterFinish} finished later inside the shift; {wide.pastShiftEnd} ran past
               22:00). {wide.creditedCostMore} of the {wide.costMore} losing runs were credited.
             </p>
             <p>
-              Middle saving across warnings: ₹{n(wide.medianRs)}. Worst loss: ₹{n(Math.abs(worstLoss.rs))} (seed{" "}
+              Middle saving across the warned shifts: ₹{n(wide.medianRs)}. Worst loss: ₹{n(Math.abs(worstLoss.rs))} (seed{" "}
               {worstLoss.seed}, {worstLoss.durationMin}-minute estimate at {clock(worstLoss.at)}). Example you can
               reproduce in Factory Lab: seed {exampleLoss.seed}, {exampleLoss.durationMin}-minute estimate at{" "}
               {clock(exampleLoss.at)}, delayed {exampleLoss.delayMin} minutes — ₹{n(Math.abs(exampleLoss.rs))} more,{" "}
