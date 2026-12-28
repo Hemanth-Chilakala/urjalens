@@ -290,6 +290,74 @@ checks.push({
     "Guided path: five stops, not modal, survives reload, finish and close are remembered",
   passed: true,
 });
+// An owner finds what it is, the first price, the yearly saving and the next
+// step within two screen heights, on a laptop and on a phone.
+const twoScreens = async (width, height) => {
+  await page.setViewportSize({ width, height });
+  await page.goto(`${base}/`);
+  await ready();
+  const start = page.locator(".owner-start");
+  await expect(start).toContainText("₹25,000");
+  await expect(start).toContainText(`₹${(impact.capex.kits.starter.installed_planning_rs / 1e5).toFixed(1)} lakh`);
+  await expect(start).toContainText(`₹${(impact.monte_carlo.bill_saved_rs.p50 / 1e5).toFixed(1)} lakh`);
+  await expect(start.getByRole("link", { name: /Energy X-Ray/ })).toHaveAttribute("href", "/xray");
+  await expect(start.locator('a[href^="mailto:"]')).toBeVisible();
+  const tops = await page.evaluate(() => {
+    const top = (el) => (el ? el.getBoundingClientRect().top + scrollY : Infinity);
+    const text = (sel, re) =>
+      top([...document.querySelectorAll(sel)].find((e) => re.test(e.textContent)));
+    return {
+      what: top(document.querySelector("main h1")),
+      price: text(".owner-steps li", /25,000/),
+      yearly: text(".owner-full", /lakh a year/),
+      next: top(document.querySelector(".owner-next")),
+      limit: 2 * innerHeight,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  // The acceptance sizes are 1366x768 and 390x844; narrower phones only must not scroll sideways.
+  if (width !== 360)
+    for (const k of ["what", "price", "yearly", "next"])
+      expect(tops[k], `${k} at ${width}x${height}`).toBeLessThan(tops.limit);
+  expect(tops.overflow).toBeLessThanOrEqual(0);
+  // Every "For auditors" fold opens in place, with charts at full width and no sideways scroll.
+  for (const route of ["", "impact", "savings"]) {
+    await page.goto(`${base}/${route}`);
+    await ready();
+    const plain = await page.locator("main").innerText();
+    for (const word of ["P50", "CV(RMSE)", "IPMVP", " twin"])
+      expect(plain.includes(word), `${word} outside the fold on /${route}`).toBe(false);
+    const fold = page.locator("details.auditors").first();
+    await fold.locator("summary").click();
+    await expect(fold).toHaveAttribute("open", "");
+    const after = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      narrow: [...document.querySelectorAll("details.auditors .recharts-surface")].filter(
+        (c) => c.getBoundingClientRect().width < 200,
+      ).length,
+    }));
+    expect(after.overflow, `/${route} fold open at ${width}`).toBeLessThanOrEqual(0);
+    expect(after.narrow).toBe(0);
+  }
+  // Guided path and Advisor anchors still land on visible content.
+  await page.goto(`${base}/savings#mv-verified`);
+  await ready();
+  await expect(page.locator("#mv-verified")).toBeVisible();
+  await page.goto(`${base}/impact`);
+  await ready();
+  await expect(page.locator(".impact-hero")).toBeVisible();
+  if (impact.payback_scenarios) {
+    const half = impact.payback_scenarios.cases.find((c) => c.key === "half_gross_saving");
+    await expect(page.locator(".impact-hero")).toContainText(half.payback_months_all_in.toFixed(1));
+  }
+};
+await twoScreens(1366, 768);
+await twoScreens(390, 844);
+await twoScreens(360, 780);
+checks.push({
+  interaction: "Owner answers within two screens at 1366, 390 and 360; folds open without overflow; anchors visible",
+  passed: true,
+});
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${base}/`);
 await ready();

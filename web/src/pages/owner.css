@@ -1,0 +1,158 @@
+/* Owner path: how a foundry starts, the auditors' fold and owner notes. */
+.owner-start {
+  margin-top: 26px;
+  padding: 20px 22px;
+  border: 1px solid #cdd5cc;
+  border-radius: 12px;
+  background: #f7faf5;
+}
+.owner-start-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+}
+.owner-start-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+.owner-start-head p {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.owner-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 26px;
+}
+.owner-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 36px;
+  min-width: 0;
+}
+.owner-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+.owner-steps strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.owner-steps b {
+  margin-left: 6px;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.owner-steps p,
+.owner-full,
+.owner-adds,
+.proofs-note {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.owner-steps p {
+  margin-top: 3px;
+}
+.owner-full {
+  margin-top: 12px;
+  color: var(--ink);
+}
+.owner-next {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dbe2d8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 22px;
+  align-items: center;
+}
+.owner-next > p:first-child {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.owner-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.owner-next-actions .button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.owner-adds {
+  grid-column: 1 / -1;
+}
+.proofs-note {
+  margin-top: 16px;
+}
+/* Other ways of stating a figure: one click away, never deleted. */
+.auditors {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.auditors > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #0f5c3b;
+}
+.auditors > ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+.auditors > ul li + li {
+  margin-top: 4px;
+}
+.auditors-body {
+  margin-top: 14px;
+}
+.owner-line {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+@media (max-width: 1100px) {
+  .owner-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .owner-start {
+    margin-top: 18px;
+    padding: 14px 14px 16px;
+  }
+  .owner-start-head h2 {
+    font-size: 20px;
+  }
+  .owner-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .owner-steps strong {
+    font-size: 15px;
+  }
+  .owner-next-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

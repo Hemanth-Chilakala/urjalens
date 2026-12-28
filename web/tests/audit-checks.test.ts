@@ -10,9 +10,10 @@ import { buildDefaultMeasures } from "../src/xray/optimiser.ts";
 import {
   EMPTY_BILL,
   SIMULATED_CALENDAR,
+  SIMULATED_METADATA,
   buildSimulatedBundle,
 } from "../src/xray/sample.ts";
-import { TN_HT_2025_26 } from "../src/xray/tariff.ts";
+import { TN_HT_2025_26, TN_HT_PROPOSED } from "../src/xray/tariff.ts";
 import type { PlantCalendar } from "../src/xray/types.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -433,6 +434,19 @@ describe("Audit review checks: Optimiser planning-assumption labels & preserved 
     const pageSrc = readFileSync(resolve(WEB_SRC, "pages/EnergyXray.tsx"), "utf8");
     assert.match(pageSrc, /if \(rawCsvText\)/);
     assert.match(pageSrc, /annualKwhSaved:\s*0,\s*annualRsSaved:\s*0/);
+  });
+
+  it("shows owners no internal file names and one sample button", () => {
+    const pageSrc = readFileSync(resolve(WEB_SRC, "pages/EnergyXray.tsx"), "utf8");
+    const printSrc = readFileSync(resolve(WEB_SRC, "xray/components/PrintReport.tsx"), "utf8");
+    const internal = /[A-Z_]{6,}\.md/;
+    assert.doesNotMatch(pageSrc, internal);
+    assert.doesNotMatch(printSrc, internal);
+    assert.doesNotMatch(SIMULATED_METADATA.notes, internal);
+    for (const t of [TN_HT_2025_26, TN_HT_PROPOSED]) assert.doesNotMatch(t.sourceNote, internal);
+    // Check scripts press "Try simulated example"; it is the only sample button.
+    assert.equal(pageSrc.match(/<Sparkles size=\{15\} \/> Try simulated example/g)?.length, 1);
+    assert.doesNotMatch(pageSrc, /Load simulated example|Open simulated Coimbatore foundry/);
   });
 });
 

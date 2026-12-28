@@ -32,7 +32,7 @@ export const SIMULATED_CALENDAR: PlantCalendar = {
 };
 
 export const SIMULATED_METADATA: ReportMetadata = {
-  plantName: "Sri Murugan Castings (SIMULATED)",
+  plantName: "Sample foundry, Coimbatore (SIMULATED)",
   city: "Coimbatore",
   state: "Tamil Nadu",
   contactName: "Plant Owner (Demo)",
@@ -40,7 +40,7 @@ export const SIMULATED_METADATA: ReportMetadata = {
   reportRef: "SIM-ENERGY-XRAY-2026-11",
   reportDate: "2026-11-28",
   notes:
-    "SIMULATED SAMPLE. NOT A REAL CUSTOMER. Synthetic 15-minute load-survey dataset shaped to illustrate the findings described in docs/submission/ENERGY_XRAY_SAMPLE.md.",
+    "SIMULATED SAMPLE. NOT A REAL CUSTOMER. A made-up 15-minute meter file for a separate sample plant, not the plant on the other UrjaLens pages.",
 };
 
 /**
@@ -213,7 +213,7 @@ export function buildSimulatedBundle(): SimulatedBundle {
   const fullCsv = lines.join("\n");
   const survey = parseLoadSurveyCsv(fullCsv, {
     fileName: "simulated_coimbatore_foundry_aug_nov_2026.csv",
-    label: "Sri Murugan Castings (SIMULATED Aug–Nov 2026)",
+    label: "Sample foundry (SIMULATED Aug–Nov 2026)",
     provenance: "simulated",
     timestampLabel: "start",
     contractDemandKva: SIMULATED_CALENDAR.contractDemandKva,

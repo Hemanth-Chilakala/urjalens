@@ -249,8 +249,22 @@ describe("Simulated Energy X-Ray analysis invariants", () => {
     assert.ok(analysis.nightBaseLoad.anomalies[0].medianKw > 40);
     assert.ok((analysis.nightBaseLoad.baselineNightMedianKw ?? 99) < 10);
 
-    // Recommends Full kit due to unexplained night anomaly
+    // Full kit can trace an unexplained night anomaly, but the first advice is to investigate
     assert.equal(analysis.metering.decision, "full_kit");
+    assert.match(analysis.metering.firstStep, /^Investigate first/);
+    assert.match(analysis.metering.rationale.join(" "), /only if the load repeats/);
+
+    // The whole peak surcharge is exposure, not a saving
+    const peak = analysis.findings.find((f) => f.id === "peak_exposure")!;
+    assert.equal(peak.kind, "exposure");
+    assert.match(peak.summary, /exposure, not a saving/);
+
+    // Shown numbers run without gaps; ids are unchanged
+    assert.deepEqual(
+      analysis.findings.map((f) => f.number),
+      analysis.findings.map((_, i) => String(i + 1)),
+    );
+    assert.ok(analysis.findings.some((f) => f.id === "night_baseload"));
 
     // Heat analysis matches November production days
     assert.ok(analysis.heatAnalysis && analysis.heatAnalysis.matchedDays >= 20);
@@ -355,6 +369,28 @@ describe("Budget-constrained retrofit optimiser", () => {
     assert.deepEqual([...res.greedyBaseline.selectedIds].sort(), ["a"]);
     assert.deepEqual([...res.best.selectedIds].sort(), ["b", "c"]);
     assert.ok(res.best.netAnnualRsSaved > res.greedyBaseline.netAnnualRsSaved);
+  });
+
+  it("shows no payback without a positive saving, and keeps a free positive measure immediate", () => {
+    // An uploaded file starts with every measure out and no saving.
+    const none = buildDefaultMeasures(null).map((m) => ({
+      ...m,
+      pinned: "out" as const,
+      annualKwhSaved: 0,
+      annualRsSaved: 0,
+    }));
+    const empty = optimiseRetrofits(none, DEFAULT_OVERLAP_RULES, DEFAULT_OPTIMISER_ASSUMPTIONS);
+    assert.equal(empty.best.totalCapexRs, 0);
+    assert.ok(empty.best.netAnnualRsSaved <= 0);
+    assert.equal(empty.best.simplePaybackMonths, null);
+    assert.ok(empty.sensitivity.cells.every((c) => c.paybackMonths === null));
+
+    const free = optimiseRetrofits(buildDefaultMeasures(null), DEFAULT_OVERLAP_RULES, {
+      ...DEFAULT_OPTIMISER_ASSUMPTIONS,
+      budgetRs: 0,
+    });
+    assert.ok(free.best.netAnnualRsSaved > 0);
+    assert.equal(free.best.simplePaybackMonths, 0);
   });
 
   it("enforces mutual exclusions, prerequisite dependencies, and overlap deductions", () => {

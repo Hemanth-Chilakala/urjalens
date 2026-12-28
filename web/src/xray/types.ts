@@ -6,6 +6,8 @@ export type TariffPresetId = "tn_ht_2025_26" | "tn_ht_proposed" | "custom";
 export type FindingSeverity = "critical" | "warning" | "info";
 export type FindingKind =
   | "opportunity"
+  /** Money already paid (such as the whole peak surcharge); not a saving. */
+  | "exposure"
   | "risk"
   | "owner_option"
   | "compliance"
@@ -381,6 +383,8 @@ export interface AuditFinding {
 
 export interface MeteringRecommendation {
   decision: "full_kit" | "starter_kit" | "stop";
+  /** What to do first. Equipment comes after a cheaper check where one exists. */
+  firstStep: string;
   label: string;
   costRangeLabel: string;
   rationale: string[];

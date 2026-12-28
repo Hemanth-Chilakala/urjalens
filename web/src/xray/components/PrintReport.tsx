@@ -97,7 +97,7 @@ export function PrintReport({
 
       {provenance === "simulated" && (
         <div className="xray-print-callout">
-          <strong>SIMULATED PLANT DISCLOSURE:</strong> Synthetic 15-minute load-survey dataset shaped to illustrate the Coimbatore foundry example in <code>docs/submission/ENERGY_XRAY_SAMPLE.md</code>. Not a real customer, bill, or BEE energy audit.
+          <strong>SIMULATED PLANT DISCLOSURE:</strong> A made-up 15-minute meter file for a separate sample plant, not the plant on the other UrjaLens pages. Its savings and payback are a budget scenario for this sample ({fmtRs(assumptions.budgetRs, false)} budget), not a plant forecast. Not a real customer, bill, or BEE energy audit.
         </div>
       )}
 
@@ -175,9 +175,14 @@ export function PrintReport({
           </div>
         </div>
         <div className="xray-print-decision">
-          <strong>Recommended next step: {analysis.metering.label}</strong>
-          <p>{analysis.metering.costRangeLabel}</p>
+          <strong>Recommended next step: {analysis.metering.firstStep}</strong>
           <p>{analysis.metering.rationale.join(" ")}</p>
+          {analysis.metering.decision !== "stop" && (
+            <p>
+              {analysis.metering.firstStep.startsWith("Investigate") ? "If that does not explain it: " : ""}
+              {analysis.metering.label} · {analysis.metering.costRangeLabel}
+            </p>
+          )}
         </div>
       </section>
 
@@ -198,7 +203,10 @@ export function PrintReport({
                 <td>{f.number}</td>
                 <td>
                   <strong>{f.title}</strong>
-                  <div className="xray-print-small">{f.severity.toUpperCase()} · {f.provenance}</div>
+                  <div className="xray-print-small">
+                    {f.severity.toUpperCase()} · {f.kind === "exposure" ? "exposure, not a saving · " : ""}
+                    {f.provenance}
+                  </div>
                 </td>
                 <td>
                   {f.rsImpact != null ? (

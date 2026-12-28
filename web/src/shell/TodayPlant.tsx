@@ -112,6 +112,10 @@ function LeadCard({ h }: { h: LeadHeat }) {
     </section>
   );
 }
+/** "Twin" is our word, not the owner's. */
+const plainLabel = (label: string) =>
+  label.replace(/\bon (the )?twin\b/i, "on the simulated plant")
+    .replace(/^Carbon intensity$/, "Carbon per tonne of castings, materials and electricity");
 /** The other plant figures as rows; the source and period open in place. */
 function Vitals({ kpis, risk }: { kpis: Kpi[]; risk?: Finding }) {
   return (
@@ -121,7 +125,7 @@ function Vitals({ kpis, risk }: { kpis: Kpi[]; risk?: Finding }) {
         return (
           <details key={k.id}>
             <summary>
-              <span className="vital-label">{k.label}</span>
+              <span className="vital-label">{plainLabel(k.label)}</span>
               <strong>
                 {k.value == null ? "—" : money ? `₹${k.display}` : k.display}{" "}
                 <small>{money ? k.unit.replace("₹", "").trim() : k.unit}</small>
@@ -185,9 +189,9 @@ function ScheduleCard({ d }: { d: OverviewData }) {
             <p>Saving not shown: the reference plan breaks a constraint.</p>
           ) : (
             <p>
-              <strong>{rs(saving, false)} a day</strong>
-              saved with the same {num(s.optimised.length)} heats, by melting
-              less in the peak.
+              <strong>{rs(saving, false)} less</strong>
+              on this one simulated day, with the same {num(s.optimised.length)}{" "}
+              heats, by melting less in the peak.
             </p>
           )}
           <div className="button-row">

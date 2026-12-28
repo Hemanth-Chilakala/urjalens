@@ -595,12 +595,9 @@ export function evaluatePortfolio(
   const netAnnualKwhSaved = Math.max(0, grossAnnualKwhSaved - overlapKwhDeduction);
   const netAnnualCo2Ton = Math.max(0, grossAnnualCo2Ton - overlapCo2Deduction);
 
+  // No positive saving, no payback, even when nothing is bought.
   const simplePaybackYears =
-    totalCapexRs === 0
-      ? 0
-      : netAnnualRsSaved > 0
-        ? totalCapexRs / netAnnualRsSaved
-        : null;
+    netAnnualRsSaved > 0 ? totalCapexRs / netAnnualRsSaved : null;
   const simplePaybackMonths =
     simplePaybackYears != null ? simplePaybackYears * 12 : null;
 
@@ -909,8 +906,7 @@ export function optimiseRetrofits(
     for (const sf of savingFactors) {
       const cap = best.totalCapexRs * cf;
       const netSav = best.netAnnualRsSaved * sf;
-      const pbMo =
-        cap === 0 ? 0 : netSav > 0 ? (cap / netSav) * 12 : null;
+      const pbMo = netSav > 0 ? (cap / netSav) * 12 : null;
       const npv = computeNpv(
         cap,
         netSav,

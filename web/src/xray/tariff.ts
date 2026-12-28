@@ -68,7 +68,7 @@ export const TN_HT_PROPOSED: TariffConfig = {
   id: "tn_ht_proposed",
   name: "TN HT Tariff I — Proposed Peak Hours (Scenario Only)",
   sourceNote:
-    "Scenario only, NOT ordered: peak hours 06:00–08:00 and 17:00–24:00 (+25%), night rebate 00:00–05:00 (−5%). Same FY2025-26 base rates. Source: The Hindu, 28 Nov 2026 (see TN_TARIFF_SHEET.md row 25).",
+    "Scenario only, NOT ordered: peak hours 06:00–08:00 and 17:00–24:00 (+25%), night rebate 00:00–05:00 (−5%). Same FY2025-26 base rates. Source: The Hindu, 28 Nov 2026.",
   warning:
     "Proposed peak-hour scenario only — not a current TNERC tariff order.",
   todWindows: [

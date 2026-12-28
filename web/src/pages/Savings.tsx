@@ -11,6 +11,9 @@ import {
 } from "../components/ui";
 import { paddedDomain, Plot } from "../components/charts";
 import { UncountedDays } from "../shell/UncountedDays";
+import { AuditorFold } from "./AuditorFold";
+import { Quoted } from "./Quoted";
+import "./owner.css";
 import {
   date,
   dayRange,
@@ -334,7 +337,82 @@ function SavingsBody({
     <>
       <PageTitle
         title="Savings"
-        description={
+        description={`Each day is compared with what the plant would have used for the same tonnes. Only the ${num(m.days)} days that pass the meter and heat checks count.`}
+        provenance="simulated"
+      />
+      <Cumulative d={d} />
+      <div className="metric-grid two section-gap money-block">
+        <Metric
+          label={`Saved on the ${num(m.days)} days that count`}
+          value={rs(m.measured_rs, false)}
+          provenance="simulated"
+          note={
+            <>
+              The total of the days that count, {num(m.measured_kwh)} kWh, at
+              each day’s energy rate ({dayRange(d.reporting_period.start, d.reporting_period.end)}).
+              Days we left out earn nothing.
+            </>
+          }
+        />
+        <Metric
+          label="Does the expected line fit?"
+          value={
+            <span className={`fit-verdict ${fitOk ? "ok" : "fail"}`}>
+              {fitOk ? <CheckCircle2 size={20} /> : <AlertTriangle size={20} />}
+              {fitOk ? "Yes, within our limits" : "No, outside our limits"}
+            </span>
+          }
+          provenance={d.provenance}
+          note={`Typical daily error ${pct(model.cv_rmse)} against a ${pct(model.ashrae.limits.cv_rmse, 0)} limit. Simulated data is less noisy than a real plant.`}
+        />
+      </div>
+      <Quoted />
+      <Card
+        title="What the plant used, and what it would have used"
+        sub="Whole-plant electricity each day. The dashed line adjusts for the tonnes melted."
+        provenance={d.provenance}
+        className="section-gap"
+      >
+        <Plot
+          data={d.series}
+          yDomain={paddedDomain(
+            d.series.flatMap((r) => [r.baseline, r.actual]),
+            500,
+            1000,
+          )}
+          series={[
+            {
+              key: "baseline",
+              label: "Expected without UrjaLens",
+              color: "#6d7269",
+              dash: true,
+            },
+            { key: "actual", label: "Actual with UrjaLens" },
+          ]}
+          unit="kWh/day"
+          phases
+          summary="The saving is the gap between the two lines in the reporting period. The baseline period fits the model; adoption is not counted."
+        />
+      </Card>
+      <UncountedDays days={d.uncounted_days} />
+      <ExcludedDays d={d} />
+      <Card
+        title="The same method on a real factory: it missed"
+        sub={d.real_data.dataset}
+        provenance={d.real_data.provenance}
+        className="section-gap"
+      >
+        <p className="fit-missed-line">
+          <AlertTriangle size={16} />
+          {d.real_data.holdout
+            ? `Typical daily error ${pct(d.real_data.holdout.out_of_sample_cv, 2)} on ${num(d.real_data.holdout.test_days)} days it had not seen, against our 25% limit.`
+            : "It missed our 25% limit for typical daily error."}
+        </p>
+        <p className="small">{uiText(d.real_data.wording)}</p>
+      </Card>
+      <AuditorFold>
+      <p className="small">
+        {
           `The plant used ${pct(d.verified.avoided_pct)} less electricity than it would have for the same tonnes: ` +
           `${num(m.measured_kwh)} kWh over ${num(m.days)} usable days.` +
           (m.sample_mix && m.production_only
@@ -345,10 +423,8 @@ function SavingsBody({
               `(${num(m.production_only.avoided_kwh)} kWh, ${rs(m.production_only.avoided_rs, false)}).`
             : "")
         }
-        provenance="simulated"
-      />
-      <Cumulative d={d} />
-      <div className="metric-grid four section-gap money-block">
+      </p>
+      <div className="metric-grid four section-gap">
         <Metric
           label={`Saved in ${num(m.days)} usable days`}
           value={rs(m.measured_rs, false)}
@@ -381,7 +457,7 @@ function SavingsBody({
           note={`${uiText(m.annualisation)} · ${num(m.annual_kwh_yr)} kWh/yr${m.unweighted_annual_rs_yr != null ? ` (unweighted sample: ${rs(m.unweighted_annual_rs_yr)})` : ""}`}
         />
         <Metric
-          label="Cautious case, a month"
+          label="Cautious case: the total of the days that count"
           value={rs(m.conservative_rs_month, false)}
           provenance="modelled"
           note={`${spct(m.conservative_change)}: days we excluded earn nothing. ${rs(m.conservative_rs_yr)} a year.`}
@@ -430,35 +506,6 @@ function SavingsBody({
           }
         />
       </div>
-      <Card
-        title="What the plant used, and what it would have used"
-        sub="Whole-plant electricity each day. The dashed line adjusts for the tonnes melted."
-        provenance={d.provenance}
-        className="section-gap"
-      >
-        <Plot
-          data={d.series}
-          yDomain={paddedDomain(
-            d.series.flatMap((r) => [r.baseline, r.actual]),
-            500,
-            1000,
-          )}
-          series={[
-            {
-              key: "baseline",
-              label: "Expected without UrjaLens",
-              color: "#6d7269",
-              dash: true,
-            },
-            { key: "actual", label: "Actual with UrjaLens" },
-          ]}
-          unit="kWh/day"
-          phases
-          summary="The saving is the gap between the two lines in the reporting period. The baseline period fits the model; adoption is not counted."
-        />
-      </Card>
-      <UncountedDays days={d.uncounted_days} />
-      <ExcludedDays d={d} />
       <CashFlows c={d.commercials} />
       <div className="grid-two section-gap">
         <Card
@@ -532,23 +579,9 @@ function SavingsBody({
         </Card>
       </div>
       {d.reconciliation && <ReconciliationCard r={d.reconciliation} />}
-      <Card
-        title="The same method on a real factory: it missed"
-        sub={d.real_data.dataset}
-        provenance={d.real_data.provenance}
-        className="section-gap"
-      >
-        <p className="fit-missed-line">
-          <AlertTriangle size={16} />
-          {uiText(d.real_data.cv_rmse_label)} against the 25% limit
-          {d.real_data.holdout
-            ? `; out of sample ${pct(d.real_data.holdout.out_of_sample_cv, 2)}`
-            : ""}
-          .
-        </p>
-        <p className="small">{uiText(d.real_data.wording)}</p>
-      </Card>
+      <p className="small">{uiText(d.real_data.cv_rmse_label)} on the real factory.</p>
       <p className="page-note">{uiText(d.labels.method)}. {uiText(m.band_note)}</p>
+      </AuditorFold>
     </>
   );
 }

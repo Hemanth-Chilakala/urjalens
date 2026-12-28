@@ -844,6 +844,7 @@ function buildMeteringDecision(
     );
   }
 
+  let firstStep = "Stop here: keep the report and the data";
   let decision: MeteringRecommendation["decision"] = "stop";
   let label = "Stop — no immediate sub-metering justified";
   let costRangeLabel = "₹0 additional hardware";
@@ -851,13 +852,17 @@ function buildMeteringDecision(
 
   if (hasNightAnomaly || highNightBase) {
     decision = "full_kit";
+    firstStep = hasNightAnomaly && !highNightBase
+      ? "Investigate first: walk the plant at night"
+      : "Investigate first: list what runs off-shift";
     label = "Full kit (M1–M9 + 3× PAS600)";
     costRangeLabel = "About ₹6.2–7.9 lakh installed at MRP (planning figure ₹7.0 lakh)";
     rationale.push(
-      "An unexplained overnight/base load cannot be traced to a specific machine from the HT tariff meter alone; feeder PowerTags (M2–M8) plus furnace (M9) and incomer (M1) locate the source.",
+      "Look for compressors, cooling pumps, lights or heaters left on. Buy metering only if the load repeats and the walk does not explain it: the HT tariff meter cannot trace it to a machine, and feeder PowerTags (M2–M8) plus furnace (M9) and incomer (M1) can.",
     );
   } else if (wideSecSpread || pfNearBoundary || harmonicsBilled || highPeak) {
     decision = "starter_kit";
+    firstStep = "Starter kit on the furnace and the incomer";
     label = "Starter kit (M1 PM2230 + M9 Rope 2000 A + PAS600-A)";
     costRangeLabel = "About ₹2.7–3.7 lakh installed at MRP (planning figure ₹3.0 lakh)";
     rationale.push(
@@ -877,7 +882,7 @@ function buildMeteringDecision(
     "Cannot measure harmonic distortion (THD) required to size detuned APFC or active harmonic filters under IEEE 519.",
   ];
 
-  return { decision, label, costRangeLabel, rationale, triggers, limitations };
+  return { decision, firstStep, label, costRangeLabel, rationale, triggers, limitations };
 }
 
 export function analyseEnergyXray(
@@ -1309,8 +1314,8 @@ export function analyseEnergyXray(
     number: "1",
     title: "Peak-hour tariff exposure",
     severity: peakShare >= 0.4 ? "critical" : peakShare >= 0.25 ? "warning" : "info",
-    kind: "opportunity",
-    summary: `${fmtNum(peakKwh)} of ${fmtNum(totalKwh)} kWh (${fmtNum(peakShare * 100, 1)}%) fell in peak hours, adding ${fmtRs(peakPremiumRs, false)} in peak surcharge over the loaded period.`,
+    kind: "exposure",
+    summary: `${fmtNum(peakKwh)} of ${fmtNum(totalKwh)} kWh (${fmtNum(peakShare * 100, 1)}%) fell in peak hours, adding ${fmtRs(peakPremiumRs, false)} in peak surcharge over the loaded period. This is exposure, not a saving: a plant that works both peaks can only move part of it.`,
     recommendation:
       "Trial shifting movable melting/batch loads out of peak windows (06–10 and 18–22 on T.O. 7 of 2026) into normal hours where mould capacity allows.",
     rsImpact: peakPremiumRs,
@@ -1508,7 +1513,7 @@ export function analyseEnergyXray(
         ? `Normal night draws ~${fmtNum(nightBaseLoad.baselineNightMedianKw, 1)} kW median, but ${nightBaseLoad.anomalies.length} anomalous night(s) jumped sharply — worst on ${worst.day} (${fmtNum(worst.medianKw, 1)} kW median, +${fmtNum(worst.excessKwh, 0)} kWh, ~${fmtRs(worst.estCostRs, false)}).`
         : `No anomalous night spikes detected above threshold. Normal night draws ~${fmtNum(nightBaseLoad.baselineNightMedianKw, 1)} kW median; Sunday/off-day median ~${fmtNum(nightBaseLoad.sundayMedianKw, 1)} kW. Off-shift baseline (~${fmtRs(nightBaseLoad.estimatedAnnualBaseloadRs)}/yr heuristic) is informational only and not credited as avoidable savings.`,
       recommendation: hasAnom
-        ? "Conduct a night walk-down to inspect left-on compressors, cooling pumps, lighting, or heaters. Add feeder metering (Full kit) to pinpoint the circuit."
+        ? "Walk the plant at night first and look for compressors, cooling pumps, lights or heaters left on. If it repeats and the walk does not find it, feeder metering (Full kit) can trace the circuit."
         : "Confirm all non-essential loads follow end-of-shift shutdown SOPs; verify coil-cooling after-run requirements with the furnace OEM.",
       rsImpact: hasAnom
         ? nightBaseLoad.anomalies.reduce((s, a) => s + a.estCostRs, 0)
@@ -1746,10 +1751,12 @@ export function analyseEnergyXray(
     reconciliationSummary,
     heatAnalysis,
     // A few days cannot support a yearly figure, whatever the meter quality.
-    findings:
-      validation.daysSpanned < MIN_DAYS_TO_ANNUALISE
-        ? findings.map((f) => ({ ...f, confidence: "low" as const }))
-        : findings,
+    // Shown numbers run 1, 2, 3 without gaps; ids stay fixed.
+    findings: findings.map((f, i) => ({
+      ...f,
+      number: String(i + 1),
+      ...(validation.daysSpanned < MIN_DAYS_TO_ANNUALISE ? { confidence: "low" as const } : {}),
+    })),
     metering,
     annualisationFactor,
     observedDays,

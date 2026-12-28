@@ -314,8 +314,8 @@ function Workbench({
               <strong>{num(r.starts.length)}</strong> heats
             </li>
             <li>
-              <strong>{num(r.heats_moved_out_of_peak)}</strong> starts moved out
-              of peak
+              <strong>{num(r.heats_moved_out_of_peak)}</strong> heat starts
+              moved out of the peak
             </li>
             <li>
               Last heat finishes <strong>{lastEnd ? time(lastEnd) : "—"}</strong>
@@ -323,6 +323,12 @@ function Workbench({
                 ` (shift ends ${String(shiftEnd).padStart(2, "0")}:00${finishGap < 0 ? ", overruns" : ""})`}
             </li>
           </ul>
+          <p className="muted-note">
+            This is one simulated day. A heat can start in the same band and still
+            melt less in the peak, so heat starts moved and energy moved are counted
+            apart: {num(result.explanation?.peak_kwh_moved)} kWh of melting leaves
+            the peak.
+          </p>
           {result.inputs.mould_supply !== "fixed" && (
             <p className="supply-note">
               <strong>
@@ -482,7 +488,7 @@ function Workbench({
   const metrics = (
     <div className="metric-grid four section-gap">
       <Metric
-        label="Saved each day"
+        label="Saved on this simulated day"
         value={savingShown ? rs(r.saving_rs, false) : "Not shown"}
         note={
           savingShown
@@ -493,9 +499,9 @@ function Workbench({
         }
       />
       <Metric
-        label="Saved in a year"
+        label="A year at this rate"
         value={savingShown ? rs(result.annual_saving_rs) : "Not shown"}
-        note="300 production days. Scheduling only; not added to the estimate on Savings."
+        note="This one day repeated on 300 production days, not a forecast. Scheduling only; not added to the estimate on Savings."
       />
       <Metric
         label="Melting moved out of the peak"

@@ -7,6 +7,8 @@ import { ErrorCard } from "../components/ui";
 import { num, pct, rs } from "../lib/format";
 import { HoldTrace, TraceSkeleton } from "../shell/HoldTrace";
 import { offerPath } from "../shell/path";
+import { OwnerStart } from "./OwnerStart";
+import "./owner.css";
 // Charts are the largest download; the opening view does not wait for them.
 const loadToday = () => import("../shell/TodayPlant");
 const TodayPlant = lazy(loadToday);
@@ -65,9 +67,11 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
   const before =
     pair?.baseline_value ?? d?.lead_heat?.baseline_site_sec_kwh_per_t_good;
   const cut = before && after != null ? 1 - after / before : null;
-  const half = i?.payback_scenarios?.cases.find(
-    (c) => c.key === "half_gross_saving",
-  );
+  const cases = i?.payback_scenarios?.cases;
+  const half = cases?.find((c) => c.key === "half_gross_saving");
+  const full = cases?.find((c) => c.key === "full_adoption");
+  const year = i?.payback_scenarios?.saas_rs_per_year;
+  const fee = year == null ? null : year / 12;
   // The middle of the simulated years, not the case where every fix is kept up.
   const mid = i?.monte_carlo;
   return (
@@ -108,9 +112,9 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
           to="/impact"
           link="Where it comes from"
         >
-          {pct(mid?.bill_saved_pct.p50)} off the electricity bill. Middle of{" "}
-          {num(mid?.draws)} model runs; 8 in 10 fall between{" "}
-          {rs(mid?.bill_saved_rs.p10)} and {rs(mid?.bill_saved_rs.p90)}.
+          Off the electricity bill, before the{" "}
+          {fee != null ? `${rs(fee, false)} a month` : ""} software fee. The
+          middle of {num(mid?.draws)} simulated years.
         </Proof>
         <Proof
           loading={!i}
@@ -119,8 +123,8 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
           to="/impact"
           link="What it costs"
         >
-          To earn back the full {rs(i?.capex.payback_basis.all_in_rs)}: meters,
-          repairs and compliance equipment.
+          To earn back the full {rs(i?.capex.payback_basis.all_in_rs)} after the
+          software fee: meters, repairs and possible compliance equipment.
           {half &&
             ` If only half the full saving arrives, ${num(half.payback_months_all_in, 1)} months.`}
         </Proof>
@@ -135,6 +139,37 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
           electricity.
         </Proof>
       </ul>
+      <p className="proofs-note">
+        TERI&apos;s 2015 profile puts Coimbatore induction units at 1,000 to 1,200
+        kWh per good tonne; our simulated plant uses more, so your percentage may
+        differ.
+      </p>
+      {i && mid && (
+        <details className="auditors">
+          <summary>For auditors: other ways to state these figures</summary>
+          <ul>
+            <li>
+              The yearly saving is {pct(mid.bill_saved_pct.p50)} of the modelled
+              bill. 8 in 10 of the {num(mid.draws)} simulated years fall between{" "}
+              {rs(mid.bill_saved_rs.p10)} and {rs(mid.bill_saved_rs.p90)} (P10 to
+              P90).
+            </li>
+            {full && (
+              <li>
+                With every fix kept up all year: {rs(full.gross_saving_rs_yr)} a
+                year, everything earned back in{" "}
+                {num(full.payback_months_all_in, 1)} months, kit and repairs alone
+                in {num(full.payback_months_savings_bundle, 1)} months.
+              </li>
+            )}
+            <li>
+              The day-by-day check on Savings and the Impact page give the other
+              cases and the method. <Link to="/impact">Impact</Link> ·{" "}
+              <Link to="/savings">Savings</Link>
+            </li>
+          </ul>
+        </details>
+      )}
     </section>
   );
 }
@@ -153,7 +188,7 @@ export default function Overview() {
           </h1>
           <p>
             UrjaLens warns the shift supervisor before the melt starts, on their
-            phone, in Tamil or English. It counts a saving only if the foundry
+            phone, in Tamil, English or Hindi. It counts a saving only if the foundry
             still pours the same good metal.
           </p>
           <div className="hero-actions">
@@ -190,6 +225,7 @@ export default function Overview() {
           </div>
         )}
       </section>
+      <OwnerStart i={impact.data} />
       <Proofs d={q.data} i={impact.data} />
       {impact.isError && (
         <p className="inline-error" role="alert">

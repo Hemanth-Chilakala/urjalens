@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { PageTitle, ProvenanceTag } from "../components/ui";
 import "./EnergyXray.css";
+import { CONTACT, STUDY_RS } from "./ownerFacts";
 import { analyseEnergyXray } from "../xray/analysis.ts";
 import {
   HEAT_LOG_TEMPLATE_CSV,
@@ -61,6 +62,7 @@ import {
 } from "../xray/components/PrintReport.tsx";
 import { TariffEditor } from "../xray/components/TariffEditor.tsx";
 import type {
+  AuditFinding,
   BillInput,
   HeatLogDay,
   OptimiserAssumptions,
@@ -141,6 +143,16 @@ function nullableNum(raw: string): number | null {
   const n = Number(s);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+
+const KIND_LABEL: Record<AuditFinding["kind"], string> = {
+  opportunity: "opportunity",
+  exposure: "exposure, not a saving",
+  risk: "risk",
+  owner_option: "owner option",
+  compliance: "compliance",
+  data_quality: "data quality",
+  info: "information",
+};
 
 export default function EnergyXray() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -377,7 +389,7 @@ export default function EnergyXray() {
     const warnSuffix = formatWarningSuffix(bundle.survey.validation.warnings);
     setStatusHasWarnings(bundle.survey.validation.warnings.length > 0);
     setStatusMessage(
-      `Loaded simulated Coimbatore foundry example (Aug–Nov 2026, 15-min blocks; all numbers are simulated)${warnSuffix || "."}`,
+      `Loaded the simulated sample plant (Aug–Nov 2026, 15-min blocks; all numbers are simulated)${warnSuffix || "."}`,
     );
     setExpandedFinding("night_baseload");
     setTab("findings");
@@ -391,7 +403,7 @@ export default function EnergyXray() {
       "text/csv;charset=utf-8",
     );
     setStatusHasWarnings(false);
-    setStatusMessage("Downloaded 28-day simulated 15-min sample CSV.");
+    setStatusMessage("Downloaded a 28-day simulated 15-minute sample file. If you upload it, it is read like your own file: no saving is assumed until you enter site estimates.");
   };
 
   const clearData = () => {
@@ -536,7 +548,7 @@ export default function EnergyXray() {
       <div className="xray-screen-only">
         <PageTitle
           title="Energy X-Ray"
-          description="Drop in the meter file your utility already gives you. See where the money goes and what to fix first."
+          description="Drop in the 15 or 30 minute load survey of your HT meter. See where the money goes and what to fix first. To get the file, ask your electricity company or your integrator for the load survey of the same months as your bills."
           badge={
             <span className="xray-privacy-badge">
               <Lock size={12} /> Your file stays in this browser
@@ -599,9 +611,6 @@ export default function EnergyXray() {
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <FileSpreadsheet size={15} /> Choose CSV file
-                </button>
-                <button type="button" onClick={loadSimulatedExample}>
-                  <Sparkles size={15} /> Load simulated example
                 </button>
                 {survey && (
                   <button type="button" onClick={clearData}>
@@ -762,27 +771,20 @@ export default function EnergyXray() {
                   <p className="muted" style={{ marginTop: 6 }}>
                     It checks what you pay in peak hours, whether your contract demand fits, power factor, and what runs at night. Then it picks the repairs that fit your budget.
                   </p>
-                  <div className="button-row" style={{ marginTop: 14 }}>
-                    <button
-                      type="button"
-                      className="primary"
-                      onClick={loadSimulatedExample}
-                    >
-                      <Sparkles size={15} /> Open simulated Coimbatore foundry
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <Upload size={15} /> Upload my own CSV
-                    </button>
-                  </div>
+                  <p className="small" style={{ marginTop: 10 }}>
+                    This free tool reads the file in your browser. The paid{" "}
+                    {fmtRs(STUDY_RS, false)} study adds a site visit, checks on the
+                    data, a match against your bill and heat log, and a meeting with
+                    you on what to do. No file yet? Write to{" "}
+                    <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and ask how to log it.
+                  </p>
                 </div>
                 <div className="xray-welcome-note">
                   <strong>Before you rely on it</strong>
                   <p className="small">
-                    The example is a simulated foundry. No customer has used this
-                    yet. Rates are from TNERC HT Tariff I (T.O. 7 of 2026); check
+                    &ldquo;Try simulated example&rdquo; loads a made-up sample plant,
+                    separate from the plant on the other pages. No customer has used
+                    this yet. Rates are from TNERC HT Tariff I (T.O. 7 of 2026); check
                     them against your own bill.
                   </p>
                 </div>
@@ -796,8 +798,7 @@ export default function EnergyXray() {
               <div className="xray-banner warning section-gap" role="note">
                 <Info size={16} />
                 <span>
-                  <strong>SIMULATED PLANT · NOT A REAL CUSTOMER.</strong> Synthetic 15-minute dataset shaped to illustrate the Coimbatore foundry sample in{" "}
-                  <code>docs/submission/ENERGY_XRAY_SAMPLE.md</code>. Every retrofit cost and savings estimate below is modelled or assumed.
+                  <strong>SIMULATED SAMPLE PLANT · NOT A REAL CUSTOMER.</strong> A made-up 15-minute meter file for a separate sample plant, not the plant on the other pages. Its saving and payback are a budget scenario for this sample ({fmtRs(optAssumptions.budgetRs)} budget), not the yearly figure on Impact. Every retrofit cost and saving below is modelled or assumed.
                 </span>
               </div>
             )}
@@ -964,7 +965,7 @@ export default function EnergyXray() {
               </section>
               <section className="card metric">
                 <div className="metric-label">
-                  Scenario net saving
+                  Budget scenario, net saving
                   <ProvenanceTag value="assumption" />
                 </div>
                 <div className="metric-value">
@@ -972,8 +973,11 @@ export default function EnergyXray() {
                   <span>/yr</span>
                 </div>
                 <div className="metric-note">
-                  Planning assumption · Budget {fmtRs(optAssumptions.budgetRs)} · Payback{" "}
+                  {survey.provenance === "simulated" ? "Sample plant" : "Planning assumption"} · Budget{" "}
+                  {fmtRs(optAssumptions.budgetRs)} · Payback{" "}
                   {fmtMonths(optimiserResult.best.simplePaybackMonths, 1)}
+                  {optimiserResult.best.netAnnualRsSaved <= 0 &&
+                    " · No saving yet: enter site estimates in Budget Optimiser"}
                 </div>
               </section>
             </div>
@@ -1006,10 +1010,12 @@ export default function EnergyXray() {
                   <section className="card xray-decision-card">
                     <div className="xray-decision-main">
                       <div>
-                        <span className="eyebrow">Recommended metering next step</span>
-                        <h2>{analysis.metering.label}</h2>
+                        <span className="eyebrow">Recommended next step</span>
+                        <h2>{analysis.metering.firstStep}</h2>
                         <p className="small" style={{ marginTop: 4 }}>
-                          {analysis.metering.costRangeLabel} · {analysis.metering.rationale.join(" ")}
+                          {analysis.metering.rationale.join(" ")}
+                          {analysis.metering.decision !== "stop" &&
+                            ` ${analysis.metering.firstStep.startsWith("Investigate") ? "If that does not explain it: " : ""}${analysis.metering.label} · ${analysis.metering.costRangeLabel}.`}
                         </p>
                       </div>
                       <button
@@ -1071,7 +1077,7 @@ export default function EnergyXray() {
                                   >
                                     {f.severity}
                                   </span>
-                                  <span className="chip neutral">{f.kind.replace("_", " ")}</span>
+                                  <span className="chip neutral">{KIND_LABEL[f.kind]}</span>
                                   <ProvenanceTag value={f.provenance} />
                                 </div>
                                 <p className="small">{f.summary}</p>
@@ -1127,7 +1133,7 @@ export default function EnergyXray() {
                       <div>
                         <h2>What Energy X-Ray cannot see without sub-metering</h2>
                         <p>
-                          From <code>ENERGY_XRAY_SAMPLE.md</code> §4 — HT tariff meter data stops at the site boundary.
+                          The HT tariff meter stops at the site boundary, so it cannot see inside the plant.
                         </p>
                       </div>
                     </header>

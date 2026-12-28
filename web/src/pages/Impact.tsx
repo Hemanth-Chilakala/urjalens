@@ -15,6 +15,10 @@ import {
 } from "../components/ui";
 import { Plot } from "../components/charts";
 import { months, num, pct, rs, uiText } from "../lib/format";
+import "./owner.css";
+import { AuditorFold } from "./AuditorFold";
+import { STUDY_RS } from "./ownerFacts";
+import { Link } from "react-router-dom";
 const PLANNING = "planning assumption, no quote";
 function KitTable({ kit }: { kit: Kit }) {
   return (
@@ -128,11 +132,25 @@ function Capex({ d }: { d: ImpactData }) {
         price (MRP), which an invoice may not exceed. Every other line is a{" "}
         {PLANNING}, and GST is extra on those.
       </p>
+      <p className="small">
+        A foundry does not have to start here. The first step is a{" "}
+        {rs(STUDY_RS, false)} study of its own meter file with no hardware, then
+        the Starter kit. <Link className="text-link" to="/">How a foundry starts</Link>
+      </p>
     </Card>
   );
 }
-/** The middle, full and half cases side by side, with the assumption that matters most. */
-function Cases({ p, mid }: { p: PaybackScenarios; mid: number | null }) {
+/** Payback cases side by side. The owner sees the middle and the half case;
+ * auditors also get the every-fix case, the kit-and-repairs row and the furnace assumption. */
+function Cases({
+  p,
+  mid,
+  auditor = false,
+}: {
+  p: PaybackScenarios;
+  mid: number | null;
+  auditor?: boolean;
+}) {
   const find = (key: string) => p.cases.find((c) => c.key === key);
   const full = find("full_adoption");
   const half = find("half_gross_saving");
@@ -157,41 +175,66 @@ function Cases({ p, mid }: { p: PaybackScenarios; mid: number | null }) {
   const rows: [string, (c: Case) => string][] = [
     ["Saved a year", (c) => rs(c.gross_saving_rs_yr)],
     [
-      `After software, ${rs(p.saas_rs_per_year, false)} a year`,
+      `After the software fee, ${rs(p.saas_rs_per_year, false)} a year`,
       (c) => rs(c.net_saving_after_saas_rs_yr),
     ],
     [
       `Months to earn back ${rs(p.capex_cases.all_in_rs)}, everything`,
       (c) => num(c.payback_months_all_in, 1),
     ],
-    [
-      `Months to earn back ${rs(p.capex_cases.savings_bundle_rs)}, kit and repairs`,
-      (c) => num(c.payback_months_savings_bundle, 1),
-    ],
+    ...(auditor
+      ? ([
+          [
+            `Months to earn back ${rs(p.capex_cases.savings_bundle_rs)}, kit and repairs`,
+            (c: Case) => num(c.payback_months_savings_bundle, 1),
+          ],
+        ] as [string, (c: Case) => string][])
+      : []),
   ];
+  const cols: [string, Case][] = auditor
+    ? [
+        ["Middle estimate", middle],
+        ["Every fix kept up", full],
+        ["Half of that", half],
+      ]
+    : [
+        ["Middle estimate", middle],
+        ["If only half the full saving arrives", half],
+      ];
   return (
     <div className="two-cases">
       <table>
-        <caption>Three cases for the same foundry</caption>
+        <caption>
+          {auditor ? "Three cases for the same foundry" : "What it costs and when it pays back"}
+        </caption>
         <thead>
           <tr>
             <td />
-            <th scope="col">Middle estimate</th>
-            <th scope="col">Every fix kept up</th>
-            <th scope="col">Half of that</th>
+            {cols.map(([label]) => (
+              <th key={label} scope="col">
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {rows.map(([label, value], i) => (
             <tr key={label} className={i === 2 ? "lead-row" : undefined}>
               <th scope="row">{label}</th>
-              <td>{value(middle)}</td>
-              <td>{value(full)}</td>
-              <td>{value(half)}</td>
+              {cols.map(([col, c]) => (
+                <td key={col}>{value(c)}</td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
+      {!auditor ? (
+        <p>
+          {rs(p.capex_cases.all_in_rs)} is the Full kit, the repairs and possible
+          compliance equipment that earns nothing back.{" "}
+          {uiText(p.capex_cases.exclusions)}
+        </p>
+      ) : (
       <p>
         The furnace part assumes{" "}
         {num(p.inputs.furnace_sec_baseline_kwh_per_t_liquid)} falls to{" "}
@@ -204,7 +247,25 @@ function Cases({ p, mid }: { p: PaybackScenarios; mid: number | null }) {
           ` Without that, the full case is ${rs(noFurnace.gross_saving_rs_yr)} a year and everything pays back in ${months(noFurnace.payback_months_all_in)}.`}{" "}
         {uiText(p.capex_cases.exclusions)}
       </p>
+      )}
     </div>
+  );
+}
+/** Cooling is the largest line; its after-run hours are the assumption an owner asks about. */
+function CoolingCases({ d }: { d: ImpactData }) {
+  const rows = [2, 4, 6]
+    .map((h) => d.cooling_after_run?.find((c) => c.after_run_h === h))
+    .filter((c) => c != null);
+  if (rows.length < 3) return null;
+  const list = (f: (c: (typeof rows)[number]) => number | null) =>
+    rows.map((c) => rs(f(c))).join(", ");
+  return (
+    <p className="owner-line cooling-cases">
+      Cooling assumes the coil cooling stops 2 hours after the last heat. If it runs
+      2, 4 or 6 hours after the last heat, the cooling line is{" "}
+      {list((c) => c.cooling_measure_rs)} a year and the every-fix total{" "}
+      {list((c) => c.bill_saved_rs)}. Follow the furnace maker&apos;s written limit.
+    </p>
   );
 }
 export default function Impact() {
@@ -239,14 +300,12 @@ export default function Impact() {
                   <span className="eyebrow">Saved in a year, middle estimate</span>
                   <div className="hero-value">
                     {rs(m.bill_saved_rs.p50)}
-                    <span>{pct(m.bill_saved_pct.p50)} of the bill</span>
+                    <span>a year</span>
                   </div>
                   <p>
-                    Of {num(m.draws)} model runs, 8 in 10 fall between{" "}
-                    {rs(m.bill_saved_rs.p10)} and {rs(m.bill_saved_rs.p90)}.
-                    With every fix kept up all year it is{" "}
-                    {rs(sum.bill_saved_rs)}, {num(sum.kwh_saved)} kWh and{" "}
-                    {num(sum.t_co2_saved)} t CO₂. {uiText(d.tn.tariff)}.
+                    Before the software fee. The middle of {num(m.draws)} simulated
+                    years of this plant, with {num(m.t_co2_saved.p50)} t CO₂ avoided.{" "}
+                    {uiText(d.tn.tariff)}.
                   </p>
                   <h2 className="sub-heading">Where it comes from, with every fix kept up</h2>
                   <div className="measure-bars">
@@ -264,6 +323,11 @@ export default function Impact() {
                       </div>
                     ))}
                   </div>
+                  <p className="owner-line">
+                    The bars assume every fix is kept up all year, so they add up
+                    to more than the middle estimate.
+                  </p>
+                  <CoolingCases d={d} />
                 </div>
                 {d.payback_scenarios ? (
                   <Cases p={d.payback_scenarios} mid={m.bill_saved_rs.p50} />
@@ -289,6 +353,101 @@ export default function Impact() {
                 </dl>
                 )}
               </section>
+              <Capex d={d} />
+              {(cd || gt) && (
+                <Card
+                  title="More the owner could file for"
+                  sub="Not included in any saving above"
+                  provenance="modelled"
+                  className="section-gap"
+                >
+                  <div className="grid-two">
+                    {cd && (
+                      <section>
+                        <h3 className="sub-heading">
+                          Contract-demand right-sizing (now {num(cd.current_cd_kva)} kVA, floor{" "}
+                          {num(cd.current_floor_kva)} kVA)
+                        </h3>
+                        <StackTable className="compact-stack">
+                          <thead>
+                            <tr>
+                              <th>New CD</th>
+                              <th>Saving, complete months</th>
+                              <th>Incl. November to date</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {cd.rows.map((r, i) => {
+                              const inc = cd.including_current_month.rows[i];
+                              return (
+                                <tr key={r.contract_demand_kva}>
+                                  <td data-label="New CD">{num(r.contract_demand_kva)} kVA</td>
+                                  <td data-label="Complete months">
+                                    {rs(r.saving_rs_yr)}/yr{r.levy_risk ? " · levy risk" : ""}
+                                  </td>
+                                  <td data-label="Incl. November">
+                                    {inc ? `${rs(inc.saving_rs_yr)}/yr${inc.levy_risk ? " · levy risk" : ""}` : "—"}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </StackTable>
+                        <details>
+                          <summary>Months used and method</summary>
+                          <p className="small">
+                            Months used: {cd.months_used.join(", ")}.{" "}
+                            {uiText(cd.current_month_note)}
+                          </p>
+                          <p className="small">{uiText(cd.basis)}</p>
+                        </details>
+                      </section>
+                    )}
+                    {gt && (
+                      <section>
+                        <h3 className="sub-heading">TNPDCL green tariff</h3>
+                        <div className="stat-list">
+                          <div>
+                            <span>Premium</span>
+                            <strong>
+                              +{pct(gt.premium_share, 0)} · {rs(gt.extra_rs_per_kwh, false, 2)}/kWh
+                            </strong>
+                          </div>
+                          <div>
+                            <span>Cost per t CO₂ (market-based)</span>
+                            <strong>{rs(gt.rs_per_t_co2, false)}</strong>
+                          </div>
+                          <div>
+                            <span>Whole load, per year</span>
+                            <strong>{rs(gt.annual_extra_rs)}</strong>
+                          </div>
+                        </div>
+                        <p className="small">{uiText(gt.scope)}</p>
+                        {d.proposed_bands && (
+                          <p className="small">
+                            <span className="chip warning">{uiText(d.proposed_bands.status)}</span>{" "}
+                            {uiText(d.proposed_bands.label)}: {rs(d.proposed_bands.bill_saved_rs)}/yr
+                            (ToD measure {rs(d.proposed_bands.tod_measure_rs)}). Scenario only.
+                          </p>
+                        )}
+                      </section>
+                    )}
+                  </div>
+                </Card>
+              )}
+              <AuditorFold>
+                {d.payback_scenarios && (
+                  <div className="section-gap">
+                    <Cases p={d.payback_scenarios} mid={m.bill_saved_rs.p50} auditor />
+                  </div>
+                )}
+                <p className="owner-line">
+                  With every fix kept up all year: {rs(sum.bill_saved_rs)},{" "}
+                  {num(sum.kwh_saved)} kWh and {num(sum.t_co2_saved)} t CO₂. The
+                  middle estimate is {pct(m.bill_saved_pct.p50)} of the bill; 8 in 10
+                  of the {num(m.draws)} simulated years fall between{" "}
+                  {rs(m.bill_saved_rs.p10)} and {rs(m.bill_saved_rs.p90)}.
+                </p>
               <Card
                 title="Three ways to state the saving"
                 sub="Each answers a different question. They are not added together."
@@ -420,88 +579,6 @@ export default function Impact() {
                   </p>
                 </Card>
               </div>
-              <Capex d={d} />
-              {(cd || gt) && (
-                <Card
-                  title="More the owner could file for"
-                  sub="Not included in any saving above"
-                  provenance="modelled"
-                  className="section-gap"
-                >
-                  <div className="grid-two">
-                    {cd && (
-                      <section>
-                        <h3 className="sub-heading">
-                          Contract-demand right-sizing (now {num(cd.current_cd_kva)} kVA, floor{" "}
-                          {num(cd.current_floor_kva)} kVA)
-                        </h3>
-                        <StackTable className="compact-stack">
-                          <thead>
-                            <tr>
-                              <th>New CD</th>
-                              <th>Saving, complete months</th>
-                              <th>Incl. November to date</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {cd.rows.map((r, i) => {
-                              const inc = cd.including_current_month.rows[i];
-                              return (
-                                <tr key={r.contract_demand_kva}>
-                                  <td data-label="New CD">{num(r.contract_demand_kva)} kVA</td>
-                                  <td data-label="Complete months">
-                                    {rs(r.saving_rs_yr)}/yr{r.levy_risk ? " · levy risk" : ""}
-                                  </td>
-                                  <td data-label="Incl. November">
-                                    {inc ? `${rs(inc.saving_rs_yr)}/yr${inc.levy_risk ? " · levy risk" : ""}` : "—"}
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </StackTable>
-                        <details>
-                          <summary>Months used and method</summary>
-                          <p className="small">
-                            Months used: {cd.months_used.join(", ")}.{" "}
-                            {uiText(cd.current_month_note)}
-                          </p>
-                          <p className="small">{uiText(cd.basis)}</p>
-                        </details>
-                      </section>
-                    )}
-                    {gt && (
-                      <section>
-                        <h3 className="sub-heading">TNPDCL green tariff</h3>
-                        <div className="stat-list">
-                          <div>
-                            <span>Premium</span>
-                            <strong>
-                              +{pct(gt.premium_share, 0)} · {rs(gt.extra_rs_per_kwh, false, 2)}/kWh
-                            </strong>
-                          </div>
-                          <div>
-                            <span>Cost per t CO₂ (market-based)</span>
-                            <strong>{rs(gt.rs_per_t_co2, false)}</strong>
-                          </div>
-                          <div>
-                            <span>Whole load, per year</span>
-                            <strong>{rs(gt.annual_extra_rs)}</strong>
-                          </div>
-                        </div>
-                        <p className="small">{uiText(gt.scope)}</p>
-                        {d.proposed_bands && (
-                          <p className="small">
-                            <span className="chip warning">{uiText(d.proposed_bands.status)}</span>{" "}
-                            {uiText(d.proposed_bands.label)}: {rs(d.proposed_bands.bill_saved_rs)}/yr
-                            (ToD measure {rs(d.proposed_bands.tod_measure_rs)}). Scenario only.
-                          </p>
-                        )}
-                      </section>
-                    )}
-                  </div>
-                </Card>
-              )}
               <Card
                 title="Tamil Nadu tariff against our round 1 figure"
                 sub="Round 1 used an illustrative tariff, so the two are not comparable"
@@ -605,6 +682,7 @@ export default function Impact() {
                   Conservative: {uiText(d.scale.conservative.presentation.text)}.
                 </p>
               </Card>
+              </AuditorFold>
             </>
           );
         }}

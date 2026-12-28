@@ -37,6 +37,23 @@ function heatEvidence(f: Finding) {
       .join(" · "),
   };
 }
+/** The demand card read against the billing floor, so a block under the
+ * contract demand can still be a cost. */
+function FloorLine({ f }: { f: Finding }) {
+  const p = f.params;
+  const floor = typeof p.billable_floor_kva === "number" ? p.billable_floor_kva : null;
+  const share = typeof p.floor_share === "number" ? p.floor_share : null;
+  const peak = typeof p.max_kva === "number" ? p.max_kva : null;
+  if (floor == null || share == null || peak == null || peak <= floor) return null;
+  return (
+    <p className="floor-line">
+      The bill charges the higher of the month&apos;s highest 15 minutes and{" "}
+      {num(share * 100)}% of the {num(floor / share)} kVA contract ({num(floor)} kVA).
+      This block is {num(peak - floor)} kVA above that, so it costs money even
+      below the contract.
+    </p>
+  );
+}
 const electricalProxy = (f: Finding) =>
   f.detective === "compressor_leak" || /leak/i.test(f.root_cause);
 function Evidence({ finding }: { finding: Finding }) {
@@ -182,6 +199,7 @@ export function ActionList({
               </div>
               {seen && <p className="occurrences">{seen}</p>}
               <p>{uiText(a.body)}</p>
+              {risk && <FloorLine f={a} />}
               {heat && (
                 <p className="heat-evidence">
                   <Link to={`/heats?heat=${encodeURIComponent(heat.heat)}`}>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useActions } from "../api/client";
+import { useActions, useImpact } from "../api/client";
 import { ActionList } from "../components/ActionList";
 import { Card, Metric, PageTitle, QueryView } from "../components/ui";
 import { num, rs, uiText } from "../lib/format";
@@ -39,6 +39,7 @@ export default function Actions() {
   const [owner, setOwner] = useState("all");
   const [params] = useSearchParams();
   const q = useActions({ status, window });
+  const yearly = useImpact().data?.monte_carlo.bill_saved_rs.p50;
   const main = (
     <>
       <Select
@@ -138,6 +139,17 @@ export default function Actions() {
               <p className="totals-note">
                 Findings can overlap, so do not add these estimates to the
                 figure on Savings.
+                {d.totals.open_rs_per_month != null && (
+                  <>
+                    {" "}
+                    {rs(d.totals.open_rs_per_month)} a month, about{" "}
+                    {rs(d.totals.open_rs_per_month * 12)} a year, is what is still
+                    open after the main fixes. The yearly{" "}
+                    {yearly != null ? `${rs(yearly)} ` : ""}on Today is the whole
+                    saving against the plant before UrjaLens, and most of it comes
+                    from those main fixes.
+                  </>
+                )}
               </p>
             </div>
             <Card
