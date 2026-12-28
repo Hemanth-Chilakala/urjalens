@@ -47,11 +47,11 @@ export function PairedSimulationSection() {
         <div>
           <h3>First test · incident fixed at {clock(guided.at)}</h3>
           <label>
-            Simulated delay
+            Simulated delay, as the estimated repair time
             <select value={delay} onChange={(e) => setDelay(Number(e.target.value))}>
               {pairs.summary.map((g) => (
                 <option key={g.durationMin} value={g.durationMin}>
-                  {g.durationMin ? g.durationMin + " minutes" : "No delay"}
+                  {g.durationMin ? g.durationMin + " minutes estimated" : "No delay"}
                 </option>
               ))}
             </select>

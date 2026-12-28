@@ -10,7 +10,7 @@ import type {
 import { predict, type Label, type Model } from "./predict.ts";
 import { detectLanguage, normalizeQuery, questionType, readEntities, readWords } from "./reading.ts";
 import { TOPICS, TOPIC_IDS, related, type TopicId } from "./topics.ts";
-import { aboutHazard, asksToDo, asksWhatIsSafe, paybackCase } from "./guards.ts";
+import { aboutHazard, asksToDo, asksWhatIsSafe, paybackCase, savingCase } from "./guards.ts";
 
 export { detectLanguage };
 
@@ -470,6 +470,9 @@ export function classifyQuestion(
 
   // A payback for a named case is that case's own figure, never the plant's headline.
   if (!chosen && paybackCase(norm)) return finish(["impact_annual", "named_payback"], { topic: "payback", near: [], sure: true, confidence: 0.95 });
+  // The same for a yearly saving: "how much does solar alone save per year".
+  const part = chosen ? null : savingCase(norm);
+  if (part) return finish(["impact_annual", part === "whole_plant" ? "yearly_saving" : "named_payback"], { topic: "yearly", near: [], sure: true, confidence: 0.95 });
   const rule = chosen ? null : RULES.find(([re]) => re.test(norm));
   if (rule) {
     const [, id, ask] = rule;

@@ -372,7 +372,7 @@ async function half(part) {
   if (!replies) {
   /* ----- no warning worth sending ----- */
   await desk.evaluate(() => scrollTo(0, 0));
-  await deskButton("Try a 90-minute repair").click();
+  await deskButton("Try a 90-minute repair estimate").click();
   await expect(desk.locator(".lab-strip-line")).toContainText("No message sent", { timeout: 12000 });
   await expect(desk.locator(".lab-strip-note")).toHaveText(/^The mould report is simulated\. In a plant the moulding lead reports the stop, the repair estimate and the restart\.$/);
   await expect(desk.locator(".lab-chat-empty")).toContainText("no message sent");

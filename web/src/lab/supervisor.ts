@@ -522,6 +522,13 @@ REFUSE.compressor_idle = REFUSE.air_leak = REFUSE.meter_loss = [
 /** With no pause after it, "no start now" or "no current plan" may rule out the very thing it names. */
 const AMBIGUOUS_NO =
   / (?:no|nope|nah) (?:(?:the|my|our|it|this|that|furnace|heat) )*(?:start|switch|power|on|as|now|ippo|ippa|ippove|ippave|udane|abhi|turant|today|time|right|skip|current|old|existing|present|same|original|plan|planned|pazhaya|palaya|pazaya|purana|purane|maujooda|pehle|no (?:delay|delays|waiting|holding))(?= )/;
+/** English names for the plan and the start, after a "no" in any language: "nahi current plan", "venam start now". */
+const RULED_OUT_NAMED = new RegExp(
+  ` (?:${alternatives(NO_WORDS)}) (?:(?:the|my|our|this|that) )?(?:(?:heat|furnace) )?(?:(?:current|old|existing|present|same|original) plan|(?:start|switch on|power on)(?: (?:it|the (?:furnace|heat)|furnace|heat))? (?:as|on|now|right|immediately|at)|as planned|on time|no (?:delay|delays|waiting|holding))(?= )`,
+);
+/** "No heat 3", "heat 3 venam": the "no" may rule out the heat itself. */
+const HEAT_REF = "(?:heat|ஹீட்|हीट)\\s*#?\\s*\\d+";
+const RULED_OUT_HEAT = new RegExp(`(?:^|[\\s,.!।])(?:(?:${alternatives(NO_WORDS)})[\\s-]+(?:the\\s+)?${HEAT_REF}(?=\\s*(?:[,.!।]|$))|${HEAT_REF}\\s+(?:${alternatives(NO_WORDS)})(?=\\s*(?:[,.!।]|$)))`);
 /** The same in the other languages: a bare "பழைய திட்டம்" after a "no" may be kept or ruled out. A verb, "ही" or "-ே" settles it. */
 const RULED_OUT_PLAN = new RegExp(
   ` (?:${alternatives(NO_WORDS)}) (?:(?:பழைய|தற்போதைய|இப்போதைய|இப்போ உள்ள) திட்டம்|(?:pazhaya|palaya|pazaya) (?:thittam|plan)|(?:पुराना|पुराने|मौजूदा|पहले वाला|पुराना वाला) प्लान|(?:purana|purane|maujooda|pehle wala) plan)(?: (?:today|இன்று|இன்னைக்கு|innaiku|innikku|आज|aaj))?(?= ,| $)`,
@@ -530,16 +537,31 @@ const RULED_OUT_PLAN = new RegExp(
 const RULED_OUT_NOW = new RegExp(` (?:${alternatives(NO_WORDS)}) (?:(?:heat|furnace|ulai) )?(?:ippo|ippa|ippove|ippave|udane|udanae|abhi|turant|now) (?:start|on|chalu|shuru)(?= ,| $)`);
 /** "Start illa", "अभी नहीं": the refusal comes after what it rules out. */
 const RULED_OUT = new RegExp(` (?:start|now|today|time|plan|planned|thittam|திட்டம்|अभी|तुरंत|प्लान|आज) (?:${alternatives(NO_WORDS)})(?= )`);
-/** Beside "the furnace can't wait", a "no" that touches the start may mean "do not start". */
+/** The only things a "no" may be joined to beside a safety refusal: the delay itself. */
+const DELAY_NAME = "(?:delay|delays|wait|waiting|hold|holding|late|தாமதம்|தாமதிக்க|காத்திருக்க|லேட்|டிலே|thamadham|thamadha|thamadhikka|kathirukka|kaathirukka|देर|देरी|इंतजार|der|deri|intezaar|intezar)";
+const NO_DELAY = new RegExp(` (?:(?:${alternatives(NO_WORDS)}) (?:need to )?${DELAY_NAME}|${DELAY_NAME} (?:panna |செய்ய )?(?:${alternatives(NO_WORDS)}))(?= )`, "g");
+const NO_JOINED = new RegExp(` (?:${alternatives(NO_WORDS)}) (?!,)(?!§)\\S|[^\\s,§] (?:${alternatives(NO_WORDS)})(?= )`);
+/**
+ * Beside "the furnace can't wait", a "no" may mean "do not start": "not hot, no heat 3 start".
+ * So there it must stand alone, or name the delay, or lead straight into the safety words. Joined
+ * to anything else, in any language, the reply asks again.
+ */
 function rulesOutStart(s: string) {
-  const w = ` ${matchPhrases(` ${s.replace(/[,;.!।:()-]+/g, " , ").replace(/\s+/g, " ").trim()} `, CANNOT_WAIT_PHRASES).text.replace(/\s+/g, " ").trim()} `;
-  return AMBIGUOUS_NO.test(w) || RULED_OUT.test(w);
+  let w = ` ${s
+    .replace(/(?<=[\p{L}\p{M}\p{N}])-(?=\p{L})/gu, " ")
+    .replace(/[,;.!।:()-]+/g, " , ")
+    .replace(/\s+/g, " ")
+    .trim()} `;
+  for (const p of [...CANNOT_WAIT_PHRASES].sort((x, y) => y.length - x.length)) w = w.split(` ${p} `).join(" § ");
+  w = w.replace(new RegExp(` (?:${alternatives(ADDRESS)})(?= )`, "g"), "").replace(NO_DELAY, " ,").replace(/ (?:the )?(?:furnace|ulai|உலை|பட்டி|भट्टी|भट्ठी|bhatti) §/g, " §");
+  return AMBIGUOUS_NO.test(w) || RULED_OUT.test(w) || NO_JOINED.test(w);
 }
 
 function isPlainRefusal(text: string, kind: Advisory["kind"], heat?: number) {
   const core = REFUSE[kind];
   if (core === undefined) return false;
   const s = normaliseReply(text);
+  if (RULED_OUT_HEAT.test(s)) return false;
   if (/[^\p{L}\p{M}\p{N}\s,.!।'#]/u.test(s) || /(?:^|\s)[,.!।']/.test(s)) return false;
   let other = false;
   // The pause stays as a "," so "No, delay" never reads as "no delay".
@@ -556,7 +578,7 @@ function isPlainRefusal(text: string, kind: Advisory["kind"], heat?: number) {
   for (let before = ""; before !== w; ) [before, w] = [w, w.replace(polite, "")];
   w = w.replace(/^(?: ,)+/, "");
   if (!w.trim().replace(/,/g, "").trim()) return false;
-  if (AMBIGUOUS_NO.test(w) || RULED_OUT_PLAN.test(w)) return false;
+  if (AMBIGUOUS_NO.test(w) || RULED_OUT_NAMED.test(w) || RULED_OUT_PLAN.test(w)) return false;
   // Two refusals for the same question agree: "don't delay, start now".
   return new RegExp(`^ (?:(?:${alternatives(NO_WORDS)}|,) )*(?:(?:${core || "(?!)"})(?: ,)* )*$`).test(w);
 }
@@ -583,7 +605,7 @@ export function parseReply(
     // "No ippo start": the bare English "no" may rule the start out.
     if (said?.decision === "reject") {
       const w = ` ${normaliseReply(text).replace(/[,;.!।]+/g, " , ").replace(/\s+/g, " ").trim()} `;
-      if (AMBIGUOUS_NO.test(w) || RULED_OUT_NOW.test(w)) return { decision: "unclear" };
+      if (AMBIGUOUS_NO.test(w) || RULED_OUT_NAMED.test(w) || RULED_OUT_NOW.test(w)) return { decision: "unclear" };
     }
     if (said) return said;
   }

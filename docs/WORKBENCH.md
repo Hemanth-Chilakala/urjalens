@@ -69,16 +69,16 @@ The median saving across the 173 warned shifts is ₹147. So the ₹913 walkthro
 
 Charging for the reheat and correcting the holding figure cut the saving by about two thirds. The walkthrough now saves 27.9 kWh and ₹913.
 
-| 60-minute repair | Before | Now |
+| Repair estimated at 60 minutes | Before | Now |
 |---|---:|---:|
 | Runs advised | 29 of 30 | 28 of 30 |
 | Median over all passing pairs | 68.33 kWh | 22.36 kWh |
 
 The "before" figures are kept in `before` in [paired_holds.json](paired_holds.json). That file names commit `5bc6b56`, which is `82ed244` in the published history.
 
-Where the saving comes from, average of the 28 advised 60-minute runs: 46.1 kWh less holding and 6.2 kWh less cooling, minus 19.1 kWh to reheat the lining and 8.9 kWh more standby. Net 24.3 kWh. Of the ₹521 average, ₹339 is tariff timing.
+Where the saving comes from, average of the 28 advised runs with a 60-minute estimate: 46.1 kWh less holding and 6.2 kWh less cooling, minus 19.1 kWh to reheat the lining and 8.9 kWh more standby. Net 24.3 kWh. Of the ₹521 average, ₹339 is tariff timing.
 
-What if the furnace values are different? Median saving of advised 60-minute runs, with the number advised out of 30:
+What if the furnace values are different? Median saving of advised runs with a 60-minute estimate, with the number advised out of 30:
 
 | Heat lost while waiting empty | Holding 70 kW, lid shut | Holding 100 kW | Holding 170 kW |
 |---|---:|---:|---:|

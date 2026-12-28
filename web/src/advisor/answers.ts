@@ -12,7 +12,7 @@ import type {
 } from "./types.ts";
 import type { Finding, Heat, Impact, Plant, Provenance } from "../api/types.ts";
 import { perTonneRs, rankByCost } from "./basics.ts";
-import { hazardKind, paybackCase, type HazardKind } from "./guards.ts";
+import { hazardKind, paybackCase, savingCase, type HazardKind } from "./guards.ts";
 import cluster from "../../../docs/cluster_case.json" with { type: "json" };
 import { dayLabel, num, pct, rs, time } from "../lib/format.ts";
 import { actionText, channelDisplayName, findingBody, findingTitle, fmtHeatLabel, fmtShortDate, heatDayIso, LEAK_CAVEAT, monthLabel, namedMonth, shiftIsoDate } from "./text.ts";
@@ -502,14 +502,15 @@ export function directAnswer(
     }
 
     if (ask === "named_payback") {
-      const which = paybackCase(norm);
+      const which = paybackCase(norm) ?? savingCase(norm);
+      const yearly = paybackCase(norm) == null && which != null;
       const sel = snap.renewables?.data?.selected;
       const months = (x: number | null | undefined) => `${num(x, 1)} ${say("months", "மாதங்கள்")}`;
       const scope = moneyScope(impact, lang);
       if (which === "solar") {
         if (!sel) return { missing: ["renewables"] };
         return {
-          title: say(`Solar: about ${num(sel.payback_yr, 1)} years to pay back ${rs(sel.capex_rs)}`, `சோலார்: ${rs(sel.capex_rs)} திரும்பச் சுமார் ${num(sel.payback_yr, 1)} ஆண்டுகள்`),
+          title: yearly ? say(`Solar: ${rs(sel.saving_rs_yr)} a year, counted separately`, `சோலார்: ஆண்டுக்கு ${rs(sel.saving_rs_yr)}, தனிக் கணக்கு`) : say(`Solar: about ${num(sel.payback_yr, 1)} years to pay back ${rs(sel.capex_rs)}`, `சோலார்: ${rs(sel.capex_rs)} திரும்பச் சுமார் ${num(sel.payback_yr, 1)} ஆண்டுகள்`),
           summary: say(
             `The ${num(sel.kwp)} kWp solar case costs ${rs(sel.capex_rs)} and pays back in about ${num(sel.payback_yr, 1)} years, saving ${rs(sel.saving_rs_yr)} a year. This is separate from the ${rs(f.all)} UrjaLens payback.`,
             `${num(sel.kwp)} kWp சோலார் கணக்கின் செலவு ${rs(sel.capex_rs)}; ஆண்டுக்கு ${rs(sel.saving_rs_yr)} சேமித்து சுமார் ${num(sel.payback_yr, 1)} ஆண்டுகளில் திரும்பும். இது UrjaLens-இன் ${rs(f.all)} திரும்பும் கணக்கிலிருந்து தனி.`,
@@ -540,6 +541,31 @@ export function directAnswer(
           bullets: [scope, say(`The headline for this plant, with every line, is ${months(m.payback_months_all_capex.p50)}.`, `எல்லா வரிகளுடனும் இந்த ஆலையின் முதன்மை எண் ${months(m.payback_months_all_capex.p50)}.`)],
           metrics: [], provenances: modelled, uncertainty: notQuote,
           evidenceLinks: [links[0]],
+        };
+      }
+      const measure = impact.tn.measures.find((x) => x.key === which);
+      if (measure?.key && measure.rs_saved && f.every) {
+        const name = MEASURE_NAMES[measure.key][lang];
+        return {
+          title: say(`About ${rs(measure.rs_saved)} a year from ${name}`, `${name}: ஆண்டுக்குச் சுமார் ${rs(measure.rs_saved)}`),
+          summary: say(
+            `The model gives about ${rs(measure.rs_saved)} a year for ${name}, before the software fee, if that fix is kept up all year. It is one part of the every-fix total of ${rs(f.every.gross_saving_rs_yr)}, which is above the middle estimate of ${rs(m.bill_saved_rs.p50)}.`,
+            `${name}: அந்தத் திருத்தம் ஆண்டு முழுவதும் தொடர்ந்தால், மென்பொருள் கட்டணத்திற்கு முன் ஆண்டுக்குச் சுமார் ${rs(measure.rs_saved)} என்று மாடல் கணிக்கிறது. இது எல்லாத் திருத்தங்களின் மொத்தமான ${rs(f.every.gross_saving_rs_yr)}-இன் ஒரு பகுதி; நடு மதிப்பீடு ${rs(m.bill_saved_rs.p50)}.`,
+          ),
+          bullets: which === "cooling_interlock" ? [say("The furnace maker's written limit decides how long the coil cooling must run after the last heat.", "கடைசி ஹீட்டுக்குப் பிறகு காயில் குளிரூட்டல் எவ்வளவு நேரம் ஓட வேண்டும் என்பதை உலை தயாரிப்பாளரின் எழுத்து வரம்பு முடிவு செய்கிறது.")] : [],
+          metrics: [], provenances: modelled, uncertainty: notQuote, evidenceLinks: [links[0]],
+        };
+      }
+      if (yearly) {
+        const what = which === "warning" ? say("the warning alone", "எச்சரிக்கைக்கு மட்டும்") : say("the starter kit alone", "ஸ்டார்டர் கிட்டுக்கு மட்டும்");
+        return {
+          title: say("No separate yearly saving for that", "அதற்குத் தனி ஆண்டு சேமிப்பு இல்லை"),
+          summary: say(
+            `There is no yearly saving figure for ${what}. The headline of ${rs(m.bill_saved_rs.p50)} a year in the middle estimate counts the full ${rs(f.all)} of meters, repairs and possible compliance work.`,
+            `${what} தனி ஆண்டு சேமிப்பு எண் இல்லை. நடு மதிப்பீட்டின் ஆண்டுக்கு ${rs(m.bill_saved_rs.p50)} என்பது மீட்டர், பழுதுநீக்கம், தேவைப்படக்கூடிய இணக்கப் பணி ஆகிய முழு ${rs(f.all)}-ஐக் கணக்கிடுகிறது.`,
+          ),
+          bullets: which === "warning" ? [say("Factory Lab tests the warning one simulated shift at a time.", "Factory Lab எச்சரிக்கையை ஒவ்வொரு மாதிரி ஷிப்டாகச் சோதிக்கிறது.")] : [scope],
+          metrics: [], provenances: modelled, uncertainty: notQuote, evidenceLinks: [links[0]],
         };
       }
       // The starter kit alone, or a case the model does not have.

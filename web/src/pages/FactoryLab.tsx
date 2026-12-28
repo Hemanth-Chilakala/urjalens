@@ -73,7 +73,7 @@ export default function FactoryLab() {
             {step === "result" && story.now?.advised && (
               <button onClick={() => void story.play(story.now!.scene, true)} disabled={settling}><Undo2 size={15} aria-hidden="true" /> Decide again</button>
             )}
-            <button onClick={() => void story.play("hard")} disabled={settling}>Try a 90-minute repair</button>
+            <button onClick={() => void story.play("hard")} disabled={settling}>Try a 90-minute repair estimate</button>
             <button onClick={() => void story.play("lost")} disabled={settling}>See a warning that lost</button>
           </div>
         </div>

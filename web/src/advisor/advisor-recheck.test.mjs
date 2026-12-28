@@ -150,6 +150,30 @@ test("recheck I3: a payback for a named case uses that case, not the plant's hea
   assert.ok(ask("How long is the payback?").summary.includes("13.2"), "the generic question keeps the headline");
 });
 
+test("final check: a yearly saving for one part or case is never the plant's headline", () => {
+  const headline = rs(C.impact.monte_carlo.bill_saved_rs.p50);
+  const off = cluster.c_no_cooling_line.middle;
+  for (const q of ["What is the annual saving if cooling stays unchanged?", "Annual saving excluding cooling", "கூலிங் சேமிப்பு இல்லாமல் ஆண்டுக்கு எவ்வளவு சேமிப்பு?"]) {
+    const a = ask(q);
+    assert.ok(a.summary.includes(rs(off.bill_saved_rs)) && a.summary.includes(num(off.payback_months_all_capex, 1)), `${q}: ${a.summary}`);
+  }
+  for (const q of ["How much does solar alone save per year?", "How much does solar save per year?", "சோலார் ஆண்டுக்கு எவ்வளவு சேமிக்கும்?"]) {
+    const a = ask(q);
+    assert.ok(all(a).includes(rs(C.renewables.selected.saving_rs_yr)) && !all(a).includes(headline), `${q}: ${all(a)}`);
+  }
+  assert.ok(ask("How much would a cluster level plant save a year?").summary.includes(rs(cluster.a_all_side_loads.middle.bill_saved_rs)));
+  for (const q of ["How much would we save in a year with the starter kit alone?", "How much does the warning save per year?"]) assert.match(ask(q).title, /No separate yearly saving/, q);
+  for (const [q, key] of [["How much do we save a year on cooling?", "cooling_interlock"], ["What is the yearly saving if we only fix the lids?", "furnace_holding_lid"], ["What do we save a year by switching off idle machines?", "idle_switch_off"]]) {
+    const a = ask(q);
+    assert.ok(a.title.includes(rs(C.impact.tn.measures.find((m) => m.key === key).rs_saved)), `${q}: ${a.title}`);
+  }
+  for (const q of ["What is the annual saving?", "How much do we save per year?", "Annual saving without solar?"]) assert.ok(ask(q).summary.includes(headline), q);
+  for (const q of ["Smoke from the panel, what is the annual saving if cooling stays unchanged?", "The coil is leaking, how much does solar save per year?", "How much would we save a year if we stop cooling while melting?"]) {
+    const a = ask(q);
+    assert.ok(!all(a).includes("₹") && /stop/i.test(a.title), `${q}: ${a.title}`);
+  }
+});
+
 test("recheck I4: a named month or period is answered from its own record, or not at all", () => {
   const md = C.impact.owner_options.contract_demand.monthly_md;
   const sep = md.find((m) => m.month === "2026-09");

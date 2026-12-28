@@ -42,7 +42,7 @@ All from the simulated plant unless marked "real data". Every figure is traced i
 | Test | Result |
 |---|---|
 | The same shift, run twice | Same 12 heats, same last pour at 21:24. Waiting uses 27.9 kWh less and costs ₹913 less: ₹703 from melting outside the peak hours, ₹209 from the electricity itself. A good case, not a usual one |
-| That morning, 120 times | Breakdown at 07:25, repairs from none to 90 minutes: a warning in 35 shifts. Taking the first one, all 35 cost less. 15 shifts ran late either way and got no credit |
+| That morning, 120 times | Breakdown at 07:25, repair estimates from none to 90 minutes: a warning in 35 shifts. Taking the first one, all 35 cost less. 15 shifts ran late either way and got no credit |
 | The breakdown at other hours | 540 more shifts, with a warning in 173. Taking the first one, 161 cost less. **12 cost more**, by at most ₹65, and got no credit. Median saving ₹147 |
 | Energy per tonne of good castings, whole plant | 1,469 to 1,385 kWh (5.7% less), 12 production days against 33 before, at an assumed 65% yield. Both figures are above the 1,000 to 1,200 kWh that TERI (2015) gives for Coimbatore induction foundries, so an efficient plant should expect less |
 | One simulated next day | The same 12 heats with 580 kWh less melting in the peak hours: ₹1,088 less than the same plan with the tariff ignored |

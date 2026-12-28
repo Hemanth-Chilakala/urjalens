@@ -27,7 +27,7 @@ The foundry is simulated, and so is every saving in it. Nobody has installed Urj
 
 No. It is a good case.
 
-- We ran that morning 120 times, with the breakdown at 07:25 and repairs from none to 90 minutes. UrjaLens warned in 35 shifts. We took the first warning each time, and all 35 cost less.
+- We ran that morning 120 times, with the breakdown at 07:25 and repair estimates from none to 90 minutes. UrjaLens warned in 35 shifts. We took the first warning each time, and all 35 cost less.
 - Then we moved the breakdown through the day, every 15 minutes from 06:00 to 20:45: 540 more shifts, with a warning in 173. 161 cost less. 12 cost more, by at most ₹65, and got no credit. The median saving across all 173 was ₹147.
 
 You can see a warning lose. In the lab, press **See a warning that lost**. The breakdown now comes at 18:15. Reply **Yes, will delay**. UrjaLens forecast ₹71 less, but the shift costs ₹25 more. The page shows both and credits nothing.

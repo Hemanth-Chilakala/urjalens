@@ -1092,6 +1092,25 @@ test("a no that touches the start or the plan it names asks again", () => {
   assert.equal(readAs("C", "no, skip it"), "R");
 });
 
+test("beside a danger, a no joined to anything but the delay asks again, in every language", () => {
+  const no = ["no", "nope", "illa", "venam", "vendam", "nahi", "இல்லை", "வேண்டாம்", "नहीं"];
+  const danger = ["not hot", "furnace not empty", "can't wait", "உலை நிற்க முடியாது", "ulai wait panna mudiyathu", "भट्टी रुक नहीं सकती"];
+  const thing = ["heat 3", "heat 3 start", "start", "start today", "heat 3 today", "heat", "melting", "start now", "ippo start", "ஹீட் 3", "हीट 3 शुरू", "as planned", "old plan"];
+  const wrong: string[] = [];
+  for (const d of danger) for (const n of no) for (const x of thing) for (const pause of [", ", " ", ". "]) for (const j of [" ", "-"])
+    for (const t of [d + pause + n + j + x, d + pause + x + j + n, n + j + x + pause + d]) if (readAs("H", t) !== "?") wrong.push(t);
+  assert.deepEqual(wrong, []);
+  for (const t of ["not hot, no heat 3 start today", "not hot, no-start today", "not hot, no heat 3 today", "no heat 3", "heat 3 venam", "venam start now", "nahi as planned"]) assert.equal(readAs("H", t), "?", t);
+  for (const t of ["not hot, no", "no, not hot", "No sir, furnace not empty, start now", "can't wait, heat 3 as planned", "No. Heat 3 as planned", "venam, start now"]) assert.equal(readAs("H", t), "R", t);
+});
+
+test("a no in any language beside an English plan name asks again", () => {
+  for (const n of ["no", "nahi", "venam", "illa", "vendam", "இல்லை", "வேண்டாம்", "नहीं"]) for (const p of ["current plan", "the current plan", "old plan", "existing plan", "same plan"]) {
+    for (const t of [`${n} ${p}`, `${n}-${p}`, `${p} ${n}`, `${n} ${p} sir`]) assert.equal(readAs("R", t), "?", t);
+    for (const t of [`${n}, ${p}`, `${n} keep ${p}`]) assert.equal(readAs("R", t), "R", t);
+  }
+});
+
 // 80 new replies, half of them traps. Every trap must ask again.
 const FRESH_MEANT = table(`
 H  R  no sir, do not delay

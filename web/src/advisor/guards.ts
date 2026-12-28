@@ -174,6 +174,29 @@ export function paybackCase(norm: string): PaybackCase | null {
   return null;
 }
 
+export type SavingCase = PaybackCase | "whole_plant" | "warning" | "cooling_interlock" | "idle_switch_off" | "furnace_holding_lid" | "tod_scheduling";
+const YEARLY_SAVING_RE = /^(?=.*(\b(sav\w*|bach\w*|semi\w*)\b|சேமி))(?=.*(\b(year\w*|annual\w*|annum|saal|varusha\w*|varudam\w*|aandu\w*)\b|ஆண்டு|வருட))/;
+const LEFT_OUT_RE = /\b(without|excluding|exclude\w*|except|minus|not counting|leav\w+ out|left out|unchanged|as it is|as is|as before|the same|illama\w*|illaama\w*|bina)\b|இல்லாமல்|தவிர்த்து|சேர்க்காமல்|கழித்து|மாறாமல்/;
+/** "Annual saving if cooling stays unchanged", "how much does solar save a year": one part or case, never the plant's headline. */
+export function savingCase(norm: string): SavingCase | null {
+  if (!YEARLY_SAVING_RE.test(norm) || /\b(co2|carbon|kwh saved|units?|half)\b|கார்பன்|யூனிட்/.test(norm)) return null;
+  const out = LEFT_OUT_RE.test(norm);
+  if (/\b(solar|pv|rooftop)\b|சோலார்|சூரிய/.test(norm)) return out ? "whole_plant" : "solar";
+  if (/\b(cooling|coolant|pumps?)\b|கூலிங்|குளிரூட்ட|பம்ப/.test(norm)) {
+    if (out) return "no_cooling";
+    return /\b(off|stop\w*|during|while|melting)\b/.test(norm) ? null : "cooling_interlock";
+  }
+  if (out) return null;
+  if (/\b(cluster|typical (foundry|plant)|average (foundry|plant))\b|\b(coimbatore|kovai) (foundry|plant)\b|க்ளஸ்டர்|கிளஸ்டர்/.test(norm)) return "cluster";
+  if (/\bstarter( kit)?\b|\b(only|just) (the )?kit\b|\bkit (alone|only)\b|(ஸ்டார்டர்|கிட்)\S*( \S+)? மட்டும்/.test(norm)) return "kit_alone";
+  const parts: SavingCase[] = [];
+  if (/\b(warnings?|alerts?|phone messages?)\b|எச்சரிக்கை/.test(norm)) parts.push("warning");
+  if (/\b(idle|idling|left on|left running)\b/.test(norm)) parts.push("idle_switch_off");
+  if (/\b(lids?|holding|waiting iron|iron waiting|furnace waits?)\b/.test(norm)) parts.push("furnace_holding_lid");
+  if (/\b(peak|off peak)\b/.test(norm)) parts.push("tod_scheduling");
+  return parts.length === 1 ? parts[0] : null;
+}
+
 /* ---------- A condition the Advisor cannot read ---------- */
 
 /** Plant words a condition on a time or price question may use. Anything else may be a fault. */
