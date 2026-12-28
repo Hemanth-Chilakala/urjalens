@@ -293,7 +293,7 @@ export function basicAnswer(cls: ClassificationResult, lang: AdvisorLang, snap: 
     }
 
     case "study": {
-      const fee = impact?.payback_scenarios?.capex_cases.exclusions.match(/Rs\.? ?([\d,]+) Energy X-Ray/)?.[1];
+      const fee = impact?.payback_scenarios?.capex_cases.exclusions.match(/Rs\.? ?([\d,]+) (?:Energy X-Ray|meter-file study)/)?.[1];
       const price = fee ? rs(Number(fee.replace(/,/g, "")), false) : null;
       const stop = /\b(stop|only|just|enough|walk away|leave it|quit|then (what|stop)|nothing (else|more)|without (buying|any hardware|hardware|the kit|meters)|ruk\w*|bas)\b|நிறுத்த|மட்டும்/.test(norm);
       return card(

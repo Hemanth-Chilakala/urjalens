@@ -104,7 +104,7 @@ function moneyFacts(i: Impact) {
   const p = i.payback_scenarios;
   const find = (key: string) => p?.cases.find((c) => c.key === key);
   const net = m.bill_saved_rs.p50 == null ? null : m.bill_saved_rs.p50 - (p?.saas_rs_per_year ?? 0);
-  const study = p?.capex_cases.exclusions.match(/Rs\.? ?([\d,]+) Energy X-Ray/);
+  const study = p?.capex_cases.exclusions.match(/Rs\.? ?([\d,]+) (?:Energy X-Ray|meter-file study)/);
   return {
     m,
     all: i.capex.payback_basis.all_in_rs,
