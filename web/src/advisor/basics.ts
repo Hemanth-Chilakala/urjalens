@@ -6,7 +6,7 @@
 import type { AdvisorLang, AdvisorMetric, ClassificationResult, EvidenceLink, PlantDataSnapshot } from "./types.ts";
 import type { Heat, Plant, Provenance } from "../api/types.ts";
 import { dayLabel, num, pct, rs, time } from "../lib/format.ts";
-import { fmtHeatLabel, fmtShortDate, heatDayIso, shiftIsoDate } from "./text.ts";
+import { fmtHeatLabel, fmtShortDate, heatDayIso, namedMonth, shiftIsoDate } from "./text.ts";
 import type { Direct, Missing, NoHeats } from "./answers.ts";
 import { CONTACT } from "../pages/ownerFacts.ts";
 
@@ -31,6 +31,23 @@ export function rankByCost(heats: readonly Heat[], tariff: Plant["tariff"]) {
   return { list, clear: list.length > 0 && list.slice(1).every((x) => x.high < list[0].low) };
 }
 export const perTonneRs = (c: { low: number; high: number }) => (Math.round(c.low) === Math.round(c.high) ? rs(c.low, false) : `${rs(c.low, false)}–${rs(c.high, false)}`);
+
+/**
+ * The new contract demand a question asks about: the amount after "to" (Tamil "ஆக", Hindi "tak"),
+ * or the only amount that is not today's contract. "unclear" when two amounts could each be it.
+ */
+export function cdTarget(question: string, current: number | null | undefined): number | "unclear" | null {
+  // "1,850" is read as "1 850" once commas are gone.
+  const norm = question.replace(/\b(\d{1,2}) (\d{3})\b/g, "$1$2");
+  const amounts = [...norm.matchAll(/(\d[\d,]{2,})(?:\.\d+)?/g)].map((m) => Number(m[1].replace(/,/g, ""))).filter((n) => n >= 500 && n <= 5000);
+  if (!amounts.length) return null;
+  const to = /\b(?:to|into|till|until)\s+(\d[\d,]{2,})|(\d[\d,]{2,})\s*(?:kva\s*)?(?:ஆக|ஆகக்|aaga|aaka|ku|tak|karna|kar)(?:\s|$)/.exec(norm);
+  if (to) return Number((to[1] ?? to[2]).replace(/,/g, ""));
+  const from = /\b(?:from|instead of|than|se)\s+(\d[\d,]{2,})|(\d[\d,]{2,})\s*(?:kva\s*)?(?:லிருந்து|இலிருந்து|இல் இருந்து|ilirundhu|lerundhu|se)(?:\s|$)/.exec(norm);
+  const left = [...new Set(amounts.filter((n) => n !== current && n !== Number((from?.[1] ?? from?.[2] ?? "").replace(/,/g, ""))))];
+  if (left.length === 1) return left[0];
+  return left.length ? "unclear" : null;
+}
 
 export function basicAnswer(cls: ClassificationResult, lang: AdvisorLang, snap: PlantDataSnapshot, norm = ""): Direct | Missing | NoHeats | null {
   const { ask, entities } = cls;
@@ -347,6 +364,8 @@ export function basicAnswer(cls: ClassificationResult, lang: AdvisorLang, snap: 
     }
 
     case "max_demand": {
+      // A named month is answered from that month's own record.
+      if (namedMonth(norm, (snap.health?.data?.clock.at ?? snap.overview?.data?.now)?.slice(0, 10) ?? null)) return null;
       const t = plant?.tariff;
       const cd = impact?.owner_options?.contract_demand;
       const risk = (snap.actions?.data?.actions ?? snap.overview?.data?.actions ?? []).find((f) => f.kind === "risk" && f.detective === "max_demand");
@@ -390,7 +409,7 @@ export function basicAnswer(cls: ClassificationResult, lang: AdvisorLang, snap: 
       const cd = impact?.owner_options?.contract_demand;
       if (!impact) return { missing: ["impact"] };
       if (!cd?.rows.length) return null;
-      const asked = Number((norm.match(/(\d[\d,]{2,})\s*(kva|kv a)?/)?.[1] ?? "").replace(/,/g, ""));
+      const asked = cdTarget(norm, cd.including_current_month.current_cd_kva);
       const row = cd.rows.find((r) => r.contract_demand_kva === asked) ?? null;
       const inc = (kva: number) => cd.including_current_month.rows.find((r) => r.contract_demand_kva === kva);
       const nov = cd.monthly_md.find((m) => !m.complete);
@@ -403,7 +422,22 @@ export function basicAnswer(cls: ClassificationResult, lang: AdvisorLang, snap: 
       };
       const monthName = (ym: string) => `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
       const months = `${monthName(cd.months_used[0])} ${say("to", "முதல்")} ${monthName(cd.months_used.at(-1)!)}`;
-      const r = row ?? cd.rows[0];
+      // Two amounts and no word saying which is the new one, or one the table does not hold: ask.
+      if (!row) {
+        const options = cd.rows.map((x) => num(x.contract_demand_kva)).join(", ");
+        return card(
+          say("Which contract demand do you mean?", "எந்த கான்ட்ராக்ட் டிமாண்டைக் கேட்கிறீர்கள்?"),
+          asked === "unclear"
+            ? say(`Your question names more than one amount. Which is the new contract demand? The worked-out options are ${options} kVA; ask for one of them, for example "reduce contract demand to ${num(cd.rows[1]?.contract_demand_kva ?? cd.rows[0].contract_demand_kva)} kVA".`, `உங்கள் கேள்வியில் ஒன்றுக்கு மேற்பட்ட அளவுகள் உள்ளன. புதிய கான்ட்ராக்ட் டிமாண்ட் எது? கணக்கிட்ட வாய்ப்புகள்: ${options} kVA; அவற்றில் ஒன்றைக் கேளுங்கள், உதாரணமாக "கான்ட்ராக்ட் டிமாண்டை ${num(cd.rows[1]?.contract_demand_kva ?? cd.rows[0].contract_demand_kva)} kVA ஆகக் குறைக்கலாமா".`)
+            : say(`${asked ? `I have no worked-out figure for ${num(asked)} kVA. ` : ""}The worked-out options are ${options} kVA. Ask for one of them to see its floor, its saving and its risk.`, `${asked ? `${num(asked)} kVA-க்குக் கணக்கு இல்லை. ` : ""}கணக்கிட்ட வாய்ப்புகள்: ${options} kVA. அதன் குறைந்தபட்சம், சேமிப்பு, ஆபத்தைப் பார்க்க அவற்றில் ஒன்றைக் கேளுங்கள்.`),
+          {
+            bullets: cd.rows.map(line),
+            provenances: ["modelled", "simulated"],
+            evidenceLinks: [link("The contract-demand table on Impact", "Impact பக்கத்தில் கான்ட்ராக்ட் டிமாண்ட் அட்டவணை", "/impact")],
+          },
+        );
+      }
+      const r = row;
       const i = inc(r.contract_demand_kva);
       return card(
         row ? say(`Contract demand ${num(r.contract_demand_kva)} kVA: possible, check the peak first`, `கான்ட்ராக்ட் டிமாண்ட் ${num(r.contract_demand_kva)} kVA: சாத்தியம், முதலில் உச்சத்தைப் பாருங்கள்`) : say("Cutting the contract demand: possible, check the peak first", "கான்ட்ராக்ட் டிமாண்டைக் குறைத்தல்: சாத்தியம், முதலில் உச்சத்தைப் பாருங்கள்"),

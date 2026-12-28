@@ -173,3 +173,32 @@ export function findingBody(f: Finding, lang: AdvisorLang): string {
   const body = (action ? (f.body ?? "").replace(action, "") : (f.body ?? "")).replace(/[\s·]+$/, "");
   return body ? `${cleanProse(body, lang).replace(/\.$/, "")}.` : "";
 }
+
+/* ---------- Months ---------- */
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTHS_TA = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+const FULL_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+export const monthLabel = (ym: string, lang: AdvisorLang) => {
+  const i = Number(ym.slice(5, 7)) - 1;
+  const en = FULL_MONTHS[i];
+  return lang === "ta" ? `${MONTHS_TA[i]} ${ym.slice(0, 4)}` : `${en[0].toUpperCase()}${en.slice(1)} ${ym.slice(0, 4)}`;
+};
+
+/** "In September", "last month", "கடந்த மாதம்": the month asked about, as YYYY-MM. Null for this month or none. */
+export function namedMonth(norm: string, todayIso: string | null): string | null {
+  if (!todayIso) return null;
+  const year = Number(todayIso.slice(0, 4));
+  const now = Number(todayIso.slice(5, 7));
+  const ym = (m: number) => (m < 1 ? `${year - 1}-${String(m + 12).padStart(2, "0")}` : `${year}-${String(m).padStart(2, "0")}`);
+  if (/\b(last|previous|pichle|pichhle|pona|poona) (calendar )?(month|mahine|maasam|masam)\b|கடந்த மாத|போன மாச|முந்தைய மாத/.test(norm)) return ym(now - 1);
+  const ta = MONTHS_TA.findIndex((m, i) => i !== 4 && norm.includes(m));
+  // "May" is also a verb: only "in may" names the month.
+  const en = MONTHS.findIndex((m, k) => new RegExp(m === "may" ? "\\b(in|during|for) may\\b" : `\\b(${m}|${FULL_MONTHS[k]}${m === "sep" ? "|sept" : ""})\\b`).test(norm));
+  const i = en >= 0 ? en : ta;
+  if (i < 0) return null;
+  const m = i + 1;
+  const y = /\b(20\d\d)\b/.exec(norm)?.[1];
+  const named = `${y ?? (m > now ? year - 1 : year)}-${String(m).padStart(2, "0")}`;
+  return named === ym(now) ? null : named;
+}

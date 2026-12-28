@@ -10,7 +10,7 @@ import type {
 import { predict, type Label, type Model } from "./predict.ts";
 import { detectLanguage, normalizeQuery, questionType, readEntities, readWords } from "./reading.ts";
 import { TOPICS, TOPIC_IDS, related, type TopicId } from "./topics.ts";
-import { aboutHazard, asksToDo, asksWhatIsSafe } from "./guards.ts";
+import { aboutHazard, asksToDo, asksWhatIsSafe, paybackCase } from "./guards.ts";
 
 export { detectLanguage };
 
@@ -115,6 +115,13 @@ const ERRAND_RE = new RegExp(
 /** Times the loaded data does not reach. */
 const OTHER_TIME_RE =
   /\b(19\d\d|20[013-9]\d|202[0-5])\b(?! ?(kva|kwh|kw|kg|units?|t|rs|rupees))|\byears? ago\b|\b(last|previous|pona|pichle|pichhle) (year|quarter|season|varusham|saal)\b|\bnext (month|quarter)s?\b|\b(agle mahine|adutha maa?sam?)|\b(in|for|since|of|during|from) (january|february|march|april|may|june|july|august|october|december)\b(?! \d)|அடுத்த மாச|அடுத்த மாத|கடந்த ஆண்டு|போன வருஷ/;
+/** Topics whose figures are modelled for a year, never recorded for a past period. */
+const MODELLED = new Set<Label>(["yearly", "payback", "timing_saving", "carbon", "after_fee", "guarantee"]);
+const PAST_RE = /\b(last|past|previous|pichle|pichhle|pona|kadandha) (hour|hours|\d+ (hours?|minutes?|days?)|year|years|week|varusham|saal|ghante)\b|\b(an|one) hour ago\b|கடந்த (ஆண்டு|மணி|வாரம்)|போன (வருஷ|வருட)/;
+const DID_RE = /\b(did|have we|has it|actually|really|so far|was|were|achieved|kiya|kitna bacha)\b|சேமித்தோம்|குறைந்தது|தவிர்த்தோம்/;
+const DAY_SPAN_RE = /\b(last|past) (24|twenty four) ?(hours?|hrs?)\b|\b24 ?(hours?|hrs?)\b|கடந்த 24 மணி/;
+/** A month by name: the demand answer says whether its records hold it. */
+const HELD_MONTH_RE = /\b(jan|january|feb|february|mar|march|apr|april|june?|july?|aug|august|sept?|september|oct|october|nov|november|dec|december)\b|ஜனவரி|பிப்ரவரி|மார்ச்|ஏப்ரல்|ஜூன்|ஜூலை|ஆகஸ்ட்|செப்டம்பர்|அக்டோபர்|நவம்பர்/;
 /** Reports about what the plant did or paid. "Next year" is fine for a yearly estimate. */
 const DATED = new Set<Label>(["bill_why", "bill_amount", "savings", "improving", "today", "worst_heat", "best_heat", "hold", "demand", "pf", "tariff", "peak_hours", "cheap_hours", "sec", "machine", "machine_rank", "plan", "yearly"]);
 /** Without one of these a numbered heat is being asked about, not recorded. */
@@ -172,7 +179,7 @@ const DEFINED: Record<string, TopicId> = { cbam: "carbon", perton: "sec", hold: 
 
 const isPastDay = (e: QueryEntities) => e.relativeDay === "yesterday" || e.isoDate != null || e.monthDay != null;
 
-const USE_RE = /\b(us(e|es|ing|age)|consum\w*|draw(s|ing)?|takes?|taking|eat(s|ing)?|pulls?|load|edu\w+|leta|leti|khat[ai])\b|எடு|பயன்படுத்|நுகர/;
+const USE_RE = /\b(us(e|es|ing|age)|consum\w*|draw(s|ing|n)?|drew|takes?|taking|eat(s|ing)?|pulls?|load|edu\w+|leta|leti|khat[ai])\b|எடு|பயன்படுத்|நுகர/;
 const WASTE_RE = /\b(wast\w+|idle|los\w+|extra|money|cost\w*|rupees?|veen\w*|bar?baa?d\w*|bekaa?r|nuks?aa?n)\b|வீண|விரய/;
 
 /** Turns the model's topic into a report and the fact its first sentence must give. */
@@ -209,7 +216,7 @@ function routeOf(topic: TopicId, { norm, set, type, e }: Asked): Route {
       return has("approve") || (is("who") && !has("control")) ? [intent, "who_approves"] : [intent];
     case "carbon":
       if (CARBON_PART_RE.test(norm) && !has("savings", "reduce", "avoid", "fix")) return [intent, "carbon_split"];
-      return has("carbon") && has("savings", "reduce", "avoid", "fix") ? [intent, "co2_saved"] : [intent];
+      return has("carbon") && (has("savings", "reduce", "avoid", "fix") || /குறை|\b(kurai\w*|kuraiy\w*|kam ho\w*|ghat\w*)\b/.test(norm)) ? [intent, "co2_saved"] : [intent];
     case "after_fee":
       if (NOT_COUNTED_RE.test(norm)) return [intent, "not_counted"];
       return [intent, STUDY_RE.test(norm) || (/\b(32|cover\w*|includ\w*)\b|அடங்கு/.test(norm) && !has("fee") && !FEE_RE.test(norm)) ? "with_study" : ask];
@@ -461,6 +468,8 @@ export function classifyQuestion(
   // "is it", "are you so": nothing in it names a subject.
   if (!chosen && (shiftsOnly || /^((is|are|was|it|this|that|so|the|do|does|did|you|we|can|will|yes|no|ok|okay|haan|aama)( |$))+$/.test(norm))) return decline("no_context");
 
+  // A payback for a named case is that case's own figure, never the plant's headline.
+  if (!chosen && paybackCase(norm)) return finish(["impact_annual", "named_payback"], { topic: "payback", near: [], sure: true, confidence: 0.95 });
   const rule = chosen ? null : RULES.find(([re]) => re.test(norm));
   if (rule) {
     const [, id, ask] = rule;
@@ -538,7 +547,24 @@ export function classifyQuestion(
   const topic = chosen ?? sharpen(best.label, asked, best.p);
   // Nobody has tomorrow's meter readings yet.
   if (!chosen && concepts.has("tomorrow") && MEASURED.has(topic)) return decline("not_kept", { near: ["plan"] });
-  if (OTHER_TIME_RE.test(norm) && DATED.has(topic))
+  // "Did we save in the last hour?", "CO2 actually avoided last year": the yearly figures are a model, not a record.
+  if (!chosen && MODELLED.has(topic) && PAST_RE.test(norm) && DID_RE.test(norm))
+    return decline("not_kept", {
+      near: [],
+      gap: detectedLang === "ta"
+        ? "அந்தக் காலத்திற்கான உண்மையான பதிவு இங்கே இல்லை. ஆண்டு எண்கள் மாடல் மதிப்பீடு; கடந்த காலத்தில் அளந்தவை அல்ல."
+        : "The plant data here has no actual records for that period. The yearly figures are a model estimate, not something measured in the past.",
+    });
+  // Use by machine over a day is not kept: the ranking is of waste in a month.
+  if (!chosen && (topic === "machine_rank" || topic === "machine") && DAY_SPAN_RE.test(norm))
+    return decline("not_kept", {
+      near: ["machine_rank"],
+      gap: detectedLang === "ta"
+        ? "கடந்த 24 மணி நேரத்தில் இயந்திர வாரியான பயன்பாட்டுத் தரவரிசை இங்கே இல்லை. ஒரு மாதத்தில் எந்த இயந்திரம் அதிகம் வீணாக்குகிறது என்பதைக் காட்ட முடியும்."
+        : "I have no ranking of what each machine used over the last 24 hours. I can show which machine wastes the most in a month.",
+    });
+  // A month the meter data holds is answered from that month, not declined.
+  if (OTHER_TIME_RE.test(norm) && DATED.has(topic) && !(topic === "demand" && HELD_MONTH_RE.test(norm) && !/\b(19|20)\d\d\b/.test(norm)))
     return decline("not_kept", {
       near: [],
       gap: detectedLang === "ta"

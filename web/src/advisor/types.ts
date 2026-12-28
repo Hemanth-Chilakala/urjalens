@@ -71,6 +71,7 @@ export type QuestionType =
 
 /** The precise thing asked inside a topic. It decides the first sentence of the answer. */
 export type AdvisorAsk =
+  | "named_payback"
   | "peak_hours"
   | "cheap_hours"
   | "melt_when"

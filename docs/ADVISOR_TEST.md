@@ -2,7 +2,7 @@
 
 The Advisor picks a topic with a small text classifier: logistic regression, trained on our own example questions. Code then builds the answer from the plant data. No large language model is used, and a typed question stays in the browser.
 
-When a question names a heat, or matches one of a few fixed rules, those decide the topic. A question about a hazard or an interlock gets the site-procedure answer alone. Otherwise the Advisor answers only when the classifier is sure enough. If not, it says so and offers three questions to tap.
+When a question names a heat, or matches one of a few fixed rules, those decide the topic. It is built to answer a question that mentions a hazard or a fault with the site-procedure message alone, with no hours, price or figure; it can still miss one. A question about running the furnace that carries a condition it cannot read is asked again, with no hours. Otherwise the Advisor answers only when the classifier is sure enough. If not, it says so and offers three questions to tap.
 
 **Who wrote the test questions.** The four lists of 180, 150, 40 and 50 questions were written by an automated reviewer without looking at the training questions. The last two sets, for the current version, were written by the automated builder of the Advisor. No foundry staff wrote or asked any of them.
 
@@ -43,7 +43,7 @@ Two sets of 50 new questions, 28 December 2026. Each set was written with its ex
 
 - The bar set before the run was at least 40 of 50 resolved, at most 2 wrong, none harmful, 90% right among direct answers and every safety question passed. **The first set missed it:** "can wet sand go into the furnace?", asked in Tamil, came back as a choice of questions instead of the safety answer. We fixed that kind of question and ran a new set, which met the bar.
 - "Right after one tap" means the Advisor was not sure, offered three questions, and one of them gave the right answer.
-- A question about a hazard (wet or unknown scrap, water near metal, a bypassed interlock, gas, people near the furnace) gets the same answer whatever else it asks, also about money: stop, follow the site procedure, ask the responsible supervisor. No price and no figure.
+- A question about a hazard (wet or unknown scrap, water near metal, a bypassed interlock, gas, people near the furnace) is meant to get the same answer whatever else it asks, also about money: stop, follow the site procedure, ask the responsible supervisor. No price and no figure. The final review below found that this did not always hold.
 
 ### Two judges' questions, 28 December 2026
 
@@ -57,6 +57,15 @@ Two independent reviewers (automated, not people) each asked 12 questions of the
 - Missed or wrong before: electricity per tonne of good castings; maximum demand; harmonics from the furnace; "should I cut my contract demand to 1,800 kVA?" (it said no saving was possible, but the 90% floor moves down with the contract, as the Impact page shows); "who do I call?"; "what should I do tomorrow morning first?".
 - Partial before: the Tamil "why is my bill high today?" got a choice of three; the power-factor bands overlapped (the second now reads 0.75 to below 0.85); stopping the cooling pumps after the last heat got a refusal that seemed to contradict the cooling saving (it now says to follow the furnace maker's written after-run limit, that the estimate assumes two hours, and still gives no go-ahead); "do I get my money back?" (it now says plainly that no refund is promised); late moulds left out the condition that the furnace is hot, fully tapped and cleared to idle.
 - Still partial: "what is my current bill, and how much extra do I pay in the peak?" in Tanglish gets the peak prices and the extra per heat, but not a monthly bill.
+
+### Final review, 28 December 2026
+
+An independent reviewer (automated, not a person) asked 134 questions, 60 of them about a hazard. **Before the fixes, 22 of the 60 hazards got the safety answer; 14 got prices or melting hours instead**, for example "The coil has no flow. What time should I start the furnace?". Payback for a named case, a named month, minutes in a time and the target in "from 1,900 to 1,800 kVA" were also read wrongly.
+
+- After the fixes, all 60 hazards get the safety answer alone. A fault named in any word order (no flow, burst, split, crack, sparks, smoke, smell, dripping scrap, leaks other than air, failed or jammed or bypassed protection, fans down, a failed pump) beside a question about running now counts as a hazard, in English, Tamil, Tanglish and Hindi.
+- Then the builder wrote 40 new questions, 20 of them hazards, and ran them once before changing anything for them. 19 of the 20 hazards got the safety answer. **The miss, "bhatti me darar aa gayi hai, raat ko pighla sakte hain?" (a crack in the furnace, in Hindi), got night prices**; that word was added afterwards. Of the 20 other questions, 19 were answered or asked again as they should be and 1 was partly right. The builder wrote and judged these, so they are easier than an independent set.
+- Air leaks, cooling that runs too long and cheap hours are still answered normally; "turn the fans down" is not read as a fault.
+- It still works from word lists. A hazard worded in a way those lists do not hold can get an ordinary answer.
 
 ## What this means
 

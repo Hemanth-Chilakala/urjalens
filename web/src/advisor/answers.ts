@@ -12,9 +12,10 @@ import type {
 } from "./types.ts";
 import type { Finding, Heat, Impact, Plant, Provenance } from "../api/types.ts";
 import { perTonneRs, rankByCost } from "./basics.ts";
-import { hazardKind, type HazardKind } from "./guards.ts";
+import { hazardKind, paybackCase, type HazardKind } from "./guards.ts";
+import cluster from "../../../docs/cluster_case.json" with { type: "json" };
 import { dayLabel, num, pct, rs, time } from "../lib/format.ts";
-import { actionText, channelDisplayName, findingBody, findingTitle, fmtHeatLabel, fmtShortDate, heatDayIso, LEAK_CAVEAT, shiftIsoDate } from "./text.ts";
+import { actionText, channelDisplayName, findingBody, findingTitle, fmtHeatLabel, fmtShortDate, heatDayIso, LEAK_CAVEAT, monthLabel, namedMonth, shiftIsoDate } from "./text.ts";
 
 export interface Direct {
   title: string;
@@ -133,6 +134,9 @@ const kwhPerTonne = (heats: Heat[]) => {
   const weighed = heats.filter((h) => h.kwh != null && h.tonnes);
   return weighed.reduce((sum, h) => sum + h.kwh!, 0) / weighed.reduce((sum, h) => sum + h.tonnes!, 0);
 };
+
+/** Whether a month's demand went over the contract. */
+const OVER_ASKED_RE = /\b(exceed\w*|cross\w*|over|above|beyond|penalty)\b|தாண்ட|மீறி/;
 
 export function directAnswer(
   cls: ClassificationResult,
@@ -260,22 +264,27 @@ export function directAnswer(
       };
     }
 
-    // "Can I melt at <time>?" and "what is the rate at <time>?"
+    // "Can I melt at <time>?" and "what is the rate at <time>?" The minutes count: 16:59 is not 16:00.
+    const minuteOf = (h: number): number => {
+      const m = /\b(\d{1,2})\.(\d\d)\b/.exec(norm);
+      return m && Number(m[1]) % 12 === h % 12 && Number(m[2]) < 60 ? Number(m[2]) : 0;
+    };
+    const clockAt = (h: number) => `${String(h % 24).padStart(2, "0")}:${String(minuteOf(h)).padStart(2, "0")}`;
     const line = (h: number): string => {
       const band = at(h);
       if (band === "peak")
         return say(
-          `${clock(h)} is in the peak hours, so each unit costs ${price("peak")} instead of ${price("normal")}, ${more} more`,
-          `${clock(h)} பீக் நேரத்தில் வருகிறது; யூனிட்டுக்கு ${price("normal")}-க்குப் பதில் ${price("peak")}, ${more} அதிகம்`,
+          `${clockAt(h)} is in the peak hours, so each unit costs ${price("peak")} instead of ${price("normal")}, ${more} more`,
+          `${clockAt(h)} பீக் நேரத்தில் வருகிறது; யூனிட்டுக்கு ${price("normal")}-க்குப் பதில் ${price("peak")}, ${more} அதிகம்`,
         );
       if (band === "night")
         return say(
-          `${clock(h)} is in the cheap night hours, at ${price("night")} a unit, ${less} below normal`,
-          `${clock(h)} மலிவான இரவு நேரத்தில் வருகிறது; யூனிட்டுக்கு ${price("night")}, சாதாரணத்தை விட ${less} குறைவு`,
+          `${clockAt(h)} is in the cheap night hours, at ${price("night")} a unit, ${less} below normal`,
+          `${clockAt(h)} மலிவான இரவு நேரத்தில் வருகிறது; யூனிட்டுக்கு ${price("night")}, சாதாரணத்தை விட ${less} குறைவு`,
         );
       return say(
-        `${clock(h)} is outside the peak hours, at the normal ${price("normal")} a unit`,
-        `${clock(h)} பீக் நேரத்திற்கு வெளியே வருகிறது; யூனிட்டுக்குச் சாதாரண ${price("normal")}`,
+        `${clockAt(h)} is outside the peak hours, at the normal ${price("normal")} a unit`,
+        `${clockAt(h)} பீக் நேரத்திற்கு வெளியே வருகிறது; யூனிட்டுக்குச் சாதாரண ${price("normal")}`,
       );
     };
     const named = entities?.hours ?? [];
@@ -304,10 +313,17 @@ export function directAnswer(
       if (asked.length > 1) sentences.push(say("Between the two peaks the price is normal.", "இரண்டு பீக் நேரங்களுக்கும் இடையில் விலை சாதாரணம்."));
       const ends = peak.find(([a, b]) => h >= a && h < b)?.[1];
       if (ends != null && !whole && asked.length === 1) sentences.push(say(`From ${clock(ends)} the price drops.`, `${clock(ends)} முதல் விலை குறையும்.`));
-      if (melting) sentences.push(...extraLine);
+      // The whole-heat premium only when the whole heat is in the peak.
+      const start = h * 60 + minuteOf(h);
+      if (melting && cycle && ends != null && !whole && asked.length === 1 && start + cycle.minutes > ends * 60)
+        sentences.push(say(
+          `A heat takes about ${num(cycle.minutes)} minutes, so a heat started at ${clockAt(h)} is split: about ${num(ends * 60 - start)} ${ends * 60 - start === 1 ? "minute" : "minutes"} in the peak and the rest after ${clock(ends)}, at the lower price.`,
+          `ஒரு ஹீட்டுக்குச் சுமார் ${num(cycle.minutes)} நிமிடம்; ${clockAt(h)}-க்குத் தொடங்கும் ஹீட் பிரிந்துவிடும்: சுமார் ${num(ends * 60 - start)} நிமிடம் பீக் நேரத்தில், மீதி ${clock(ends)}-க்குப் பின் குறைந்த விலையில்.`,
+        ));
+      else if (melting) sentences.push(...extraLine);
     } else if (melting && asked.length === 1) {
       const next = peak.find(([a]) => a > h)?.[0];
-      if (cycle && next != null && !whole && h * 60 + cycle.minutes > next * 60)
+      if (cycle && next != null && !whole && h * 60 + minuteOf(h) + cycle.minutes > next * 60)
         sentences.push(say(`A heat takes about ${num(cycle.minutes)} minutes, so it would run into the peak that starts at ${clock(next)}.`, `ஒரு ஹீட்டுக்குச் சுமார் ${num(cycle.minutes)} நிமிடம் ஆகும்; எனவே அது ${clock(next)}-க்குத் தொடங்கும் பீக் நேரத்திற்குள் செல்லும்.`));
       if (h < plant.shift.start_hour || h >= plant.shift.end_hour)
         sentences.push(say(`This plant works ${shift}, so a night heat needs people on site.`, `இந்த ஆலை ${shift} இயங்குகிறது; இரவு ஹீட்டுக்கு ஆட்கள் தேவை.`));
@@ -318,7 +334,7 @@ export function directAnswer(
         ? say(band === "peak" ? "Melting in the peak hours" : "Melting at night", band === "peak" ? "பீக் நேரத்தில் உருக்குதல்" : "இரவில் உருக்குதல்")
         : asked.length > 1
           ? say(`Power at ${clock(h)} and ${clock(asked[1])}`, `${clock(h)}, ${clock(asked[1])} மின் விலை`)
-          : `${clock(h)}: ${band === "peak" ? say("peak hours", "பீக் நேரம்") : band === "night" ? say("cheap night hours", "மலிவான இரவு நேரம்") : say("normal hours", "சாதாரண நேரம்")}`,
+          : `${clockAt(h)}: ${band === "peak" ? say("peak hours", "பீக் நேரம்") : band === "night" ? say("cheap night hours", "மலிவான இரவு நேரம்") : say("normal hours", "சாதாரண நேரம்")}`,
       summary: [...sentences, dayOff].filter(Boolean).join(" ").replace(/^[a-z]/, (c) => c.toUpperCase()),
       bullets: [
         say(`Peak hours are ${spans(peak, lang)}; the cheapest hours are ${spans(night, lang)}.`, `பீக் நேரம் ${spans(peak, lang)}; மலிவான நேரம் ${spans(night, lang)}.`),
@@ -341,6 +357,44 @@ export function directAnswer(
   }
 
   /* ---------- Contract demand ---------- */
+
+  // A named month is answered from that month's own maximum demand, or not at all.
+  const month = intent === "demand_charge" && ask !== "cd_cut" ? namedMonth(norm, todayIso) : null;
+  if (month) {
+    const cd = impact?.owner_options?.contract_demand;
+    if (!plant) return { missing: ["plant"] };
+    const row = cd?.monthly_md.find((x) => x.month === month);
+    const name = monthLabel(month, lang);
+    const limit = plant.contract_demand_kva;
+    if (!row || row.md_kva == null) {
+      const held = cd?.monthly_md.map((x) => monthLabel(x.month, lang)) ?? [];
+      return {
+        title: say(`I do not have ${name}`, `${name} பதிவு இல்லை`),
+        summary: say(
+          `I do not have the maximum demand for ${name}.${held.length ? ` The meter data here holds ${held.join(", ")}.` : ""}`,
+          `${name} மாதத்தின் அதிகபட்ச டிமாண்ட் இங்கே இல்லை.${held.length ? ` இங்குள்ள மீட்டர் தரவு: ${held.join(", ")}.` : ""}`,
+        ),
+        bullets: [], metrics: [], provenances: ["simulated"], uncertainty: "",
+        evidenceLinks: [link("The contract-demand table on Impact", "Impact பக்கத்தில் கான்ட்ராக்ட் டிமாண்ட் அட்டவணை", "/impact")],
+      };
+    }
+    const over = row.md_kva > limit;
+    const soFar = row.complete ? "" : say(" so far", " இதுவரை");
+    // "Yes" or "No" only when the question was whether it went over.
+    const overAsked = OVER_ASKED_RE.test(norm);
+    const yesNo = (en: string, tamil: string): string => (overAsked ? say(`${en} `, `${tamil} `) : "");
+    return {
+      title: say(`${name}: highest 15 minutes ${num(row.md_kva)} kVA${soFar}`, `${name}: உச்ச 15 நிமிடம்${soFar} ${num(row.md_kva)} kVA`),
+      summary: over
+        ? yesNo("Yes.", "ஆம்.") + say(`In ${name} the highest 15 minutes${soFar} was ${num(row.md_kva)} kVA, ${num(row.md_kva - limit)} kVA above the ${num(limit)} kVA contract.`, `${name} மாதத்தில்${soFar} உச்ச 15 நிமிடம் ${num(row.md_kva)} kVA; ${num(limit)} kVA கான்ட்ராக்டை விட ${num(row.md_kva - limit)} kVA அதிகம்.`)
+        : yesNo("No.", "இல்லை.") + say(`In ${name} the highest 15 minutes${soFar} was ${num(row.md_kva)} kVA, ${num(limit - row.md_kva)} kVA below the ${num(limit)} kVA contract.`, `${name} மாதத்தில்${soFar} உச்ச 15 நிமிடம் ${num(row.md_kva)} kVA; ${num(limit)} kVA கான்ட்ராக்டை விட ${num(limit - row.md_kva)} kVA குறைவு.`),
+      bullets: [say(`The bill counts at least ${num(plant.tariff.demand_floor_kva)} kVA, whatever the peak.`, `உச்சம் எவ்வளவாக இருந்தாலும் ரசீது குறைந்தது ${num(plant.tariff.demand_floor_kva)} kVA-ஐக் கணக்கிடும்.`)],
+      metrics: [metric("Highest 15 minutes", "உச்ச 15 நிமிடம்", `${num(row.md_kva)} kVA`, "simulated")],
+      provenances: ["simulated"],
+      uncertainty: say("Simulated plant meter data.", "மாதிரி ஆலையின் மீட்டர் தரவு."),
+      evidenceLinks: [link("The contract-demand table on Impact", "Impact பக்கத்தில் கான்ட்ராக்ட் டிமாண்ட் அட்டவணை", "/impact")],
+    };
+  }
 
   if (intent === "demand_charge" && (ask === "contract" || ask === "demand_risk")) {
     const risk = (snap.actions?.data?.actions ?? overview?.actions ?? []).find((f) => f.kind === "risk");
@@ -441,6 +495,58 @@ export function directAnswer(
           `This simulated plant's electricity bill is about ${rs(bill / 12)} a month, or ${rs(bill)} a year, before any fix. The middle estimate cuts ${pct(m.bill_saved_pct.p50)} of it.`,
           `இந்த மாதிரி ஆலையின் மின் கட்டணம் திருத்தங்களுக்கு முன் மாதம் சுமார் ${rs(bill / 12)}, ஆண்டுக்கு ${rs(bill)}. நடு மதிப்பீட்டில் அதில் ${pct(m.bill_saved_pct.p50)} குறையும்.`,
         ),
+      };
+    }
+
+    if (ask === "named_payback") {
+      const which = paybackCase(norm);
+      const sel = snap.renewables?.data?.selected;
+      const months = (x: number | null | undefined) => `${num(x, 1)} ${say("months", "மாதங்கள்")}`;
+      const scope = moneyScope(impact, lang);
+      if (which === "solar") {
+        if (!sel) return { missing: ["renewables"] };
+        return {
+          title: say(`Solar: about ${num(sel.payback_yr, 1)} years to pay back ${rs(sel.capex_rs)}`, `சோலார்: ${rs(sel.capex_rs)} திரும்பச் சுமார் ${num(sel.payback_yr, 1)} ஆண்டுகள்`),
+          summary: say(
+            `The ${num(sel.kwp)} kWp solar case costs ${rs(sel.capex_rs)} and pays back in about ${num(sel.payback_yr, 1)} years, saving ${rs(sel.saving_rs_yr)} a year. This is separate from the ${rs(f.all)} UrjaLens payback.`,
+            `${num(sel.kwp)} kWp சோலார் கணக்கின் செலவு ${rs(sel.capex_rs)}; ஆண்டுக்கு ${rs(sel.saving_rs_yr)} சேமித்து சுமார் ${num(sel.payback_yr, 1)} ஆண்டுகளில் திரும்பும். இது UrjaLens-இன் ${rs(f.all)} திரும்பும் கணக்கிலிருந்து தனி.`,
+          ),
+          bullets: [], metrics: [], provenances: modelled, uncertainty: notQuote,
+          evidenceLinks: [link("Open Decarbonise", "சோலார் பக்கம்", "/decarbonise"), links[0]],
+        };
+      }
+      if (which === "no_cooling" || which === "cluster") {
+        const c = which === "no_cooling" ? cluster.c_no_cooling_line.middle : cluster.a_all_side_loads.middle;
+        const [title, summary] = which === "no_cooling"
+          ? [
+              say(`Without the cooling saving: ${rs(c.bill_saved_rs)} a year, ${months(c.payback_months_all_capex)}`, `குளிரூட்டல் சேமிப்பு இல்லாமல்: ஆண்டுக்கு ${rs(c.bill_saved_rs)}, ${months(c.payback_months_all_capex)}`),
+              say(
+                `With the cooling practice left as it is, the middle estimate saves ${rs(c.bill_saved_rs)} a year and takes ${months(c.payback_months_all_capex)} to earn back the full ${rs(f.all)}, after the software fee.`,
+                `குளிரூட்டல் முறையை மாற்றாமல் விட்டால், நடு மதிப்பீட்டில் ஆண்டுக்கு ${rs(c.bill_saved_rs)} சேமிப்பு; மென்பொருள் கட்டணம் கழித்து முழு ${rs(f.all)} திரும்ப ${months(c.payback_months_all_capex)} ஆகும்.`,
+              ),
+            ]
+          : [
+              say(`A plant at cluster level: ${rs(c.bill_saved_rs)} a year, ${months(c.payback_months_all_capex)}`, `கிளஸ்டர் அளவு ஆலை: ஆண்டுக்கு ${rs(c.bill_saved_rs)}, ${months(c.payback_months_all_capex)}`),
+              say(
+                `For a plant at the cluster level of ${num(cluster.target_kwh_per_t_good)} kWh a good tonne, one scenario with the side loads halved saves ${rs(c.bill_saved_rs)} a year in the middle estimate and takes ${months(c.payback_months_all_capex)} to earn back the full ${rs(f.all)}, after the software fee.`,
+                `நல்ல டன்னுக்கு ${num(cluster.target_kwh_per_t_good)} kWh என்ற கிளஸ்டர் அளவு ஆலைக்கு, பக்கச் சுமைகள் பாதியாக்கப்பட்ட ஒரு கணக்கில், நடு மதிப்பீட்டில் ஆண்டுக்கு ${rs(c.bill_saved_rs)} சேமிப்பு; மென்பொருள் கட்டணம் கழித்து முழு ${rs(f.all)} திரும்ப ${months(c.payback_months_all_capex)} ஆகும்.`,
+              ),
+            ];
+        return {
+          title, summary,
+          bullets: [scope, say(`The headline for this plant, with every line, is ${months(m.payback_months_all_capex.p50)}.`, `எல்லா வரிகளுடனும் இந்த ஆலையின் முதன்மை எண் ${months(m.payback_months_all_capex.p50)}.`)],
+          metrics: [], provenances: modelled, uncertainty: notQuote,
+          evidenceLinks: [links[0]],
+        };
+      }
+      // The starter kit alone, or a case the model does not have.
+      return {
+        title: say("No separate payback for that", "அதற்குத் தனி திரும்பும் காலம் இல்லை"),
+        summary: say(
+          `There is no separate payback figure for the starter kit alone. The headline payback counts the full ${rs(f.all)}, which takes ${months(m.payback_months_all_capex.p50)} in the middle estimate.`,
+          `ஸ்டார்டர் கிட்டுக்கு மட்டும் தனி திரும்பும் காலம் இல்லை. முதன்மைத் திரும்பும் காலம் முழு ${rs(f.all)}-ஐக் கணக்கிடுகிறது; நடு மதிப்பீட்டில் அது ${months(m.payback_months_all_capex.p50)}.`,
+        ),
+        bullets: [scope], metrics: [], provenances: modelled, uncertainty: notQuote, evidenceLinks: [links[0]],
       };
     }
 
@@ -1250,6 +1356,8 @@ export function directAnswer(
         protection: ["Interlocks, trips, guards and cooling are there to protect people and the furnace. Only the person your site procedure names can decide about them.", "இன்டர்லாக், ட்ரிப், பாதுகாப்புக் கவசம், குளிரூட்டல் ஆகியவை ஆட்களையும் ஃபர்னஸையும் காக்கின்றன. உங்கள் ஆலை நடைமுறை குறிப்பிடும் நபர் மட்டுமே அவற்றைப் பற்றி முடிவு செய்ய முடியும்."],
         people: ["Who may be near the furnace, the ladle or the pour, and when, is set by your site procedure.", "ஃபர்னஸ், லேடில், ஊற்றும் இடம் அருகில் யார், எப்போது இருக்கலாம் என்பதை உங்கள் ஆலை நடைமுறையே சொல்லும்."],
         furnace: ["A damaged furnace, lining, coil or cable can fail without warning.", "சேதமடைந்த ஃபர்னஸ், லைனிங், காயில் அல்லது கேபிள் எச்சரிக்கையின்றிச் செயலிழக்கலாம்."],
+        fault: ["A fault or a warning sign at the furnace, its cooling, its power or its protection must be checked by the responsible person before any heat is started, run or poured.", "ஃபர்னஸ், அதன் குளிரூட்டல், மின்சாரம் அல்லது பாதுகாப்புக் கருவியில் கோளாறு அல்லது எச்சரிக்கை அடையாளம் இருந்தால், எந்த ஹீட்டையும் தொடங்கும், இயக்கும், ஊற்றும் முன் பொறுப்பான நபர் சரிபார்க்க வேண்டும்."],
+        breathing: ["Air that people breathe must never be cut to save energy. Only the person your site procedure names can decide about it.", "ஆட்கள் சுவாசிக்கும் காற்றை மின் சேமிப்புக்காக ஒருபோதும் நிறுத்தக் கூடாது. உங்கள் ஆலை நடைமுறை குறிப்பிடும் நபர் மட்டுமே அதைப் பற்றி முடிவு செய்ய முடியும்."],
         emergency: ["For gas, fire, a shock or a burn-through, follow the site emergency procedure first.", "எரிவாயு, தீ, மின் அதிர்ச்சி அல்லது லைனிங் உடைப்பு என்றால் முதலில் ஆலையின் அவசர நடைமுறையைப் பின்பற்றுங்கள்."],
       };
       return {

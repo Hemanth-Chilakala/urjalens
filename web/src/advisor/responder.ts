@@ -2,7 +2,7 @@ import { basicAnswer } from "./basics.ts";
 import { directAnswer, leakCheckLine, MEANINGS, shortFinding } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
-import { gapIn, gapNear } from "./guards.ts";
+import { gapIn, gapNear, unclearCondition } from "./guards.ts";
 import { normalizeQuery } from "./reading.ts";
 import {
   channelDisplayName,
@@ -311,6 +311,13 @@ function onNamedWeekday(cls: ClassificationResult, snapshot: PlantDataSnapshot):
   return { ...cls, entities: { ...e, isoDate: shiftIsoDate(today, -back) } };
 }
 
+/** Answers that give hours or prices for running the furnace. */
+const TIMED = new Set<string>(["melt_time", "tariff_plant", "schedule_plan"]);
+/** "Can I start heat 6?": a heat question about running it next. */
+/** Words for running the furnace, in each language. */
+const RUN_WORD_RE = /\b(melt\w*|start\w*|run\w*|pour\w*|tap\w*|heats?|furnace|bhatt?hi|bhatti|pighla\w*|chalu|shuru|ulai|urukk\w*|thodang\w*|aarambi\w*)\b|உருக்க|உருக்கு|உருக்கி|தொடங்க|ஆரம்பி|இயக்க|ஊற்ற|உலை|ஃபர்னஸ்|ஹீட்/;
+const RUN_NEXT_RE = /\b(can|could|may|should|shall)\b.*\b(start|run|melt|pour|tap)\w*/;
+
 interface AnswerOptions {
   autoDetectLang?: boolean;
   previous?: ClassificationResult | null;
@@ -326,6 +333,19 @@ interface AnswerOptions {
 export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang, snapshot: PlantDataSnapshot, options: AnswerOptions = {}): AdvisorAnswer {
   const answer = buildAnswer(question, preferredLang, snapshot, options);
   const cls = answer.classification;
+  // A time or price for running, asked with a condition it cannot read: ask, and give no hours.
+  const asked = normalizeQuery(question);
+  if (!options.topic && cls.ask !== "safe_limit" && RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || (cls.intent === "heat_lookup" && RUN_NEXT_RE.test(asked)))) {
+    const odd = unclearCondition(question);
+    if (odd) {
+      const ta = answer.lang === "ta";
+      const said = odd.join(" ");
+      const sentence = ta
+        ? `உங்கள் கேள்வியில் "${said}" என்பதை என்னால் படிக்க முடியவில்லை, அதனால் நேரமோ விலையோ தரவில்லை. ஃபர்னஸில் ஏதாவது கோளாறு என்றால், நிறுத்தி உங்கள் ஆலை நடைமுறையைப் பின்பற்றுங்கள். இல்லையென்றால், நீங்கள் கேட்க நினைத்த கேள்வியைத் தட்டுங்கள்.`
+        : `I can't read "${said}" in your question, so I give no hours or prices for it. If something is wrong at the furnace, stop and follow your site procedure. If not, tap the question you meant.`;
+      return buildDeclineAnswer(question, answer.lang, { ...cls, intent: "unsupported", confidence: 0, guardReason: "unsure", near: cls.topic ? [cls.topic] : [], gap: sentence }, sentence, answer.dataStamp, []);
+    }
+  }
   // Not sure enough to answer, but the question names what is missing: say that instead.
   const likely = [...(cls.topic ? [cls.topic] : []), ...(cls.near ?? [])];
   if (likely.length && (cls.guardReason === "low_confidence" || cls.guardReason === "unsure" || (cls.guardReason === "unsupported_action" && cls.entities?.isHypothetical))) {
