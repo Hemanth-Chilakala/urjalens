@@ -325,9 +325,6 @@ interface AnswerOptions {
   topic?: TopicId | null;
 }
 
-/** Solar panels and putting them up, in the words people use. */
-const INSTALL_RE = /(?<![\p{L}\p{M}])(?:install\w*|fitting|lagan\w*|lagw\w*|lagay\w*|potta\w*|लगा\S*|போட்ட\S*|சோலார்|பேனல்\S*|வைத்த\S*|பொருத்தி\S*)/giu;
-
 /**
  * The answer, checked twice before it is shown. A safety question never leads with a figure, even
  * when another reading was picked by hand. A question that names something the answer leaves out
@@ -348,9 +345,9 @@ export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang,
           (RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || unsure || RUN_NEXT_RE.test(asked)) ? unclearCondition(question) : null) ??
           (timed ? unreadWords(question) : null) ??
           (namesFurnacePart(asked) ? [] : null))
-        : // A yearly figure for solar or for timing, asked beside something it cannot read.
-          asksYearlySaving(asked) && (cls.intent === "decarbonise_solar" || cls.ask === "timing_saving" || cls.ask === "stop_at_peak")
-          ? (unreadStatement(question) ?? unreadWords(question.replace(INSTALL_RE, " ")))
+        : // A yearly figure for solar or for timing, asked after a sentence it cannot read.
+          /[.!।]\s/.test(question) && asksYearlySaving(asked) && (cls.intent === "decarbonise_solar" || cls.ask === "timing_saving" || cls.ask === "stop_at_peak")
+          ? unreadStatement(question)
           : null;
     if (odd) {
       const ta = answer.lang === "ta";
