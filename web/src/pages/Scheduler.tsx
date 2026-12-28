@@ -84,7 +84,7 @@ function headline(x: ScheduleExplanation | null): string | null {
     return `No furnace energy leaves the peak band: ${rs(x.saving_rs ?? 0, false)}/day`;
   const t = terms[0];
   if (terms.length === 1 && t.band === "peak" && x.rs_per_kwh != null)
-    return `${num(t.kwh_moved_out)} kWh of melting leaves the peak = ${num(t.kwh_moved_out)} × ${rs(x.rs_per_kwh, false, 2)} × ${pct(t.multiplier - 1, 0)} = ${rs(x.saving_rs, false)}/day`;
+    return `${num(t.kwh_moved_out)} kWh of melting leaves the peak = ${num(t.kwh_moved_out)} × ${rs(x.rs_per_kwh, false, 2)} × ${pct(t.multiplier - 1, 0)} = ${rs(x.saving_rs, false)} on this simulated day`;
   return uiText(x.napkin);
 }
 /** Human text for the server's approval result (P3 plan store). */

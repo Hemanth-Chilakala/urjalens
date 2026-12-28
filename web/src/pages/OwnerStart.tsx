@@ -21,7 +21,10 @@ export function OwnerStart({ i }: { i?: Impact }) {
           <strong>
             Study of your own meter file <b>{rs(STUDY_RS, false)}</b>
           </strong>
-          <p>We read your HT meter file and electricity bill. No hardware. You can stop there.</p>
+          <p>
+            We study your HT meter file, bill and heat log: about 3.5 working days of our time,
+            over two to three weeks. No hardware. You can stop there.
+          </p>
         </li>
         <li>
           <strong>
@@ -63,9 +66,10 @@ export function OwnerStart({ i }: { i?: Impact }) {
           </a>
         </div>
         <p className="owner-adds">
-          Energy X-Ray is free and reads the file in your browser. The paid study adds a site
-          visit, checks on the data, a match against your bill and heat log, and a meeting
-          with you on what to do, about 3.5 working days.
+          Energy X-Ray is a separate free check: it reads the file in your own browser and the
+          file stays there. The paid study is different: with your written permission we take
+          the file, visit the site, check the data, match it against your bill and heat log,
+          and go through what to do with you.
         </p>
       </div>
     </section>

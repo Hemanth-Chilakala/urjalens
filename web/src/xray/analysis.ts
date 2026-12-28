@@ -21,6 +21,7 @@ import type {
   BandName,
   BandSummary,
   BillInput,
+  BillNumberField,
   CdCandidate,
   DataValidationReport,
   DemandBlockRef,
@@ -98,6 +99,20 @@ function computeOlsRegression(
   const rSquared = ssTot > 1e-9 ? Math.max(0, 1 - ssRes / ssTot) : null;
   return { intercept, slope, rSquared };
 }
+
+/** Which bill field each reconciliation line reads. */
+const LINE_FIELD: Record<string, BillNumberField> = {
+  total_kwh: "billedKwh",
+  peak_kwh: "peakKwh",
+  night_kwh: "nightKwh",
+  normal_kwh: "normalKwh",
+  billed_kva: "billedKva",
+  pf_comp: "pfCompensationRs",
+  harmonics: "harmonicsCompensationRs",
+  excess_demand: "excessDemandLevyRs",
+  e_tax: "electricityTaxRs",
+  total_rs: "totalBillRs",
+};
 
 function buildReconciliation(
   monthly: MonthlySummary[],
@@ -204,7 +219,7 @@ function buildReconciliation(
     };
   };
 
-  const lines: ReconciliationLine[] = [
+  const raw: ReconciliationLine[] = [
     makeLine(
       "total_kwh",
       "Total consumption",
@@ -261,6 +276,7 @@ function buildReconciliation(
     ),
   ];
 
+  const lines = raw;
   // Informational bill-only lines (not in load-survey file)
   if (bill.harmonicsCompensationRs != null) {
     lines.push({
@@ -274,7 +290,7 @@ function buildReconciliation(
       status: bill.harmonicsCompensationRs > 0 ? "mismatch" : "match",
       hint:
         bill.harmonicsCompensationRs > 0
-          ? "Load-survey file has no THD. Measure harmonics at incomer (PM2230 M1) against IEEE 519."
+          ? "Load-survey file has no THD. Measure harmonics at the main supply meter against IEEE 519."
           : "₹0 billed. Still verify THD at commissioning for induction furnaces.",
     });
   }
@@ -326,21 +342,38 @@ function buildReconciliation(
     );
   }
 
+  // A value copied from the file is the file compared with itself: never a match.
+  const copied = new Set(bill.copied ?? []);
+  let copiedCount = 0;
+  for (const l of lines) {
+    const field = LINE_FIELD[l.key];
+    if (field && copied.has(field) && l.billValue != null) {
+      l.status = "copied";
+      l.hint = "Copied from the file. Type the bill figure.";
+      copiedCount++;
+    }
+  }
   const compared = lines.filter(
-    (l) => l.billValue != null && l.fileValue != null,
+    (l) => l.billValue != null && l.fileValue != null && l.status !== "copied",
   );
   const mismatches = compared.filter((l) => l.status === "mismatch").length;
   const minors = compared.filter((l) => l.status === "minor").length;
+  const copiedNote =
+    copiedCount > 0
+      ? ` ${copiedCount} field(s) copied from the file are not counted.`
+      : "";
   const summary =
     compared.length === 0
-      ? "No bill figures entered yet. Add lines from your HT bill to verify the load-survey file against billed totals."
+      ? copiedCount > 0
+        ? "These bill fields were filled from the file's own totals to show the layout. They check nothing. Type the figures from your HT bill to compare."
+        : "No bill figures entered yet. Add lines from your HT bill to verify the load-survey file against billed totals."
       : mismatches > 0
         ? `${mismatches} line(s) outside ±3% variance (${minors} minor, ${compared.length - mismatches - minors} matched). Flag unexplained differences with the utility.`
         : minors > 0
           ? `All entered lines within ±3% (${minors} minor variance, ${compared.length - minors} matched within ±1%).`
           : `All ${compared.length} compared bill line(s) match within ±1%.`;
 
-  return { lines, summary };
+  return { lines, summary: compared.length > 0 ? summary + copiedNote : summary };
 }
 
 function buildHeatAnalysis(
@@ -855,18 +888,18 @@ function buildMeteringDecision(
     firstStep = hasNightAnomaly && !highNightBase
       ? "Investigate first: walk the plant at night"
       : "Investigate first: list what runs off-shift";
-    label = "Full kit (M1–M9 + 3× PAS600)";
+    label = "Full kit: meters on the main supply, the furnace and each feeder";
     costRangeLabel = "About ₹6.2–7.9 lakh installed at MRP (planning figure ₹7.0 lakh)";
     rationale.push(
-      "Look for compressors, cooling pumps, lights or heaters left on. Buy metering only if the load repeats and the walk does not explain it: the HT tariff meter cannot trace it to a machine, and feeder PowerTags (M2–M8) plus furnace (M9) and incomer (M1) can.",
+      "Look for compressors, cooling pumps, lights or heaters left on. Buy metering only if the load repeats and the walk does not explain it: the HT tariff meter cannot trace it to a machine, and sensors on the compressor, cooling, sand plant and other feeders, with the furnace and main supply meters, can.",
     );
   } else if (wideSecSpread || pfNearBoundary || harmonicsBilled || highPeak) {
     decision = "starter_kit";
     firstStep = "Starter kit on the furnace and the incomer";
-    label = "Starter kit (M1 PM2230 + M9 Rope 2000 A + PAS600-A)";
+    label = "Starter kit: meters on the main supply and the furnace";
     costRangeLabel = "About ₹2.7–3.7 lakh installed at MRP (planning figure ₹3.0 lakh)";
     rationale.push(
-      "Covers furnace heat-level SEC / holding time (M9) and incomer PF / THD up to the 31st harmonic (M1) before sizing APFC, filters, or feeder retrofits.",
+      "Measures each heat's energy and holding time on the furnace, and power factor and harmonics on the main supply, before sizing capacitor banks, filters or feeder repairs.",
     );
   } else {
     rationale.push(
@@ -1386,7 +1419,7 @@ export function analyseEnergyXray(
           detail: `Peak at ${fmtTsShort(m.maxKvaTs ?? "")}; floor ${fmtNum(m.floorKva)} kVA`,
         })),
       cannotSeeNote:
-        "Cannot identify which feeder caused the spike without feeder sub-metering (M2–M8).",
+        "Cannot identify which feeder caused the spike without sensors on each feeder.",
     });
   } else if (highestProvableKva > 0) {
     findings.push({
@@ -1478,7 +1511,7 @@ export function analyseEnergyXray(
         ? `Average billing PF ${fmtPf(overallBillingPf)} triggered low-PF compensation of ${fmtRs(totalPfPenaltyRs, false)} across covered energy. ${pfCoverageNote}`
         : `Average billing PF ${fmtPf(overallBillingPf)} stayed above ${tariff.pfPenaltyBelow.toFixed(2)}: ₹0 compensation on covered intervals${worstDip != null && worstDip < 0.95 ? ` (lowest single block dipped to ${fmtPf(worstDip)} — monitor APFC stages)` : ""}. ${pfCoverageNote}`,
       recommendation: anyPenalty
-        ? "Size detuned APFC banks only after measuring kvar and harmonic THD at the incomer (PM2230 M1)."
+        ? "Size detuned APFC banks only after measuring kvar and harmonic THD at the main supply meter."
         : "No PF bill action needed on TN kWh tariff while monthly PF ≥ 0.90. Maintain APFC stages and verify THD for IEEE 519 compliance.",
       rsImpact: totalPfPenaltyRs ?? 0,
       rsPeriod: "period",
@@ -1543,14 +1576,15 @@ export function analyseEnergyXray(
             },
           ],
       cannotSeeNote:
-        "Cannot distinguish compressor vs cooling pump vs lighting from incomer M0 data alone.",
+        "Cannot tell the compressor, cooling pumps or lighting apart from the main meter alone.",
     });
   }
 
   // Finding 6: Bill reconciliation
   const recMismatches = reconciliation.filter((r) => r.status === "mismatch");
+  // Only figures typed from a bill are an independent check.
   const recCompared = reconciliation.filter(
-    (r) => r.fileValue != null && r.billValue != null,
+    (r) => r.fileValue != null && r.billValue != null && r.status !== "copied",
   );
   findings.push({
     id: "bill_reconciliation",
@@ -1568,7 +1602,7 @@ export function analyseEnergyXray(
     rsBasis: "Reconciliation tolerance: ±1% match, ±3% minor, >3% check",
     kwhImpact: null,
     confidence: recCompared.length > 0 ? "high" : "low",
-    provenance: recCompared.length > 0 ? "measured" : "assumption",
+    provenance: recCompared.length > 0 ? dataProv : "assumption",
     evidence: reconciliation
       .filter((r) => r.billValue != null)
       .slice(0, 4)
@@ -1603,7 +1637,7 @@ export function analyseEnergyXray(
       summary: `Site ${fmtNum(heatAnalysis.siteKwhPerTGood)} kWh/t good (${fmtNum(heatAnalysis.yieldPct, 0)}% assumed yield) across ${heatAnalysis.matchedDays} production day(s); daily range ${fmtNum(heatAnalysis.minKwhPerTGood)}–${fmtNum(heatAnalysis.maxKwhPerTGood)} kWh/t good.`,
       recommendation:
         spreadRatio >= 1.12
-          ? "Daily SEC spread is wide — add furnace metering (Starter kit M9) to separate melting energy from holding time and auxiliary loads."
+          ? "Daily SEC spread is wide — add furnace metering (Starter kit) to separate melting energy from holding time and auxiliary loads."
           : "Continue tracking daily heat logs; review outlier days for grade changes, delays, or cold starts.",
       rsImpact: null,
       rsPeriod: null,

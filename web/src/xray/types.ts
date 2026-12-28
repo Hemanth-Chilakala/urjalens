@@ -175,7 +175,22 @@ export interface BillInput {
   electricityTaxRs: number | null;
   totalBillRs: number | null;
   tariffOrderRef: string;
+  /** Fields filled from the file's own totals. They show the layout and check
+   * nothing; a field the user types over leaves this list. */
+  copied?: BillNumberField[];
 }
+
+export type BillNumberField =
+  | "billedKwh"
+  | "peakKwh"
+  | "nightKwh"
+  | "normalKwh"
+  | "billedKva"
+  | "pfCompensationRs"
+  | "harmonicsCompensationRs"
+  | "excessDemandLevyRs"
+  | "electricityTaxRs"
+  | "totalBillRs";
 
 export interface BandSummary {
   band: BandName;
@@ -317,7 +332,8 @@ export interface ReconciliationLine {
   unit: string;
   diff: number | null;
   diffPct: number | null;
-  status: "match" | "minor" | "mismatch" | "missing";
+  /** "copied": the bill value came from the file itself, so it is not a check. */
+  status: "match" | "minor" | "mismatch" | "missing" | "copied";
   hint: string;
 }
 

@@ -291,11 +291,12 @@ export function PrintReport({
                     ? "—"
                     : `${r.diffPct >= 0 ? "+" : "−"}${fmtNum(Math.abs(r.diffPct) * 100, 1)}%`}
                 </td>
-                <td>{r.status.toUpperCase()}</td>
+                <td>{r.status === "copied" ? "COPIED FROM FILE, NOT A CHECK" : r.status.toUpperCase()}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <p className="xray-print-small">{analysis.reconciliationSummary}</p>
         {analysis.topDemandBlocks.length > 0 && (
           <p className="xray-print-small">
             Highest block:{" "}

@@ -166,6 +166,8 @@ function ScheduleCard({ d }: { d: OverviewData }) {
     s.optimised.length > 0 &&
     s.optimised.every((start) => Date.parse(start) > Date.parse(d.now));
   const saving = s.reference_feasible ? s.saving_rs_day : null;
+  // The API's own arithmetic line carries the energy moved out of the peak.
+  const moved = s.napkin?.match(/([\d,.]+) kWh of furnace energy leaves the peak/)?.[1];
   return (
     <Card
       title={
@@ -190,8 +192,8 @@ function ScheduleCard({ d }: { d: OverviewData }) {
           ) : (
             <p>
               <strong>{rs(saving, false)} less</strong>
-              on this one simulated day, with the same {num(s.optimised.length)}{" "}
-              heats, by melting less in the peak.
+              on this simulated day. Same {num(s.optimised.length)} heats
+              {moved ? `, ${moved} kWh less melting in peak hours` : ", less melting in peak hours"}.
             </p>
           )}
           <div className="button-row">

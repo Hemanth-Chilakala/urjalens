@@ -64,6 +64,7 @@ import { TariffEditor } from "../xray/components/TariffEditor.tsx";
 import type {
   AuditFinding,
   BillInput,
+  BillNumberField,
   HeatLogDay,
   OptimiserAssumptions,
   ParsedSurvey,
@@ -143,6 +144,18 @@ function nullableNum(raw: string): number | null {
   const n = Number(s);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+
+/** Bill fields that "Fill with the file's own totals" copies. */
+const COPIED_FIELDS: BillNumberField[] = [
+  "billedKwh",
+  "peakKwh",
+  "nightKwh",
+  "normalKwh",
+  "billedKva",
+  "pfCompensationRs",
+  "harmonicsCompensationRs",
+  "excessDemandLevyRs",
+];
 
 const KIND_LABEL: Record<AuditFinding["kind"], string> = {
   opportunity: "opportunity",
@@ -426,6 +439,14 @@ export default function EnergyXray() {
     setStatusMessage("Cleared the survey, heat log, site details and bill. Tariff and planning settings remain.");
   };
 
+  /** A typed value is the user's own; it no longer counts as copied. */
+  const editBill = (patch: Partial<BillInput>) =>
+    setBill((b) => ({
+      ...b,
+      ...patch,
+      copied: b.copied?.filter((k) => !(k in patch)),
+    }));
+
   const fillBillFromSelectedMonth = () => {
     if (!analysis) return;
     const target =
@@ -445,6 +466,7 @@ export default function EnergyXray() {
           target.pfPenaltyRs != null ? Math.round(target.pfPenaltyRs) : null,
         harmonicsCompensationRs: 0,
         excessDemandLevyRs: 0,
+        copied: COPIED_FIELDS,
       });
     } else {
       setBill({
@@ -475,6 +497,7 @@ export default function EnergyXray() {
             : null,
         harmonicsCompensationRs: 0,
         excessDemandLevyRs: 0,
+        copied: COPIED_FIELDS,
       });
     }
   };
@@ -772,10 +795,12 @@ export default function EnergyXray() {
                     It checks what you pay in peak hours, whether your contract demand fits, power factor, and what runs at night. Then it picks the repairs that fit your budget.
                   </p>
                   <p className="small" style={{ marginTop: 10 }}>
-                    This free tool reads the file in your browser. The paid{" "}
-                    {fmtRs(STUDY_RS, false)} study adds a site visit, checks on the
-                    data, a match against your bill and heat log, and a meeting with
-                    you on what to do. No file yet? Write to{" "}
+                    This free check reads the file in your browser, and the file
+                    stays there. The paid {fmtRs(STUDY_RS, false)} study is separate:
+                    with your written permission we take the file, visit the site,
+                    check the data, match it against your bill and heat log, and go
+                    through what to do with you, about 3.5 working days of our time
+                    over two to three weeks. No file yet? Write to{" "}
                     <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and ask how to log it.
                   </p>
                 </div>
@@ -1675,11 +1700,11 @@ export default function EnergyXray() {
                       <div>
                         <h2>HT bill fields</h2>
                         <p>
-                          Enter figures printed on your utility HT bill (stays in browser memory).
+                          Type the figures printed on your HT bill (they stay in this browser). Only typed figures are a check; copied ones are marked.
                         </p>
                       </div>
                       <button type="button" onClick={fillBillFromSelectedMonth}>
-                        Match file totals
+                        Fill with the file&apos;s own totals, to see the layout
                       </button>
                     </header>
                     <div className="card-body">
@@ -1688,7 +1713,7 @@ export default function EnergyXray() {
                           <span>Compare against period</span>
                           <select
                             value={bill.month}
-                            onChange={(e) => setBill({ ...bill, month: e.target.value })}
+                            onChange={(e) => editBill({ month: e.target.value })}
                           >
                             <option value="all">Entire loaded period</option>
                             {analysis.monthly.map((m) => (
@@ -1706,7 +1731,7 @@ export default function EnergyXray() {
                             placeholder="From bill"
                             value={bill.billedKwh ?? ""}
                             onChange={(e) =>
-                              setBill({ ...bill, billedKwh: nullableNum(e.target.value) })
+                              editBill({ billedKwh: nullableNum(e.target.value) })
                             }
                           />
                         </label>
@@ -1718,7 +1743,7 @@ export default function EnergyXray() {
                             placeholder="From bill"
                             value={bill.peakKwh ?? ""}
                             onChange={(e) =>
-                              setBill({ ...bill, peakKwh: nullableNum(e.target.value) })
+                              editBill({ peakKwh: nullableNum(e.target.value) })
                             }
                           />
                         </label>
@@ -1730,7 +1755,7 @@ export default function EnergyXray() {
                             placeholder="From bill"
                             value={bill.nightKwh ?? ""}
                             onChange={(e) =>
-                              setBill({ ...bill, nightKwh: nullableNum(e.target.value) })
+                              editBill({ nightKwh: nullableNum(e.target.value) })
                             }
                           />
                         </label>
@@ -1742,7 +1767,7 @@ export default function EnergyXray() {
                             placeholder="Optional"
                             value={bill.normalKwh ?? ""}
                             onChange={(e) =>
-                              setBill({ ...bill, normalKwh: nullableNum(e.target.value) })
+                              editBill({ normalKwh: nullableNum(e.target.value) })
                             }
                           />
                         </label>
@@ -1755,7 +1780,7 @@ export default function EnergyXray() {
                             placeholder="From bill"
                             value={bill.billedKva ?? ""}
                             onChange={(e) =>
-                              setBill({ ...bill, billedKva: nullableNum(e.target.value) })
+                              editBill({ billedKva: nullableNum(e.target.value) })
                             }
                           />
                         </label>
@@ -1767,8 +1792,7 @@ export default function EnergyXray() {
                             placeholder="₹0 if PF ≥ 0.90"
                             value={bill.pfCompensationRs ?? ""}
                             onChange={(e) =>
-                              setBill({
-                                ...bill,
+                              editBill({
                                 pfCompensationRs: nullableNum(e.target.value),
                               })
                             }
@@ -1782,8 +1806,7 @@ export default function EnergyXray() {
                             placeholder="Bill line 16"
                             value={bill.harmonicsCompensationRs ?? ""}
                             onChange={(e) =>
-                              setBill({
-                                ...bill,
+                              editBill({
                                 harmonicsCompensationRs: nullableNum(e.target.value),
                               })
                             }
@@ -1797,8 +1820,7 @@ export default function EnergyXray() {
                             placeholder="Bill line 14"
                             value={bill.excessDemandLevyRs ?? ""}
                             onChange={(e) =>
-                              setBill({
-                                ...bill,
+                              editBill({
                                 excessDemandLevyRs: nullableNum(e.target.value),
                               })
                             }
@@ -1812,8 +1834,7 @@ export default function EnergyXray() {
                             placeholder="Bill line 18"
                             value={bill.electricityTaxRs ?? ""}
                             onChange={(e) =>
-                              setBill({
-                                ...bill,
+                              editBill({
                                 electricityTaxRs: nullableNum(e.target.value),
                               })
                             }
@@ -1827,7 +1848,7 @@ export default function EnergyXray() {
                             placeholder="Optional cross-check"
                             value={bill.totalBillRs ?? ""}
                             onChange={(e) =>
-                              setBill({ ...bill, totalBillRs: nullableNum(e.target.value) })
+                              editBill({ totalBillRs: nullableNum(e.target.value) })
                             }
                           />
                         </label>
@@ -1837,7 +1858,7 @@ export default function EnergyXray() {
                             type="text"
                             value={bill.tariffOrderRef}
                             onChange={(e) =>
-                              setBill({ ...bill, tariffOrderRef: e.target.value })
+                              editBill({ tariffOrderRef: e.target.value })
                             }
                           />
                         </label>
@@ -1918,7 +1939,7 @@ export default function EnergyXray() {
                                             : "neutral"
                                     }`}
                                   >
-                                    {r.status}
+                                    {r.status === "copied" ? "copied, not a check" : r.status}
                                   </span>
                                 </td>
                               </tr>

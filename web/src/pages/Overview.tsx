@@ -103,7 +103,7 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
         >
           Electricity for each tonne of good castings
           {cut != null ? `, ${pct(cut)} less than before UrjaLens` : ""}
-          {pair ? `, on ${num(pair.days)} days with every heat weighed.` : "."}
+          {pair ? `, on ${num(pair.days)} days on which each detected heat has an accepted weight.` : "."}
         </Proof>
         <Proof
           loading={!i}

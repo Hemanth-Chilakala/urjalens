@@ -953,3 +953,51 @@ describe("A06: Optimiser interaction rules, residual capping, synergy guard, exa
     assert.ok(Math.abs(optRes.best.objectiveScore - bruteBest) < 1e-6);
   });
 });
+
+describe("Bill fields copied from the file are never a check", () => {
+  const bundle = buildSimulatedBundle();
+  const base = analyseEnergyXray(bundle.survey, TN_HT_2025_26, SIMULATED_CALENDAR, EMPTY_BILL, bundle.heatLog);
+  const nov = base.monthly.find((m) => m.month === "2026-11")!;
+  const own = {
+    ...EMPTY_BILL,
+    month: "2026-11",
+    billedKwh: Math.round(nov.totalKwh),
+    peakKwh: Math.round(nov.peakKwh),
+    nightKwh: Math.round(nov.nightKwh),
+    normalKwh: Math.round(nov.normalKwh + nov.solarKwh),
+  };
+  const run = (bill: typeof own) =>
+    analyseEnergyXray(bundle.survey, TN_HT_2025_26, SIMULATED_CALENDAR, bill, bundle.heatLog);
+  const finding = (a: ReturnType<typeof run>) => a.findings.find((f) => f.id === "bill_reconciliation")!;
+
+  it("shows no match and no measured verdict for copied fields", () => {
+    const a = run({ ...own, copied: ["billedKwh", "peakKwh", "nightKwh", "normalKwh"] });
+    const filled = a.reconciliation.filter((r) => r.billValue != null);
+    assert.ok(filled.length >= 4);
+    assert.ok(filled.every((r) => r.status === "copied"));
+    assert.doesNotMatch(a.reconciliationSummary, /match/i);
+    assert.match(a.reconciliationSummary, /check nothing/);
+    assert.equal(finding(a).provenance, "assumption");
+    assert.equal(finding(a).confidence, "low");
+  });
+
+  it("counts a field the user typed over, and keeps a simulated sample simulated", () => {
+    const a = run({ ...own, copied: ["peakKwh", "nightKwh", "normalKwh"] });
+    assert.equal(a.reconciliation.find((r) => r.key === "total_kwh")!.status, "match");
+    assert.match(a.reconciliationSummary, /3 field\(s\) copied from the file are not counted/);
+    assert.equal(finding(a).provenance, "simulated");
+    const typed = run(own);
+    assert.equal(finding(typed).provenance, "simulated");
+    assert.notEqual(finding(typed).provenance, "measured");
+  });
+
+  it("labels the fill button as an illustration on screen and in print", () => {
+    const pageSrc = readFileSync(resolve(WEB_SRC, "pages/EnergyXray.tsx"), "utf8");
+    const printSrc = readFileSync(resolve(WEB_SRC, "xray/components/PrintReport.tsx"), "utf8");
+    assert.match(pageSrc, /Fill with the file&apos;s own totals, to see the layout/);
+    assert.doesNotMatch(pageSrc, /Match file totals/);
+    assert.match(pageSrc, /copied: COPIED_FIELDS/);
+    assert.match(printSrc, /COPIED FROM FILE, NOT A CHECK/);
+    assert.match(printSrc, /reconciliationSummary/);
+  });
+});

@@ -628,6 +628,12 @@ export default function Impact() {
                     How the scheduler’s daily saving becomes the yearly tariff
                     line
                   </summary>
+                  <p className="small">
+                    The yearly model does not plan each day by itself. It uses
+                    representative production and idle days, so one planned day
+                    times the production days, plus the cooling window, gives the
+                    yearly scheduling line.
+                  </p>
               <p className="bridge-sum">
                 {rs(d.bridge.daily_saving_rs, false)}/day ×{" "}
                 {num(d.bridge.production_days)} days ={" "}
