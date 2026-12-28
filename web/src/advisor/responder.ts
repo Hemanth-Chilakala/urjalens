@@ -2,7 +2,7 @@ import { basicAnswer } from "./basics.ts";
 import { directAnswer, leakCheckLine, MEANINGS, shortFinding } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
-import { asksToRun, asksYearlySaving, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement, unreadWords } from "./guards.ts";
+import { asksToRun, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement, unreadWords } from "./guards.ts";
 import { normalizeQuery } from "./reading.ts";
 import {
   channelDisplayName,
@@ -345,10 +345,7 @@ export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang,
           (RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || unsure || RUN_NEXT_RE.test(asked)) ? unclearCondition(question) : null) ??
           (timed ? unreadWords(question) : null) ??
           (namesFurnacePart(asked) ? [] : null))
-        : // A yearly figure for solar or for timing, asked after a sentence it cannot read.
-          /[.!।]\s/.test(question) && asksYearlySaving(asked) && (cls.intent === "decarbonise_solar" || cls.ask === "timing_saving" || cls.ask === "stop_at_peak")
-          ? unreadStatement(question)
-          : null;
+        : null;
     if (odd) {
       const ta = answer.lang === "ta";
       const said = odd.slice(0, 6).join(" ");

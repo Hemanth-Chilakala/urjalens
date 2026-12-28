@@ -177,7 +177,7 @@ export function paybackCase(norm: string): PaybackCase | null {
 export type SavingCase = PaybackCase | "whole_plant" | "warning" | "cooling_interlock" | "idle_switch_off" | "furnace_holding_lid" | "tod_scheduling";
 const YEARLY_SAVING_RE = /^(?=.*(\b(sav\w*|bach\w*|semi\w*)\b|சேமி))(?=.*(\b(year\w*|annual\w*|annum|saal|salana|saalana|varusha\w*|varudam\w*|aandu\w*)\b|ஆண்டு|வருட))/;
 const SOLAR = "(?:the )?(?:rooftop |roof )?(?:solar|pv|rooftop)(?: (?:panels?|power|system|plant))?";
-const COOLING = "(?:the )?(?:cooling|coolant|kuling)(?: (?:pumps?|practice))?";
+const COOLING = "(?:the )?(?:cooling|kuling)(?: (?:pumps?|practice))?";
 const ALONE = "(?: (?:alone|only|itself|mattum|மட்டும்))?";
 const LEFT_OUT = "(?:without|excluding|minus|except|not counting|leaving out|bina)";
 /**
@@ -188,7 +188,8 @@ const LEFT_OUT = "(?:without|excluding|minus|except|not counting|leaving out|bin
 const SAVING_PHRASES: readonly (readonly [SavingCase, RegExp])[] = (
   [
     ["whole_plant", `(?:${LEFT_OUT} ${SOLAR}|(?:we )?(?:do not|dont|never) install ${SOLAR}|solar (?:illama|illamal|illaama|illaamal|ke bina)|சோலார் இல்லாமல்)`],
-    ["no_cooling", `(?:${LEFT_OUT} ${COOLING} (?:saving|savings|fix|line|part)|(?:excluding|minus|except|not counting) (?:the )?cooling|(?:we )?(?:cannot|can not|cant|do not|dont) change ${COOLING}|${COOLING} (?:cannot|can not|cant) (?:be )?changed?|${COOLING} (?:(?:stays?|is|are|remains?|is left|are left|left|is kept|are kept|kept) )?(?:unchanged|the same|as it is|as is|as before)|கூலிங் சேமிப்பு இல்லாமல்)`],
+    // Only a cooling that carries on as it is, or its saving left uncounted. "Without the cooling" may mean no cooling at all.
+    ["no_cooling", `(?:(?:excluding|not counting) (?:the )?cooling(?: savings?)?|(?:we )?(?:cannot|can not|cant|do not|dont) change (?:the )?cooling(?: practice)?|(?:the )?cooling(?: practice)? (?:(?:stays?|is|remains?|is left|is kept) )?(?:unchanged|the same|as it is|as before)|(?:the )?cooling(?: practice)? (?:cannot|can not|cant) be changed|கூலிங் சேமிப்பு இல்லாமல்)`],
     ["solar", `(?:(?:installing|installed|install|adding|added|add) )?${SOLAR}(?: on (?:the|our) roof)?${ALONE}|சோலார்${ALONE}`],
     ["cooling_interlock", `${COOLING}(?: (?:fix|part|line))?${ALONE}|கூலிங்${ALONE}`],
     ["cluster", "(?:(?:a|the) )?(?:cluster(?: level)?|typical|average|coimbatore|kovai) (?:foundry|plant)"],
@@ -206,7 +207,7 @@ const ONLY_ASKS_RE =
 const NAMES_PART_RE = /\b(solar|pv|rooftop|cooling|coolant|pumps?|kuling|cluster|starter|startar|kit|warnings?|alerts?|chetavni|vorning|idle|lids?|dhakkan)\b|சோலார்|கூலிங்|பம்ப|கிளஸ்டர்|ஸ்டார்டர்|எச்சரிக்கை|மூடி/;
 const NOT_THIS_RE = /\b(co2|carbon|units?|half|kva|demand)\b|கார்பன்|யூனிட்/;
 
-export const asksYearlySaving = (norm: string) => YEARLY_SAVING_RE.test(norm) && !NOT_THIS_RE.test(norm);
+const asksYearlySaving = (norm: string) => YEARLY_SAVING_RE.test(norm) && !NOT_THIS_RE.test(norm);
 /** A yearly saving asked about some part, in a wording this does not know: the plant's headline does not answer it. */
 export const yearlySavingOfPart = (norm: string) => asksYearlySaving(norm) && NAMES_PART_RE.test(norm) && savingCase(norm) == null;
 /** "Annual saving if cooling stays unchanged", "how much does solar save a year": that part or case, never the headline. */
@@ -216,7 +217,7 @@ export function savingCase(norm: string): SavingCase | null {
   const said = norm.replace(/^(?=.*\b(warnings?|alerts?|kit)\b)(.*) without (?:the |any )?(?:scheduler|planner|repairs?)(?= |$)/, "$2");
   for (const [part, re] of SAVING_PHRASES) {
     const rest = said.replace(re, "§");
-    if (rest !== said) return ONLY_ASKS_RE.test(rest) ? part : null;
+    if (rest !== said) return ONLY_ASKS_RE.test(part === "whole_plant" ? rest.replace(/(?<=^| )urjalens(?= |$)/, "it") : rest) ? part : null;
   }
   return null;
 }
