@@ -19,7 +19,7 @@ The first column is the control: the script reproduces the published headline ex
 
 ## Method
 
-1. Start from the default yearly model (engine unchanged, data revision `r67381f0d9ade5cd`).
+1. Start from the default yearly model (engine unchanged, data revision `r85f158189fe68f3`).
 2. Multiply every load outside the melt by one factor, in the before and the after practice alike: sand plant and moulding, fettling and shot blast, dust collector, day lighting and fans, office, compressor air and unload power, cooling pumps and night lighting. Leak shares, the cooling after-run hours, the furnace, the 65% yield, the tariff, the contract demand, the costs and the fee are not changed.
 3. Annual electricity is linear in that factor, so the factor that puts the before plant at exactly 1,200 kWh per good tonne is solved directly: **0.4996**. The side loads fall from 1.79 million to 0.89 million kWh a year; the furnace stays at 3.32 million.
 4. Run the same Monte Carlo as the headline (5,000 seeded draws, seed 7) and take the middle value, P50. The payback is all-in, ₹32 lakh, on the saving after the ₹6,000 a month fee, as on the headline.

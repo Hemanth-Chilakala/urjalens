@@ -5,11 +5,11 @@
 | Field | Value |
 | --- | --- |
 | Demo clock | 2026-11-28 20:05 IST (mode `frozen`, DEMO_AT `2026-11-28T20:05:00+05:30`) |
-| Data revision | `r67381f0d9ade5cd` |
+| Data revision | `r85f158189fe68f3` |
 | App version | 0.2.0 |
 | Git commit | `1ddd279` on `prototype-round` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-dd4f3826398c6b7c35ade2cd` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-e65ad5f5da832e4a05181148` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -31,7 +31,7 @@ Provenance labels: **measured** (real meter data), **simulated** (digital twin),
 | Pro (twin run-rate) | payback 12.1 months all-in, 5.7 months on kit + savings bundle | conservative: 23.1 months / 10.8 months |
 | Zero (twin run-rate) | ₹15.0 lakh principal, ₹81,203/month, recovery 18.5 months | 20% shortfall: 23.1 months; conservative + 20% shortfall: 43.3 months |
 | Carbon worksheet, SG500-7 | 2.172 t CO₂/t good (CBAM embedded 1.017) | Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive) |
-| Tests | 1813/1813 passed in a recorded internal run (2026-12-23 14:40 UTC, commit 1ddd279) | engine, API, bot, gateway and web suites |
+| Tests | 1888/1888 passed in a recorded internal run (2026-12-28 04:54 UTC, commit e5449c61793e78e18db6cdc6b140addc8364267a) | engine, API, bot, gateway and web suites |
 
 ## 1. Real meter data: UCI steel plant (measured)
 
@@ -178,12 +178,12 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 707 ms |
-| Plan id | `9ac8852fedfc13f2` (expires 2026-11-30T06:00:00+05:30) |
+| Solver status / time | optimal / 677 ms |
+| Plan id | `6784c77018e9f5d4` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
 | Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.64 heat-equivalents of 905.3 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
-**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.7 s):
+**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.6 s):
 
 | Case | Status | ₹/day | Peak kWh moved | Mould sets/h | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):
 | 5 h | ₹8.94 lakh | ₹3.62 lakh | ₹32.17 lakh |
 | 6 h | ₹8.42 lakh | ₹3.62 lakh | ₹31.66 lakh |
 
-**Capex** (Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP; invoice = MRP - discount + GST); Schneider lines at MRP, every other line a planning assumption, no quote):
+**Capex** (Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP, taxes included); Schneider lines at MRP, every other line a planning assumption, no quote):
 
 | Group | Line | Qty | Unit MRP | Amount | Label |
 | --- | --- | --- | --- | --- | --- |
@@ -290,7 +290,7 @@ Cooling after-run sensitivity (an OEM input; the after-run wraps past midnight):
 | All-in, conservative scenario | ₹32,00,000 | 15.0 months |
 | Zero plan principal (kit + savings bundle) | ₹15,00,000 | — |
 
-**Annual payback scenarios** (Gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss), derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed. The slot shape keeps total heat energy but approximates the ToD price. Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.)
+**Annual payback scenarios** (Gross shorter-hold scenario with no extra empty wait (no extra standby or lining loss), derived from twin + GPG 50 / Otto Junker physics (614.3 to 603.5 kWh/t liquid): 7.96 avoided hold min/heat x 100 kW (47,778 kWh/yr) plus closed-lid turnaround (10,800 kWh/yr); no melt-phase lid saving claimed. The slot shape keeps total heat energy but approximates the ToD price. Excludes the Rs 25,000 meter-file study, maintenance, finance cost and tax.)
 
 | Scenario | Gross ₹/yr | Net after SaaS ₹/yr | All-in (₹32 lakh) | Kit + bundle (₹15 lakh) |
 | --- | --- | --- | --- | --- |
@@ -356,16 +356,16 @@ Rooftop notes: No network charge on self-consumed rooftop solar (Madras HC struc
 
 ## 10. Carbon worksheets (simulated)
 
-Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `r67381f0d9ade5cd`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r67381f0d9ade5cd`).
+Canonical period: Last 30 full days: 29 Oct 2026 00:00 to 28 Nov 2026 00:00 IST (end exclusive); data revision `r85f158189fe68f3`. The Carbon page, its PDF and the share link use the same period and revision (PDF link: `/api/carbon/passport.pdf?period=last_30d&product=sg_fitting&at=2026-11-28T20%3A05%3A00%2B05%3A30&data_revision=r85f158189fe68f3`).
 
 | Product | CN | Heats | Good t | kWh / t good | CBAM embedded | Other upstream | Electricity | Total | Passport id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10 | 7307 19 10 | 108 | 101.9 | 1,429 | 1.017 | 0.190 | 0.965 | 2.172 | `6534a1901e08` |
-| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 184 | 173.5 | 1,389 | 0.335 | 0.127 | 0.937 | 1.399 | `d7d82d5c24e0` |
+| Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 90 | 7307 19 90 | 108 | 101.9 | 1,429 | 1.017 | 0.190 | 0.965 | 2.172 | `5296c6598654` |
+| Grey-iron pipe fitting, CN 7307 11 90 | 7307 11 90 | 184 | 173.5 | 1,389 | 0.335 | 0.127 | 0.937 | 1.399 | `0b0e358bcd99` |
 
 | Product | Charge mix (assumption) | Pig-iron lever | EU default (CN) | With 2026 mark-up | Default / worksheet |
 | --- | --- | --- | --- | --- | --- |
-| SG500-7 | steel scrap 40%, foundry returns 32%, pig iron 25%, ferroalloys 3% | +10 pp pig iron adds 0.40 t CO2 per t good | 3.859 | 4.245 | 3.8× |
+| SG500-7 | steel scrap 40%, foundry returns 32%, pig iron 25%, ferroalloys 3% | +10 pp pig iron adds 0.40 t CO2 per t good | 4.320 | 4.752 | 4.2× |
 | FG260 | steel scrap 55%, foundry returns 35%, pig iron 8%, ferroalloys 2% | +10 pp pig iron adds 0.40 t CO2 per t good | 3.859 | 4.245 | 11.5× |
 
 Default reference: EU CBAM default value for India, European Commission default-values file v2 (per Implementing Regulation (EU) 2026/1740 correcting 2025/2621; informational copy), before the yearly mark-up (EU, country of origin India). Mark-up on default values: 10% in 2026, 20% in 2027, 30% from 2028. 2026 obligation is embedded emissions minus a free-allocation adjustment of 97.5% of the EU benchmark. Importer threshold 50 t/yr; certificate sales from 2027-02-01; first declaration by 2027-09-30. Actual values need verification; this worksheet is not one.
@@ -388,12 +388,12 @@ One PF assumption for kW ↔ kVA: Contract demand 1,900 kVA x assumed PF 0.985 (
 
 | Suite | Passed | Total | Failed | Seconds |
 | --- | --- | --- | --- | --- |
-| engine | 299 | 299 | 0 | 119.5 |
-| api | 1286 | 1286 | 0 | 300.3 |
-| gateway | 22 | 22 | 0 | 25.2 |
-| web | 206 | 206 | 0 | 18.5 |
+| engine | 299 | 299 | 0 | 119.8 |
+| api | 1295 | 1295 | 0 | 294.2 |
+| gateway | 22 | 22 | 0 | 25.5 |
+| web | 272 | 272 | 0 | 38.6 |
 
-A recorded internal run at 2026-12-23 14:40 UTC on Python 3.12.3, commit `1ddd279` (`python scripts/test_report.py`).
+A recorded internal run at 2026-12-28 04:54 UTC on Python 3.12.3, commit `e5449c61793e78e18db6cdc6b140addc8364267a` (`python scripts/test_report.py`).
 
 ## 13. What this prototype does not prove
 

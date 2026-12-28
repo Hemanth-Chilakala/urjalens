@@ -2,7 +2,7 @@
 
 [December release](../release/) · [Meter data and sources](../INDEPENDENT_EVIDENCE.md) · [Paired simulations](../WORKBENCH.md)
 
-These are real outputs of the UrjaLens prototype, captured on the dev VM on 23 Dec 2026 with the demo clock frozen at **Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`, `PUBLIC_DEMO=1`). The API files, worksheet PDFs, bot transcripts and public-demo guards are from data revision `r67381f0d9ade5cd`, the LF-normalised revision reported identically on Windows CRLF checkouts, clean Linux Git archives and the Docker image.
+These are real outputs of the UrjaLens prototype, captured on the dev VM on 28 Dec 2026 with the demo clock frozen at **Saturday 28 Nov 2026, 20:05 IST** (`DEMO_AT=2026-11-28T20:05:00+05:30`, `PUBLIC_DEMO=1`). The API files, worksheet PDFs, bot transcripts and public-demo guards are from data revision `r85f158189fe68f3`, the LF-normalised revision reported identically on Windows CRLF checkouts, clean Linux Git archives and the Docker image.
 
 **Older than that revision:** `gateway_ingest_log.txt` was not captured again. The files in `screenshots/` are from the November revision `rc5ebbfe8bff09a4` until the final set replaces them; where a screenshot and an API file differ, use the API file.
 

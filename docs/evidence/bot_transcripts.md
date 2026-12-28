@@ -1,6 +1,6 @@
 # WhatsApp bot transcripts
 
-Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9ade5cd`. Sent through `POST /api/whatsapp/simulate`, the same `bot.handle` code path as the Meta webhook. Each language runs in its own demo session; heat logs from the simulator are previews and are not written to the plant log.
+Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r85f158189fe68f3`. Sent through `POST /api/whatsapp/simulate`, the same `bot.handle` code path as the Meta webhook. Each language runs in its own demo session; heat logs from the simulator are previews and are not written to the plant log.
 
 ## English (`en`)
 
@@ -53,9 +53,9 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 >  
 > Buttons: [Menu](`menu`)
 
-*Scheduler: custom solve (10 heats, 200 kWp) sent to the phone as plan `e1030600036bbb91`.*
+*Scheduler: custom solve (10 heats, 200 kWp) sent to the phone as plan `d69b66b3dd35de2a`.*
 
-**Supervisor:** `plan:e1030600036bbb91`
+**Supervisor:** `plan:d69b66b3dd35de2a`
 
 > *Next production day · Mon 30 Nov*  
 > Heat starts (10): 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20  
@@ -65,9 +65,9 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 > Custom plan sent from the Scheduler  
 > Model estimate
 >  
-> Buttons: [Approve](`approve:e1030600036bbb91`) · [Change](`change`)
+> Buttons: [Approve](`approve:d69b66b3dd35de2a`) · [Change](`change`)
 
-**Supervisor:** `approve:e1030600036bbb91`
+**Supervisor:** `approve:d69b66b3dd35de2a`
 
 > Plan for Mon 30 Nov approved. Keep moulds ready for these starts.
 >  
@@ -178,9 +178,9 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 >  
 > Buttons: [மெனு](`menu`)
 
-*Scheduler: custom solve (10 heats, 200 kWp) sent to the phone as plan `e1030600036bbb91`.*
+*Scheduler: custom solve (10 heats, 200 kWp) sent to the phone as plan `d69b66b3dd35de2a`.*
 
-**Supervisor:** `plan:e1030600036bbb91`
+**Supervisor:** `plan:d69b66b3dd35de2a`
 
 > *அடுத்த உற்பத்தி நாள் · திங்கள் 30 நவம்பர்*  
 > ஹீட் தொடக்கம் (10): 06:00 07:15 08:30 09:50 11:05 12:20 13:35 14:50 16:05 17:20  
@@ -190,9 +190,9 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 > Scheduler-இலிருந்து அனுப்பிய தனி திட்டம்  
 > மாடல் கணிப்பு
 >  
-> Buttons: [ஒப்புதல்](`approve:e1030600036bbb91`) · [மாற்று](`change`)
+> Buttons: [ஒப்புதல்](`approve:d69b66b3dd35de2a`) · [மாற்று](`change`)
 
-**Supervisor:** `approve:e1030600036bbb91`
+**Supervisor:** `approve:d69b66b3dd35de2a`
 
 > திங்கள் 30 நவம்பர் திட்டத்துக்கு ஒப்புதல் பதிவானது. இந்த நேரங்களுக்கு மோல்டுகளைத் தயாராக வையுங்கள்.
 >  
@@ -300,7 +300,7 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 > संभावित बचत: ₹1,088/दिन  
 > मॉडल का अनुमान
 >  
-> Buttons: [मंज़ूर](`approve:9ac8852fedfc13f2`) · [बदलें](`change`)
+> Buttons: [मंज़ूर](`approve:6784c77018e9f5d4`) · [बदलें](`change`)
 
 **Supervisor:** `help`
 
@@ -356,7 +356,7 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 > ಉಳಿಸಬಹುದು: ₹1,088/ದಿನ  
 > ಮಾಡೆಲ್ ಅಂದಾಜು
 >  
-> Buttons: [ಒಪ್ಪಿಗೆ](`approve:9ac8852fedfc13f2`) · [ಬದಲಿಸಿ](`change`)
+> Buttons: [ಒಪ್ಪಿಗೆ](`approve:6784c77018e9f5d4`) · [ಬದಲಿಸಿ](`change`)
 
 **Supervisor:** `help`
 
@@ -412,7 +412,7 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 > ఆదా అవకాశం: ₹1,088/రోజు  
 > మోడల్ అంచనా
 >  
-> Buttons: [ఆమోదం](`approve:9ac8852fedfc13f2`) · [మార్చండి](`change`)
+> Buttons: [ఆమోదం](`approve:6784c77018e9f5d4`) · [మార్చండి](`change`)
 
 **Supervisor:** `help`
 
@@ -423,9 +423,9 @@ Live API, frozen demo clock 2026-11-28T20:05:00+05:30, data revision `r67381f0d9
 
 ## English, default plan handoff (`en_default`)
 
-Captured afterwards from the live public demo (Cloud Run) at the same frozen clock 2026-11-28T20:05:00+05:30 and the same data revision `r67381f0d9ade5cd` as the rest of this pack. The Scheduler's default plan for the next production day is handed to the phone with its plan id and approved there.
+Captured afterwards from the live public demo (Cloud Run) at the same frozen clock 2026-11-28T20:05:00+05:30 and the same data revision `r85f158189fe68f3` as the rest of this pack. The Scheduler's default plan for the next production day is handed to the phone with its plan id and approved there.
 
-*Scheduler: default plan `9ac8852fedfc13f2` for Mon 30 Nov, 12 heats, sent to the phone.*
+*Scheduler: default plan `6784c77018e9f5d4` for Mon 30 Nov, 12 heats, sent to the phone.*
 
 **Supervisor:** `Hi`
 
@@ -437,7 +437,7 @@ Captured afterwards from the live public demo (Cloud Run) at the same frozen clo
 >  
 > List: Daily brief (`brief`) · Today's actions (`actions`) · Log a heat (`log`) · Next day plan (`plan`) · Bill so far (`bill`) · Live status (`status`) · Language (`language`)
 
-**Supervisor:** `plan:9ac8852fedfc13f2`
+**Supervisor:** `plan:6784c77018e9f5d4`
 
 > *Next production day · Mon 30 Nov*  
 > Heat starts (12): 06:00 07:15 08:35 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50  
@@ -446,9 +446,9 @@ Captured afterwards from the live public demo (Cloud Run) at the same frozen clo
 > Potential saving: ₹1,088/day  
 > Model estimate
 >  
-> Buttons: [Approve](`approve:9ac8852fedfc13f2`) · [Change](`change`)
+> Buttons: [Approve](`approve:6784c77018e9f5d4`) · [Change](`change`)
 
-**Supervisor:** `approve:9ac8852fedfc13f2`
+**Supervisor:** `approve:6784c77018e9f5d4`
 
 > Plan for Mon 30 Nov approved. Keep moulds ready for these starts.
 >  
@@ -458,9 +458,9 @@ Captured afterwards from the live public demo (Cloud Run) at the same frozen clo
 
 ## Tamil, default plan handoff (`ta_default`)
 
-Captured afterwards from the live public demo (Cloud Run) at the same frozen clock 2026-11-28T20:05:00+05:30 and the same data revision `r67381f0d9ade5cd` as the rest of this pack. The Scheduler's default plan for the next production day is handed to the phone with its plan id and approved there.
+Captured afterwards from the live public demo (Cloud Run) at the same frozen clock 2026-11-28T20:05:00+05:30 and the same data revision `r85f158189fe68f3` as the rest of this pack. The Scheduler's default plan for the next production day is handed to the phone with its plan id and approved there.
 
-*Scheduler: default plan `9ac8852fedfc13f2` for Mon 30 Nov, 12 heats, sent to the phone.*
+*Scheduler: default plan `6784c77018e9f5d4` for Mon 30 Nov, 12 heats, sent to the phone.*
 
 **Supervisor:** `Hi`
 
@@ -472,7 +472,7 @@ Captured afterwards from the live public demo (Cloud Run) at the same frozen clo
 >  
 > List: தின அறிக்கை (`brief`) · இன்றைய வேலை (`actions`) · ஹீட் பதிவு (`log`) · அடுத்த நாள் திட்டம் (`plan`) · இதுவரை பில் (`bill`) · இப்போதைய நிலை (`status`) · மொழி (`language`)
 
-**Supervisor:** `plan:9ac8852fedfc13f2`
+**Supervisor:** `plan:6784c77018e9f5d4`
 
 > *அடுத்த உற்பத்தி நாள் · திங்கள் 30 நவம்பர்*  
 > ஹீட் தொடக்கம் (12): 06:00 07:15 08:35 09:50 11:05 12:20 13:35 14:50 16:05 17:20 18:35 19:50  
@@ -481,9 +481,9 @@ Captured afterwards from the live public demo (Cloud Run) at the same frozen clo
 > சேமிக்கலாம்: ₹1,088/நாள்  
 > மாடல் கணிப்பு
 >  
-> Buttons: [ஒப்புதல்](`approve:9ac8852fedfc13f2`) · [மாற்று](`change`)
+> Buttons: [ஒப்புதல்](`approve:6784c77018e9f5d4`) · [மாற்று](`change`)
 
-**Supervisor:** `approve:9ac8852fedfc13f2`
+**Supervisor:** `approve:6784c77018e9f5d4`
 
 > திங்கள் 30 நவம்பர் திட்டத்துக்கு ஒப்புதல் பதிவானது. இந்த நேரங்களுக்கு மோல்டுகளைத் தயாராக வையுங்கள்.
 >  

@@ -600,7 +600,7 @@
    "full_kit_installed_rs": 700000.0,
    "savings_retrofit_rs": 800000.0,
    "label": "planning assumption, no quote",
-   "exclusions": "Excludes Rs 25,000 Energy X-Ray audit, maintenance, finance cost and tax.",
+   "exclusions": "Excludes the Rs 25,000 meter-file study, maintenance, finance cost and tax.",
    "provenance": "modelled"
   },
   "inputs": {
@@ -1164,7 +1164,7 @@
    "provenance": "modelled"
   },
   "capex": {
-   "price_list": "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP; invoice = MRP - discount + GST)",
+   "price_list": "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP, taxes included)",
    "kits": {
     "starter": {
      "label": "Starter kit",
@@ -1682,7 +1682,7 @@
   ]
  },
  "capex": {
-  "price_list": "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP; invoice = MRP - discount + GST)",
+  "price_list": "Schneider Electric India price list w.e.f. 15 Jan 2026 (MRP, taxes included)",
   "kits": {
    "starter": {
     "label": "Starter kit",

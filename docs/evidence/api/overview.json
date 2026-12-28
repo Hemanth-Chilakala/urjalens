@@ -1127,7 +1127,7 @@
  ],
  "schedule": {
   "provenance": "modelled",
-  "plan_id": "c12ab19e37c6760f",
+  "plan_id": "f29d2338907f3579",
   "day": "2026-11-28",
   "day_label": "Sat 28 Nov",
   "is_today": true,
@@ -1172,7 +1172,7 @@
   "cbam_embedded_t_co2_per_t": 1.017305448581489,
   "indirect_t_co2_per_t": 0.9647522197589065,
   "other_upstream_t_co2_per_t": 0.19032513877874702,
-  "product": "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 10",
+  "product": "Ductile-iron pipe fitting (EN-GJS-500-7), CN 7307 19 90",
   "status_label": "Simulated · unverified"
  },
  "sec_comparison": {
