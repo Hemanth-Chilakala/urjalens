@@ -2,7 +2,7 @@ import { basicAnswer } from "./basics.ts";
 import { directAnswer, leakCheckLine, MEANINGS, shortFinding } from "./answers.ts";
 import { classifyQuestion } from "./classifier.ts";
 import { declineSentence, followUpsFor } from "./followups.ts";
-import { gapIn, gapNear, unclearCondition } from "./guards.ts";
+import { asksToRun, gapIn, gapNear, namesFurnacePart, unclearCondition, unreadStatement } from "./guards.ts";
 import { normalizeQuery } from "./reading.ts";
 import {
   channelDisplayName,
@@ -333,17 +333,28 @@ interface AnswerOptions {
 export function buildAdvisorAnswer(question: string, preferredLang: AdvisorLang, snapshot: PlantDataSnapshot, options: AnswerOptions = {}): AdvisorAnswer {
   const answer = buildAnswer(question, preferredLang, snapshot, options);
   const cls = answer.classification;
-  // A time or price for running, asked with a condition it cannot read: ask, and give no hours.
+  // A time, a price or a heat asked beside something it cannot read, or beside a furnace part:
+  // the stop line comes first and no hours or prices are given.
   const asked = normalizeQuery(question);
-  if (!options.topic && cls.ask !== "safe_limit" && RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || (cls.intent === "heat_lookup" && RUN_NEXT_RE.test(asked)))) {
-    const odd = unclearCondition(question);
+  if (!options.topic && cls.ask !== "safe_limit" && cls.ask !== "why_hold") {
+    const timed = TIMED.has(cls.intent) || cls.intent === "heat_lookup";
+    const unsure = cls.intent === "unsupported" && !["secret", "empty", "no_files", "unsupported_action", "not_kept"].includes(cls.guardReason ?? "");
+    const odd =
+      timed || (unsure && asksToRun(asked))
+        ? (unreadStatement(question) ??
+          (RUN_WORD_RE.test(asked) && (TIMED.has(cls.intent) || unsure || RUN_NEXT_RE.test(asked)) ? unclearCondition(question) : null) ??
+          (namesFurnacePart(asked) ? [] : null))
+        : null;
     if (odd) {
       const ta = answer.lang === "ta";
-      const said = odd.join(" ");
+      const said = odd.slice(0, 6).join(" ");
       const sentence = ta
-        ? `உங்கள் கேள்வியில் "${said}" என்பதை என்னால் படிக்க முடியவில்லை, அதனால் நேரமோ விலையோ தரவில்லை. ஃபர்னஸில் ஏதாவது கோளாறு என்றால், நிறுத்தி உங்கள் ஆலை நடைமுறையைப் பின்பற்றுங்கள். இல்லையென்றால், நீங்கள் கேட்க நினைத்த கேள்வியைத் தட்டுங்கள்.`
-        : `I can't read "${said}" in your question, so I give no hours or prices for it. If something is wrong at the furnace, stop and follow your site procedure. If not, tap the question you meant.`;
-      return buildDeclineAnswer(question, answer.lang, { ...cls, intent: "unsupported", confidence: 0, guardReason: "unsure", near: cls.topic ? [cls.topic] : [], gap: sentence }, sentence, answer.dataStamp, []);
+        ? `ஃபர்னஸில் அல்லது ஆட்களுக்கு ஏதாவது கோளாறு என்றால், நிறுத்தி உங்கள் ஆலை நடைமுறையைப் பின்பற்றுங்கள். ${said ? `உங்கள் கேள்வியில் "${said}" என்பதை என்னால் படிக்க முடியவில்லை` : "உங்கள் கேள்வி ஃபர்னஸின் ஒரு பாகத்தைக் குறிப்பிடுகிறது"}, அதனால் நேரமோ விலையோ தரவில்லை. கோளாறு இல்லையென்றால், நீங்கள் கேட்க நினைத்த கேள்வியைத் தட்டுங்கள்.`
+        : `If something is wrong at the furnace or with a person, stop and follow your site procedure. ${said ? `I can't read "${said}" in your question` : "Your question names a part of the furnace"}, so I give no hours or prices for it. If nothing is wrong, tap the question you meant.`;
+      return {
+        ...buildDeclineAnswer(question, answer.lang, { ...cls, intent: "unsupported", confidence: 0, guardReason: "unsure", near: cls.topic ? [cls.topic] : (cls.near ?? []), gap: sentence }, sentence, answer.dataStamp, []),
+        title: ta ? "கோளாறு என்றால் முதலில் நிறுத்துங்கள்" : "If something is wrong, stop first",
+      };
     }
   }
   // Not sure enough to answer, but the question names what is missing: say that instead.

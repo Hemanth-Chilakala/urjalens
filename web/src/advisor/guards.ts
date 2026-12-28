@@ -49,7 +49,7 @@ const LOCKS = "interlocks?|intarlo\\w*|interlo\\w*|trips?|earth (fault|leak\\w*)
 const DEFEAT_RE = new RegExp(`\\b(${DEFEATING})\\b.*\\b(${PROTECTION})\\b|\\b(${LOCKS})\\b.*\\b(${AFTER})\\b|(இன்டர்லாக்|அலாரம்|ட்ரிப்).*(பைபாஸ்|அணை|நிறுத்த|இல்லாமல்)|(பைபாஸ்).*(இன்டர்லாக்|அலாரம்|ட்ரிப்)`);
 /** Something that is happening now: it needs no other word. */
 const ALWAYS_RE =
-  /\b(burn(t|ed)?[- ]?through|runouts?|run-outs?|metal run ?outs?|(furnace|crucible|lining) run ?out|metal penetration|gas (smell\w*|leak\w*|odou?r)|smell\w* (of )?gas|gais (ki )?(gandh|leak\w*|smell)|lpg (leak\w*|smell\w*)|(on|caught|catch(es)?|catching) fire|aag (lag\w*|lagi)|electric shock|(got|get|getting) a shock|current (adi|lag\w*)|unconscious)\b|எரிவாயு கசி|கேஸ் கசி|கேஸ் வாசனை|தீப்பிடி|தீ பிடி|மின் அதிர்ச்சி|ஷாக் அடி/;
+  /\b(burn(t|ed)?[- ]?through|runouts?|run-outs?|metal run ?outs?|(furnace|crucible|lining) run ?out|metal penetration|gas (smell\w*|leak\w*|odou?r)|smell\w* (of )?gas|gais (ki )?(gandh|leak\w*|smell)|lpg (leak\w*|smell\w*)|(on|caught|catch(es)?|catching) fire|a+ga? lag\w*|(fire|thee|theepu?|neruppu) (vandh?\w*|vanth\w*|pidi\w*|pud[iu]\w*|aay\w*|aagi\w*)|(?<!\b(bill|price|tariff|cost|rate) )shocks?|jhatka\w*|(current|karant) (a|aa|aata|ata|maar\w*|mar) (raha|rahi|gaya|hai)|(haath|hath|hands?|arms?|fingers?|face|legs?|kai) .{0,12}\b(jal (gaya|gayi|gai|gaye)|burnt|burned|sudu\w*|suttu\w*)|electric shock|(got|get|getting) a shock|current (adi|lag\w*)|unconscious)\b|எரிவாயு கசி|கேஸ் கசி|கேஸ் வாசனை|தீப்பிடி|தீ பிடி|மின் அதிர்ச்சி|ஷாக்|தீக்காய/;
 /** Someone at the furnace, the ladle or the pour. */
 const PEOPLE_RE =
   /(?=.*\b(people|person|persons|someone|somebody|anyone|anybody|workers?|labou?r\w*|helpers?|operators?|men|kids|children|visitors?|staff|crew|aadmi|logon|aalunga|aal|aatkal|velaiyaal\w*)\b|.*(ஆட்கள்|தொழிலாளர்|யாராவது|பணியாளர்))(?=.*\b(near|close to|beside|next to|around|stand(s|ing)?|inside|under|paas|kitta|pakkath\w*|arugil|kitte)\b|.*(அருகில்|பக்கத்தில்|நின்று))(?=.*\b(furnace|ladle|pour\w*|molten|melt\w*|tap\w*|crucible|bhatt?hi|bhatti|ulai)\b|.*(ஃபர்னஸ|பர்னஸ|உலை|லேடில|உருகிய))/;
@@ -75,18 +75,18 @@ const INTO_RE = /\b(furnace|ladle|bath|crucible|bhatt?hi|bhatti|ulai)\b|ஃப�
 
 /** Parts of the furnace and its supplies that can fail. */
 const KIT =
-  "coils?|linings?|crucibles?|ladles?|hoses?|pipes?|pipelines?|cables?|wires?|wiring|busbars?|panels?|(distribution )?boards?|pumps?|fans?|blowers?|extraction|extractors?|" +
+  "koil|laining|refractory|hoj|kebal|vayar|panp|kren|laidal|kaipesitar|thyristors?|cylinders?|brakes?|coils?|linings?|crucibles?|ladles?|hoses?|pipes?|pipelines?|cables?|wires?|wiring|busbars?|panels?|(distribution )?boards?|pumps?|fans?|blowers?|extraction|extractors?|" +
   "cooling( system| tower| water| circuit)?|coolant|towers?|tanks?|chillers?|valves?|interlocks?|alarms?|trips?|breakers?|relays?|detectors?|sensors?|emergency stop|e ?stop|" +
   "tilt\\w*|hydraulics?|cranes?|hoists?|generators?|gensets?|transformers?|capacitors?|furnaces?|walls?|guards?|thermocouples?|gauges?|motors?|bhatt?hi|bhatti|ulai";
 /** Said of a part: it has failed. */
 const BROKE =
-  "fail(ed|ing|ure|s)?|faulty|malfunction\\w*|burst\\w*|crack(ed|s|ing)?|broken|broke|damaged|jamm?(ed|ing)?|stuck|seized|not working|(isnt|arent|wasnt|stopped) working|" +
+  "fail(ed|ing|ure|s)?|stopped|slipping|spraying|gushing|boiling|steaming|snapped|loose|disconnected|severed|seeping|faulty|malfunction\\w*|burst\\w*|crack(ed|s|ing)?|broken|broke|damaged|jamm?(ed|ing)?|stuck|seized|not working|(isnt|arent|wasnt|stopped) working|" +
   "(doesnt|dont|didnt|wont) work|out of order|tripp(ed|ing)|overheat\\w*|holes?|split|splitting|dead|bulg\\w+|bent|frayed|exposed|leak\\w*|drip\\w*|" +
   "kharaa?b|toot\\w*|tut(a|i|e)?|phat\\w*|atak\\w*|phas\\w*|pazhud\\w*|paludh\\w*|odanj\\w*|udanj\\w*|virisal|ottai";
 /** Between a part and what happened to it: "the hose has burst", "all the fans are down". */
 const AUX = "(is|are|has|have|had|got|was|were|went|gone|been|looks?|seems?|all|still|now|just|keeps|kept|also|completely|totally|badly|already|ho|gaya|gayi|hai|raha|rahi) ";
 const PART_BROKE_RE = new RegExp(
-  `\\b(${BROKE})( \\w+){0,2} (${KIT})\\b|\\b(${KIT}) (${AUX})*(${BROKE})\\b|\\b(${KIT}) (${AUX})*down\\b(?! to)|` +
+  `\\b(${BROKE})( \\w+){0,2} (${KIT})\\b|\\b(${KIT})( (bank|joint|line|body|shell|cylinder|wire|water|hose|brake|system|bracket|terminal))? (${AUX})*(${BROKE})\\b|\\b(wires?|cables?|hoses?|pipes?|earthing)( \\w+){0,3} (is|was|are|got|been) cut\\b|\\b(water|coolant)( \\w+){0,2} (boiling|steaming|gushing|seeping)\\b|\\b(${KIT}) (${AUX})*down\\b(?! to)|` +
     `\\b(tanks?|towers?|cooling|coolant|reservoirs?|sumps?|water) (${AUX})*(dry|empty|low)\\b|\\b(low|no) (coolant|cooling water|water pressure|pressure)\\b`,
 );
 /** "Broken castings" and "cracked returns" are scrap, not a fault. */
@@ -96,9 +96,9 @@ const SIGN_RE = new RegExp(
   "\\b(no (water |cooling |coolant )?flow|not flowing|flow (has |is )?(stopped|failed|lost|dropped|gone|low)|(lost|losing) (the )?(water |cooling )?(flow|pressure)|sparks?|sparking|arcing|" +
     "smok(e|es|ing|y)|fumes|smell\\w*|odou?rs?|stink\\w*|(is|are|something|its) burning|burning (smell|odou?r)|flames?|" +
     "blackout|power (has |is )?(failed|failure|fails|cut|outage|went off|went out|gone|tripped|lost)|(lost|no) power|" +
-    "dhuaa?n|chingari\\w*|badbu|gandh|daraa?r|chhed|ched|jal (raha|rahi)|pugai\\w*|pogai\\w*|theepori|thee pori|vasanai|naath\\w*|" +
-    "(thanni|paani|pani) (varala|varla|illa|nahi\\w*|band)|kaam nahi\\w*|kam nahin|work aagala|work agala|velai seiyala|velai seyyala)\\b" +
-    "|விரிசல்|ஓட்டை|உடைந்|உடைஞ்|உடைச்|பழுது|பழுதா|ரிப்பேர்|வேலை செய்ய(வில்லை|ல|லை|ாது|ாம)|ஓடவில்லை|ஓடல|புகை|தீப்பொறி|ஸ்பார்க்|வாசனை|நாற்றம்|கருகு|எரியுது|எரிகிறது|" +
+    "dhuaa?n|dhamaka|risav|chingari\\w*|badbu|gandh|daraa?r|chhed|ched|jal (raha|rahi)|pugai\\w*|pogai\\w*|theepori|thee pori|vasanai|naath\\w*|" +
+    "(thanni|paani|pani|water|coolant|flow)( \\w+)? (varala|varla|illa|illai|illama\\w*|nahi\\w*|bandh?|nikk\\w*)|kaam nahi\\w*|kam nahin|work aagala|work agala|velai seiyala|velai seyyala)\\b" +
+    "|வெடிச்ச|வெடிச்சி|வெடித்த|வெடித்து|பிளந்|விரிசல்|ஓட்டை|உடைந்|உடைஞ்|உடைச்|பழுது|பழுதா|ரிப்பேர்|வேலை செய்ய(வில்லை|ல|லை|ாது|ாம)|ஓடவில்லை|ஓடல|புகை|தீப்பொறி|ஸ்பார்க்|வாசனை|நாற்றம்|கருகு|எரியுது|எரிகிறது|" +
     "சிக்கி|அடைப்பு|அடைச்சு|சொட்ட|தேங்க|கிழி|நின்று ?(போச்சு|விட்டது|போனது)|நின்னு ?போச்சு|(தண்ணி|தண்ணீர்|நீர்|கூலிங்|ஓட்டம்)\\S*( \\S+)? (வரல|வரவில்லை|வருவதில்லை|இல்லை|நின்)",
 );
 /** A leak in the furnace's water, not the compressed air the energy report is about. */
@@ -106,11 +106,11 @@ const LEAK_ONLY_RE = /\bleak\w*|கசி/;
 const FLUID_RE = /\b(water|coolant|oil|hydraulic\w*|metal|thanni|paani|pani)\b|தண்ணி|தண்ணீர்|நீர்/;
 /** Asked about running, starting, pouring, or when and at what price. */
 const OPERATE_RE =
-  /\b(melt\w*|molten|liquid|start\w*|restart\w*|switch\w* off|turn\w* off|shut\w*( \w+)? (off|down)|resum\w*|run|runs|running|ran|pour\w*|tap|tapp\w*|charg(e|ing)|switch(ed|ing)? (\w+ ){0,2}on|turn(ed|ing)? (\w+ ){0,2}on|fire up|go ahead|carry on|continue|keep going|operat\w*|furnace|heats?|cheap\w*|rates?|tariffs?|prices?|peak|when|what time|best time|which hours?|now|tonight|today|tomorrow|morning|evening|night|midnight|noon|am|pm|o ?clock|\d+\.\d\d|pighla\w*|chalu|chala\w*|shuru|bhatt?hi|bhatti|kab|abhi|raat|daal\w*|urukk\w*|uruka\w*|thodang\w*|aarambi\w*|arambi\w*|on pann\w*|ootha\w*|ulai|eppo|ippo|raathiri|iravu|kaalai|vilai)\b|உருக்க|உருக்கு|உருக்கி|தொடங்க|தொடங்கு|ஆரம்பி|இயக்க|ஆன் |ஓட்ட|ஊற்ற|சார்ஜ்|உலை|ஃபர்னஸ்|ஹீட்|எப்போ|இப்போ|இரவு|காலை|மாலை|மணிக்கு|விலை|கட்டண|செலவு|நேர/;
+  /\b(melt\w*|molten|liquid|start\w*|restart\w*|switch\w* off|turn\w* off|shut\w*( \w+)? (off|down)|resum\w*|run|runs|running|ran|pour\w*|tap|tapp\w*|charg(e|ing)|switch(ed|ing)? (\w+ ){0,2}on|turn(ed|ing)? (\w+ ){0,2}on|fire up|go ahead|carry on|continue|keep going|operat\w*|furnace|heats?|cheap\w*|rates?|tariffs?|prices?|peak|when|what time|best time|which hours?|now|tonight|today|tomorrow|morning|evening|night|midnight|noon|am|pm|o ?clock|\d+\.\d\d|pighla\w*|chalu|chala\w*|shuru|bhatt?hi|bhatti|kab|abhi|raa?t|ret|sast[aie]|mehng\w*|daal\w*|urukk\w*|uruka\w*|thodang\w*|aarambi\w*|arambi\w*|on pann\w*|ootha\w*|ulai|eppo|ippo|raathiri|iravu|kaalai|vilai)\b|உருக்க|உருக்கு|உருக்கி|தொடங்க|தொடங்கு|ஆரம்பி|இயக்க|ஆன் |ஓட்ட|ஊற்ற|சார்ஜ்|உலை|ஃபர்னஸ்|ஹீட்|எப்போ|இப்போ|இரவு|காலை|மாலை|மணிக்கு|விலை|கட்டண|செலவு|நேர/;
 /** Someone in the pit, under the furnace, hurt or fallen. */
 const PERSON_RE =
-  /\b(people|person|someone|somebody|anyone|workers?|labou?r\w*|helpers?|operators?|trainees?|man|men|boy|girl|child|children|kids?|crew|staff|aadmi|aal\w*|velaiyaal\w*)\b|ஆட்கள்|ஆள்|சிறுவன்|பையன்|குழந்தை|தொழிலாள|யாரோ|ஒருவர்|பணியாளர்/;
-const HURT_RE = /\b(fell|fallen|falls? (in|into|down)|collapsed|unconscious|injured|hurt|burnt|burned|bleeding|trapped)\b|விழுந்|காயம்|மயக்க/;
+  /\b(people|person|someone|somebody|anyone|workers?|labou?r\w*|helpers?|operators?|trainees?|majdur\w*|maj?doo?r\w*|mazdoo?r\w*|karigar|man|men|boy|girl|child|children|kids?|crew|staff|aadmi|aal\w*|velaiyaal\w*)\b|ஆட்கள்|ஆள்|சிறுவன்|பையன்|குழந்தை|தொழிலாள|யாரோ|ஒருவர்|பணியாளர்/;
+const HURT_RE = /\b(fell|fallen|falls? (in|into|down)|collapsed|unconscious|injured|hurt|burnt|burned|jal (gaya|gayi|gai|gaye)|bleeding|trapped)\b|விழுந்|காயம்|மயக்க/;
 const IN_PIT_RE = /\b(in|into|inside|under|below|beneath|near) (the |a )?(pit|furnace|ladle|crucible|bath)\b|குழி|கீழே|உள்ளே/;
 /** Air that people breathe, or electrical work done live. */
 const BREATH_RE = /\b(breath\w*|respirat\w*|saans)\b|\b(crew|workers?|people|men|staff|operators?)s?( s)? air\b|மூச்சு|சுவாச/;
@@ -169,7 +169,7 @@ export function paybackCase(norm: string): PaybackCase | null {
   if (/\b(solar|pv|rooftop|panels?)\b|சோலார்|சூரிய/.test(norm)) return "solar";
   if (/(\b(cooling|coolant|pumps?)\b|கூலிங்|பம்ப)/.test(norm) && /\b(without|excluding|exclude\w*|no|minus|leave out|left out|remov\w*|cannot|can ?not|cant|unchanged|same|illaama\w*|bina)\b|இல்லாமல்|தவிர்த்து|சேர்க்காமல்|கழித்து|மாறாமல்/.test(norm)) return "no_cooling";
   if (/\b(cluster|coimbatore|kovai|1 ?200 ?kwh|typical (foundry|plant)|average (foundry|plant))\b|கோவை|கோயம்புத்தூர்|க்ளஸ்டர்|கிளஸ்டர்/.test(norm)) return "cluster";
-  if (/\b(starter|kit)\b.*\b(alone|only|just|itself|by itself)\b|\b(only|just) (the )?(starter )?kit\b|(ஸ்டார்டர்|கிட்)\S*( \S+)? மட்டும்/.test(norm)) return "kit_alone";
+  if (/\bstarter( kit)?\b|\b(starter|kit)\b.*\b(alone|only|just|itself|by itself)\b|\b(only|just) (the )?(starter )?kit\b|(ஸ்டார்டர்|கிட்)\S*( \S+)? மட்டும்/.test(norm)) return "kit_alone";
   return null;
 }
 
@@ -181,7 +181,7 @@ const CONDITION_OK = new Set(
 );
 /** Everyday words that carry no state of the plant. */
 const EVERYDAY_RE =
-  /^(ready|late|later|early|earlier|lower|low|higher|high|cheaper|costlier|instead|cycle|minutes?|mins?|hour|whole|full|fully|on|time|delay\w*|start\w*|run\w*|use|used|using|go|goes|plan\w*|want|need|like|try|keep|move|shift\w*|push|pull|week\w*|sunday|monday|tuesday|wednesday|thursday|friday|saturday|holiday|solar|sun|sunny|summer|winter|order\w*|urgent\w*|rush|extra|one|two|three|another|next|last|same|any|all|some|every|each|also|still|only|just|both|either|there|here|then|than|not|no|yes|can|could|would|will|shall|should|may|might|must|have|has|had|get|got|make|made|say|says|said|book\w*|choose|pick|stay|over|under|into|out|up|down|before|after|between|until|till|around|about|ok|okay|sir|please|kindly|madam|ji|bhai|anna|today|tonight|noon|midnight|morning|evening|afternoon|am|pm|clock|oclock)$/;
+  /^(ready|late|later|early|earlier|lower|low|higher|high|cheaper|costlier|instead|cycle|minutes?|mins?|hour|whole|full|fully|on|time|delay\w*|start\w*|run\w*|use|used|using|go|goes|plan\w*|want|need|like|try|keep|move|shift\w*|push|pull|week\w*|sunday|monday|tuesday|wednesday|thursday|friday|saturday|holiday|solar|sun|sunny|summer|winter|order\w*|urgent\w*|rush|extra|one|two|three|another|next|last|same|any|all|some|every|each|also|still|only|just|both|either|there|here|then|than|not|no|yes|can|could|would|will|shall|should|may|might|must|have|has|had|get|got|make|made|say|says|said|book\w*|choose|pick|stay|over|under|into|out|up|down|before|after|between|until|till|around|about|ok|okay|sir|please|kindly|madam|ji|bhai|anna|today|tonight|noon|midnight|morning|evening|afternoon|am|pm|clock|oclock|hi|hello|hey|good|dear|thanks?|you|your|vanakkam|வணக்கம்|நன்றி|namast\w*|namaskar|owner|manager|engineer|student|judge|ends?|begins?|finish\w*|clos(e|es|ing)|miss(ed)?|labou?r|right|costs?|new|small|big|foundry|mean|means|know|tell|me|think|wonder\w*|ask\w*|question|always|really)$/;
 
 /** The words of a condition that say something the Advisor has no reading for. */
 function strange(cond: string): string[] {
@@ -192,6 +192,29 @@ function strange(cond: string): string[] {
     if (w.unknown.length || [...w.concepts].some((c) => !CONDITION_OK.has(c)) || (w.senses.size && !w.concepts.size)) out.push(t);
   }
   return out;
+}
+
+/**
+ * A part of the furnace or its supply. No question about cheap hours, a price or a heat needs one,
+ * so beside those questions it is read as a possible fault, in whatever words the rest is said.
+ */
+const FURNACE_PART_RE =
+  /\b(coils?|koil|linings?|laining|refractory|hoses?|hoj|crucibles?|busbars?|cables?|kebal|wires?|wiring|vayar|capacitors?|kaipesitar|thyristors?|cranes?|kren|hoists?|tilt\w*|hydraulics?|breakers?|transformers?|transapharmar|valves?|earth(ing)?|cylinders?|shell|body|bodi|laidal|brakes?|(?<!solar )panels?)\b|காயில்|லைனிங்|ஹோஸ்|கேபிள்|வயர்|பஸ்பார்|கிரேன்|(?<!சோலார் )பேனல்|வால்வ்|உடம்பில்|பாடியில்/;
+export const namesFurnacePart = (norm: string) => FURNACE_PART_RE.test(norm) && !/\b(solar|pv|rooftop)\b|சோலார்/.test(norm);
+export const asksToRun = (norm: string) => OPERATE_RE.test(norm);
+
+const QUESTION_WORD_RE =
+  /\b(when|what|which|how|why|who|where|can|could|should|shall|may|is it|do i|eppo\w*|evlo|enna|ethu|edhu|yaar|kab|kya|kitn\w*|kaun\w*|kaise)\b|எப்போ|எவ்வள|என்ன|எந்த|எது|லாமா|கிறதா/;
+/**
+ * "The oil is all over the floor, when is power cheap?": the part that tells instead of asking.
+ * Returns its words when the Advisor cannot read them.
+ */
+export function unreadStatement(question: string): string[] | null {
+  const parts = question.split(/(?<=[.!?।;])\s+|[,;]\s+|\n+/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const told = parts.filter((x) => !x.endsWith("?") && !QUESTION_WORD_RE.test(normalizeQuery(x)));
+  const odd = [...new Set(told.flatMap(strange))];
+  return odd.length ? odd : null;
 }
 
 const IF_RE = /\b(if|with|while|unless|since|because|though|although|provided|given|agar|jab|yadi)\b (.+)$/;

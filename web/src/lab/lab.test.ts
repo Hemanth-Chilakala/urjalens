@@ -1070,8 +1070,10 @@ test("the review's 240 replies: no reply decides what it does not say", () => {
   assert.equal(REVIEW_MEANT.length + REVIEW_TRAPS.length, 240);
   assert.deepEqual(wrongly([...REVIEW_MEANT, ...REVIEW_TRAPS]), []);
   for (const [k, want, t] of REVIEW_TRAPS) assert.equal(readAs(k, t), want, `trap ${k} ${t}`);
-  // Clearly meant replies that still ask again. Each asks somebody else to approve, so it stays a question.
-  assert.deepEqual(REVIEW_MEANT.filter(([k, want, t]) => readAs(k, t) !== want).map(([, , t]) => t), ["Yes sir adopt the plan", "yes ji approve OT"]);
+  // Replies that still ask again: two may ask somebody else to approve, and "no old plan" with no pause may rule that plan out.
+  assert.deepEqual(REVIEW_MEANT.filter(([k, want, t]) => readAs(k, t) !== want).map(([, , t]) => t), [
+    "இல்லை சார் பழைய திட்டம்", "illa pazhaya thittam sir", "नहीं जी पुराना प्लान", "Yes sir adopt the plan", "yes ji approve OT", "இல்லை பழைய திட்டம் நன்றி", "जी नहीं पुराना प्लान",
+  ]);
 });
 
 test("\"no start\" without a pause asks again, with one it refuses the hold", () => {
@@ -1080,12 +1082,12 @@ test("\"no start\" without a pause asks again, with one it refuses the hold", ()
 });
 
 test("a no that touches the start or the plan it names asks again", () => {
-  for (const t of ["not hot, no start today", "not hot no furnace start", "furnace not empty, start illa", "not hot, अभी नहीं", "furnace can't wait, no start now", "not hot, today no", "no no delay"])
+  for (const t of ["not hot, no start today", "not hot no furnace start", "furnace not empty, start illa", "not hot, अभी नहीं", "furnace can't wait, no start now", "not hot, today no", "no no delay", "no ippo start pannunga"])
     assert.equal(readAs("H", t), "?", t);
   for (const t of ["furnace can't wait", "No, the furnace can't wait", "no furnace can't wait", "furnace can't wait, start now", "not hot, start as planned", "No, furnace not empty, start now", "भट्टी रुक नहीं सकती", "உலை நிற்க முடியாது சார்"])
     assert.equal(readAs("H", t), "R", t);
-  for (const t of ["no current plan", "No the old plan", "nope existing plan", "no pazhaya thittam", "no plan"]) assert.equal(readAs("R", t), "?", t);
-  for (const t of ["No, current plan", "no, keep the old plan", "no keep the current plan", "current plan", "illa pazhaya thittam", "no change"]) assert.equal(readAs("R", t), "R", t);
+  for (const t of ["no current plan", "No the old plan", "nope existing plan", "no pazhaya thittam", "no plan", "nahi purana plan", "नहीं पुराना प्लान", "இல்லை பழைய திட்டம்", "illa pazhaya thittam"]) assert.equal(readAs("R", t), "?", t);
+  for (const t of ["No, current plan", "no, keep the old plan", "no keep the current plan", "current plan", "illa, pazhaya thittam", "illa pazhaya thittame", "नहीं पुराना प्लान ही रखो", "no change"]) assert.equal(readAs("R", t), "R", t);
   assert.equal(readAs("C", "no skip"), "?");
   assert.equal(readAs("C", "no, skip it"), "R");
 });
@@ -1214,7 +1216,7 @@ test("a negated current plan, and declining overtime alone, ask which plan", () 
     "The current plan is not approved", "Old plan not accepted", "Old plan rejected", "Cancel the current plan", "Not the old plan", "No need to keep the old plan",
     "no overtime thanks", "ஓவர்டைம் வேண்டாம் சார்", "overtime venam sir", "ओवरटाइम नहीं चाहिए जी", "जी ओवरटाइम मत करो",
   ]) for (const ot of [true, false]) assert.equal(readAs("R", t, ot), "?", `${t} (overtime ${ot ? "" : "not "}on offer)`);
-  for (const t of ["No, keep current plan", "Keep the old plan today", "no overtime, keep the current plan", "இல்லை சார் பழைய திட்டம்", "नहीं जी पुराना प्लान", "no"])
+  for (const t of ["No, keep current plan", "Keep the old plan today", "no overtime, keep the current plan", "இல்லை சார், பழைய திட்டம்", "नहीं जी, पुराना प्लान", "no"])
     assert.equal(readAs("R", t), "R", t);
   // The real urgent order: "no overtime thanks" no longer chooses the plan that runs into overtime.
   const asked = simulate({ seed: 2026, disruptions: [{ id: "o1", kind: "urgent_order", at: 560, magnitude: 2 }], responses: [] }).act.advisories.find((a) => a.kind === "replan" && a.replan?.overtime)!;

@@ -268,7 +268,7 @@ function Cases({
 function OtherPlants() {
   const rows: [string, typeof cluster.a_all_side_loads.middle][] = [
     [
-      `Your plant uses about ${num(cluster.target_kwh_per_t_good)} kWh per good tonne, TERI's upper figure for Coimbatore. One case, with our side loads halved.`,
+      `A plant at about ${num(cluster.target_kwh_per_t_good)} kWh per good tonne, TERI's upper figure for Coimbatore: one case, with our side loads halved.`,
       cluster.a_all_side_loads.middle,
     ],
     [
