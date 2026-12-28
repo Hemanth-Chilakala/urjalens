@@ -2,6 +2,14 @@
 
 **Status today:** there is no pilot site, customer or signed letter. Every UrjaLens saving so far comes from a **simulated** Coimbatore foundry. Real public data has only tested parts of the method: a Korean steel plant's meter, two factory machines, and the compressors on metro trains. This document is the plan we would run at the first Coimbatore foundry that agrees, and an **unsigned template** for that agreement.
 
+**The steps, and where the plant can stop.**
+
+1. **₹25,000 study** of the plant's own meter file, bills and heat log, with no hardware ([what it delivers](ENERGY_XRAY_SAMPLE.md)). The plant can stop after the study and keep the report.
+2. **Starter kit**, about ₹3 lakh installed and ₹6,000 a month, only if the study shows a reason to measure more.
+3. **Repairs only where the study and the meters find waste.** Compliance work only if the bill or the measured harmonics call for it.
+
+The 90 days below start at step 2. The ₹6,000 a month has to be earned by the next-day plan and by savings that last after the one-off repairs; one warning a month does not pay it.
+
 ## 1. Purpose
 
 Answer four questions on a real plant, in this order:
@@ -20,15 +28,29 @@ Answer four questions on a real plant, in this order:
 | Connection | HT, TNERC HT Tariff I, contract demand 500–2,500 kVA |
 | Shifts | One or two shifts, with a planned weekly shutdown day |
 | People | Owner who signs; a shift supervisor on WhatsApp; a QA person; an electrical in-charge |
-| Data | The owner's authorisation for the TNPDCL load-survey file, and 3 months of bills (12 if a TN subsidy may be claimed, §6) |
+| Data | The owner's authorisation for the 15- or 30-minute load-survey file of the HT meter, the matching bills (3 months; 12 if a TN subsidy may be claimed, §6) and the heat log for the same days |
 
 ## 3. Plan
 
 ### Before day 1
 
-- The plant authorises UrjaLens to receive the TNPDCL load-survey file (LOI clause 2).
+- The plant authorises UrjaLens to receive the TNPDCL load-survey file (LOI clause 2). If the plant cannot get the file, we check access with the plant and its electrical integrator first, and then quote for logging from the day the meters go in. The Starter kit records from installation; it cannot recreate past months, and it may not see every load on the site.
 - Each supervisor who will use the bot opts in on their own phone (LOI clause 4). The owner does not register numbers on their behalf.
 - The pilot server starts from a **clean store**: only this plant's data, every row source-tagged, per-channel completeness reported, and no seeded twin history.
+- **Five-minute user test** with 3 to 5 of the plant's own people, before any advice is acted on ([protocol](../USER_TRIAL.md)). Its counts are reported as they come, misses included.
+- **Who reports that the moulds are ready** is agreed in writing (§3a).
+
+### 3a. The moulds-ready signal
+
+A meter cannot see the moulding line, so the timing advice depends on people:
+
+1. The **moulding lead** reports a stop with a repair estimate, then the restart and the mould sets ready against the heat queue.
+2. The **supervisor** confirms that information, and confirms the furnace is hot, fully tapped and cleared to idle.
+3. **Missing, old or conflicting information means no timing advice.** UrjaLens says why it is silent.
+
+In shadow operation (days 31 to 60) we record, for each report: the time it came in, the predicted and the actual ready time, the supervisor's overrides and the reports that were late or never came. The ₹2 lakh "furnace lid repair and pour-ready signal" line in the plan covers the lid repair and this signal together. In the Factory Lab the moulding report is simulated.
+
+A question about a hazard (wet or damp charge, an interlock, cooling) always gets the site-procedure answer and a referral to the supervisor, and nothing else.
 
 ### Days 1–30: read-only baseline
 
@@ -57,6 +79,7 @@ Answer four questions on a real plant, in this order:
 |---|---|
 | The bot sends the next production day's plan each evening; the supervisor keeps the usual practice and marks whether the plan was feasible | Plan feasibility rate; reasons for rejection (moulds, crew, ladle, orders) |
 | Detective findings go to the supervisor for confirmation (true / false / already known) | Precision of each detective on this plant; false and unanswered counts |
+| Mould reports and holding warnings run in shadow: the warning is sent, the usual practice is kept | Late or missing reports; ready-time error; warnings that were feasible; unanswered warnings (each counted separately) |
 | Fit the whole-facility baseline on days 1–60 | R², CV(RMSE), NMBE on real data, with excluded days listed |
 
 ### Days 61–90: adopted actions
@@ -77,6 +100,8 @@ Answer four questions on a real plant, in this order:
 | Good tonnes | Accepted castings weight per production day, by grade and shift | QA / despatch | Within the baseline band agreed by day 30 |
 | Rejects and rework | Rejected and reworked weight ÷ poured weight, by grade | QA | Within the baseline band agreed by day 30 |
 | Tap-temperature conformity | Share of heats tapped inside the grade's temperature window | Heat log or pyrometer record | Within the baseline band agreed by day 30 |
+| Delivery | Orders despatched on the promised date | Despatch register | No worse than the baseline period |
+| Mould reports | Reports received ÷ moulding stops; median error of the predicted ready time | Bot log against the moulding log | Reported; sets whether timing advice stays on |
 | Energy | Whole-facility kWh against the production-adjusted baseline, with 90% band, reconciled to M0 | M&V | Saving larger than its band |
 | Demand charges | Billed kVA and demand charge per month | HT bill | No new MD above the 90% floor caused by plans |
 | Detective precision | Confirmed true ÷ (confirmed true + confirmed false) | Supervisor replies | ≥ 70% |
@@ -96,15 +121,17 @@ Answer four questions on a real plant, in this order:
 | Furnace OEM | The written coil-cooling after-run requirement |
 | UrjaLens | Data quality report, M&V report, bill reconciliation |
 
-## 6. Day 90: decisions and continuation criteria
+## 6. Day 90: who decides to go on, and by what test
 
-The pilot continues to a paid Pro or Zero agreement only if all of these hold:
+**The owner decides**, with the QA in-charge's and the supervisor's sign-off (§5). The pilot continues to a paid agreement only if all of these hold:
 
-1. Data completeness and heat-log coverage met the targets in §4 for the last 30 days.
+1. Data completeness and heat-log coverage met the targets in §4 for the last 30 days, and at least 95% of a sample of at least 20 logged heats were matched by heat detection.
 2. The baseline fit on real data meets the prototype criteria (daily CV(RMSE) ≤ 25%, NMBE within ±10%), or the parties agree a different, documented method.
-3. QA signs that good tonnes, rejects and tap-temperature conformity stayed within the bands agreed by day 30, by grade.
-4. The estimated energy saving is larger than its 90% band, and the bill shows no new demand charge caused by the plans.
+3. QA signs that output (good tonnes), rejects and tap-temperature conformity stayed within the bands agreed by day 30, by grade, and delivery was no worse than before.
+4. The bill reconciles with M0, the estimated energy saving is larger than its 90% band, and the bill shows no new demand charge caused by the plans.
 5. The supervisor wants to keep using the bot (a yes/no recorded at day 90).
+
+**Otherwise the plant watches longer or stops.** These are tests for the pilot as a whole; whether a single day's saving counts is decided by the stricter day rule in the savings method (every heat weighed, a complete meter record).
 
 Decisions taken at day 90 whatever the result:
 

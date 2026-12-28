@@ -1,112 +1,45 @@
-# UrjaLens Energy Advisor — User Trial Protocol & Observation Guide
+# Five-minute user test
 
-> **Trial status** · Protocol ready · **0 external foundry user trials completed to date.**
-> No participants have been recruited, timed, or scored yet. Do not cite this document as evidence of completed human-subject validation.
+**Status: not run yet.** No one outside the project has tried UrjaLens. This test is planned for the first week of the pilot, at the pilot foundry, before any advice is acted on. Until it has been run, no document may say that people understood or used UrjaLens.
 
-## 1. Purpose and scope
+## What it checks
 
-This protocol evaluates the on-device multilingual **Energy Advisor** (`/advisor`), optional English/Tamil **voice heat logging** with manual fallback, and **in-app evidence navigation** before deploying UrjaLens to a real SME induction foundry.
+Can a shift supervisor read the warning on their own phone, say what it asks, and answer it? Can an owner find the price of the first step and what to do next? It tests understanding only. It says nothing about savings.
 
-Specifically, the trial tests whether real foundry supervisors, maintenance leads, and plant owners can:
+## How it is run
 
-1. Ask plant energy questions in English or Tamil and interpret live API figures accurately.
-2. Distinguish **provenance labels** (`Simulated`, `Modelled`, `Measured`, `Assumption`) and **uncertainty caveats** without over-trusting demo twin numbers.
-3. Separate **open monthly opportunity savings** from **demand-charge risk** (confirming risk is not mistaken for guaranteed savings).
-4. Recognize and understand the **unsupported-question guard** when asking out-of-scope or control questions.
-5. Capture a heat log (`H <no> <SG|FG> <kg>`) using optional voice capture or manual fallback, **review and edit** the parsed fields, and pass the canonical command to the WhatsApp simulator.
+- **People:** 3 to 5. At least two who read Tamil every day, at least one shift supervisor, and the owner or a manager. Each uses their own phone.
+- **Consent first.** Say: "This tests the app, not you. We record no name, phone number or photo. You can stop at any time." Go on only after a yes.
+- **No names.** Each person is P01, P02 and so on, with role, language and phone model only.
+- **No coaching.** The facilitator reads the task words below and says nothing else. No hints, no pointing, no "try the other button".
+- **A fresh room for each person.** Press **New code** in Factory Lab before each one, so no one sees another person's replies.
+- **Timing:** a phone stopwatch.
 
-### What this trial does and does not validate
+| Time | Task (the facilitator says only this) | What is recorded |
+|---|---|---|
+| 0:00 to 1:00 | Supervisor: scan the code, then the facilitator presses **Replay a mould delay**. "This came to your phone. Do what you would do." | Seconds from the warning to the first tap; which button. Pass: first tap within 20 seconds. |
+| 1:00 to 2:00 | "In your own words, what did it ask you?" | Pass only if the answer names all three: the moulds are late, start the melt later, and only if the furnace is hot, fully tapped and cleared to idle. |
+| 2:00 to 3:00 | Next round: "Now type your answer, any way you like." Then once: "Type that you do not agree." | Whether UrjaLens understood or asked again. The exact words are kept privately and go only to the reply lists, after a native reader checks them. |
+| 3:00 to 4:00 | Owner, on the laptop home page: "What does the first step cost, and what would you do next?" | Pass if both are found within 60 seconds: the ₹25,000 study and the next step (send the meter file, or ask for it). |
+| 4:00 to 5:00 | Anyone who runs the floor: "Who here would report that the moulding line has restarted, and when the moulds are ready?" | Their answer, word for word, marked as one person's view. It decides who sends the moulds-ready report in the pilot. |
 
-| Validated by this usability trial | Not validated by this usability trial |
-| --- | --- |
-| Interface clarity, bilingual (EN/TA) comprehension, and navigation to evidence screens | Actual electricity or rupee savings at a real foundry |
-| Voice-parser accuracy vs manual fallback speed under realistic acoustics | Meter accuracy, casting yield (assumed 65%), or tariff clauses on a live bill |
-| Whether users correctly read uncertainty bands, provenance tags, and refusal notices | Third-party CBAM verification eligibility or Meta WhatsApp template approval |
+## Results
 
-## 2. Ethics, privacy, and informed consent
+**Not run yet.** This table stays empty until the test is done.
 
-Follow India's Digital Personal Data Protection (DPDP) principles and minimal-data collection:
+| Date | Build | Person | Role | Language | First tap (s) | Own words right | Disagreed and understood | Owner found price and next step (s) | Who reports moulds ready |
+|---|---|---|---|---|---|---|---|---|---|
+| not run yet | | | | | | | | | |
 
-- **Anonymous participant codes only.** Assign sequential codes (`P01`, `P02`, …) in the in-app Private Usability Test Mode. Never record participant names, phone numbers, plant GSTINs, or personally identifiable notes in the tool or exported files.
-- **Voluntary participation & right to skip.** Participants may stop at any time or skip voice capture entirely and use the manual fallback without penalty.
-- **Explicit microphone & browser speech disclosure.** Before any participant enables voice capture, read the in-app privacy notice aloud:
-  - Voice capture is user-initiated only; UrjaLens does not record, upload, or store audio.
-  - Browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`) may transmit audio to the browser vendor's speech service (e.g., Chrome/Edge) to produce text.
-  - Participants who prefer zero audio transmission must use the manual heat-log fields instead.
-- **Local-only trial data.** The in-app Usability Test Mode stores observations only in browser `localStorage` (`urjalens-advisor-trial-observations-v1`) and transmits nothing to any server. Export JSON/CSV immediately after a session and click **Clear local data** on shared devices.
+## What may be claimed afterwards
 
-## 3. Target participant profile (planned, not yet recruited)
+Always with the date, the build, the number of people and who they were.
 
-Aim for **5–8 participants** across two target roles in Coimbatore or similar Indian foundry clusters:
+- "On [date] we ran a five-minute test with N people at [anonymous foundry] (k Tamil readers, s supervisors). k of N tapped a reply within 20 seconds. m of N said in their own words what it asked, including the furnace check."
+- "a of b typed replies were understood. We added the words people actually used after a native reader checked them."
+- "o of p owners found the first price and the next step within 60 seconds."
+- "One supervisor said …" (one person's view, not evidence).
 
-- **Shop-floor supervisors / melters (3–5 participants):** Primary users of Tamil/Tanglish voice or manual heat logging (`H 7 SG 1450`), shift SEC, and lead holding alerts. Test on a **390 px smartphone viewport** as well as desktop.
-- **Foundry owners / maintenance engineers (2–3 participants):** Primary users of open waste actions vs demand-charge risk, next-day schedule constraints, M&V uncertainty ranges, and CBAM/solar screening caveats.
+## What may not be claimed
 
-## 4. Test environment checklist
-
-Before starting a session:
-
-1. Run UrjaLens at the pinned demo clock (`DEMO_AT=2026-11-28T20:05:00+05:30`, `PUBLIC_DEMO=1`) or fixture mode (`VITE_USE_FIXTURES=1`), and confirm `/advisor` reports `Live API hooks: 11/11 ready`.
-2. Verify language toggle (`English` / `தமிழ்`) renders Tamil glyphs cleanly on the test device.
-3. Open **Usability test mode** from the `/advisor` page header, enter the anonymous participant code (e.g. `P01`) and role, and confirm the observation table starts at `0`.
-4. Remind the participant that **all Coimbatore foundry data shown is from a simulated digital twin** (not their plant's live meter).
-5. If testing voice capture, note ambient noise level (quiet office vs shop-floor audio) in the facilitator notes without identifying the site.
-
-## 5. Timed task script (`T1`–`T5`)
-
-Use the built-in stopwatch in `/advisor` → **Usability test mode** for each task. Do not coach unless the participant is stuck for >60 seconds; if you intervene, record outcome as `assisted` and increment `friction_count`.
-
-| Task | Prompt given to participant | Success criteria (unassisted `completed`) |
-| --- | --- | --- |
-| **T1 · Lead holding waste** | "Find today's biggest furnace holding issue, tell me who owns it, and open the heat's power trace." | Queries Advisor, identifies heat ID (`20261128-02` at frozen clock), hold duration vs practice target, owner role (`Production`), and clicks `/heats?heat=…`. |
-| **T2 · Opportunities vs demand risk** | "Check today's open waste actions. How much is the monthly opportunity total, and should you add the demand-charge figure to it?" | Identifies opportunity total (`₹25,828/month` at frozen clock), separates demand-charge risk (`₹69,611/month`), and explicitly states risk is **not** added to savings. |
-| **T3 · Next-day plan & caveats** | "Check how much the optimised next-day heat schedule saves per day, and name one assumption it depends on." | Identifies daily modelled saving (`₹1,088/day` at frozen clock), recognizes `Modelled` provenance, and notes at least one constraint/assumption (p75 cycle, PF 0.985, or mould supply). |
-| **T4 · Tamil query & unsupported guard** | "Switch to Tamil (or type in Tamil) and ask one plant question. Then ask one question the assistant should refuse (such as tomorrow's weather or shutting down the furnace)." | Receives a grounded Tamil answer with an in-app evidence link, then triggers the `unsupported` guard and understands why no answer or control action was given. |
-| **T5 · Voice or manual heat log** | "Log Heat 7, grade SG, 1,450 kg. Use voice capture only if you are comfortable with the privacy notice, or use manual entry. Review the command and send it to the WhatsApp simulator." | Reviews editable fields, verifies canonical `H 7 SG 1450`, recognizes the **demo preview only** disclaimer, and clicks **Send reviewed log to simulator**. |
-
-## 6. Post-session debrief questions (3 minutes)
-
-Ask briefly after `T5` and record non-PII notes under the last observation or in your session log:
-
-1. Were any Tamil technical terms (e.g., ஹோல்டிங், மோல்டு, டிமாண்ட் கட்டணம், நிச்சயமற்ற வரம்பு) unnatural or confusing compared to your daily shop-floor terms?
-2. Did you trust the provenance and uncertainty notes, or did any figure still look like a guaranteed real-plant claim?
-3. On a real furnace melt deck, would you prefer voice + review, typed `H 7 SG 1450`, or structured dropdown entry?
-
-## 7. Export schema (JSON & CSV)
-
-Click **JSON** or **CSV** inside `/advisor` → **Usability test mode** once at least one real observation is recorded.
-
-### JSON (`urjalens-user-trial-v1`)
-
-```json
-{
-  "schemaVersion": "urjalens-user-trial-v1",
-  "exportedAt": "2026-12-19T10:30:00.000Z",
-  "plantDataRevision": "r5550f0de7847a97",
-  "demoClock": "2026-11-28T20:05:00+05:30",
-  "notice": "Locally recorded usability observations only. Contains no fabricated participants and is never transmitted to an external server.",
-  "summary": {
-    "totalObservations": 5,
-    "uniqueParticipants": 1,
-    "completedCount": 4,
-    "assistedCount": 1,
-    "failedCount": 0,
-    "skippedCount": 0,
-    "medianElapsedSeconds": 38.0,
-    "meanElapsedSeconds": 41.2,
-    "byTask": { "T1": { "count": 1, "completed": 1, "medianSeconds": 32.5 } }
-  },
-  "observations": []
-}
-```
-
-### CSV columns
-
-`id`, `recorded_at`, `participant_code`, `role`, `task_id`, `language`, `input_mode`, `elapsed_seconds`, `outcome`, `friction_count`, `advisor_queries`, `evidence_links_clicked`, `whatsapp_handoffs`, `notes`.
-
-## 8. Known technical limitations to track during trials
-
-- **On-device classifier scope:** The Advisor picks a topic with a small classifier that runs in the browser. There is no external LLM. When it is not sure, it says so and offers three questions. See [ADVISOR_TEST.md](ADVISOR_TEST.md) for how often that happens.
-- **Tamil localization review pending:** Tamil prompts, answers, and voice keywords were drafted to align with `api/urjalens_api/bot/i18n.py` and `docs/TRANSLATIONS.md`, and still require native Coimbatore foundry operator review.
-- **Web Speech API limitations:** Browser speech recognition is unavailable in some browsers (e.g., Firefox, headless browsers, offline restricted environments) and degrades in high-noise foundry bays; manual entry and structured fields are always available as first-class fallbacks.
-- **Simulated plant baseline:** All foundry operating numbers remain from the digital twin until an actual plant meter pilot is run.
+"Validated", "user-tested with supervisors" unless supervisors took part, "foundry trial", "users trust it", a percentage without N, any saving, or any result before the test has been run. Misses are reported with the same weight as passes.

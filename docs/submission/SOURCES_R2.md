@@ -2,7 +2,7 @@
 
 What each source says, for the hardware, tariff and pilot documents. UrjaLens runs on a **simulated** Coimbatore foundry; none of these sources is about a real UrjaLens plant. Content from every source is paraphrased (no quotation longer than 30 words) for compliance with licensing restrictions.
 
-**Retrieval date:** the checks ran on **29 Nov 2026** . Row T0, the current tariff order, was added in December 2026.
+**Retrieval date:** the checks ran on **29 Nov 2026**. Row T0, the current tariff order, was added in December 2026. Section 7 lists the sources re-opened on **28 Dec 2026**, including T0, G1 and S2.
 
 **Kind:** *primary* = the issuing body's own document or page (or a verbatim copy of it hosted by a distributor); *secondary* = press, law firm, NGO or other third party.
 
@@ -70,7 +70,20 @@ What each source says, for the hardware, tariff and pilot documents. UrjaLens ru
 | W2 | [Meta, WhatsApp Business Platform pricing](https://business.whatsapp.com/products/platform-pricing) | Market and message category determine template costs. Check the applicable rate card before a pilot. | Primary |
 | W3 | [PIB, DPDP Rules 2025 notified (Nov 2025)](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf) | The Digital Personal Data Protection Rules, 2025 were notified on 14 Nov 2025, operationalising the DPDP Act, 2023 (used for the consent clause in the LOI). | Primary |
 
-## 7. Not re-checked here
+## 7. Re-opened on 28 Dec 2026
+
+| # | Source | What it confirms | Kind |
+|---|---|---|---|
+| T0 | Re-read in full (20 pages). | Order dated 07-12-2026, in force from 1 Jul 2026 (pp. 1–2). HT I ₹7.50 a unit and ₹608 per kVA a month, unchanged from T.O. 6 of 2025 (p. 19). Billable demand is the higher of recorded kVA and 90% of contract demand; 15-minute demand; 25% extra on energy in 06:00–10:00 and 18:00–22:00 "for FY 2022-23 to FY 2026-27"; 5% less in 22:00–05:00 (§3.1.1.7 to §3.1.1.10, p. 24). tnerc.gov.in did not answer from here, so the TNPDCL copy was read. | Primary |
+| G1 | Re-read. | Table S, FY 2025-26: weighted average 0.675 t CO₂/MWh (PDF p. 6). | Primary |
+| S2 | Re-read. | "maximum distance of 3 meters" between the PAS600 gateway and its wireless devices; published 19 Sep 2022, last modified 16 Jun 2026. | Primary |
+| S7 | [PowerTag Rope 2000 A, A9MEM1593, product datasheet](https://www.se.com/in/en/product/download-pdf/A9MEM1593) (generated 27 Dec 2026) | 173–480 V AC phase to phase (±20%); 50/60 Hz network; class 1 active energy to IEC 61557-12; measures energy, power, current, voltage, power factor and frequency, no harmonics; 2.4 GHz radio to a Panel Server. | Primary |
+| E1 | [Regulation (EU) 2023/956, consolidated text of 20 Oct 2025](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02023R0956-20251020), and [as published](https://eur-lex.europa.eu/eli/reg/2023/956/oj/eng) | Annex I, iron and steel, chapter 73: 7301 to 7311, 7318 and 7326 (7307 is "tube or pipe fittings ... of iron or steel"). 7325, other cast articles, is not listed. Annex II lists iron and steel among the goods for which only direct emissions count. | Primary |
+| M1 | [IIF Foundry Informatics Centre, Profile of Indian Foundry Industry](https://foundryinfo-india.org/profile_of_indian.aspx) | "approx 5000 units out of which 90% can be classified as MSMEs"; 15.16 million t of castings in 2023-24. | Primary (industry body) |
+| M2 | [TERI (2015), Cluster profile: Coimbatore foundries, report 2014IE15](https://sameeeksha.org/pdf/clusterprofile/coimbatore-foundry-cluster.pdf) | "about 535 foundry units in Coimbatore cluster" (printed p. 1); induction foundries use "about 1,000–1,200 kWh per tonne of good castings", of which 600–700 kWh per tonne of molten metal (printed p. 5). Data from 2014-15. | Primary |
+| B1 | [BEE detailed project report, Ammarun Foundries, Coimbatore, 2018 (archived copy)](https://web.archive.org/web/20220804224609/http://sidhiee.beeindia.gov.in/images/DigitalLibrary/637876946453666768.pdf) | 1,000 kW SCR furnace, 1,500 kg crucible; specific consumption "estimated to be 695.8 kWh per tonne of liquid metal"; a new furnace "would be 600 kWh per tonne as specified by vendor"; the cost table uses 580 (printed p. 8). | Primary |
+
+## 8. Not re-checked here
 
 - The TN Electricity Supply Code procedure for **reducing contract demand** (notice period, minimum period between changes). Not retrieved; the documents say "check the Supply Code procedure".
 - The excess-demand levy rate (the bill line exists; the rate is not in the tariff-order pages read).

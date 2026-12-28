@@ -10,7 +10,9 @@ Single-line diagram: [`hardware/UrjaLens_Single_Line_Diagram.png`](hardware/Urja
 
 ## 0. Cheapest path first: Energy X-Ray, no hardware
 
-Before any sensor is bought, UrjaLens can replay the **TNPDCL load-survey file** of the HT meter (M0) and a **heat log** kept by the supervisor. That gives tariff exposure by ToD band, maximum demand against the 90% floor, a contract-demand right-sizing check, PF against its compensation tier, night and Sunday base load, a bill reconciliation and heats per day against load. It cannot localise an idle compressor, measure a furnace hold or see a cooling after-run; those need the sensors below. What the X-Ray delivers, its labour-days and a sample findings page are in [`ENERGY_XRAY_SAMPLE.md`](ENERGY_XRAY_SAMPLE.md). The decision to buy the Starter or Full kit is taken at the end of the X-Ray.
+Before any sensor is bought, UrjaLens can replay the **TNPDCL load-survey file** of the HT meter (M0) and a **heat log** kept by the supervisor. That gives tariff exposure by ToD band, maximum demand against the 90% floor, a contract-demand right-sizing check, PF against its compensation tier, night and Sunday base load, a bill reconciliation and heats per day against load. It cannot localise an idle compressor, measure a furnace hold or see a cooling after-run; those need the sensors below. What the X-Ray delivers, its labour-days and a sample findings page are in [`ENERGY_XRAY_SAMPLE.md`](ENERGY_XRAY_SAMPLE.md). The decision to buy the Starter or Full kit is taken at the end of the X-Ray, and the plant can stop there.
+
+**Getting the file.** We ask the plant for the load-survey export of its HT meter, with its authorisation. If the plant cannot get one, we check access with the plant and its electrical integrator first, and then quote for logging from the day the meters go in. The Starter kit records from installation only: it cannot recreate past months, and it may not see every load on the site.
 
 ## 1. Metering boundary
 
@@ -119,6 +121,8 @@ The survey records the converter's **pulse number**, the converter transformer's
 | The furnace panel has its own kW meter with Modbus | Read it over Modbus RS-485 into PAS600-A, **read-only**, with the furnace OEM's written agreement and register map; check its accuracy class |
 
 Harmonics to check at commissioning: **5th/7th (6-pulse) or 11th/13th (12-pulse)**.
+
+**What the Rope can and cannot do here.** Its datasheet gives 173 to 480 V AC phase to phase, a 50 or 60 Hz network, and class 1 active energy to IEC 61557-12. It logs energy, power, current, voltage and power factor, and **no harmonics** (Sources [S7]). So it goes only on the 50 Hz input side of the converter, never on the medium-frequency output. Schneider states no accuracy for the strongly distorted current a converter draws, so the commissioning check compares M9 with M1 or a clamp meter, and the harmonics are measured by the PM2230 at M1.
 
 ### 2.5 Retrofits (sized from measured data, not in the kit)
 
@@ -239,6 +243,7 @@ Content paraphrased. Full list with what each source confirms: [`SOURCES_R2.md`]
 - [S4] Schneider [FAQ000247732](https://www.se.com/es/es/faqs/FAQ000247732/): up to 64 devices per PAS600/PAS800.
 - [S5] [Schneider EcoStruxure Panel Server selection guide](https://download.se.com/files?p_Doc_Ref=CA908058E&p_File_Name=CA908058E.pdf&p_enDocType=User+guide): Panel Server models and the devices each one supports.
 - [S6] [EcoStruxure Energy Hub IT and Security Guide](https://download.se.com/files?p_Doc_Ref=EEH_IT_Security_Guide&p_enDocType=Brochure); [FAQ000279792](https://www.se.com/be/en/faqs/FAQ000279792/).
+- [S7] [PowerTag Rope 2000 A datasheet, A9MEM1593](https://www.se.com/in/en/product/download-pdf/A9MEM1593): 173–480 V AC phase to phase, 50/60 Hz, class 1 active energy (IEC 61557-12), no harmonic measurement.
 - Product pages: [PM2230D, India](https://www.se.com/in/en/product/METSEPM2230D/easylogic-pm2230-power-energy-meter-up-to-31sth-lcd-rs485-class-0-5s/); [A9MEM1593 (480 V rating)](https://www.se.com/uk/en/product/A9MEM1593/energy-sensor-powertag-rope-2000a-3p-3p%2Bn-top-and-bottom-position/); [PowerTag Rope instruction sheet GDE25175](https://download.se.com/files?p_Doc_Ref=GDE25175&p_File_Name=GDE25175-07.pdf&p_enDocType=Instruction+sheet); [AccuSine PCS brochure](https://download.se.com/files?p_Doc_Ref=DMEED108005EN_01&p_enDocType=Brochure).
 - [T1] TNERC Suo-motu T.O. No. 7 of 2026, §3.1.1.2 (harmonics) and §3.1.1.6 (PF), [TNPDCL PDF](https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf).
 - [T2] TNPDCL HT bill, Aug 2025, with a Harmonics Compensation Charges line, [PRIST PDF](https://www.prist.ac.in/wp-content/uploads/2025/09/BillFor8-2025.pdf).

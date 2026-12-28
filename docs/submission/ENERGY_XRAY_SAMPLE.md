@@ -4,7 +4,17 @@
 
 ## 1. What it is
 
-A two-to-three-week desk study that needs **no hardware**. UrjaLens replays the plant's own **TNPDCL load-survey file** (the HT tariff meter, M0, the bill boundary) together with a **heat log** kept by the supervisor, and returns one page of findings priced on TNERC HT Tariff I (`TN_TARIFF_SHEET.md`). It ends with a decision: stop, or add furnace and feeder metering (Starter or Full kit, `HARDWARE_BOM_AND_INSTALLATION.md`).
+A two-to-three-week desk study that needs **no hardware**. UrjaLens replays the plant's own **TNPDCL load-survey file** (the HT tariff meter, M0, the bill boundary) together with a **heat log** kept by the supervisor, and returns one page of findings priced on TNERC HT Tariff I (`TN_TARIFF_SHEET.md`). It ends with a decision: stop, or add furnace and feeder metering (Starter or Full kit, `HARDWARE_BOM_AND_INSTALLATION.md`). Stopping after the study is a real option: the plant keeps the report and its data.
+
+### What the paid study adds to the free browser tool
+
+The **Energy X-Ray** page in the app is free. It reads a 15- or 30-minute meter file in the browser and runs the same checks as findings 1 to 7 below, from whatever the owner types in. The ₹25,000 study adds the work around those checks:
+
+- **Getting the right file.** We ask for the load-survey export of the HT meter, with the owner's authorisation, and the bills for the same months. If the plant cannot get the file, we check access with the plant and its electrical integrator, then quote for logging from the day meters go in. A meter installed now cannot recreate past months.
+- **Checking the data** for gaps, clock errors and block alignment before any finding is priced.
+- **A site visit**: the bill lines the file cannot show, the single-line diagram, the shift calendar and a heat-log briefing for the supervisor.
+- **Matching the heat log** to the load, so energy per tonne is real rather than typed in.
+- **A review meeting with the owner** and a written metering decision (table below), from a person who answers for it.
 
 ## 2. Inputs
 
@@ -56,7 +66,8 @@ At ₹25,000 this is about ₹7,100 per labour-day before travel, with no hardwa
 
 | What the X-Ray shows | Next step |
 |---|---|
-| A large or unexplained night/Sunday base load | Full kit, so the base load can be traced to feeders |
+| A large night/Sunday base load | Full kit, so the base load can be traced to feeders |
+| A small unexplained base load | A walk-round with the electrical in-charge first; equipment only if that does not explain it |
 | Site kWh per tonne varies widely between days with similar heats | Starter kit (furnace input + incomer): heat-level SEC and holding time |
 | PF near a tier boundary, or a harmonics compensation line on the bill | Starter kit (the PM2230 measures PF and THD); size APFC/filters after measurement |
 | Peak share of energy high and heats movable | Heat log plus the next-day plan; Starter kit to verify heat by heat |

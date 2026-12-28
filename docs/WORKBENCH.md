@@ -4,7 +4,7 @@ A foundry supervisor sees a delay on the moulding line. Is it worth postponing a
 
 ## One-minute walkthrough
 
-1. Open **Factory Lab** in the server build or the standalone HTML. Select **Replay a mould delay**. The seed is 7. The incident starts at 07:25 and the clock pauses at 08:42. A 400-sample forecast estimates the hold risk for heat 3.
+1. Open **Factory Lab** in the server build or the standalone HTML. Select **Replay a mould delay**. The seed is 7. The incident starts at 07:25 and the clock pauses at 08:42. A 400-sample forecast estimates the hold risk for heat 3. The moulding report in the lab is simulated; in a pilot it comes from the moulding lead and the supervisor ([pilot plan](submission/PILOT_PLAN_AND_LOI_TEMPLATE.md)).
 2. Switch the supervisor chat to Tamil, then back to English. Select **Yes, will delay**. The operator accepts a 45-minute delay before power-on. The forecast covers this heat and the rest of the furnace shift, assuming no further advice.
 3. Select **Whole day**. Both branches pour 12 heats and finish at 21:24. The later start uses 27.9 kWh less and lowers the simulated energy charge by ₹913. Most of the money (₹703) comes from moving melting out of peak hours; ₹209 comes from the energy itself. The model estimates 18.8 kg less CO₂. Demand charges are left out. This is a good case, not a usual one; the repeats below show the spread. Do not add overlapping action estimates together.
 4. Open **Evidence** (or **Public evidence** offline). Change the delay from 60 to 90 minutes. Fifteen pairs now fail the production or quality checks. No savings are credited for them. Select the no-delay control and all 30 pairs show no difference.
@@ -67,13 +67,14 @@ The median saving across all 173 warnings is ₹147. So the ₹913 walkthrough i
 
 ### What changed when we corrected the furnace model
 
-Charging for the reheat and correcting the holding figure cut the saving by about two thirds:
+Charging for the reheat and correcting the holding figure cut the saving by about two thirds. The walkthrough now saves 27.9 kWh and ₹913.
 
-| | Before | Now |
+| 60-minute repair | Before | Now |
 |---|---:|---:|
-| Walkthrough (seed 7, 60 min) | 90.2 kWh, ₹1,404 | 27.9 kWh, ₹913 |
-| 60 min, runs advised | 29 of 30 | 28 of 30 |
-| 60 min, median over all passing pairs | 68.33 kWh | 22.36 kWh |
+| Runs advised | 29 of 30 | 28 of 30 |
+| Median over all passing pairs | 68.33 kWh | 22.36 kWh |
+
+The "before" figures are kept in `before` in [paired_holds.json](paired_holds.json). That file names commit `5bc6b56`, which is `82ed244` in the published history.
 
 Where the saving comes from, average of the 28 advised 60-minute runs: 46.1 kWh less holding and 6.2 kWh less cooling, minus 19.1 kWh to reheat the lining and 8.9 kWh more standby. Net 24.3 kWh. Of the ₹521 average, ₹339 is tariff timing.
 
@@ -101,14 +102,14 @@ The [air-leak study](AIR_LEAK_STUDY.md) uses real compressor readings from metro
 
 - **Energy X-Ray** processes a 15- or 30-minute CSV in the browser. Use the sample, inspect missing intervals and billing assumptions, then change the capital budget. Uploaded files start with zero assumed savings. The investment scenarios and their overlap adjustments are planning inputs. The browser can print a report.
 - **Portfolio** compares local sites, their energy flows, operating trends and completed actions. The Sankey is an energy balance. Equipment trends screen for changes and cannot predict a failure date. Sample sites are fictional. Export any entered data before clearing local storage.
-- **Energy Advisor** routes supported English, Tamil and Tanglish questions to calculated evidence using a weighted vocabulary. It has no remote language model. Optional browser speech recognition may use an external speech service. Use the manual input for sensitive data. The [trial protocol](USER_TRIAL.md) has no participants yet.
+- **Energy Advisor** picks a topic for English, Tamil and Tanglish questions with a small classifier and fixed rules, then answers from calculated evidence. It has no remote language model ([test scores](ADVISOR_TEST.md)). Optional browser speech recognition may use an external speech service. Use the manual input for sensitive data. The [five-minute user test](USER_TRIAL.md) is planned for the pilot and has not been run.
 - **Scheduler → Open experiment** compares tariff, solar and carbon objectives on the same production requirement. Its inputs are separate from the main sliders. The solar shape is modelled, the grid factor is flat, and the user tariff covers energy charges. Confirm all local rates before use.
 - **Evidence** compares [two licensed industrial meter streams and Indian engineering benchmarks](INDEPENDENT_EVIDENCE.md). Importer agreement checks energy arithmetic. No measured dataset establishes the effectiveness of the recommendations.
 - The [edge lab](EDGE_LAB.md) uses an emulator, local buffering and low-voltage sample frames. The [messaging lab](META_LAB.md) rehearses the webhook with mocks. Physical wiring, a commissioned Schneider gateway, delivery to a real WhatsApp number and operator trials remain outstanding.
 
 ## Reproduction
 
-Use the [root setup](../README.md#run-it-with-docker), Python 3.12 and Node 22.18 or later. Run the following from the root with the project environment active. The browser scripts require Playwright Chromium and a local server running the production build in public-demo mode with the reference clock pinned. BASE_URL defaults to http://127.0.0.1:7860.
+Use the [root setup](../README.md#run-it), Python 3.12 and Node 22.18 or later. Run the following from the root with the project environment active. The browser scripts require Playwright Chromium and a local server running the production build in public-demo mode with the reference clock pinned. BASE_URL defaults to http://127.0.0.1:7860.
 
 ```sh
 python -m pytest -q engine/tests

@@ -91,7 +91,7 @@ Two what-ifs are reported beside the main result and do not affect the verdict: 
 
 ## First run: results
 
-This run failed and is kept as it was. The script no longer writes to it or to `docs/peak_holdout.json`. To repeat it, use the code of commit `2991495`.
+This run failed and is kept as it was. The script no longer writes to it or to `docs/peak_holdout.json`. To repeat it, use the code of commit `e7a24dc`.
 
 <!-- PEAK_HOLDOUT_RESULTS:BEGIN -->
 Run 2026-12-23T07:04:14+05:30 · seed 40961723 · 360 simulated days · 51 s. All days are in `docs/peak_holdout.json`.

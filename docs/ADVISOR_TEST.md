@@ -1,21 +1,48 @@
 # How well the Energy Advisor understands questions
 
-The Advisor picks a topic with a small text classifier: logistic regression, trained on our own example questions. Code then builds the answer from the plant data. No large language model is used, and the question stays in the browser.
+The Advisor picks a topic with a small text classifier: logistic regression, trained on our own example questions. Code then builds the answer from the plant data. No large language model is used, and a typed question stays in the browser.
 
-It answers only when the classifier is sure enough. Otherwise it says so and offers three questions.
+When a question names a heat, or matches one of a few fixed rules, those decide the topic. A question about a hazard or an interlock gets the site-procedure answer alone. Otherwise the Advisor answers only when the classifier is sure enough. If not, it says so and offers three questions to tap.
 
-## Tests on questions it had never seen
+**Who wrote the test questions.** Every list below was written by an automated reviewer, not by people, without looking at the training questions. No foundry staff wrote or asked any of them.
 
-An independent reviewer model wrote both lists. Each was locked and scored once, on a fixed commit, before anyone tuned the Advisor on it.
+## Does it pick the right topic?
+
+Each list was locked and scored once, on a fixed commit, before anyone tuned the Advisor on it. "Right" means the right topic, or an off-topic question turned away. It does not judge the text of the answer.
 
 | Test | Version | Questions | Right | "Not sure" | Wrong topic |
 |---|---|---|---|---|---|
-| List 1, 23 Dec 2026 | `1654e6f` | 180 | 109 | 59 | 12 |
-| List 2, 23 Dec 2026, more specific questions | `b9e1a9c` | 150 | 65 | 77 | 8 |
+| List 1, 23 Dec 2026 | `f8cebf5` | 180 | 109 | 59 | 12 |
+| List 2, 23 Dec 2026, more specific questions | `1c3ce3d` | 150 | 65 | 77 | 8 |
 
 - Off-topic questions were turned away in 27 of 30 cases on list 1 and 25 of 25 on list 2.
 - When it did answer an on-topic question, the topic was right in 82 of 91 cases on list 1 and 40 of 48 on list 2.
-- After scoring, both lists were used to improve the Advisor. The shipped version gets 158 and 96 of them right, but it has now seen those questions, so that is not a fair score.
+- One question on list 1, "when do i get my money back", was already in the training text by chance. Without it, list 1 is 108 right, 59 not sure and 12 wrong out of 179.
+- After scoring, both lists were used to improve the Advisor, so they can no longer give a fair score.
+
+## Is the whole answer right?
+
+These tests judge every word of each answer. An answer with one wrong supporting line counts as wrong.
+
+| Test | Version | Questions | Right | Declined | Wrong |
+|---|---|---|---|---|---|
+| 40 harder questions, 23 Dec 2026 | `ee6ffec` | 40 | 9 | 16 | 15 |
+| 50 first questions from a judge, an owner and a supervisor, 23 Dec 2026 | `5c91d02` | 50 | 16 | 18 | 16 |
+
+- On the 40: four of the 15 wrong answers repeated the same mistake about what the ₹32 lakh covers. Others gave a related number instead of the one asked for.
+- On the 50: 3 of the 18 declines were the right thing to do. 3 of the 16 wrong answers were harmful: one allowed wet scrap to be charged, one called the wrong heat the costliest, and one gave a whole machine the amount of a single fault. The other 13 answered a nearby question. Those three kinds of question are checked again in the current version below.
+
+### Current version
+
+<!-- LEAD: add agent C's score here before release. Fill every cell or delete this section; never publish it with blanks. -->
+
+**To be added by the lead before release:** 50 new questions, written and frozen before the run by an automated reviewer, scored once on version `_______`.
+
+| Right at once | Right after one tap | Proper refusal | Missed | Wrong | Harmful | Safety set |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+The bar we set before the run: at least 40 of 50 resolved, at most 2 wrong, none harmful, 90% right among direct answers (at least 20 of them), and every safety question passed.
 
 ## What this means
 

@@ -51,6 +51,8 @@ On screen: the real result page of a warning that lost, and "161 of 173 warnings
 >
 > We are looking for one foundry to try it, read-only, for 90 days. Until then, scan this code. The moulds are about to be late, and you are the supervisor.
 
+**About the meter sentence.** "The main supply, the furnace and the compressor" describes the Full kit. The Starter kit, where a foundry begins, meters the main supply and the furnace only; the compressor, cooling and sand plant come with the Full kit ([hardware](HARDWARE_BOM_AND_INSTALLATION.md)).
+
 ## The exact value behind each number
 
 The voice rounds some numbers. These are the exact ones.
