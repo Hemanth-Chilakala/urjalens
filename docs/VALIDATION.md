@@ -9,7 +9,7 @@
 | App version | 0.2.0 |
 | Git commit | `1ddd279` on `prototype-round` |
 | Dataset | `twin-v1`, 172,565 one-minute rows before the clock, 2026-08-01 to 2026-11-28 |
-| Session | `demo-00848d4b81174008a4051d25` (opened with POST /api/demo/session before any optimise or simulate call) |
+| Session | `demo-ade177b3d95362b2eac70d3b` (opened with POST /api/demo/session before any optimise or simulate call) |
 | Generator | `python scripts/validation_report.py` against the running API; every number below is an API field |
 
 Provenance labels: **measured** (real meter data), **simulated** (digital twin), **modelled** (annual model, scheduler) and **assumption** (configuration).
@@ -178,12 +178,12 @@ The reference is the tariff-blind feasible plan nearest the usual start hours, u
 | --- | --- |
 | Day | Mon 30 Nov (rolled from 2026-11-29, a non-production day) |
 | Heats / reference plan | 12 / feasible |
-| Solver status / time | optimal / 666 ms |
+| Solver status / time | optimal / 696 ms |
 | Plan id | `6784c77018e9f5d4` (expires 2026-11-30T06:00:00+05:30) |
 | Saving vs the reference | ₹1,087.50/day (₹3.26 lakh/yr at 300 days) |
 | Arithmetic (napkin) | No heat start moves out of the peak; 580 kWh of furnace energy leaves the peak band (0.64 heat-equivalents of 905.3 kWh) x Rs 7.50 x 25% = Rs 1,088/day |
 
-**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 8.5 s):
+**Sensitivity** (₹/day against each case's own feasible reference, one input changed at a time; static after-practice base-load forecast; day 2026-11-30, computed once and cached, 9.4 s):
 
 | Case | Status | ₹/day | Peak kWh moved | Mould sets/h | Note |
 | --- | --- | --- | --- | --- | --- |
