@@ -4,7 +4,7 @@ The Advisor picks a topic with a small text classifier: logistic regression, tra
 
 When a question names a heat, or matches one of a few fixed rules, those decide the topic. A question about a hazard or an interlock gets the site-procedure answer alone. Otherwise the Advisor answers only when the classifier is sure enough. If not, it says so and offers three questions to tap.
 
-**Who wrote the test questions.** Every list below was written by an automated reviewer, not by people, without looking at the training questions. No foundry staff wrote or asked any of them.
+**Who wrote the test questions.** The four lists of 180, 150, 40 and 50 questions were written by an automated reviewer without looking at the training questions. The last two sets, for the current version, were written by the automated builder of the Advisor. No foundry staff wrote or asked any of them.
 
 ## Does it pick the right topic?
 
