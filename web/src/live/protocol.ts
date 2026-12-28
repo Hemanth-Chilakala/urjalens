@@ -72,7 +72,7 @@ export interface HostView {
   closed: boolean;
   present: number;
   joined: number;
-  round: (Vote & { id: string; texts: { label: string; text: string }[] }) | null;
+  round: (Vote & { id: string; texts: { label: string; text: string; rev?: number }[] }) | null;
   poll_after_ms?: number;
 }
 

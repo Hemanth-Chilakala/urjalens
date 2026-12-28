@@ -15,6 +15,9 @@ import { LANGS, type HostView, type Lang } from "./protocol.ts";
 import { formatBits, qrMatrix, qrPath, reedSolomon, versionBits } from "./qr.ts";
 import { speakable } from "./speech.ts";
 import { QUIET_WORDS, mostlyTiming, silentResult, verdict } from "./verdict.ts";
+import { alertParts } from "./alert.ts";
+import { Referee, type Settled } from "./referee.ts";
+import { STRINGS } from "./strings.ts";
 import vectors from "./qr.vectors.json" with { type: "json" };
 import pairs from "../../../docs/paired_holds.json" with { type: "json" };
 
@@ -217,13 +220,15 @@ test("the phone asks first; the money line is only where the money really comes 
   const morning = liveAdvisory(simulate({ ...SCENES.signature, responses: [] }).act.advisories[0], "run1.a");
   assert.equal(morning.deadline, "08:46");
   assert.deepEqual(morning.safety, SAFE_TO_WAIT);
-  assert.equal(morning.why!.en, "Most of the ₹944 comes from melting after 10:00, when the unit price drops. That is why 45 min, though the metal would wait only 11.");
+  assert.equal(morning.why!.en, "Most of the expected ₹944 comes from melting after 10:00, when the unit price drops. That is why 45 min, though the metal would wait only 11.");
+  assert.match(morning.text.en, /is expected to save about 33 kWh \(₹944\)/);
   for (const l of LANGS) {
     for (const part of ["₹944", "10:00", "45", "11"]) assert.ok(morning.why![l].includes(part), morning.why![l]);
     // The forecast, split so 33 kWh and ₹944 add up; never the result (₹913, 27.9 kWh).
     for (const part of ["33 kWh", "₹944", "₹247", "₹697"]) assert.ok(morning.text[l].includes(part), morning.text[l]);
     assert.doesNotMatch(morning.why![l] + morning.text[l], /913|27\.9/);
-    assert.ok(!morning.text[l].includes(SAFE_TO_WAIT[l]), "the safety line is shown once, above the replies");
+    // An older phone page shows `text` only, so the safety line stays in it; the new page shows it once.
+    assert.ok(morning.text[l].endsWith(SAFE_TO_WAIT[l]));
   }
   // The evening warning that lost: the price does not drop, so no such line.
   const evening = liveAdvisory(simulate({ ...SCENES.lost, responses: [] }).act.advisories[0], "run1.b");
@@ -254,6 +259,125 @@ test("a shift with no warning says why, that it ran late and that nothing counts
   const { outcome } = run(7, [delay(60)], "accept");
   assert.equal(liveOutcome(outcome).quiet, null);
   for (const l of LANGS) assert.ok(NO_REPLY[l] && [...NO_REPLY[l]].length <= 60);
+});
+
+test("the safety line shows and is spoken exactly once, from a new or an older lab", () => {
+  const adv = simulate({ ...SCENES.signature, responses: [] }).act.advisories[0];
+  const fresh = liveAdvisory(adv, "run1.a");
+  // An older lab sent the safety line inside `text`, and no `why` or `safety`.
+  const older = { ...fresh, why: undefined, safety: undefined, text: Object.fromEntries(LANGS.map((l) => [l, `${fresh.text[l]}`])) as typeof fresh.text };
+  const count = (hay: string, needle: string) => hay.split(needle).length - 1;
+  for (const l of LANGS) {
+    assert.equal(STRINGS[l].safeToWait, SAFE_TO_WAIT[l], "the phone's copy matches the lab's");
+    for (const a of [fresh, older]) {
+      const p = alertParts(a, l);
+      assert.equal(p.safety, SAFE_TO_WAIT[l]);
+      assert.equal(count(p.spoken, SAFE_TO_WAIT[l]), 1, `${l} spoken`);
+      assert.ok(!p.more.includes(SAFE_TO_WAIT[l]) && p.more.length > 20, `${l} more`);
+    }
+    // An older phone page draws title, text and question: the condition is there too.
+    assert.ok(fresh.text[l].includes(SAFE_TO_WAIT[l]));
+  }
+  // A warning that is not about waiting carries no safety line.
+  const other = liveAdvisory(allAdvisories().find((a) => a.kind === "compressor_idle")!, "run1.c");
+  assert.equal(alertParts(other, "ta").safety, "");
+});
+
+/* ---------- one decision per warning ---------- */
+
+function referee(clock = { t: 0 }) {
+  let current: string | undefined = "r1";
+  const ref = new Referee(() => undefined, () => clock.t);
+  ref.current = () => current;
+  const applied: string[] = [];
+  const set = (id: string | undefined) => (current = id);
+  return { ref, applied, set, clock };
+}
+const decided = (by: "phone" | "vote" | "lab", id = "r1") =>
+  ({ id, mode: "first", no_votes: false, tally: {}, votes: 0, seconds_left: null, texts: [], decision: { by, option: "r0", text: null, label: "Phone 1", tie: false } }) as NonNullable<HostView["round"]>;
+const later = (got: Settled) => {
+  let done!: (v: Settled) => void;
+  const p = new Promise<Settled>((r) => (done = r));
+  return { settle: () => p, give: () => done(got) };
+};
+
+test("one decision: without phones the lab applies at once", () => {
+  const { ref, applied } = referee();
+  ref.decide("r1", () => applied.push("lab"), () => Promise.resolve("unknown"), false, true);
+  assert.deepEqual(applied, ["lab"]);
+  ref.decide("r1", () => applied.push("again"), () => Promise.resolve("ours"), false, true);
+  assert.deepEqual(applied, ["lab"]);
+});
+
+test("one decision: with phones the lab waits for the relay's winner", async () => {
+  for (const [got, want] of [["ours", ["lab"]], ["theirs", []]] as const) {
+    const { ref, applied } = referee();
+    const s = later(got);
+    ref.decide("r1", () => applied.push("lab"), s.settle, true, true);
+    assert.deepEqual(applied, [], "nothing changes before the relay answers");
+    s.give();
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(applied, want);
+  }
+});
+
+test("one decision: the lab is reconnecting, a phone answers, and the lab's own answer is dropped", () => {
+  // Astra review 4: tap Yes on the phone, Continue without a reply on the host while the host is offline.
+  const { ref, applied } = referee();
+  ref.decide("r1", () => applied.push("lab skip"), () => Promise.resolve("unknown"), true, false);
+  assert.deepEqual(applied, []);
+  ref.seen(decided("phone"), true);
+  assert.deepEqual(applied, [], "the phone's Yes is applied by the reply path, the skip never");
+  assert.equal(ref.waiting(), null);
+  // The reverse order: the lab's settle got there first and its answer was lost on the way back.
+  const b = referee();
+  b.ref.decide("r1", () => b.applied.push("lab skip"), () => Promise.resolve("unknown"), true, true);
+  b.ref.seen(decided("lab"), true);
+  b.ref.seen(decided("lab"), true);
+  assert.deepEqual(b.applied, ["lab skip"]);
+});
+
+test("one decision: a lost settle is sent again when the room shows no decision", async () => {
+  const { ref, applied } = referee();
+  let asked = 0;
+  ref.decide("r1", () => applied.push("lab"), () => Promise.resolve(++asked === 1 ? "unknown" : "ours"), true, true);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(applied, []);
+  ref.seen({ ...decided("lab"), decision: null }, true);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual([asked, applied], [2, ["lab"]]);
+});
+
+test("one decision: after 8 s without the relay, carrying on alone retires the room first", () => {
+  const { ref, applied, clock } = referee();
+  const order: string[] = [];
+  ref.decide("r1", () => order.push("apply"), () => new Promise<Settled>(() => undefined), true, false);
+  clock.t = 8001;
+  assert.ok(ref.waiting()! > 8000);
+  ref.goSolo(() => order.push("retire"));
+  assert.deepEqual(order, ["retire", "apply"]);
+  ref.seen(decided("phone"), true);
+  assert.deepEqual(order, ["retire", "apply"]);
+  assert.equal(applied.length, 0);
+});
+
+test("one decision: a late answer from an earlier shift or room never applies", () => {
+  // Astra review 5: a typed yes read for run 1 arrives after the story started again.
+  const { ref, set } = referee();
+  const token = ref.token();
+  set("run2.hold-2");
+  assert.equal(ref.valid(token, "r1", "r1"), false, "another warning is pending");
+  set("r1");
+  ref.invalidate();
+  assert.equal(ref.valid(token, "r1", "r1"), false, "reset or new code");
+  assert.equal(ref.valid(ref.token(), "r1", "r2"), false, "the relay answered for another round");
+  assert.equal(ref.valid(ref.token(), "r1", "r1"), true);
+  // A held answer from before a reset never applies.
+  const held: string[] = [];
+  ref.decide("r1", () => held.push("old"), () => Promise.resolve("unknown"), true, false);
+  ref.invalidate();
+  ref.seen(decided("lab"), true);
+  assert.deepEqual(held, []);
 });
 
 /* ---------- lab link ---------- */
@@ -359,7 +483,7 @@ test("lab: the parts of the guided saving match the published study", () => {
   close(s.timingRs, p.timingRs);
 });
 
-test("link: this screen's answer stands only when the relay took it first", async () => {
+test("link: this screen's answer stands only when the relay says it took it first", async () => {
   const decided = (by: string) => view(5, { round: { id: "r1", mode: "first", no_votes: false, tally: {}, votes: 0, seconds_left: null, texts: [], decision: { by, option: "r0", text: null, label: "Phone 1", tie: false } } as HostView["round"] });
   for (const [answer, ours] of [[decided("phone"), false], [decided("vote"), false], [decided("lab"), true]] as const) {
     await withServer(
@@ -368,19 +492,19 @@ test("link: this screen's answer stands only when the relay took it first", asyn
         const link = new HostLink(() => undefined, memory());
         void link.start();
         await until(() => link.state.status === "open");
-        assert.equal(await link.settleFirst("r1", null, { decision_kind: "noreply", summary: NO_REPLY }), ours);
+        assert.equal(await link.settleFirst("r1", null, { decision_kind: "noreply", summary: NO_REPLY }), ours ? "ours" : "theirs");
         link.stop();
       },
     );
   }
-  // Nothing reached the relay: the lab carries on alone.
+  // Nothing came back: nobody knows yet, so the lab does not carry on alone.
   await withServer(
     (path) => (path === "rooms" ? [201, { ...view(1), host_token: "s" }] : path.endsWith("settle") ? [409, { error: "advisory_closed" }] : never()),
     async () => {
       const link = new HostLink(() => undefined, memory());
       void link.start();
       await until(() => link.state.status === "open");
-      assert.equal(await link.settleFirst("r1", "r0"), true);
+      assert.equal(await link.settleFirst("r1", "r0"), "unknown");
       link.stop();
     },
   );

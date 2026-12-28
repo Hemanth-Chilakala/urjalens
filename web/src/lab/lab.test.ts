@@ -22,7 +22,7 @@ import {
 } from "./model.ts";
 import { bandMult, meterOk, priceArrays, prefix } from "./plant.ts";
 import { predictHold } from "./predict.ts";
-import { NO_REPLY, ackMessage, confirmOffer, parseReply, unclearMessage, validateReply } from "./supervisor.ts";
+import { NO_REPLY, ackMessage, confirmOffer, parseReply, quickReplies, unclearMessage, validateReply } from "./supervisor.ts";
 import { compare } from "./outcome.ts";
 import { decisionRecord } from "./record.ts";
 import { SCENES, type SceneId } from "./scenes.ts";
@@ -708,4 +708,38 @@ test("continuing without a reply says so, keeps the plan and is not a decision a
   const record = decisionRecord(sim, responses, disruptions, o);
   assert.deepEqual([record.replies[0].what, record.replies[0].who], ["No reply. Plan unchanged", "Nobody"]);
   assert.equal(o.credited, false);
+});
+
+test("a time after which to start is asked as a button, whatever polite word or heat comes with it", () => {
+  // Astra code review, finding 1, on the real 08:42 warning.
+  const { seed, disruptions } = SCENES.signature;
+  const adv = simulate({ seed, disruptions, responses: [] }).act.advisories[0];
+  const hold = (t: string) => parseReply(t, "prestart_hold", false, 45, 3);
+  for (const t of ["after 10 minutes", "after 10 minutes please", "after 10m", "I will start after 10 minutes", "heat 3 after 10 minutes", "in 10 min sir", "start 10 min later", "10 min later please", "sir, after 10 min"]) {
+    assert.deepEqual(hold(t), { decision: "unclear", reason: "from_now", minutes: 10 }, t);
+    const v = validateReply(adv, t);
+    assert.ok(!v.ok && confirmOffer(adv, v.parsed)?.label.en === "10 min after 08:46, so 08:56?", t);
+  }
+  for (const t of ["5 minutes after heat 3", "१० मिनट से", "delay 10 minutes from now", "15 minutes then start", "heat 4 after 10 minutes", "after 10 minutes heat 4", "10 min after start"])
+    assert.deepEqual(hold(t), { decision: "unclear" }, t);
+  // Explicit durations stay delays from the plan, with or without the right heat and polite words.
+  for (const t of ["15", "15 min", "only 15 minutes", "delay by 15", "wait 15 min", "start 15 min late", "heat 3 15 min please", "sir, delay by 15", "15 मिनट देर से शुरू करो", "15 நிமிடம் தாமதிக்கவும்"])
+    assert.deepEqual(hold(t), { decision: "modify", minutes: 15 }, t);
+});
+
+test("overtime needs a complete approval in a fixed order, and never when there is none to give", () => {
+  // Astra code review, finding 2.
+  const replan = (t: string, ot = true) => parseReply(t, "replan", ot, 45, 3).decision;
+  for (const t of ["OT OK sir", "OT சரி சார்", "OT seri sir", "ओवरटाइम ठीक है जी", "overtime approve the", "is approved OT", "approve overtime please", "OT ok ji", "ஓவர்டைம் சரி சார்", "ओवरटाइम मंज़ूर जी", "sir OT approved", "overtime ok please", "approved overtime", "OT the approve"])
+    assert.equal(replan(t), "unclear", t);
+  const asked = simulate({ seed: 2026, disruptions: [{ id: "o1", kind: "urgent_order", at: 560, magnitude: 2 }], responses: [] }).act.advisories.find((a) => a.kind === "replan" && a.replan?.overtime)!;
+  for (const l of ["en", "ta", "hi"] as const) {
+    const exact = quickReplies(asked, l).at(-1)!.text;
+    const v = validateReply(asked, exact, l);
+    assert.ok(v.ok && v.decision.decision === "overtime", exact);
+  }
+  for (const t of ["Approve overtime", "I approve overtime", "OT is approved", "Allow overtime", "yes, approve the overtime", "OT ok", "ok overtime", "yes sir, OT approved", "ஓவர்டைம் சரி", "ओवरटाइम मंज़ूर", "yes OT please", "overtime sari"]) {
+    assert.equal(replan(t), "overtime", t);
+    assert.notEqual(replan(t, false), "overtime", `${t} without overtime on offer`);
+  }
 });

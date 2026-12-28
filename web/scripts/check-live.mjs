@@ -157,6 +157,7 @@ async function half(part) {
   await shot(one, "08-phone-alert");
   await shot(two, "08-phone-alert-listen");
   await shot(one, "08-phone-alert-full", { fullPage: true });
+  await expect(desk.locator(".lab-strip-line")).toContainText("Start at 08:46 as planned, or at 09:31?");
   await shot(desk, "09-lab-warning");
   await inView(desk, ".lab-reply");
   await inView(desk, ".lab-strip-line");
@@ -229,9 +230,15 @@ async function half(part) {
   if (!(box.y > last.y && box.y - (last.y + last.height) < 24)) errors.push(`after "unclear" the text box is not right under the replies: ${JSON.stringify([last, box])}`);
   await shot(one, "21-phone-unclear");
   if (await one.locator("#ph-type").count()) await one.locator("#ph-type").tap();
+  // The phone's own send comes back late, after a poll already brought the button (review finding 7).
+  const slowReply = async (r) => { const resp = await r.fetch(); await new Promise((done) => setTimeout(done, 2500)); await r.fulfill({ response: resp }); };
+  await one.route("**/api/live/rooms/*/reply", slowReply);
   await one.locator("#ph-text").fill("சரிங்க, 10 நிமிஷம் கழிச்சு ஆன் பண்றேன்");
   await one.locator(".ph-textform button").tap();
   await expect(one.locator("#ph-offer")).toHaveText("08:46-க்குப் பிறகு 10 நிமிடம், அதாவது 08:56?");
+  await one.waitForTimeout(3000);
+  await one.unroute("**/api/live/rooms/*/reply", slowReply);
+  for (const id of ["#ph-offer", "#ph-r0", "#ph-r3", ".ph-textform button"]) await expect(one.locator(id)).toBeEnabled();
   await expect(one.locator(".ph-error")).toContainText("இப்போதிலிருந்து 10 நிமிடமா");
   await inView(one, "#ph-offer");
   await shot(one, "21-phone-ten-minutes");
@@ -312,6 +319,29 @@ async function half(part) {
   // Host can also rotate the room code while connected.
   await deskButton("New code").click();
   await expect(desk.locator(".live-code strong")).not.toHaveText(nextCode);
+
+  /* ----- the relay stops answering just as the lab answers: nothing changes until the room is retired ----- */
+  const fresh = await desk.locator(".live-code strong").innerText();
+  await one.goto(`${base}/phone/${fresh}`);
+  await one.locator("#ph-join").tap();
+  await expect(desk.locator(".live-presence")).toHaveText("1 phone joined", { timeout: 8000 });
+  await desk.evaluate(() => scrollTo(0, 0));
+  await deskButton("Decide again").click();
+  await expect(one.locator(".ph-flag")).toBeVisible({ timeout: 8000 });
+  const cut = (r) => r.abort();
+  await desk.route("**/api/live/rooms/*/settle", cut);
+  await deskButton("Continue without a reply").click();
+  await expect(desk.locator(".lab-reply-prompt[role=status]").last()).toContainText("Checking with the phones", { timeout: 3000 });
+  await desk.waitForTimeout(1500);
+  await expect(one.locator(".ph-flag")).toBeVisible();
+  await expect(desk.locator(".lab-bubble.sys")).toHaveCount(0);
+  await expect(deskButton("Continue on this screen only")).toBeVisible({ timeout: 15000 });
+  await shot(desk, "32-lab-phones-unreachable");
+  await deskButton("Continue on this screen only").click();
+  await expect(desk.locator(".live-code strong")).not.toHaveText(fresh, { timeout: 8000 });
+  await expect(one.locator("h1")).toHaveText("இந்த அறை மூடப்பட்டது", { timeout: 15000 });
+  await expect(record).toContainText("No reply. Plan unchanged", { timeout: 15000 });
+  await desk.unroute("**/api/live/rooms/*/settle", cut);
   }
   if (!replies) {
   /* ----- no warning worth sending ----- */

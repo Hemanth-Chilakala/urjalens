@@ -179,7 +179,7 @@ def test_reply_to_an_old_advisory_is_refused(hub):
 def test_free_text_waits_for_the_lab_to_read_it(hub):
     room, a, b = room_with(hub, 2)
     hub.reply(room, a, "hold-2", text="hmm")
-    assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "hmm"}]
+    assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "hmm", "rev": 1}]
     hub.read_text(room, "hold-2", "Phone 1", False, note=words("Outside allowed range 0-45 min"))
     assert room.round.decision is None
     assert hub.phone_view(room, a)["round"]["mine"]["status"] == "unclear"
@@ -237,7 +237,7 @@ def test_a_reply_that_lost_something_is_asked_again_and_never_relayed(hub, text)
     assert hub.host_view(room)["round"]["texts"] == [] and room.round.decision is None
     assert hub.phone_view(room, phone)["round"]["mine"] == {"option": None, "text": "", "status": "unclear"}
     hub.reply(room, phone, "hold-2", text="  yes,  15 minutes ")
-    assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "yes, 15 minutes"}]
+    assert hub.host_view(room)["round"]["texts"] == [{"label": "Phone 1", "text": "yes, 15 minutes", "rev": 2}]
 
 
 def test_lab_screen_can_answer_and_then_phones_cannot(hub):
@@ -322,6 +322,44 @@ def test_sending_the_same_unanswered_warning_again_keeps_its_vote_clock(hub, clo
     assert room.round.no_votes and room.round.mode == "first"
     hub.publish(room, advisory=advisory("hold-7", mode="vote", vote_s=20))
     assert room.round.no_votes and room.round.mode == "first"
+
+
+def test_a_stale_read_never_touches_the_reply_that_replaced_it(hub):
+    # Astra review: "after 10 minutes" is read as unclear, the lab's acknowledgement is lost,
+    # the phone sends "no", and the lab replays its first read.
+    room, phone = room_with(hub)
+    hub.reply(room, phone, "hold-2", text="after 10 minutes")
+    first = hub.host_view(room)["round"]["texts"][0]["rev"]
+    offer = {"label": words("10 min after 08:46, so 08:56?"), "text": words("delay by 10 min")}
+    hub.read_text(room, "hold-2", "Phone 1", False, note=words("From now?"), offer=offer, rev=first)
+    hub.reply(room, phone, "hold-2", text="no")
+    (pending,) = hub.host_view(room)["round"]["texts"]
+    assert pending["text"] == "no" and pending["rev"] > first
+    error("reply_gone", hub.read_text, room, "hold-2", "Phone 1", False, note=words("From now?"), offer=offer, rev=first)
+    mine = hub.phone_view(room, phone)["round"]["mine"]
+    assert mine["status"] == "reading" and "offer" not in mine
+    hub.read_text(room, "hold-2", "Phone 1", True, summary=words("Start as planned (08:46)"), decision_kind="reject", rev=pending["rev"])
+    assert room.round.decision["kind"] == "reject"
+
+
+@pytest.mark.parametrize("dt, winner", [(4.9, "lab"), (5.0, "vote"), (5.1, "vote")])
+def test_the_lab_cannot_replace_a_vote_that_has_ended(hub, clock, dt, winner):
+    room, a, b = room_with(hub, 2, mode="vote", vote_s=5)
+    room.tick(clock())
+    hub.reply(room, a, "hold-2", "accept")
+    clock.t += dt
+    decision = hub.settle(room, "hold-2", None, summary=NO_REPLY, decision_kind="noreply")
+    assert decision["by"] == winner
+    room.tick(clock())
+    assert room.round.decision["by"] == winner
+
+
+def test_a_vote_nobody_joined_still_lets_the_lab_carry_on(hub, clock):
+    room, phone = room_with(hub, mode="vote", vote_s=5)
+    room.tick(clock())
+    clock.t += 5.1
+    decision = hub.settle(room, "hold-2", None, summary=NO_REPLY, decision_kind="noreply")
+    assert room.round.no_votes and decision["by"] == "lab" and decision["kind"] == "noreply"
 
 
 # ---------- votes ----------

@@ -12,6 +12,7 @@ import {
   type LiveOutcome,
   type PhoneView,
 } from "./protocol.ts";
+import { alertParts } from "./alert.ts";
 import { speak, voiceFor } from "./speech.ts";
 import { STRINGS, type Key } from "./strings.ts";
 import { QUIET_WORDS, mostlyTiming, silentResult, verdict } from "./verdict.ts";
@@ -249,7 +250,9 @@ class Phone {
         this.busy = null;
         navigator.vibrate?.(40);
         if ("text" in answer) this.draft = "";
-        return this.accept(v);
+        // A poll may already have brought something newer; either way draw the newest view with the controls enabled.
+        this.accept(v);
+        return this.render(true);
       } catch (e) {
         const status = e instanceof LiveError ? e.status : 0;
         // 409: somebody was faster. The next poll shows who.
@@ -333,7 +336,7 @@ class Phone {
     const screen = this.screen();
     const { round, outcome, state } = this.view ?? {};
     this.renderNotice();
-    const key = JSON.stringify([screen, this.lang, this.code, state, outcome, round && { ...round, seconds_left: round.seconds_left !== null }]);
+    const key = JSON.stringify([screen, this.lang, this.code, state, outcome, this.busy, round && { ...round, seconds_left: round.seconds_left !== null }]);
     if (!force && key === this.key) return;
     const before = this.main.dataset.screen + (this.main.dataset.round ?? "");
     this.key = key;
@@ -475,19 +478,16 @@ class Phone {
     const a = round.advisory;
     const l = this.lang;
     const vote = round.mode === "vote";
-    const due = this.t("deadline").replace("#", a.deadline);
-    const why = a.why?.[l] ?? "";
-    const more = a.text[l] !== why ? a.text[l] : "";
+    const { safety, due, why, more, spoken } = alertParts(a, l);
     const unclear = round.mine?.status === "unclear" ? round.mine : null;
     const offer = unclear?.offer;
-    const spoken = `${a.title[l]}. ${a.ask[l]} ${due}. ${[a.safety?.[l], why, more].filter(Boolean).join(" ")}`;
     return [
       h("div", { class: "ph-flag" }, h("span", {}, h("i", { "aria-hidden": "true" }, "!"), ` ${this.t("alert")} · `, h("time", {}, a.clock)),
         this.listen(spoken)),
       this.title(a.title[l]),
       h("h2", { class: "ph-ask" }, a.ask[l]),
       h("p", { class: "ph-due" }, due),
-      a.safety && h("p", { class: "ph-safe" }, a.safety[l]),
+      safety && h("p", { class: "ph-safe" }, safety),
       round.no_votes && h("p", { class: "ph-hint" }, this.t("noVotes")),
       unclear && h("p", { class: "ph-error", role: "alert" }, unclear.note?.[l] ?? this.t("unclear")),
       this.problem(),

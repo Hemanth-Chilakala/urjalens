@@ -28,10 +28,12 @@ function narration(lab: Lab, story: StoryState["now"]) {
         ? poured ? `The shift has run normally so far. ${poured} heats are poured.` : "The shift starts normally. Heat 1 is melting."
         : `${hhmm(event.at)}: the moulding line breaks down. Repair estimate ${event.durationMin} minutes.`;
     }
-    case "warn":
-      return story.advised && adv
-        ? `${hhmm(adv.at)}: UrjaLens warns before heat ${(adv.heatIndex ?? 0) + 1} melts. Start now, or wait for the moulds?`
+    case "warn": {
+      const p = adv?.prediction;
+      return story.advised && adv && p
+        ? `${hhmm(adv.at)}: UrjaLens warns before heat ${(adv.heatIndex ?? 0) + 1}. Start at ${hhmm(p.powerOnAt)} as planned, or at ${hhmm(p.powerOnAt + p.recommendedDelay)}?`
         : `No message sent: ${silence(lab.sim, lab.cursor)?.why ?? "no action is worth taking."}`;
+    }
     case "decide": {
       const r = lab.responses[0];
       const heat = lab.sim.act.heats[adv?.heatIndex ?? 0];

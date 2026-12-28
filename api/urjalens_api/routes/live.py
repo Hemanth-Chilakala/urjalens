@@ -115,6 +115,7 @@ class ReadText(Strict):
     start_clock: Clock | None = None
     note: Words | None = None
     offer: Offer | None = None
+    rev: int | None = Field(default=None, ge=1)
 
 
 class ReplyIn(Strict):
@@ -249,6 +250,7 @@ async def read_text(request: Request):
         start_clock=msg.start_clock,
         note=msg.note.model_dump() if msg.note else None,
         offer=msg.offer.model_dump() if msg.offer else None,
+        rev=msg.rev,
     )
     return answer(h.host_view(room))
 

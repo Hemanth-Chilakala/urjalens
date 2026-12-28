@@ -230,7 +230,25 @@ const DOING_IT = [
   "will do", "doing it", "done", "go ahead", "செய்கிறேன்", "செய்கிறோம்", "pannunga", "pannalam",
   "करते हैं", "करेंगे", "कर दो", "करो",
 ];
-const OVERTIME_YES = [...YES, "allow", "is approved", "approve the", "i approve the"];
+
+/*
+ * Overtime only on a complete approval in one of these orders, the three quick replies among them.
+ * "OT OK, sir" and its Tamil and Hindi twins may ask somebody else to approve, so they ask again.
+ */
+const OVERTIME_OK = (() => {
+  const ot = "(?:overtime|over time|ot|ஓவர்டைம்|கூடுதல் நேரம்|ओवरटाइम)";
+  const ok = "(?:ok|okay|okey|ஓகே|சரி|sari|seri|ओके|ठीक है)";
+  const core = [
+    `(?:(?:i|we) )?approve (?:the )?${ot}`,
+    `allow (?:the )?${ot}`,
+    `${ot} (?:is )?approved`,
+    `${ot} मंजूर(?: है)?`,
+    `${ot} ${ok}`,
+    `${ok} ${ot}`,
+  ].join("|");
+  const yes = "(?:yes|yeah|yep|haan|aama|aamaa|ஆம்|ஆமாம்|हाँ|हां|जी हाँ|जी हां)(?: (?:sir|ji|சார்|जी))?";
+  return new RegExp(`^(?:${core}|${yes} (?:${core}|${ot})(?: (?:please|pls))?)$`);
+})();
 
 const alternatives = (list: string[]) => [...new Set(list)].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
 const NEUTRAL = alternatives(POLITE);
@@ -279,8 +297,7 @@ function isPlainApproval(text: string, kind: Advisory["kind"], decision: Decisio
   if (/\d/.test(work)) return false;
   // Overtime costs money and people's evenings. "Please ..." asks for it, and "OK overtime, sir" may do the same. A reply that opens with a yes is an answer.
   if (decision === "overtime" && !/^ (?:yes|yeah|yep|yup|haan|aama|aamaa|ஆம்|ஆமாம்|हाँ|हां) /.test(work) && (has(work, PLEASE) || (has(work, ["sir", "ji", "சார்", "ஜி", "जी"]) && has(work, ["ok", "okay", "okey", "ஓகே", "ओके"])))) return false;
-  if (decision === "overtime")
-    return madeOf(work, [...OVERTIME_YES, ...OVERTIME_PHRASES, ...POLITE]) && has(work, OVERTIME_YES);
+  if (decision === "overtime") return OVERTIME_OK.test(work.trim());
   const actions = [...WILL_DO[kind], ...(kind === "prestart_hold" || kind === "replan" ? [] : DOING_IT)];
   return madeOf(work, [...YES, ...POLITE, ...actions]) && has(work, [...YES, ...actions]);
 }
@@ -337,6 +354,55 @@ const SPOKEN: [RegExp, "from_now" | "modify" | "accept" | "reject"][] = [
   [new RegExp(`^(?:${any(["தாமதம்", "டிலே", "லேட்", "delay", "late"])} )?${SAID.no}${SAID.sir}$`), "reject"],
 ];
 
+/*
+ * A number counts as a delay from the plan only in an explicit duration or delay construction.
+ * A word for "after", "in", "from" or "later" may count from now, so it is asked as a button when
+ * the whole reply is one of the shapes below, and asked again otherwise. Polite words, "I will" and
+ * the right heat number never change which it is.
+ */
+const POLITE_EDGE = ["please", "pls", "plz", "sir", "ji", "thanks", "thank you", "சார்", "ஜி", "தயவுசெய்து", "நன்றி", "जी", "कृपया", "धन्यवाद", "शुक्रिया"];
+const OPENERS = [...YES, ...POLITE_EDGE, "i will", "we will", "i'll", "we'll", "will"];
+const RELATIVE = /(?:^| )(?:after|in|from|later|then|since|baad|बाद|से|kazhichu|kalichu|kazhichi|kalichi|கழிச்சு|கழிச்சி|கழித்து|பிறகு|அப்புறம்|apram|appuram|நிமிஷத்துல|நிமிடத்தில்|நிமிடத்துல|nimishathula|nimishathil)(?= |$)/;
+const UNIT = "(?:minutes|minute|mins|min|m|nimisham|nimidam|நிமிடம்|நிமிடங்கள்|நிமிஷம்|நிமிட|मिनट)";
+const DELAY_SHAPES = [
+  `(?:(?:only|just|about|around|सिर्फ|केवल|लगभग|बस|சுமார்) )?N(?: ${UNIT})?(?: (?:only|மட்டும்|mattum|podhum|ही|बस))?`,
+  `(?:delay|wait|hold)(?: it)?(?: (?:by|for))?(?: (?:only|just|about|around))? N(?: ${UNIT})?`,
+  `(?:start|start it|make it) N ${UNIT} late`,
+  `N ${UNIT} (?:தாமதிக்கவும்|தாமதி|தாமதம் பண்ணுங்க|thamadhi|delay pannunga|wait pannunga)`,
+  `N ${UNIT} (?:देर|देरी)(?: (?:करो|करें|शुरू करो))?`,
+  `N ${UNIT} (?:रुको|रुकें|रुककर शुरू करो)`,
+].map((x) => x.replace("N", "\\d{1,3}"));
+const FROM_NOW_SHAPES = [
+  `(?:start |start it |switch on )?(?:in|after) N ${UNIT}(?: (?:start|switch on))?`,
+  `(?:start )?N ${UNIT} later`,
+  `N ${UNIT} (?:बाद में|बाद|baad|kazhichu|kalichu|கழிச்சு|கழித்து)`,
+].map((x) => x.replace("N", "\\d{1,3}"));
+const whole = (shapes: string[]) => new RegExp(`^(?:${shapes.join("|")})$`);
+const [DELAY_RE, FROM_NOW_RE] = [whole(DELAY_SHAPES), whole(FROM_NOW_SHAPES)];
+
+function delayShape(text: string, heat?: number): "modify" | "from_now" | "unclear" {
+  let other = false;
+  let w = normaliseReply(text)
+    .replace(/(^|\s)(?:heat|ஹீட்|हीट)\s*#?\s*(\d+)/g, (_m, gap: string, n: string) => {
+      if (Number(n) !== heat) other = true;
+      return `${gap} `;
+    })
+    .replace(/[,.!।]+/g, " ")
+    .replace(/(\d)([a-z\u0b80-\u0bff\u0900-\u097f])/g, "$1 $2")
+    .replace(/देर से/g, "देर")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (other) return "unclear";
+  const edge = alternatives(OPENERS);
+  const tail = alternatives(POLITE_EDGE);
+  for (let before = ""; before !== w; ) {
+    before = w;
+    w = w.replace(new RegExp(`^(?:${edge}) `), "").replace(new RegExp(` (?:${tail})$`), "");
+  }
+  if (RELATIVE.test(w)) return FROM_NOW_RE.test(w) ? "from_now" : "unclear";
+  return DELAY_RE.test(w) ? "modify" : "unclear";
+}
+
 function spokenHold(text: string, cap: number): Parsed | null {
   const s = normaliseReply(text);
   // Punctuation only right after a word, as in "சரிங்க, 10": never leading, never between digits.
@@ -374,6 +440,11 @@ export function parseReply(
   }
   const parsed = readReply(text, kind, allowOvertime, maxMinutes, heat);
   if (parsed.decision === "unclear" || parsed.decision === "reject") return parsed;
+  if (parsed.decision === "modify") {
+    const shape = delayShape(text, heat);
+    if (shape === "from_now" && parsed.minutes) return { decision: "unclear", reason: "from_now", minutes: parsed.minutes };
+    if (shape !== "modify") return { decision: "unclear" };
+  }
   return isPlainApproval(text, kind, parsed.decision, heat) ? parsed : { decision: "unclear" };
 }
 
@@ -733,9 +804,9 @@ export function advisoryBody(a: Advisory, lang: Lang): string {
       const range = `${hhmm(r.p10)}-${hhmm(r.p90)}`;
       const saving = `${grp(p.savingKwh)} kWh / ₹${grp(p.savingRs)}`;
       return say({
-        en: `Heat ${n}: moulds expected ${hhmm(r.p50)} (range ${range}). Starting as planned, metal would wait ~${Math.round(p.p50)} min. Delay furnace power-on by ${p.recommendedDelay} min to ${on}. Saves about ${saving}. ${SAFE_TO_WAIT.en}`,
-        ta: `ஹீட் ${n}: மோல்டுகள் சுமார் ${hhmm(r.p50)} மணிக்கு தயாராகும் (வரம்பு ${range}). திட்டப்படி தொடங்கினால் உருகிய உலோகம் ~${Math.round(p.p50)} நிமிடம் காத்திருக்கும். உலை மின்சாரத்தை ${p.recommendedDelay} நிமிடம் தாமதித்து ${on} மணிக்கு இயக்கவும். சுமார் ${saving} சேமிப்பு. ${SAFE_TO_WAIT.ta}`,
-        hi: `हीट ${n}: सांचे लगभग ${hhmm(r.p50)} बजे तैयार होंगे (${range})। तय समय पर शुरू करने से पिघली धातु ~${Math.round(p.p50)} मिनट रुकेगी। भट्ठी की बिजली ${p.recommendedDelay} मिनट देर से, ${on} बजे चालू करें। लगभग ${saving} की बचत। ${SAFE_TO_WAIT.hi}`,
+        en: `Heat ${n}: moulds expected ${hhmm(r.p50)} (range ${range}). Starting as planned, metal would wait ~${Math.round(p.p50)} min. Delay furnace power-on by ${p.recommendedDelay} min to ${on}. Expected to save about ${saving}. ${SAFE_TO_WAIT.en}`,
+        ta: `ஹீட் ${n}: மோல்டுகள் சுமார் ${hhmm(r.p50)} மணிக்கு தயாராகும் (வரம்பு ${range}). திட்டப்படி தொடங்கினால் உருகிய உலோகம் ~${Math.round(p.p50)} நிமிடம் காத்திருக்கும். உலை மின்சாரத்தை ${p.recommendedDelay} நிமிடம் தாமதித்து ${on} மணிக்கு இயக்கவும். சுமார் ${saving} சேமிப்பு எதிர்பார்க்கப்படுகிறது. ${SAFE_TO_WAIT.ta}`,
+        hi: `हीट ${n}: सांचे लगभग ${hhmm(r.p50)} बजे तैयार होंगे (${range})। तय समय पर शुरू करने से पिघली धातु ~${Math.round(p.p50)} मिनट रुकेगी। भट्ठी की बिजली ${p.recommendedDelay} मिनट देर से, ${on} बजे चालू करें। लगभग ${saving} की बचत की उम्मीद। ${SAFE_TO_WAIT.hi}`,
       });
     }
     case "compressor_idle":

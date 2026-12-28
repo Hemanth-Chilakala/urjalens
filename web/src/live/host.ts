@@ -7,6 +7,7 @@
  * Once somebody is in, one request is held open and a reply arrives at once.
  */
 import { TabClaim } from "../api/tab.ts";
+import type { Settled } from "./referee.ts";
 import { LiveError, backoffMs, call, type HostView, type LiveAdvisory, type LiveOutcome, type LivePhase, type Mode, type Words } from "./protocol.ts";
 
 export type LinkStatus =
@@ -205,13 +206,13 @@ export class HostLink {
     return this.send("settle", { advisory_id: advisoryId, option, ...meta });
   }
   /**
-   * Settle on the relay before the lab changes anything. True when this screen's answer stands:
-   * the relay took it, or could not be reached. False when a phone or a vote got there first.
+   * Settle on the relay before the lab changes anything. "ours": the relay took this answer.
+   * "theirs": a phone or a vote got there first. "unknown": no answer came back, so nobody knows yet.
    */
-  async settleFirst(advisoryId: string, option: string | null, meta?: Parameters<HostLink["settle"]>[2]) {
+  async settleFirst(advisoryId: string, option: string | null, meta?: Parameters<HostLink["settle"]>[2]): Promise<Settled> {
     const view = await this.settle(advisoryId, option, meta);
     const d = view?.round?.id === advisoryId ? view.round.decision : null;
-    return !d || d.by === "lab";
+    return !d ? "unknown" : d.by === "lab" ? "ours" : "theirs";
   }
   readText(
     advisoryId: string,
@@ -224,6 +225,7 @@ export class HostLink {
       start_clock?: string;
       note?: Words;
       offer?: { label: Words; text: Words };
+      rev?: number;
     },
   ) {
     return this.send("read", { advisory_id: advisoryId, label, understood, ...meta });

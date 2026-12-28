@@ -92,18 +92,25 @@ export function AdvisoryChat({
             Paused at {hhmm(pending.at)}: reply as the supervisor (deadline {hhmm(pending.deadline)}).
           </p>
           <VoteBoard live={live} seconds={seconds} labels={quickReplies(pending, lang).map((q) => q.label)} />
-          <div className="button-row">
+          {live.held === "waiting" && <p className="lab-reply-prompt" role="status">Checking with the phones who answered first…</p>}
+          {live.held === "unreachable" && (
+            <p className="lab-reply-prompt" role="alert">
+              The phones are not reachable.{" "}
+              <button className="primary" onClick={live.goSolo}>Continue on this screen only</button>
+            </p>
+          )}
+          <div className="button-row" aria-disabled={!!live.held}>
             {offer && (
-              <button className="primary" onClick={() => send(offer.text)} lang={lang}>
+              <button className="primary" onClick={() => send(offer.text)} lang={lang} disabled={!!live.held}>
                 {offer.label}
               </button>
             )}
             {quickReplies(pending, lang).map((q) => (
-              <button key={q.text} onClick={() => send(q.text)} lang={lang}>
+              <button key={q.text} onClick={() => send(q.text)} lang={lang} disabled={!!live.held}>
                 {q.label}
               </button>
             ))}
-            <button className="lab-ghost" onClick={() => onSkip(pending)}>
+            <button className="lab-ghost" onClick={() => onSkip(pending)} disabled={!!live.held}>
               Continue without a reply
             </button>
           </div>

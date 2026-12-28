@@ -109,6 +109,7 @@ class Reply:
     status: str             # counted | reading | unclear
     note: dict | None = None  # sender-only feedback when unclear (e.g. allowed range)
     offer: dict | None = None  # sender-only reply to tap that settles what the text left open
+    rev: int = 0            # which typed attempt this is; a read for an older one never touches it
 
 
 @dataclass
@@ -124,6 +125,7 @@ class Round:
     decision: dict | None = None
     no_votes: bool = False
     asked: tuple = ()       # (mode, vote_s) the lab asked for; a vote may fall back to "first"
+    revs: int = 0           # typed attempts so far
 
     def tally(self):
         counts = {o["id"]: 0 for o in self.advisory["options"]}
@@ -305,6 +307,10 @@ class Hub:
             room.round = room.outcome = None
         if state is not None:
             room.state = state
+            # The lab moved past the warning: nobody can answer it any more, so nothing can contradict
+            # what the lab already did.
+            if state.get("phase") != "alert" and advisory is None and room.round and not room.round.decision:
+                room.round = None
         if advisory is not None:
             mode, vote_s = advisory.pop("mode"), advisory.pop("vote_s")
             current = room.round
@@ -328,6 +334,8 @@ class Hub:
         The lab applies the decision this returns, never its own guess.
         """
         self.limits.take("host", room.code, 30, 5.0)
+        # Time first, as for a tap: a vote that has ended decides before the lab can.
+        room.tick(self.clock())
         r = self._round(room, advisory_id)
         if not r.decision:
             r.decision = {
@@ -346,11 +354,12 @@ class Hub:
         return r.decision
 
     def read_text(self, room, advisory_id, label, understood, summary=None, decision_kind=None, minutes=None, start_clock=None, note=None,
-                  offer=None):
+                  offer=None, rev=None):
         """The lab validated a free-text reply: publish only the normalised decision."""
         self.limits.take("host", room.code, 30, 5.0)
         r = self._round(room, advisory_id)
-        reply = next((x for x in r.replies.values() if x.label == label and x.status == "reading"), None)
+        reply = next((x for x in r.replies.values()
+                      if x.label == label and x.status == "reading" and (rev is None or x.rev == rev)), None)
         if not reply:
             raise LiveError(409, "reply_gone", "That reply is no longer waiting.")
         reply.status = "counted" if understood else "unclear"
@@ -398,8 +407,9 @@ class Hub:
             if sum(1 for x in r.replies.values() if x.status == "reading") >= MAX_TEXTS:
                 raise LiveError(429, "busy", "Many replies are waiting. Tap one of the buttons.", 2)
             # A reply that lost something on the way never reaches the lab. The phone is asked again.
-            mine = (Reply(phone.token, phone.label, None, words, "reading") if is_whole(text, words)
-                    else Reply(phone.token, phone.label, None, "", "unclear"))
+            r.revs += 1
+            mine = (Reply(phone.token, phone.label, None, words, "reading", rev=r.revs) if is_whole(text, words)
+                    else Reply(phone.token, phone.label, None, "", "unclear", rev=r.revs))
         r.replies[phone.token] = mine
         if option is not None:
             r.order += 1
@@ -419,7 +429,7 @@ class Hub:
         if r:
             out["round"] = {
                 "id": r.advisory["id"], **self._vote(r, now), "decision": self._decision(r),
-                "texts": [{"label": x.label, "text": x.text} for x in r.replies.values() if x.status == "reading"],
+                "texts": [{"label": x.label, "text": x.text, "rev": x.rev} for x in r.replies.values() if x.status == "reading"],
             }
         return out
 
