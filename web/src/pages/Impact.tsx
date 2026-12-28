@@ -20,6 +20,10 @@ import { AuditorFold } from "./AuditorFold";
 import { STUDY_RS } from "./ownerFacts";
 import { Link } from "react-router-dom";
 const PLANNING = "planning assumption, no quote";
+/** The ₹25,000 first step is the paid study; Energy X-Ray is the free browser check. */
+const exclusions = (t: string) => uiText(t).replace(/Energy X-Ray audit/i, "meter-file study");
+/** MRP already includes tax, so the price-list note must not add GST on top. */
+const priceList = (t: string) => uiText(t).replace(/\s*\(MRP;[^)]*\)/, ", list price (MRP)");
 function KitTable({ kit }: { kit: Kit }) {
   return (
     <section>
@@ -66,7 +70,7 @@ function Capex({ d }: { d: ImpactData }) {
   return (
     <Card
       title="What it costs"
-      sub={uiText(c.price_list)}
+      sub={priceList(c.price_list)}
       provenance="assumption"
       className="section-gap"
     >
@@ -129,7 +133,8 @@ function Capex({ d }: { d: ImpactData }) {
       <p className="small">
         Kit and savings bundle {rs(c.payback_basis.savings_bundle_plus_full_kit_rs)};
         everything {rs(c.payback_basis.all_in_rs)}. Schneider lines are list
-        price (MRP), which an invoice may not exceed. Every other line is a{" "}
+        price (MRP, taxes included), which an invoice may not exceed. Every other
+        line is a{" "}
         {PLANNING}, and GST is extra on those.
       </p>
       <p className="small">
@@ -229,11 +234,26 @@ function Cases({
         </tbody>
       </table>
       {!auditor ? (
+        <>
         <p>
           {rs(p.capex_cases.all_in_rs)} is the Full kit, the repairs and possible
           compliance equipment that earns nothing back.{" "}
-          {uiText(p.capex_cases.exclusions)}
+          {exclusions(p.capex_cases.exclusions)}
         </p>
+        {middle.payback_months_savings_bundle != null && (
+          <p>
+            Without the {rs(p.capex_cases.compliance_rs)} of possible compliance work
+            for the grid rules, the other {rs(p.capex_cases.savings_bundle_rs)} pays
+            back in about {num(middle.payback_months_savings_bundle, 1)} months on the
+            same middle estimate.
+          </p>
+        )}
+        <p>
+          A plant already at the cluster&apos;s usual level should plan on the half
+          case: {rs(half.gross_saving_rs_yr)} a year and{" "}
+          {num(half.payback_months_all_in, 1)} months.
+        </p>
+        </>
       ) : (
       <p>
         The furnace part assumes{" "}
@@ -245,7 +265,7 @@ function Cases({
         {noFurnace &&
           (noFurnace.gross_saving_rs_yr ?? 0) > 0 &&
           ` Without that, the full case is ${rs(noFurnace.gross_saving_rs_yr)} a year and everything pays back in ${months(noFurnace.payback_months_all_in)}.`}{" "}
-        {uiText(p.capex_cases.exclusions)}
+        {exclusions(p.capex_cases.exclusions)}
       </p>
       )}
     </div>
@@ -259,12 +279,22 @@ function CoolingCases({ d }: { d: ImpactData }) {
   if (rows.length < 3) return null;
   const list = (f: (c: (typeof rows)[number]) => number | null) =>
     rows.map((c) => rs(f(c))).join(", ");
+  // Each 2 extra hours keeps the pumps running: kWh lost / (2 h × production days) is their kW.
+  const [a, b] = rows;
+  const days = d.bridge?.production_days;
+  const kwh = (a.cooling_measure_kwh ?? 0) - (b.cooling_measure_kwh ?? 0);
+  const rupees = (a.cooling_measure_rs ?? 0) - (b.cooling_measure_rs ?? 0);
+  const kw = days ? kwh / (2 * days) : null;
   return (
     <p className="owner-line cooling-cases">
       Cooling assumes the coil cooling stops 2 hours after the last heat. If it runs
       2, 4 or 6 hours after the last heat, the cooling line is{" "}
       {list((c) => c.cooling_measure_rs)} a year and the every-fix total{" "}
-      {list((c) => c.bill_saved_rs)}. Follow the furnace maker&apos;s written limit.
+      {list((c) => c.bill_saved_rs)}.
+      {kw != null &&
+        kwh > 0 &&
+        ` Each extra 2 hours keeps the ${num(kw)} kW pumps running 2 hours on ${num(days)} production days: ${num(kw)} × 2 × ${num(days)} = ${num(kwh)} kWh, about ${rs(rupees)} a year.`}{" "}
+      Follow the furnace maker&apos;s written limit.
     </p>
   );
 }
@@ -368,6 +398,10 @@ export default function Impact() {
                           Contract-demand right-sizing (now {num(cd.current_cd_kva)} kVA, floor{" "}
                           {num(cd.current_floor_kva)} kVA)
                         </h3>
+                        <p className="small">
+                          One 15-minute peak above the floor is enough to set that
+                          month&apos;s demand charge.
+                        </p>
                         <StackTable className="compact-stack">
                           <thead>
                             <tr>

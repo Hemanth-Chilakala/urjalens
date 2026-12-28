@@ -15,7 +15,11 @@ export function Quoted() {
     <p className="owner-line quoted">
       The main figures we quote:{" "}
       {cut != null && (
-        <>{pct(cut)} less electricity per good tonne, from production days before and after; then, from the yearly model, </>
+        <>
+          {pct(cut)} less electricity per good tonne
+          {pair ? `, on ${num(pair.days)} counted production days after the fixes against ${num(pair.baseline_days)} before` : ""}
+          ; then, from the yearly model,{" "}
+        </>
       )}
       {rs(m.bill_saved_rs.p50)} a year before the software fee,{" "}
       {num(m.payback_months_all_capex.p50, 1)} months to earn back{" "}

@@ -1001,3 +1001,32 @@ describe("Bill fields copied from the file are never a check", () => {
     assert.match(printSrc, /reconciliationSummary/);
   });
 });
+
+describe("X-Ray headline shows only what the file shows", () => {
+  it("keeps library planning values out of the cards and drops the IRR", () => {
+    const pageSrc = readFileSync(resolve(WEB_SRC, "pages/EnergyXray.tsx"), "utf8");
+    const optSrc = readFileSync(resolve(WEB_SRC, "xray/components/OptimiserSection.tsx"), "utf8");
+    assert.doesNotMatch(pageSrc, /Budget scenario, net saving/);
+    assert.match(pageSrc, /Unexplained night load/);
+    assert.match(pageSrc, /Planning values, not from your file/);
+    assert.doesNotMatch(optSrc, /IRR/);
+    assert.match(optSrc, /of selected spend, not the whole budget/);
+  });
+
+  it("explains why every contract-demand candidate saves the same and why the safe level is above today's", () => {
+    const bundle = buildSimulatedBundle();
+    const a = analyseEnergyXray(bundle.survey, TN_HT_2025_26, SIMULATED_CALENDAR, EMPTY_BILL, bundle.heatLog, {
+      assumptionsConfirmed: true,
+    });
+    assert.ok(a.cdCandidates.length > 1);
+    const first = a.cdCandidates[0].annualSavingCompleteMonthsRs;
+    assert.ok(a.cdCandidates.every((c) => Math.abs(c.annualSavingCompleteMonthsRs - first) < 1));
+    const floor = SIMULATED_CALENDAR.contractDemandKva * TN_HT_2025_26.demandFloorShare;
+    const capped = (floor - a.cdCandidates[0].peakMdCompleteKva) * TN_HT_2025_26.demandRateRsPerKvaMonth * 12;
+    assert.ok(Math.abs(first - capped) < 1);
+    assert.ok(a.cdCandidates[0].peakMdAllKva * 1.1 > SIMULATED_CALENDAR.contractDemandKva);
+    const pageSrc = readFileSync(resolve(WEB_SRC, "pages/EnergyXray.tsx"), "utf8");
+    assert.match(pageSrc, /Every candidate gives the same/);
+    assert.match(pageSrc, /It does not mean you should raise it/);
+  });
+});

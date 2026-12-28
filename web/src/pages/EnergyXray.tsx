@@ -18,7 +18,7 @@ import {
 import { PageTitle, ProvenanceTag } from "../components/ui";
 import "./EnergyXray.css";
 import { CONTACT, STUDY_RS } from "./ownerFacts";
-import { analyseEnergyXray } from "../xray/analysis.ts";
+import { MIN_CD_HEADROOM_FACTOR, analyseEnergyXray } from "../xray/analysis.ts";
 import {
   HEAT_LOG_TEMPLATE_CSV,
   LOAD_SURVEY_TEMPLATE_CSV,
@@ -28,7 +28,6 @@ import {
 import {
   fmtHourWindow,
   fmtMonthLabel,
-  fmtMonths,
   fmtNum,
   fmtPf,
   fmtRs,
@@ -565,6 +564,26 @@ export default function EnergyXray() {
   };
 
   const worstAnomaly = analysis?.nightBaseLoad.anomalies[0] ?? null;
+  const cdNote = (() => {
+    const c = analysis?.cdCandidates ?? [];
+    if (!c.length) return null;
+    const floor = calendar.contractDemandKva * tariff.demandFloorShare;
+    const same = c.every((x) => Math.abs(x.annualSavingCompleteMonthsRs - c[0].annualSavingCompleteMonthsRs) < 1);
+    const safe = c[0].peakMdAllKva * MIN_CD_HEADROOM_FACTOR;
+    const parts: string[] = [];
+    if (same && c[0].annualSavingCompleteMonthsRs > 0)
+      parts.push(
+        `Every candidate gives the same ${fmtRs(c[0].annualSavingCompleteMonthsRs)} a year: on the complete months the bill cannot fall below the highest complete month, ${fmtNum(c[0].peakMdCompleteKva, 0)} kVA, so only ${fmtNum(floor - c[0].peakMdCompleteKva, 0)} kVA of today's ${fmtNum(floor, 0)} kVA floor can be saved, whatever the new contract demand.`,
+      );
+    if (safe > calendar.contractDemandKva)
+      parts.push(
+        `The minimum safe contract demand, ${fmtNum(safe, 0)} kVA, is 10% above the highest load in the file (${fmtNum(c[0].peakMdAllKva, 1)} kVA). It sits above today's ${fmtNum(calendar.contractDemandKva)} kVA, so there is no safe room to cut, and no cut is recommended. It does not mean you should raise it.`,
+      );
+    return parts.join(" ") || null;
+  })();
+  // The cards above the tabs show only what the file itself shows.
+  const nightAnomalies = analysis?.nightBaseLoad.anomalies ?? [];
+  const nightAnomalyRs = nightAnomalies.reduce((s, a) => s + a.estCostRs, 0);
 
   return (
     <div className="xray-page">
@@ -823,7 +842,7 @@ export default function EnergyXray() {
               <div className="xray-banner warning section-gap" role="note">
                 <Info size={16} />
                 <span>
-                  <strong>SIMULATED SAMPLE PLANT · NOT A REAL CUSTOMER.</strong> A made-up 15-minute meter file for a separate sample plant, not the plant on the other pages. Its saving and payback are a budget scenario for this sample ({fmtRs(optAssumptions.budgetRs)} budget), not the yearly figure on Impact. Every retrofit cost and saving below is modelled or assumed.
+                  <strong>SIMULATED SAMPLE PLANT · NOT A REAL CUSTOMER.</strong> A made-up 15-minute meter file for a separate sample plant, not the plant on the other pages. The findings come from this file. Repair costs and savings under Budget Optimiser are planning values, not from the file.
                 </span>
               </div>
             )}
@@ -990,19 +1009,19 @@ export default function EnergyXray() {
               </section>
               <section className="card metric">
                 <div className="metric-label">
-                  Budget scenario, net saving
-                  <ProvenanceTag value="assumption" />
+                  Unexplained night load
+                  <ProvenanceTag value={survey.provenance} />
                 </div>
                 <div className="metric-value">
-                  {fmtRs(optimiserResult.best.netAnnualRsSaved)}
-                  <span>/yr</span>
+                  {nightAnomalies.length > 0 ? fmtRs(nightAnomalyRs, false) : "None"}
+                  {nightAnomalies.length > 0 && <span>(period)</span>}
                 </div>
                 <div className="metric-note">
-                  {survey.provenance === "simulated" ? "Sample plant" : "Planning assumption"} · Budget{" "}
-                  {fmtRs(optAssumptions.budgetRs)} · Payback{" "}
-                  {fmtMonths(optimiserResult.best.simplePaybackMonths, 1)}
-                  {optimiserResult.best.netAnnualRsSaved <= 0 &&
-                    " · No saving yet: enter site estimates in Budget Optimiser"}
+                  {nightAnomalies.length > 0
+                    ? `${nightAnomalies.length} night(s) above the normal ${fmtNum(analysis.nightBaseLoad.baselineNightMedianKw, 1)} kW · walk the plant first`
+                    : analysis.nightBaseLoad.baselineNightMedianKw != null
+                      ? `A normal night draws ${fmtNum(analysis.nightBaseLoad.baselineNightMedianKw, 1)} kW`
+                      : "Not enough night blocks in the file"}
                 </div>
               </section>
             </div>
@@ -1048,7 +1067,7 @@ export default function EnergyXray() {
                         className="primary"
                         onClick={() => setTab("optimiser")}
                       >
-                        Plan retrofit budget
+                        Planning values, not from your file
                       </button>
                     </div>
                     {analysis.metering.triggers.length > 0 && (
@@ -1362,6 +1381,7 @@ export default function EnergyXray() {
                             </table>
                           </div>
                         )}
+                        {cdNote && <p className="small" style={{ marginTop: 10 }}>{cdNote}</p>}
                       </div>
                     </section>
 
@@ -1954,6 +1974,16 @@ export default function EnergyXray() {
 
               {tab === "optimiser" && rawCsvText && (
                 <p className="xray-banner warning">Uploaded files start with zero savings. In the measure library, enter site-specific benefits, check costs and change Out to Auto for each option you want to evaluate. The example plant uses separate assumptions.</p>
+              )}
+              {tab === "optimiser" && (
+                <div className="xray-banner warning" role="note" style={{ marginTop: 0, marginBottom: 12 }}>
+                  <Info size={16} />
+                  <span>
+                    <strong>Planning values, not from your file.</strong> The repairs, costs and
+                    savings here come from a library of typical values. They are never added to
+                    the findings or the cards above. A site visit and quotes replace them.
+                  </span>
+                </div>
               )}
               {tab === "optimiser" && (
                 <OptimiserSection

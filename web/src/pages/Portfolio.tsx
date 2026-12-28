@@ -625,6 +625,7 @@ export default function Portfolio() {
             sub="Same boundary for every site. A site is left out when its meters do not add up."
             provenance={hasDemoData && !hasLocalData ? "simulated" : "modelled"}
           >
+            {hasDemoData && !hasLocalData && <FictionalSecNote evaluations={evaluations} />}
             <SiteComparison
               evaluations={evaluations}
               benchmark={benchmark}
@@ -701,6 +702,23 @@ export default function Portfolio() {
           onCancel={() => setPendingConfirm(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** The fictional sites' figures are made up and lower than a real induction foundry's. */
+function FictionalSecNote({ evaluations }: { evaluations: { kwhPerGoodTonne: number | null }[] }) {
+  const secs = evaluations
+    .map((e) => e.kwhPerGoodTonne)
+    .filter((v): v is number => v != null && Number.isFinite(v));
+  if (!secs.length) return null;
+  const lo = Math.min(...secs);
+  const hi = Math.max(...secs);
+  return (
+    <div className="pf-note-box">
+      These are fictional sites with made-up figures, there to show the layout.
+      {lo < 1000 &&
+        ` Their ${num(lo, 0)} to ${num(hi, 0)} kWh per good tonne is below the 1,000 to 1,200 that TERI (2015) reports for Coimbatore induction units, so do not read them as a benchmark.`}
     </div>
   );
 }

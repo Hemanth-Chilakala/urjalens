@@ -34,12 +34,13 @@ function widestMelt(points: { m: number; kw: number }[], top: number) {
   }
   return { mid: (best[0] + best[1] + 1) / 2, length: best[1] - best[0] + 1 };
 }
-/** Plays the heat once: the melt, then the wait with the cost running. */
+/** Opens on the finished heat, so the figures always match the words beside
+ * them. Replay plays the melt, then the wait with the cost running. */
 function usePlayhead(end: number, meltEnd: number, still: boolean) {
-  const [t, setT] = useState(still ? end : 0);
+  const [t, setT] = useState(end);
   const [run, setRun] = useState(0);
   useEffect(() => {
-    if (still) {
+    if (still || run === 0) {
       setT(end);
       return;
     }

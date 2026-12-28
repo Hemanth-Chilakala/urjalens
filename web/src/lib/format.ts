@@ -32,6 +32,8 @@ export const uiText = (v: string | null | undefined) =>
   (v ?? "")
     .replace(/\bRs\.?\s?(?=[-−]?\d)/g, "₹")
     .replace(/\bRs(?=\/)/g, "₹")
+    // One 15-minute peak sets the month's demand charge; it need not repeat.
+    .replace(/\/month demand-charge risk if repeated/g, " extra demand charge in any month with one peak like this")
     .replace(/\d{1,3}(?:,\d{3}){1,}(?:\.\d+)?/g, (m) => {
       const n = Number(m.replace(/,/g, ""));
       if (!Number.isFinite(n) || n < 1e5) return m;

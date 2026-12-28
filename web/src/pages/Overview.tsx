@@ -8,6 +8,7 @@ import { num, pct, rs } from "../lib/format";
 import { HoldTrace, TraceSkeleton } from "../shell/HoldTrace";
 import { offerPath } from "../shell/path";
 import { OwnerStart } from "./OwnerStart";
+import { useDaySplit } from "./days";
 import "./owner.css";
 // Charts are the largest download; the opening view does not wait for them.
 const loadToday = () => import("../shell/TodayPlant");
@@ -74,6 +75,7 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
   const fee = year == null ? null : year / 12;
   // The middle of the simulated years, not the case where every fix is kept up.
   const mid = i?.monte_carlo;
+  const split = useDaySplit();
   return (
     <section className="proofs" aria-labelledby="proofs-title">
       <div className="proofs-head">
@@ -103,7 +105,9 @@ function Proofs({ d, i }: { d?: OverviewData; i?: Impact }) {
         >
           Electricity for each tonne of good castings
           {cut != null ? `, ${pct(cut)} less than before UrjaLens` : ""}
-          {pair ? `, on ${num(pair.days)} days on which each detected heat has an accepted weight.` : "."}
+          {pair
+            ? `: ${num(pair.days)} counted production days after the fixes against ${num(pair.baseline_days)} before.${split ? ` In all, ${split.short}.` : ""}`
+            : "."}
         </Proof>
         <Proof
           loading={!i}

@@ -637,7 +637,7 @@ function buildNightBaseLoad(
 }
 
 const MIN_COMPLETE_MONTHS_FOR_CD = 3;
-const MIN_CD_HEADROOM_FACTOR = 1.1;
+export const MIN_CD_HEADROOM_FACTOR = 1.1;
 
 function fmtProvableKva(val: number): string {
   return Math.abs(val - Math.round(val)) < 0.05

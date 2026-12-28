@@ -1,3 +1,4 @@
+import { SOLAR } from "../lab/model";
 import { useEffect, useRef, useState } from "react";
 import { Droplets, Flame, Leaf, Sun } from "lucide-react";
 import { useRenewablePlan, useRenewables } from "../api/client";
@@ -189,6 +190,12 @@ function Planner({ initial }: { initial: Renewables }) {
             </div>
           </div>
           {networkNote && <div className="info-note">{uiText(networkNote)}</div>}
+          <p className="small">
+            The yearly plant has no rooftop solar today, and the assumed roof holds at
+            most {num(d.solar.roof_limit_kwp)} kWp, so this is a new system, not an
+            addition. The Factory lab is a separate, simpler shift model that already
+            has {num(SOLAR.kwp)} kWp; the two are never added.
+          </p>
           <details>
             <summary>Solar assumptions</summary>
             <ul>

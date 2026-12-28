@@ -124,7 +124,7 @@ export function OptimiserSection({
       <div className="card xray-opt-controls">
         <div className="card-header">
           <div>
-            <h2>Budget-constrained retrofit optimiser</h2>
+            <h2>Planning values: retrofit budget</h2>
             <p>
               True subset selection ({result.solver === "exact" ? "exact branch-and-bound" : "heuristic local search"} ·{" "}
               {fmtNum(result.feasibleSubsets)} feasible / {fmtNum(result.evaluatedSubsets)} evaluated subsets) with dependencies, exclusions, and overlap deductions.
@@ -395,7 +395,8 @@ export function OptimiserSection({
             {fmtMonths(best.simplePaybackMonths, 1)}
           </div>
           <div className="metric-note">
-            NPV {fmtRs(best.npvRs)} · IRR {best.irrPct != null ? `${fmtNum(best.irrPct, 1)}%` : "—"}
+            On {fmtRs(best.totalCapexRs)} of selected spend, not the whole budget · NPV{" "}
+            {fmtRs(best.npvRs)}
           </div>
         </section>
 

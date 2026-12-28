@@ -18,6 +18,7 @@ import { Gantt, LoadChart } from "../components/charts";
 import { Card, SourceLabel } from "../components/ui";
 import { openSimulator } from "../components/WhatsApp";
 import { UncountedDays } from "./UncountedDays";
+import { useDaySplit } from "../pages/days";
 import {
   dateTime,
   dayLabel,
@@ -113,11 +114,15 @@ function LeadCard({ h }: { h: LeadHeat }) {
   );
 }
 /** "Twin" is our word, not the owner's. */
-const plainLabel = (label: string) =>
-  label.replace(/\bon (the )?twin\b/i, "on the simulated plant")
+const plainLabel = (label: string, days?: string) => {
+  const plain = label
+    .replace(/\bon (the )?twin\b/i, "on the simulated plant")
     .replace(/^Carbon intensity$/, "Carbon per tonne of castings, materials and electricity");
+  return days ? plain.replace(/\b\d+ usable days\b/, days) : plain;
+};
 /** The other plant figures as rows; the source and period open in place. */
 function Vitals({ kpis, risk }: { kpis: Kpi[]; risk?: Finding }) {
+  const days = useDaySplit()?.short;
   return (
     <Card title="Plant figures" className="vitals">
       {kpis.map((k) => {
@@ -125,7 +130,7 @@ function Vitals({ kpis, risk }: { kpis: Kpi[]; risk?: Finding }) {
         return (
           <details key={k.id}>
             <summary>
-              <span className="vital-label">{plainLabel(k.label)}</span>
+              <span className="vital-label">{plainLabel(k.label, days)}</span>
               <strong>
                 {k.value == null ? "—" : money ? `₹${k.display}` : k.display}{" "}
                 <small>{money ? k.unit.replace("₹", "").trim() : k.unit}</small>
@@ -147,7 +152,7 @@ function Vitals({ kpis, risk }: { kpis: Kpi[]; risk?: Finding }) {
           <AlertTriangle size={16} aria-hidden="true" />
           <span>
             <strong>
-              Risk: {rs(risk.rs_per_month, false)} a month if repeated
+              Risk: {rs(risk.rs_per_month, false)} in any month with one such peak
             </strong>
             {risk.title}. Not counted in any saving.
           </span>

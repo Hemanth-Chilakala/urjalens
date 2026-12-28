@@ -50,7 +50,8 @@ function FloorLine({ f }: { f: Finding }) {
       The bill charges the higher of the month&apos;s highest 15 minutes and{" "}
       {num(share * 100)}% of the {num(floor / share)} kVA contract ({num(floor)} kVA).
       This block is {num(peak - floor)} kVA above that, so it costs money even
-      below the contract.
+      below the contract. One 15-minute block this high is enough to set that
+      month&apos;s demand charge.
     </p>
   );
 }
@@ -170,7 +171,7 @@ export function ActionList({
                 {question && <span className="chip neutral">Question</span>}
                 {electricalProxy(a) && (
                   <span className="chip neutral">
-                    Electrical proxy (no airflow measured)
+                    Estimate from electricity use, inspect first, not proven
                   </span>
                 )}
                 <ProvenanceTag value={a.provenance} />
@@ -190,7 +191,7 @@ export function ActionList({
                     {question
                       ? "simplified whole-day plan, to confirm"
                       : risk
-                      ? "/month demand-charge risk if repeated"
+                      ? " extra demand charge in any month with one peak like this"
                       : a.rs_per_month > 0
                         ? "/month potential"
                         : "under the TN tariff"}

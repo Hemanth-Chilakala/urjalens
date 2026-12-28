@@ -97,7 +97,7 @@ export function PrintReport({
 
       {provenance === "simulated" && (
         <div className="xray-print-callout">
-          <strong>SIMULATED PLANT DISCLOSURE:</strong> A made-up 15-minute meter file for a separate sample plant, not the plant on the other UrjaLens pages. Its savings and payback are a budget scenario for this sample ({fmtRs(assumptions.budgetRs, false)} budget), not a plant forecast. Not a real customer, bill, or BEE energy audit.
+          <strong>SIMULATED PLANT DISCLOSURE:</strong> A made-up 15-minute meter file for a separate sample plant, not the plant on the other UrjaLens pages. Its findings come from this file; the retrofit costs and savings in section 6 are planning values, not from the file. Not a real customer, bill, or BEE energy audit.
         </div>
       )}
 
@@ -308,7 +308,7 @@ export function PrintReport({
       </section>
 
       <section className="xray-print-section">
-        <h2>6. Budget-constrained retrofit portfolio (planning assumptions)</h2>
+        <h2>6. Planning values, not from the file: retrofit portfolio</h2>
         <p className="xray-print-small">
           <strong>Planning assumptions:</strong> Portfolio capex, savings, payback, NPV, and CO₂ impacts below are planning assumptions with no vendor quote unless replaced with verified site estimates and bids.
         </p>
@@ -326,7 +326,7 @@ export function PrintReport({
             <strong>{fmtRs(optimiser.best.netAnnualRsSaved, false)}/yr</strong>
           </div>
           <div>
-            <span>Payback / {assumptions.horizonYears}-yr NPV (planning assumption)</span>
+            <span>Payback on the selected spend / {assumptions.horizonYears}-yr NPV (planning assumption)</span>
             <strong>
               {fmtMonths(optimiser.best.simplePaybackMonths, 1)} · {fmtRs(optimiser.best.npvRs)}
             </strong>

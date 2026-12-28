@@ -13,6 +13,7 @@ import { paddedDomain, Plot } from "../components/charts";
 import { UncountedDays } from "../shell/UncountedDays";
 import { AuditorFold } from "./AuditorFold";
 import { Quoted } from "./Quoted";
+import { daySplit } from "./days";
 import "./owner.css";
 import {
   date,
@@ -55,7 +56,7 @@ function ExcludedDays({ d }: { d: MV }) {
     </details>
   );
 }
-function ReconciliationCard({ r }: { r: Reconciliation }) {
+function ReconciliationCard({ r, days }: { r: Reconciliation; days?: string }) {
   const share =
     r.verified_share == null ? null : Math.max(0, Math.min(1, r.verified_share));
   return (
@@ -95,7 +96,7 @@ function ReconciliationCard({ r }: { r: Reconciliation }) {
               <span>
                 Estimated on twin
                 <small>
-                  30-day equivalent of {num(r.days)} usable days ·{" "}
+                  30-day equivalent of {days ?? "the counted days"} ·{" "}
                   {rs(r.verified_rs_30d)}
                 </small>
               </span>
@@ -156,7 +157,7 @@ function Cumulative({ d }: { d: MV }) {
     <Card
       id="mv-verified"
       title="Electricity saved so far"
-      sub={`${range(w.start ?? d.reporting_period.start, w.end ?? d.reporting_period.end)}, ${num(w.days)} usable days`}
+      sub={`${range(w.start ?? d.reporting_period.start, w.end ?? d.reporting_period.end)}, ${daySplit(d)?.short ?? "counted days only"}`}
       provenance={d.provenance}
     >
       <Plot
@@ -333,23 +334,25 @@ function SavingsBody({
 }) {
   const fitOk = model.ashrae.cv_rmse_ok && model.ashrae.nmbe_ok;
   const h = d.holdout;
+  const split = daySplit(d);
+  const counted = split ? `the ${split.short}` : "the counted days";
   return (
     <>
       <PageTitle
         title="Savings"
-        description={`Each day is compared with what the plant would have used for the same tonnes. Only the ${num(m.days)} days that pass the meter and heat checks count.`}
+        description={`Each day is compared with what the plant would have used for the same tonnes. ${split ? `${split.text[0].toUpperCase()}${split.text.slice(1)}.` : ""} The other days fail the meter or heat checks.`}
         provenance="simulated"
       />
       <Cumulative d={d} />
       <div className="metric-grid two section-gap money-block">
         <Metric
-          label={`Saved on the ${num(m.days)} days that count`}
+          label="Saved on the counted days"
           value={rs(m.measured_rs, false)}
           provenance="simulated"
           note={
             <>
-              The total of the days that count, {num(m.measured_kwh)} kWh, at
-              each day’s energy rate ({dayRange(d.reporting_period.start, d.reporting_period.end)}).
+              The total of {counted}, {num(m.measured_kwh)} kWh, at each
+              day’s energy rate ({dayRange(d.reporting_period.start, d.reporting_period.end)}).
               Days we left out earn nothing.
             </>
           }
@@ -414,7 +417,7 @@ function SavingsBody({
       <p className="small">
         {
           `The plant used ${pct(d.verified.avoided_pct)} less electricity than it would have for the same tonnes: ` +
-          `${num(m.measured_kwh)} kWh over ${num(m.days)} usable days.` +
+          `${num(m.measured_kwh)} kWh over ${counted}.` +
           (m.sample_mix && m.production_only
             ? ` Counts ${num(m.sample_mix.retained_production_days)} of ${num(m.sample_mix.total_production_days)} production days and ` +
               `${num(m.sample_mix.retained_idle_days)} of ${num(m.sample_mix.total_idle_days)} idle days ` +
@@ -426,7 +429,7 @@ function SavingsBody({
       </p>
       <div className="metric-grid four section-gap">
         <Metric
-          label={`Saved in ${num(m.days)} usable days`}
+          label="Saved on the counted days"
           value={rs(m.measured_rs, false)}
           provenance="simulated"
           note={
@@ -457,7 +460,7 @@ function SavingsBody({
           note={`${uiText(m.annualisation)} · ${num(m.annual_kwh_yr)} kWh/yr${m.unweighted_annual_rs_yr != null ? ` (unweighted sample: ${rs(m.unweighted_annual_rs_yr)})` : ""}`}
         />
         <Metric
-          label="Cautious case: the total of the days that count"
+          label="Cautious case: the total of the counted days"
           value={rs(m.conservative_rs_month, false)}
           provenance="modelled"
           note={`${spct(m.conservative_change)}: days we excluded earn nothing. ${rs(m.conservative_rs_yr)} a year.`}
@@ -466,7 +469,7 @@ function SavingsBody({
       <p className="small money-scope">{uiText(m.scope)}</p>
       <p className="small">
         Why Overview shows different figures: it compares electricity per tonne before and after. This page compares each
-        day with what the same tonnes should have used. The yearly figure here stretches {num(m.days)} days over a year;
+        day with what the same tonnes should have used. The yearly figure here stretches {counted} over a year;
         Overview and Impact use the full-year model.
       </p>
       <div className="metric-grid three section-gap">
@@ -578,7 +581,7 @@ function SavingsBody({
           )}
         </Card>
       </div>
-      {d.reconciliation && <ReconciliationCard r={d.reconciliation} />}
+      {d.reconciliation && <ReconciliationCard r={d.reconciliation} days={split?.short} />}
       <p className="small">{uiText(d.real_data.cv_rmse_label)} on the real factory.</p>
       <p className="page-note">{uiText(d.labels.method)}. {uiText(m.band_note)}</p>
       </AuditorFold>
