@@ -15,7 +15,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 685.2822490000108,
+   "solve_ms": 708.6285330000237,
    "note": "",
    "provenance": "modelled"
   },
@@ -33,7 +33,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 697.4437079989002,
+   "solve_ms": 731.097673000022,
    "note": "",
    "provenance": "modelled"
   },
@@ -51,7 +51,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 683.5425989993382,
+   "solve_ms": 723.1925020000745,
    "note": "",
    "provenance": "modelled"
   },
@@ -69,7 +69,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 365.3393730019161,
+   "solve_ms": 388.321575999953,
    "note": "",
    "provenance": "modelled"
   },
@@ -87,7 +87,7 @@
    "n_heats": 10,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 69.55466499857721,
+   "solve_ms": 77.41125899997314,
    "note": "Infeasible: No plan near the usual start hours satisfies the shift, mould, buffer and contract-demand limits",
    "provenance": "modelled"
   },
@@ -105,7 +105,7 @@
    "n_heats": 11,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 686.6300889996637,
+   "solve_ms": 724.6151120000377,
    "note": "",
    "provenance": "modelled"
   },
@@ -123,7 +123,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 677.097980002145,
+   "solve_ms": 709.7592830000394,
    "note": "",
    "provenance": "modelled"
   },
@@ -141,7 +141,7 @@
    "n_heats": 13,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 1.3313699964783154,
+   "solve_ms": 1.439389999973173,
    "note": "Infeasible: No plan near the usual start hours satisfies the shift, mould, buffer and contract-demand limits",
    "provenance": "modelled"
   },
@@ -159,7 +159,7 @@
    "n_heats": 10,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.625,
-   "solve_ms": 581.5849869977683,
+   "solve_ms": 612.8244139999879,
    "note": "Mould supply n/16 sets/h (changes with the count)",
    "provenance": "modelled"
   },
@@ -177,7 +177,7 @@
    "n_heats": 11,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.6875,
-   "solve_ms": 700.4557680011203,
+   "solve_ms": 724.10873299998,
    "note": "Mould supply n/16 sets/h (changes with the count)",
    "provenance": "modelled"
   },
@@ -195,7 +195,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 683.2753990020137,
+   "solve_ms": 719.6623930000214,
    "note": "Mould supply n/16 sets/h (changes with the count)",
    "provenance": "modelled"
   },
@@ -213,7 +213,7 @@
    "n_heats": 13,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.8125,
-   "solve_ms": 1.4011399980518036,
+   "solve_ms": 1.615329999935966,
    "note": "Mould supply n/16 sets/h (changes with the count) Infeasible: No plan near the usual start hours satisfies the shift, mould, buffer and contract-demand limits",
    "provenance": "modelled"
   },
@@ -231,7 +231,7 @@
    "n_heats": 12,
    "mould_stock0": 1,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 497.6870630016492,
+   "solve_ms": 520.8380749999151,
    "note": "",
    "provenance": "modelled"
   },
@@ -249,7 +249,7 @@
    "n_heats": 12,
    "mould_stock0": 2,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 461.28691600097227,
+   "solve_ms": 486.86352499998975,
    "note": "",
    "provenance": "modelled"
   },
@@ -267,7 +267,7 @@
    "n_heats": 12,
    "mould_stock0": 3,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 487.51037400143105,
+   "solve_ms": 528.6092349999763,
    "note": "",
    "provenance": "modelled"
   },
@@ -285,7 +285,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 685.2170290003414,
+   "solve_ms": 742.5088520000145,
    "note": "",
    "provenance": "modelled"
   },
@@ -303,7 +303,7 @@
    "n_heats": 12,
    "mould_stock0": 4,
    "mould_sets_per_hour": 0.75,
-   "solve_ms": 691.2139289997867,
+   "solve_ms": 751.8750719999616,
    "note": "Scenario: proposed, not ordered (The Hindu, 28 Nov 2026)",
    "provenance": "modelled"
   }
@@ -313,7 +313,7 @@
  "provenance": "modelled",
  "basis": "Each row changes one input from the default next-day case and re-solves both the optimised plan and its tariff-blind feasible reference. Saving = reference cost - optimised cost, energy charges only (base load included in both).",
  "cache_key": "engine.sensitivity|53170291ce1718a2|2026-11-30",
- "computed_ms": 8698,
+ "computed_ms": 9198,
  "base_load": "Static after-practice base-load forecast (inputs_from_config), as in the annual model",
  "cache": "computed",
  "status": "ok",
