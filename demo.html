@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrjaLens · The film</title>
+<meta name="description" content="A foundry supervisor is warned before the furnace starts that the moulds will be late. Watch the same simulated shift run twice, then try it yourself.">
+<link rel="icon" href="/urjalens/lens.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f6;color:#112c23;font:16px/1.5 system-ui,sans-serif}
+header{background:#0b3d2e;color:#fff}
+nav,main{width:min(1060px,92vw);margin:auto}
+nav,nav a,footer,.brand{display:flex;align-items:center;gap:10px}
+nav{padding:14px 0;justify-content:space-between}
+.brand{font-weight:750;font-size:21px}
+a{color:#0b5e3b;text-underline-offset:3px}
+nav a{color:#fff;text-decoration:none}
+nav a:last-child{color:#7fdcab;font-weight:600;font-size:15px}
+h1{font-size:clamp(22px,3vw,34px);line-height:1.2;letter-spacing:-.025em;margin:24px 0 6px}
+p{margin:6px 0 16px;color:#3f5a50}
+video{display:block;width:100%;max-height:67vh;background:#092e29;aspect-ratio:16/9;border-radius:10px}
+footer{margin:14px 0;flex-wrap:wrap;gap:8px 22px}
+footer a:first-child{padding:10px 16px;background:#ffb340;color:#12251c;border-radius:6px;text-decoration:none;font-weight:650}
+.chapters{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0 4px;padding:0}
+.chapters a{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;background:#fff;border:1px solid #cfded5;border-radius:6px;text-decoration:none}
+.chapters a:hover{border-color:#0b5e3b}
+.chapters time{font-weight:700;font-variant-numeric:tabular-nums}
+small{display:block;padding:14px 0 32px;border-top:1px solid #cfded5;color:#456055}
+a:focus-visible,video:focus-visible{outline:3px solid #b45309;outline-offset:3px;border-radius:4px}
+header a:focus-visible{outline-color:#ffb340}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="/urjalens/"><img src="/urjalens/lens.svg" width="28" height="28" alt="">UrjaLens</a><a href="/urjalens/lab">Factory lab →</a></nav></header>
+<main>
+<h1>The moulds are late. Start the next melt?</h1>
+<p>Under four minutes, with English captions. The foundry is simulated.</p>
+<p>When the film says the meters sit on the main supply, the furnace and the compressor, it describes the Full kit. The Starter kit meters the main supply and the furnace only.</p>
+<video controls playsinline preload="metadata" poster="/urjalens/poster.jpg" aria-label="UrjaLens film with English captions" src="/urjalens/UrjaLens_Demo.mp4">
+<a href="/urjalens/UrjaLens_Demo.mp4">Watch the MP4</a>
+</video>
+<ol class="chapters" aria-label="Chapters">
+<li><a href="/urjalens/UrjaLens_Demo.mp4#t=0" data-t="0"><time>0:00</time> The iron waits</a></li>
+<li><a href="/urjalens/UrjaLens_Demo.mp4#t=27" data-t="27"><time>0:27</time> You are the supervisor</a></li>
+<li><a href="/urjalens/UrjaLens_Demo.mp4#t=87" data-t="87"><time>1:27</time> The same morning, 120 times</a></li>
+<li><a href="/urjalens/UrjaLens_Demo.mp4#t=179" data-t="179"><time>2:59</time> What it is worth</a></li>
+</ol>
+<footer>
+<a href="/urjalens/lab">Run the shift yourself</a>
+<a href="/urjalens/">See the plant today</a>
+<a href="/urjalens/evidence">Check the evidence</a>
+<a href="/urjalens/UrjaLens_Demo.mp4" download>Download MP4</a>
+<a href="https://github.com/Hemanth-Chilakala/urjalens">Source code</a>
+</footer>
+<small>All savings shown are estimates. No foundry has installed UrjaLens.</small>
+</main>
+<script src="/urjalens/demo.js"></script>
+</body>
+</html>
