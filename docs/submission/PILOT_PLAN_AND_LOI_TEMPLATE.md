@@ -131,7 +131,7 @@ A question about a hazard (wet or damp charge, an interlock, cooling) always get
 4. The bill reconciles with M0, the estimated energy saving is larger than its 90% band, and the bill shows no new demand charge caused by the plans.
 5. The supervisor wants to keep using the bot (a yes/no recorded at day 90).
 
-**Otherwise the plant watches longer or stops.** These are tests for the pilot as a whole; whether a single day's saving counts is decided by the stricter day rule in the savings method (every heat weighed, a complete meter record).
+**Otherwise the plant watches longer or stops.** These are tests for the pilot as a whole; whether a single day's saving counts is decided by the stricter day rule in the savings method (each detected heat weighed, no meter gap over five minutes).
 
 Decisions taken at day 90 whatever the result:
 

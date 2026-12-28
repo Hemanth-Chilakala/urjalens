@@ -1,6 +1,6 @@
 # Five-minute user test
 
-**Status: not run yet.** No one outside the project has tried UrjaLens. This test is planned for the first week of the pilot, at the pilot foundry, before any advice is acted on. Until it has been run, no document may say that people understood or used UrjaLens.
+**Status: not run yet.** No one outside the project has tried UrjaLens. This test is planned at the pilot foundry before day 1 of the 90 days, so before any advice is given. Until it has been run, no document may say that people understood or used UrjaLens.
 
 ## What it checks
 
@@ -33,12 +33,9 @@ Can a shift supervisor read the warning on their own phone, say what it asks, an
 
 ## What may be claimed afterwards
 
-Always with the date, the build, the number of people and who they were.
-
-- "On [date] we ran a five-minute test with N people at [anonymous foundry] (k Tamil readers, s supervisors). k of N tapped a reply within 20 seconds. m of N said in their own words what it asked, including the furnace check."
-- "a of b typed replies were understood. We added the words people actually used after a native reader checked them."
-- "o of p owners found the first price and the next step within 60 seconds."
-- "One supervisor said …" (one person's view, not evidence).
+- The counts from the table, each with how many people took part, who they were, the date and the build.
+- How many typed replies were understood, and how many had to be asked again.
+- A remark from one person only as that person's view, not as evidence.
 
 ## What may not be claimed
 
